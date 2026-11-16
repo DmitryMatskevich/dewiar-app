@@ -693,6 +693,52 @@ def insert_recovered(phrases, text, words, window, models, phrase_id, basis='two
     return out
 
 
+def settle_recovered(phrases):
+    """A recovered line begins after the line its gap follows.
+
+    Singing without text is searched in the gap after a line («Тарелки»,
+    ends at 6.08 s; the gap id is ``…-sung-6080``) and aligned in a window
+    that starts 0.8 s earlier. The aligner may put the first recovered word
+    into that lead-in («как» at 5.28 s, before «Тарелки» at 5.44 s): the new
+    line then started earlier than the line it continues and stood before it
+    — «как грома раскаты, Тарелки». A word measured inside the previous line
+    is not a measurement; the line starts where that line ends. Only a line
+    which would stand before its predecessor is touched: an overlap with the
+    estimated end of an earlier line does not change the order.
+    """
+    rows = copy.deepcopy(phrases or [])
+    changed = False
+    for row in rows:
+        mark = re.search(r'-sung-(\d+)$', str(row.get('phrase_id') or ''))
+        if not mark or not row.get('recovered') or row.get('alignment_stale') \
+                or row.get('timing_quality') == 'manual_phrase' or row.get('timing_locked'):
+            continue
+        gap, start = int(mark.group(1)), int(row.get('start_ms') or 0)
+        if start >= gap:
+            continue
+        ends = [int(q.get('end_ms') or 0) for q in rows if q is not row and str(q.get('text') or '').strip()
+                and q.get('vocal_evidence') != 'none' and start <= int(q.get('start_ms') or 0) < gap
+                and start < int(q.get('end_ms') or 0) <= gap + 500]
+        if not ends:
+            continue
+        edge, words = max(ends), []
+        for word in row.get('words') or []:
+            a, b = word.get('start_ms'), word.get('end_ms')
+            if finite(a) and finite(b) and b <= edge + 100:
+                continue
+            if finite(a) and a < edge:
+                word = dict(word, start_ms=edge)
+            words.append(word)
+        first = words[0] if words else None
+        row.update(words=words, start_ms=int(first['start_ms']) if first and first.get('char_start') == 0 else edge)
+        if len(words) < len(str(row.get('text') or '').split()):
+            row['timing_quality'] = 'word_partial'
+        changed = True
+    if changed:
+        rows.sort(key=lambda r: int(r.get('start_ms') or 0))
+    return rows
+
+
 # ---------------------------------------------------------------- grid runs
 #
 # Whisper sometimes loses its timing inside a sung passage and writes

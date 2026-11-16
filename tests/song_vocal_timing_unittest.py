@@ -864,5 +864,45 @@ class HeldVowelSheetTests(unittest.TestCase):
         self.assertLessEqual(line['end_ms'], 127800)
         self.assertNotIn('Am', [m['name'] for m in line['chords']])
 
+
+class RecoveredLineOrderTest(unittest.TestCase):
+    """«Огоньки»: the recovered line began 0.16 s before the word it follows."""
+    TEXT = 'как грома раскаты, Басуха как смех'
+    TIMES = [(5280, 5600), (6400, 6800), (6880, 7600), (8480, 9120), (9360, 9520), (9600, 9920)]
+
+    def rows(self):
+        first = phrase('run-0', 'Тарелки', 5440, 6080, [(5440, 6080)])
+        found = phrase('run-sung-6080', self.TEXT, 5280, 9920, self.TIMES,
+                       recovered={'method': 'two_model_sung_gap', 'window_ms': [5280, 32160]})
+        later = phrase('run-1', 'Глупые снежинки', 31360, 32960, [(31360, 32080), (32160, 32960)])
+        return [found, first, later]          # stored order: by start time
+
+    def test_line_stands_after_the_line_its_gap_follows(self):
+        out = vt.settle_recovered(self.rows())
+        self.assertEqual([r['phrase_id'] for r in out], ['run-0', 'run-sung-6080', 'run-1'])
+        found = out[1]
+        self.assertEqual(found['start_ms'], 6080)
+        # «как», measured inside «Тарелки», is not a measurement any more
+        self.assertEqual([w['text'] for w in found['words']][:2], ['грома', 'раскаты,'])
+        self.assertEqual(found['timing_quality'], 'word_partial')
+
+    def test_sheet_keeps_the_text_order(self):
+        rows = vt.settle_recovered(self.rows())
+        sheet = build_guitar_sheet(rows, [], 40000, {'intervals': [[460, 33000]]})
+        text = ' '.join(r['text'] for r in sheet if r.get('text'))
+        self.assertLess(text.index('Тарелки'), text.index('как грома'))
+
+    def test_line_inside_its_gap_is_untouched(self):
+        rows = self.rows()
+        rows[0].update(start_ms=6400, words=rows[0]['words'][1:])
+        rows.sort(key=lambda r: r['start_ms'])
+        self.assertEqual(vt.settle_recovered(rows), rows)
+
+    def test_manual_time_is_kept(self):
+        rows = self.rows()
+        rows[0]['timing_quality'] = 'manual_phrase'
+        self.assertEqual(vt.settle_recovered(rows), rows)
+
+
 if __name__ == '__main__':
     unittest.main()

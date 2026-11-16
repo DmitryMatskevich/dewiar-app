@@ -37,7 +37,7 @@ def _norm(word):
     return re.sub(r'[^\w]+', '', str(word).casefold().replace('ё', 'е'))
 
 
-def _measured(phrase):
+def _measured(phrase, intervals=None):
     """Token index → (start, end, word) for words with a usable time, in order."""
     text = str(phrase.get('text') or '')
     tokens = list(re.finditer(r'\S+', text))
@@ -56,16 +56,34 @@ def _measured(phrase):
         found[i] = (int(word['start_ms']), int(word['end_ms']), word)
         last_end = int(word['end_ms'])
     # Words squeezed into an instant («Есть[65.6] пиво[65.6] и[65.7] гитара[65.7]»).
+    # Only a clump of three or more counts: two quick words are just quick.
     order = sorted(found)
-    squeezed = set()
-    for k, i in enumerate(order[:-1]):
-        j = order[k + 1]
-        if j == i + 1 and found[j][0] - found[i][0] < SQUEEZED_MS * syllables(tokens[i].group()):
-            squeezed.add(i)
-    for k, i in enumerate(order[1:], 1):
-        prev = order[k - 1]
-        if prev in squeezed and prev == i - 1 and found[i][0] - found[prev][0] < 150:
-            squeezed.add(i)
+    squeezed, clump = set(), []
+    for k, i in enumerate(order):
+        nxt = order[k + 1] if k + 1 < len(order) else None
+        fast = nxt == i + 1 and found[nxt][0] - found[i][0] < SQUEEZED_MS * syllables(tokens[i].group())
+        if fast:
+            clump.append(i)
+            continue
+        if clump:
+            clump.append(i)          # the word the clump runs into
+            if len(clump) >= 3:
+                squeezed.update(clump)
+        clump = []
+    # Words timed where the voice is silent («Студентка»: «Не в скорых звонок»
+    # at 130.6–132.2 s, 192 ms apart, while the stem is silent until 133.3 s
+    # but for 0.3 s). The aligner filled the start of its crop over the
+    # instrumental: three or more words in a row with less voice under them
+    # than the squeeze threshold are not a measurement either.
+    if intervals:
+        for k in range(len(order) - 2):
+            row = order[k:k + 3]
+            if row[-1] - row[0] != 2:
+                continue
+            a, b = found[row[0]][0], found[row[-1]][1]
+            voice = sum(y - x for x, y in _voiced(intervals, a, b))
+            if voice < SQUEEZED_MS * sum(syllables(tokens[i].group()) for i in row):
+                squeezed.update(row)
     return tokens, {i: v for i, v in found.items() if i not in squeezed}
 
 
@@ -138,6 +156,30 @@ def _spread(run, parts):
     return out
 
 
+def _total(parts):
+    return sum(y - x for x, y in parts)
+
+
+def _heard_window(words, parts, needed, heard):
+    """Voiced parts inside the one short segment where these words were heard.
+
+    «Не в скорых звонок домой» (Whisper, 131–136 s) between «нос.» (122.5 s)
+    and «На» (138.2 s): the voice inside that segment, not the instrumental
+    before it nor the singing after it.
+    """
+    if not heard or len(set(words)) < 3 or not parts:
+        return None              # «ты, ты» is heard everywhere
+    a, b = parts[0][0], parts[-1][1]
+    found = []
+    for x, y, said in heard:
+        if y <= a or x >= b or sum(1 for w in words if w in said) < 0.8 * len(words):
+            continue
+        inside = [(max(x, p), min(y, q)) for p, q in parts if min(y, q) > max(x, p)]
+        if _total(inside) >= needed * 0.5:
+            found.append(inside)
+    return found[0] if len(found) == 1 else None
+
+
 def _heard_score(words, window, heard):
     if not heard or not words:
         return 0.0
@@ -166,9 +208,13 @@ def timelines(phrases, vocal, duration_ms=None):
     # One sequence for the song: [phrase, token index, text, start, end, word].
     seq = []
     for phrase in phrases:
-        tokens, measured = _measured(phrase)
+        tokens, measured = _measured(phrase, intervals)
         ps, pe = int(phrase.get('start_ms') or 0), int(phrase.get('end_ms') or 0)
-        if not measured and tokens and pe > ps:
+        timed = any(isinstance(w.get('start_ms'), (int, float)) for w in phrase.get('words') or [])
+        # A phrase whose word times were all rejected has no trustworthy span
+        # either (it was made from those times): its words join the song's
+        # sequence and find their place between the neighbouring measured words.
+        if not measured and tokens and pe > ps and not (timed and not phrase.get('alignment_stale')):
             # No measured word: the phrase's own span is all there is.
             parts = _voiced(intervals, ps, pe) or [(ps, pe)]
             for (a, b), (i, token) in zip(_spread([t.group() for t in tokens], parts), enumerate(tokens)):
@@ -201,16 +247,21 @@ def timelines(phrases, vocal, duration_ms=None):
         elif voiced > needed * ROOMY:
             before = _stretch(parts, needed, backward=True) if j < len(seq) else None
             after = _stretch(parts, needed, backward=False) if k else None
-            if before and after:
-                words = [w for w in (_norm(t) for t in run) if w]
+            words = [w for w in (_norm(t) for t in run) if w]
+            previous = seq[k - 1][2] if k else ''
+            starts_sentence = bool(re.search(r'[.!?…]["»”)]*$', previous)) or run[0][:1].isupper()
+            inside = _heard_window(words, parts, needed, heard)
+            if inside:
+                # Another recognizer heard exactly these words in a short
+                # segment: they are sung in the voice inside that segment.
+                parts = _stretch(inside, needed, backward=starts_sentence and j < len(seq))
+            elif before and after:
                 span = lambda p: (p[0][0], p[-1][1])
                 sb, sa = _heard_score(words, span(before), heard), _heard_score(words, span(after), heard)
                 if abs(sb - sa) >= 0.25 and max(sb, sa) >= 0.5:
                     parts = before if sb > sa else after
                 else:
                     # A new sentence (or line) belongs to what follows it.
-                    previous = seq[k - 1][2]
-                    starts_sentence = bool(re.search(r'[.!?…]["»”)]*$', previous)) or run[0][:1].isupper()
                     parts = before if starts_sentence else after
             else:
                 parts = before or after

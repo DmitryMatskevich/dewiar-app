@@ -848,7 +848,8 @@ def recover_sung_gaps(audio, hypothesis, activity, context, progress, transcribe
                                              f'{run_id}-sung-{x}', item.get('basis', 'two_models'), (x, y))
         item.update(applied=True, phrase_start_ms=words[0]['start_ms'], phrase_end_ms=words[-1]['end_ms'])
         added += 1
-    hypothesis['phrases'] = rows
+    # A recovered line never starts before the line its gap follows.
+    hypothesis['phrases'] = vocal_timing.settle_recovered(rows)
     report['added'] = added
     return added
 

@@ -26,7 +26,10 @@ def public_song(row, summary=False):
     from .sheet_lines import readable_sheet
     from .phrase_timeline import ordered_phrases
     selected = next((r for r in row.get('analysis_runs',[]) if r.get('run_id')==row.get('selected_run_id')), {})
-    phrases = ordered_phrases(row.get('phrases',[]),selected.get('hypotheses',[]))
+    from .vocal_timing import settle_recovered
+    # Cards saved before 16.11: a recovered line that started inside the line
+    # it continues is shown after it (the card itself is not rewritten).
+    phrases = settle_recovered(ordered_phrases(row.get('phrases',[]),selected.get('hypotheses',[])))
     result['phrases'] = phrases
     # Preserve user labels and references when a legacy recovered suffix moves.
     old_ids=[p.get('phrase_id') for p in row.get('phrases',[])]

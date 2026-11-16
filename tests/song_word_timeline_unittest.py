@@ -116,5 +116,55 @@ class WordTimelineTests(unittest.TestCase):
         self.assertFalse(any('cues' in r for r in sheet))
 
 
+
+class WordsInSilenceTests(unittest.TestCase):
+    """«Студентка»: «Не в скорых звонок» timed at 130.6–132.2 s, 192 ms apart,
+    over the instrumental; the voice enters at 133.3 s. The line took the
+    break's cadence chords (Am7, F#m7b5/E) and piled the rest on «домой»."""
+    VOICE = {'intervals': [[101040, 123060], [129900, 130480], [131420, 131720], [133340, 139340],
+                           [139960, 152440]],
+             'heard': [(120320, 123080, 'Да, милый, курносый нос.'),
+                       (131000, 136000, 'Не в скорых звонок домой')]}
+    CHORDS = [('Em', 122496), ('Em7', 123861), ('Am', 125781), ('B', 129835), ('Em7', 130603),
+              ('Am7', 132267), ('F#m7b5/E', 133077), ('B', 133888), ('Em', 135467), ('Em7', 136533),
+              ('B7', 142080)]
+
+    def rows(self):
+        return [phrase('a', 'Да, милый, курносый нос.', 120320, 122480,
+                       {1: (120880, 121280), 2: (121520, 122240), 3: (122240, 122480)}),
+                phrase('b', 'Не в скорых звонок домой', 130600, 139000,
+                       {0: (130600, 130792), 1: (130984, 131176), 2: (131368, 131560), 3: (131560, 132200)}),
+                phrase('c', 'На школе деньги считаю', 138200, 142200,
+                       {0: (138200, 138520), 1: (138520, 138680), 2: (141000, 141480), 3: (141560, 142200)})]
+
+    def events(self):
+        rows = [dict(name=n, start_ms=t) for n, t in self.CHORDS]
+        for a, b in zip(rows, rows[1:]):
+            a['end_ms'] = b['start_ms']
+        rows[-1]['end_ms'] = 144000
+        return rows
+
+    def test_words_over_the_instrumental_are_not_measured(self):
+        rows = self.rows()
+        cues = timelines(rows, self.VOICE, 160000)[id(rows[1])]
+        self.assertFalse(any(c['measured'] for c in cues))
+        self.assertGreaterEqual(cues[0]['start_ms'], 133340)       # where the voice enters
+        self.assertLessEqual(cues[-1]['end_ms'], 136100)           # inside the heard segment
+        self.assertTrue(all(c['measured'] for c in timelines(rows, self.VOICE, 160000)[id(rows[2])]))
+
+    def test_cadence_chords_stay_in_the_break(self):
+        sheet = build_guitar_sheet(self.rows(), self.events(), 160000, self.VOICE)
+        line = next(r for r in sheet if str(r.get('text') or '').startswith('Не в'))
+        names = [m['name'] for m in line['chords'] if not m.get('continued')]
+        self.assertNotIn('Am7', names)
+        self.assertIn('B', names)
+        held = [m for m in line['chords'] if m.get('char_index') == line['text'].index('домой')]
+        self.assertLessEqual(len(held), 2)
+
+    def test_quick_words_in_the_voice_stay_measured(self):
+        rows = self.rows()
+        self.assertTrue(all(c['measured'] for c in timelines(rows, self.VOICE, 160000)[id(rows[0])][1:]))
+
+
 if __name__ == '__main__':
     unittest.main()
