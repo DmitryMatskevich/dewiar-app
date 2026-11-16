@@ -42,8 +42,10 @@ with tempfile.TemporaryDirectory() as tmp:
     p._ask_model = lambda *args, **kwargs: "## Договорились\n- готово"
     p._summarize()
 
-    assert "- Участники: Дмитрий" in p.summary
-    assert p.public()["meeting"]["participants"] == "Дмитрий"
+    assert "- Участники: не указаны" in p.summary
+    assert not p.public()["meeting"].get("participants")
+    assert "## Расшифровка\n" not in p.summary
+    assert "Дмитрий, всё готово" not in p.summary
     assert "[Аудио/запись.wav](dwr-file:" in p.summary
     assert "[Расшифровки/текст.txt](dwr-file:" in p.summary
     assert "[Расшифровки/Кадры/0001.jpg](dwr-file:" in p.summary

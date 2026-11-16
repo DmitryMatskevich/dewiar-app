@@ -122,6 +122,15 @@ function fMountEditor(mode) {
   fEdit.mode = mode;
   const body = $("#f-body"); if (!body) return;
   body.innerHTML = "";
+  if (mode === "view" && /^Встречи\/[^/]+\.md$/i.test(fEdit.path)) {
+    const note = document.createElement("p"); note.className = "hint f-edit-note";
+    note.textContent = "Просмотр итога. Для изменений нажмите «Редактировать», затем «Сохранить».";
+    const preview = document.createElement("div"); preview.className = "md f-markdown";
+    // Служебные ссылки встречи отображаем названиями; открыть файлы можно на панели встречи.
+    const readable = fEdit.text.replace(/<!--[^]*?-->/g, "").replace(/\[([^\]]+)\]\((?:dwr-file:|file:\/\/)[^)]+\)/g, "$1");
+    preview.innerHTML = md(readable); body.append(note, preview);
+    fEdit.textarea = null; fUpdateButtons(); return;
+  }
   const note = document.createElement("p"); note.className = "hint f-edit-note";
   note.textContent = mode === "code" ? "Разметка: редактируется исходный Markdown/HTML/TXT." : "Вид: простой текстовый режим без панели форматирования. Для точной правки Markdown используйте «Разметка».";
   body.appendChild(note);
@@ -271,6 +280,7 @@ async function openFile(path, options = {}) {
       ${options.external ? "" : `<button class="btn small" id="f-app">${inPreview ? "Открыть в Просмотре" : "Открыть"}</button>`}${options.external || ["README.md", "Память/Обо мне.md", "Напоминания.md"].includes(path) || path.startsWith("Задачи/") ? "" : '<button class="btn small" id="f-del" title="В корзину">Удалить</button>'}${options.external ? "" : `<button class="btn small primary" id="f-dl">${page ? "Скачать HTML" : "Скачать"}</button>`}
       ${printable && !options.external ? '<button class="btn small primary" id="f-pdf">PDF</button>' : ""}</div></div><div id="f-body">${body}</div>`;
     $("#f-view .fhead b").textContent = name;
+    if (canEdit && /^Встречи\/[^/]+\.md$/i.test(path)) $("#f-mode [data-m=code]").textContent = "Редактировать";
     // файл встречи — полоса переходов: итог ↔ текст записи ↔ прослушать ↔ кадры ↔ папка (studio/links.js)
     if (typeof prMeetingBar === "function" && path.startsWith("Встречи/")) prMeetingBar(path).then(bar => {
       if (bar && req === fReq && fCur === path) $("#f-view .fhead").after(bar);

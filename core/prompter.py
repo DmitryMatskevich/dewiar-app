@@ -83,13 +83,19 @@ SUMMARY_SYSTEM = (
     "## Участники — список только явно названных имён; не угадывай имена по контексту.\n"
     "## Коротко — 2–3 предложения.\n## Договорились — пункты.\n## Кто что делает — пункты с подписью говорящего "
     "из расшифровки (сроки, если звучали).\n"
-    "## Открытые вопросы — пункты.\nТолько то, что было сказано. Раздела нет по сути — напиши «нет».")
+    "## Цели — только явно названные цели.\n"
+    "## Идеи — предложения, отдельно от принятых решений.\n"
+    "## Поставленные задачи — таблица | Задача | Ответственный | Срок |; если ответственный или срок не указаны, так и напиши.\n"
+    "## Требуется решение — вопросы, по которым решения ещё нет.\n"
+    "## Цифры — таблица | Показатель | Значение и единица | Контекст / что проверить |: суммы, проценты, размеры, количества и сроки, прозвучавшие на встрече. Не вычисляй и не угадывай значения.\n"
+    "## Открытые вопросы — пункты. Сохраняй отдельные темы встречи и все существенные детали. "
+    "Только то, что было сказано. Сомнительные значения помечай «проверить». Раздела нет по сути — напиши «не обсуждалось». Не добавляй расшифровку целиком.")
 
 NOTES_SYSTEM = (
     "Это часть расшифровки длинной деловой встречи (реплики с таймкодами; подписи «Вы», «Собеседник», «Участник N» "
     "или имена — разные люди; «Экран» — текст с экрана). "
     "Выпиши кратко, без вступлений, только сказанное в ЭТОЙ части: темы; договорённости; задачи (кто, что, срок); "
-    "цифры, цены и сроки; открытые вопросы; явно названные имена участников. Указывай таймкод [мм:сс] у договорённостей "
+    "цифры, цены, единицы измерения и сроки с контекстом; цели; идеи; вопросы, требующие решения; открытые вопросы; явно названные имена участников. Указывай таймкод [мм:сс] у договорённостей "
     "и задач. Нет пункта — не пиши его.")
 
 MAX_FILE = 30 * 1024 * 1024
@@ -3095,7 +3101,7 @@ class Prompter:
         speech = [x for x in lines if x.get("who") != "screen"]
         talk = self._talk_lines(speech)
         if sum(len(x) + 1 for x in talk) <= self.SUMMARY_PART:
-            return self._ask_model(SUMMARY_SYSTEM, head + "\nРАСШИФРОВКА:\n" + "\n".join(talk), max_tokens=1200)
+            return self._ask_model(SUMMARY_SYSTEM, head + "\nРАСШИФРОВКА:\n" + "\n".join(talk), max_tokens=2600)
         parts = self._split_parts(speech, talk)
         notes = []
         for i, part in enumerate(parts, 1):
@@ -3103,7 +3109,7 @@ class Prompter:
             note = self._ask_model(NOTES_SYSTEM, head + f"\nЧАСТЬ {i} ИЗ {len(parts)}:\n" + "\n".join(part), max_tokens=900)
             notes.append(f"### Часть {i} ({part[0][1:6]}–{part[-1][1:6]})\n{note or '(модель не ответила)'}")
         return self._ask_model(SUMMARY_SYSTEM, head + "\nВстреча длинная, расшифровка разбита на части. ЗАМЕТКИ ПО ЧАСТЯМ "
-                               "(используй их как расшифровку):\n\n" + "\n\n".join(notes), max_tokens=1500)
+                               "(используй их как расшифровку):\n\n" + "\n\n".join(notes), max_tokens=3000)
 
     def _folder_links(self, meeting_root, title):
         """Ссылки на папки встречи: кадры, видео, дорожки, аудио, расшифровки, все встречи.
@@ -3168,27 +3174,14 @@ class Prompter:
         with self._lock:
             lines = list(self.lines)
         self._save_raw_lines(lines)
-        # A manually entered list always wins.  Otherwise infer only names
-        # explicitly used in the transcript; the model gets a second chance
-        # below for natural phrases that do not match the comma pattern.
-        if not m.get("participants"):
-            inferred = self._extract_participants(lines)
-            if inferred:
-                m["participants"] = inferred
-                with self._lock:
-                    self.meeting["participants"] = inferred
+        # Имена в шапке берём только из заполненного пользователем списка.
+        # Распознавание имён по одному обращению давало ложных «участников».
         self._emit("summary", summary="", busy=True)
         try:
             text = self._summary_text(m, lines)
         except Exception as e:  # noqa: BLE001
             text = ""
             log.info("🎬 Итог встречи не получился: %s", e)
-        if not m.get("participants"):
-            inferred = self._extract_participants(lines, text)
-            if inferred:
-                m["participants"] = inferred
-                with self._lock:
-                    self.meeting["participants"] = inferred
         started = local_datetime(m.get("started") or time.time())
         # Длительность — по часам встречи, а не по времени последней реплики
         # (тихий хвост или отложенная расшифровка без речи давали «1 мин»).
@@ -3244,11 +3237,7 @@ class Prompter:
                 + (f"**Микрофон:** {self._mic_error}\n\n" if self._mic_error else "")
                 + (f"**Текст записи встречи (все участники):** {transcript_link}\n\n" if transcript_link else "")
                 + (text or "_Итог не получился — модель не ответила._")
-                + ("\n\n## Материалы\n" + "\n".join(f"- {f['name']}" for f in self.files) if self.files else "")
-                + ("\n\n## Расшифровка\n" + "\n".join(
-                    f"**{speaker_label(x)}:** " + x["text"]
-                    for x in lines)
-                   if m.get("keep_text") else ""))
+                + ("\n\n## Материалы\n" + "\n".join(f"- {f['name']}" for f in self.files) if self.files else ""))
         if self._screenshots:
             body += "\n\n## Кадры экрана\n" + "\n".join(
                 f"- {meeting_link(x['path'], relative_to=transcript_root)}" + (f" — {x['ocr']}" if x.get("ocr") else "") for x in self._screenshots)
