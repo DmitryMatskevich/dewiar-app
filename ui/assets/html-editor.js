@@ -1,5 +1,5 @@
 (() => {
-  const qs = new URLSearchParams(location.search), taskId = qs.get('task') || '', pathParam = qs.get('path') || '', docKey = qs.get('doc') || '';
+  const qs = new URLSearchParams(location.search), taskId = qs.get('task') || '', pathParam = qs.get('path') || '', docKey = qs.get('doc') || '', socialMode = qs.get('social') === '1';
   const $ = (selector, root = document) => root.querySelector(selector);
   const status = (text, bad = false) => { $('#status').textContent = text; $('#status').style.color = bad ? 'var(--error)' : ''; };
   const dirtyLabel = (dirty) => { $('#dirty').textContent = dirty ? 'Не сохранено' : 'Сохранено'; $('#dirty').classList.toggle('unsaved', dirty); };
@@ -151,6 +151,7 @@
   function setDirtyFromCode() { markDirty($('#source').value !== loadedOriginal); }
   let loadedOriginal = '';
   async function load() {
+    if (socialMode) { status('Жду материал из раздела соцсетей'); $('#doc-title').textContent='Новый социальный материал'; $('#use-in-material').hidden=false; $('#insert-text').hidden=false; $('#save').hidden=true; $('#save-as').hidden=true; return; }
     if (!taskId || !pathParam) { status('Не задан результат задачи',true); return; }
     try {
       const result = await core.call('task_html_editor_load',{id:taskId,path:pathParam});
@@ -161,6 +162,35 @@
       notice('В визуальном режиме скрипты, встроенные фреймы и обработчики событий отключены. Исходный результат задачи остаётся нетронутым.');
       refreshTargets();
     } catch (error) { status(error.message || String(error),true); $('#doc-title').textContent='Не удалось открыть HTML'; }
+  }
+  function receiveSocialHtml(event) {
+    if (!socialMode || event.origin !== location.origin || event.source !== parent || event.data?.type !== 'dewiar-social-html-load') return;
+    sourceHtml = String(event.data.html || '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>').slice(0, 250000);
+    currentTitle = String(event.data.title || 'Новый социальный материал').slice(0,160); loadedOriginal = sourceHtml;
+    $('#doc-title').textContent=currentTitle; document.title=`HTML · ${currentTitle} · Dewiar`;
+    setupEditor(sourceHtml); setMode('visual'); status('HTML-редактор готов'); markDirty(false);
+    notice('Редактируйте оформление и структуру. При передаче в соцсеть HTML будет преобразован в обычный текст: соцсети оформляют публикацию на своей стороне.');
+  }
+  function useInSocialMaterial() {
+    if (!socialMode || busy) return;
+    const html = parseSafe(currentHtml()).documentElement.outerHTML;
+    parent.postMessage({type:'dewiar-social-html-result',html}, location.origin);
+    status('Материал передан в форму соцсетей'); markDirty(false);
+  }
+  function openInsertText(){
+    if(!socialMode)return;
+    const current=parseSafe(currentHtml()).body?.textContent?.trim()||'';
+    const input=$('#insert-text-source');input.value='';
+    if(current){input.placeholder='Вставьте сюда текст. Он заменит текущее содержимое HTML-материала.';}
+    $('#insert-text-dialog').showModal();input.focus();
+  }
+  function applyInsertedText(){
+    const text=$('#insert-text-source').value;
+    if(!text.trim()){status('Сначала вставьте или напишите текст.',true);$('#insert-text-source').focus();return;}
+    const paragraphs=text.trim().split(/\r?\n\s*\r?\n+/).map(block=>`<p>${block.split(/\r?\n/).map(line=>line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).join('<br>')}</p>`).join('');
+    const html=`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;line-height:1.5;color:#222}p{margin:0 0 1em}</style></head><body>${paragraphs}</body></html>`;
+    if((parseSafe(currentHtml()).body?.textContent?.trim())&&!window.confirm('Заменить содержимое текущего HTML-материала вставленным текстом?'))return;
+    if(mode!=='visual')setMode('visual');sourceHtml=html;setupEditor(html);$('#source').value=html;$('#insert-text-dialog').close();markDirty(true);status('Текст преобразован в абзацы HTML. Отредактируйте его и нажмите «Вставить в материал».');
   }
   async function save() {
     if (busy) return;
@@ -256,12 +286,15 @@
   document.querySelectorAll('.mode').forEach(button=>button.onclick=()=>setMode(button.dataset.mode));
   document.querySelectorAll('.side-tab').forEach(button=>button.onclick=()=>{document.querySelectorAll('.side-tab').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('.side-panel').forEach(x=>x.classList.toggle('active',x.id===button.dataset.side));});
   $('#save').onclick=save; $('#save-as').onclick=saveAs; $('#ai-ask').onclick=askAI;
+  $('#use-in-material').onclick=useInSocialMaterial;
+  $('#insert-text').onclick=openInsertText;$('#insert-text-cancel').onclick=()=>$('#insert-text-dialog').close();$('#insert-text-apply').onclick=applyInsertedText;
   $('#ai-request').addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();askAI();}});
   $('#source').addEventListener('input',()=>{codeDirty=true;setDirtyFromCode();});
   $('#undo').onclick=()=>editor?.UndoManager.undo(); $('#redo').onclick=()=>editor?.UndoManager.redo();
   $('#drop-target').addEventListener('dragover',event=>{event.preventDefault();event.dataTransfer.dropEffect='copy';$('#drop-target').classList.add('drag-over');});
   $('#drop-target').addEventListener('dragleave',()=>$('#drop-target').classList.remove('drag-over'));
   $('#drop-target').addEventListener('drop',event=>{event.preventDefault();$('#drop-target').classList.remove('drag-over');let payload=null;try{payload=JSON.parse(event.dataTransfer.getData('application/x-dewiar-html')||'');}catch(_){}if(!payload){const html=event.dataTransfer.getData('text/html');if(html)payload={html,css:''};}if(payload)window.htmlEditorReceiveTransfer(payload);else status('Перетащите выделенный элемент из другого окна редактора');});
+  window.addEventListener('message', receiveSocialHtml);
   if(window.api()?.list_html_editors){const row=document.createElement('div');row.className='transfer-control';row.innerHTML='<label for="target-window">Скопировать выбранный блок в</label><select id="target-window"><option value="">Другое окно…</option></select><button type="button" id="send-block">Копировать</button>';$('.stage-toolbar').append(row);$('#send-block').onclick=sendToOther;}
   core.on('hello',load); if(core.snapshot)load();
 })();

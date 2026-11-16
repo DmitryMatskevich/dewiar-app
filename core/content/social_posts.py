@@ -1,13 +1,15 @@
 """Standalone social-media drafts and browser handoff packages."""
 import base64, hashlib, json, os, re, time, uuid
+from html.parser import HTMLParser
 from pathlib import Path
 from .store import dump, integer, now
 from . import social_store
 
 MAX_FILE=100*1024*1024
+MAX_POST_HTML=250_000
 CHUNK=512*1024
 EXTENSIONS={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.mp4':'video/mp4','.mov':'video/quicktime','.webm':'video/webm'}
-COMMANDS={'content_social_post_list','content_social_post_get','content_social_post_save','content_social_media_upload_start','content_social_media_upload_chunk','content_social_media_upload_finish','content_social_media_upload_cancel','content_social_post_asset_chunk'}
+COMMANDS={'content_social_post_list','content_social_post_get','content_social_post_save','content_social_post_mark_published','content_social_media_upload_start','content_social_media_upload_chunk','content_social_media_upload_finish','content_social_media_upload_cancel','content_social_post_asset_chunk'}
 
 def migrate(c):
     c.execute('CREATE TABLE social_posts(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,archived INTEGER NOT NULL,snapshot TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)')
@@ -54,22 +56,43 @@ def _check_asset(store,item):
     if h.hexdigest()!=item['sha256']:raise ValueError('Контрольная сумма вложения не совпадает')
     return {'sha256':item['sha256'],'name':name,'mime':mime,'size':size}
 
+class _PlainText(HTMLParser):
+    BLOCK={'p','div','li','h1','h2','h3','h4','blockquote','br'}
+    SKIP={'script','style','iframe','object','svg'}
+    def __init__(self):super().__init__(convert_charrefs=True);self.parts=[];self.skip=0
+    def handle_starttag(self,tag,attrs):
+        if tag in self.SKIP:self.skip+=1
+        elif not self.skip and tag in self.BLOCK:self.parts.append('\n')
+    def handle_endtag(self,tag):
+        if tag in self.SKIP and self.skip:self.skip-=1
+        elif not self.skip and tag in self.BLOCK:self.parts.append('\n')
+    def handle_data(self,data):
+        if not self.skip:self.parts.append(data)
+
+def _html_text(value):
+    parser=_PlainText();parser.feed(value);parser.close()
+    return re.sub(r'\n{3,}','\n\n','\n'.join(x.strip() for x in ''.join(parser.parts).splitlines() if x.strip())).strip()
+
 def _binding_snapshot(c,binding_id):
     binding=social_store.binding_snapshot(c,binding_id)
     dest=binding['destination'];conn=binding['connection'];identity=binding['identity']
     cap=dest.get('max_characters',0)
-    return {'binding':{k:binding['binding'][k] for k in ('id','revision','route','role')},
+    return {'binding':{k:binding['binding'][k] for k in ('id','revision','route','role')},'publication':{'status':'planned'},
             'connection':{k:conn[k] for k in ('id','platform','transport','browser') if k in conn},
             'identity':{k:identity[k] for k in ('id','revision','platform','name','kind','external_id','url')},
             'destination':{k:dest.get(k) for k in ('id','revision','platform','name','kind','external_id','url','language','audience','rules','max_characters')}}
 
 def save(store,args):
-    allowed={'id','expected_revision','request_key','title','text','binding_ids','attachments','archived'}
+    allowed={'id','expected_revision','request_key','title','text','html','binding_ids','attachments','archived'}
     if set(args)-allowed:raise ValueError('Некорректные поля социального материала')
     title=social_store.text(args.get('title',''),'Название',240,True)
     body=social_store.text(args.get('text',''),'Текст поста',10000)
+    markup=args.get('html')
+    if markup is not None:
+        if not isinstance(markup,str) or len(markup.encode('utf-8'))>MAX_POST_HTML:raise ValueError('HTML материала должен быть не больше 250 КБ')
+        body=social_store.text(_html_text(markup),'Текст поста',10000)
     bindings=args.get('binding_ids',[])
-    if not isinstance(bindings,list) or not 1<=len(bindings)<=100 or any(not isinstance(x,str) or not x or len(x)>128 for x in bindings) or len(set(bindings))!=len(bindings):raise ValueError('Выберите от 1 до 100 мест публикации')
+    if not isinstance(bindings,list) or len(bindings)>100 or any(not isinstance(x,str) or not x or len(x)>128 for x in bindings) or len(set(bindings))!=len(bindings):raise ValueError('Выберите не более 100 мест публикации')
     attachments=args.get('attachments',[])
     if not isinstance(attachments,list) or len(attachments)>8:raise ValueError('Можно прикрепить до 8 файлов')
     attachments=[_check_asset(store,a) for a in attachments]
@@ -88,13 +111,15 @@ def save(store,args):
             if not old:raise ValueError('Социальный материал не найден')
             current=json.loads(old['snapshot']);expected=integer(args.get('expected_revision'),'Версия',1)
             if expected!=old['revision']:raise ValueError('revision_conflict: материал изменён; загрузите сохранённую версию')
-            row={**current,'title':title,'text':body,'binding_ids':bindings,'targets':targets,'attachments':attachments,'archived':archived,'revision':expected+1,'updated_at':now()}
-            if all(current.get(k)==row.get(k) for k in ('title','text','binding_ids','targets','attachments')) and old['archived']==int(archived):return current
+            old_publications={t['binding']['id']:t.get('publication',{'status':'planned'}) for t in current.get('targets',[])}
+            for target in targets:target['publication']=old_publications.get(target['binding']['id'],{'status':'planned'})
+            row={**current,'title':title,'text':body,'html':markup if markup is not None else current.get('html',''),'binding_ids':bindings,'targets':targets,'attachments':attachments,'archived':archived,'revision':expected+1,'updated_at':now()}
+            if all(current.get(k)==row.get(k) for k in ('title','text','html','binding_ids','targets','attachments')) and old['archived']==int(archived):return current
             c.execute('UPDATE social_posts SET revision=?,archived=?,snapshot=?,updated_at=? WHERE id=?',(row['revision'],int(archived),dump(row),row['updated_at'],ident))
         else:
             request=social_store.text(args.get('request_key'),'Ключ запроса',128,True)
             old=c.execute('SELECT * FROM request_keys WHERE key=?',(request,)).fetchone()
-            payload={'title':title,'text':body,'binding_ids':bindings,'attachments':attachments}
+            payload={'title':title,'text':body,'html':markup or '', 'binding_ids':bindings,'attachments':attachments}
             digest=hashlib.sha256(dump(payload).encode()).hexdigest()
             if old:
                 if old['command']!='social_post_create' or old['payload_hash']!=digest:raise ValueError('request_conflict: ключ запроса уже использован')
@@ -125,6 +150,29 @@ def get(store,args):
         row=c.execute('SELECT snapshot FROM social_posts WHERE id=?',(ident,)).fetchone()
         if not row:raise ValueError('Социальный материал не найден')
         return json.loads(row['snapshot'])
+
+def mark_published(store,args):
+    if set(args)!={'id','expected_revision','binding_id','url'}:raise ValueError('Нужны материал, площадка и ссылка на опубликованный пост')
+    ident=social_store.text(args['id'],'Материал',128,True);binding_id=social_store.text(args['binding_id'],'Площадка',128,True)
+    url=social_store.text(args['url'],'Ссылка на публикацию',2000,True)
+    from urllib.parse import urlsplit
+    parsed=urlsplit(url)
+    if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password:raise ValueError('Укажите безопасную https-ссылку на опубликованный пост')
+    with store.db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        dbrow=c.execute('SELECT * FROM social_posts WHERE id=?',(ident,)).fetchone()
+        if not dbrow:raise ValueError('Социальный материал не найден')
+        expected=integer(args['expected_revision'],'Версия',1)
+        if expected!=dbrow['revision']:raise ValueError('revision_conflict: материал изменён; обновите его и повторите')
+        row=json.loads(dbrow['snapshot']);target=next((t for t in row.get('targets',[]) if t.get('binding',{}).get('id')==binding_id),None)
+        if not target:raise ValueError('Эта площадка не выбрана для материала')
+        hosts=social_store.HOSTS.get(target['destination']['platform'],())
+        if not any(parsed.hostname.lower()==h or parsed.hostname.lower().endswith('.'+h) for h in hosts):raise ValueError('Ссылка должна вести на сайт выбранной соцсети')
+        stamp=now();target['publication']={'status':'published','url':url,'published_at':stamp,'confirmed':'user'}
+        row['revision']=expected+1;row['updated_at']=stamp
+        c.execute('UPDATE social_posts SET revision=?,snapshot=?,updated_at=? WHERE id=?',(row['revision'],dump(row),stamp,ident))
+        c.execute('INSERT INTO social_post_revisions VALUES (?,?,?,?)',(ident,row['revision'],dump(row),stamp))
+        return row
 
 def upload_start(store,args):
     if set(args)!={'name','size'}:raise ValueError('Нужны имя и размер файла')
@@ -191,6 +239,7 @@ def dispatch(store,cmd,args):
     if cmd=='content_social_post_list':return listing(store,args)
     if cmd=='content_social_post_get':return get(store,args)
     if cmd=='content_social_post_save':return save(store,args)
+    if cmd=='content_social_post_mark_published':return mark_published(store,args)
     if cmd=='content_social_media_upload_start':return upload_start(store,args)
     if cmd=='content_social_media_upload_chunk':return upload_chunk(store,args)
     if cmd=='content_social_media_upload_finish':return upload_finish(store,args)

@@ -15,8 +15,8 @@
       <button type="button" class="mode" data-mode="preview" aria-pressed="false">Предпросмотр</button>
     </div>
     <div class="top-actions">
-      <button type="button" id="undo" title="Отменить">Отменить</button><button type="button" id="redo" title="Повторить">Повторить</button>
-      <button type="button" id="save-as">Сохранить как…</button><button type="button" class="primary" id="save">Сохранить</button>
+      <button type="button" id="undo" title="Отменить">Отменить</button><button type="button" id="redo" title="Повторить">Повторить</button><button type="button" id="insert-text" hidden>Вставить текст</button>
+      <button type="button" id="save-as">Сохранить как…</button><button type="button" id="use-in-material" class="primary" hidden>Вставить в материал</button><button type="button" class="primary" id="save">Сохранить</button>
     </div>
   </header>
   <div id="notice" class="notice" role="status" hidden></div>
@@ -44,6 +44,7 @@
       </section>
     </aside>
   </main>
+  <dialog id="insert-text-dialog" class="insert-text-dialog"><form method="dialog"><h2>Вставить текст в HTML-редактор</h2><p>Вставьте или напишите текст. Пустые строки станут абзацами, переносы внутри абзаца сохранятся.</p><textarea id="insert-text-source" rows="12" placeholder="Вставьте сюда текст публикации"></textarea><div class="insert-text-actions"><button type="button" id="insert-text-cancel">Отмена</button><button type="button" class="primary" id="insert-text-apply">Преобразовать в HTML</button></div></form></dialog>
   <script src="assets/dewiar.js"></script>
   <script src="assets/vendor/grapesjs/grapes.min.js"></script>
   <script src="assets/html-editor.js"></script>
