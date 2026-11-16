@@ -28,6 +28,7 @@ class Engine(AudioMixin):
     def _voice_control_cmd(self, arg): return False
     def _dispatch_input_layout_command(self, text): return False
     def ask(self, arg): self.command = arg; self.command_done.set()
+    def _switch_input_layout(self, action): return True
 
 class LayoutEngine(Engine):
     """Engine with the keyboard switch recorded instead of calling macOS."""
@@ -40,6 +41,35 @@ class LayoutEngine(Engine):
         return True
 
 class Background(unittest.TestCase):
+    def test_bare_clipboard_words_are_the_only_dictation_controls(self):
+        e = LayoutEngine()
+        e._background_dictation = False
+        e._switch_input_layout = lambda action: True
+        with patch('tools.MAC', True):
+            e._dictation_result('Копировать.', 'test', 3)
+            e._dictation_result('Вставить', 'test', 3)
+            e._dictation_result('Нужно скопировать этот текст', 'test', 3)
+            e._dictation_result('Вставить текст', 'test', 3)
+        requests = [event['action'] for kind, event in e.events
+                    if kind == 'dictation' and event.get('state') == 'copy_requested']
+        partials = [event['text'] for kind, event in e.events
+                    if kind == 'dictation' and event.get('state') == 'partial']
+        self.assertEqual(requests, ['copy', 'insert'])
+        self.assertEqual(partials, ['Нужно скопировать этот текст', 'Вставить текст'])
+
+    def test_bare_clipboard_words_act_on_background_draft(self):
+        e = LayoutEngine()
+        e._background_draft = ['Черновик для вставки']
+        calls = []
+        e._background_paste = lambda *args: calls.append(args)
+        with patch('tools.MAC', True):
+            e._dictation_result('Копировать.', 'test', 3)
+            e._dictation_result('Вставить.', 'test', 3)
+        self.assertEqual([row[:3] for row in calls], [
+            ('copy', 'Черновик для вставки', ['Черновик для вставки']),
+            ('insert', 'Черновик для вставки', ['Черновик для вставки']),
+        ])
+
     def test_wake_command_starts_background_without_opening_window(self):
         e = Engine()
         e._intro_ear = None
@@ -52,9 +82,11 @@ class Background(unittest.TestCase):
         self.assertEqual(e.events, [('start', {'background':True}), ('start', {'background':True})])
 
     def test_parse_named_commands_and_literal_text(self):
-        self.assertEqual(parse('Добрый день. Лира, вставить', ['лира']), ('Добрый день.', ('insert','')))
-        self.assertEqual(parse('Лира, добавить', ['лира']), ('', ('insert','')))
-        self.assertEqual(parse('Лира, текст', ['лира']), ('', ('insert','')))
+        self.assertEqual(parse('Добрый день. Лира, вставить', ['лира']), ('Добрый день. Лира, вставить', None))
+        self.assertEqual(parse('Лира, вставить', ['лира']), ('Лира, вставить', None))
+        self.assertEqual(parse('Лира, копировать', ['лира']), ('Лира, копировать', None))
+        self.assertEqual(parse('Лира, добавить', ['лира']), ('Лира, добавить', None))
+        self.assertEqual(parse('Лира, текст', ['лира']), ('Лира, текст', None))
         for phrase in ('обработать', 'обработай', 'обработка', 'обработать текст', 'обработай текст', 'обработка текста'):
             self.assertEqual(parse('Лира, ' + phrase, ['лира']), ('', ('process','')))
         for phrase in ('кириллица', 'кириллицу', 'на кириллицу', 'на русский'):
@@ -66,9 +98,9 @@ class Background(unittest.TestCase):
         self.assertEqual(parse('Лира, снимок экрана', ['лира']), ('', ('command','снимок экрана')))
         self.assertEqual(parse('вставить текст', ['лира']), ('вставить текст', None))
         self.assertEqual(parse('Давай наберём текст, который будем копировать. Лира, вставить текст.', ['лира']),
-                         ('Давай наберём текст, который будем копировать.', ('insert','')))
-        self.assertEqual(parse('Лира ставить', ['лира']), ('', ('insert','')))
-        self.assertEqual(parse('Лира, скопировать текст', ['лира']), ('', ('copy','')))
+                         ('Давай наберём текст, который будем копировать. Лира, вставить текст.', None))
+        self.assertEqual(parse('Лира ставить', ['лира']), ('Лира ставить', None))
+        self.assertEqual(parse('Лира, скопировать текст', ['лира']), ('Лира, скопировать текст', None))
         self.assertEqual(parse('Лира, сотри', ['лира']), ('', ('clear','')))
         self.assertEqual(parse('Лира, очисти текст', ['лира']), ('', ('clear','')))
         self.assertEqual(parse('Решение принято. Лира, стоп', ['лира']), ('Решение принято.', ('stop','')))
@@ -123,12 +155,12 @@ class Background(unittest.TestCase):
     def test_voice_copy_also_works_in_normal_dictation(self):
         e = Engine()
         e._background_dictation = False
-        e._dictation_result('Последняя фраза, Лира, текст', 'test', 3)
-        self.assertEqual(e.events[0][1]['text'], 'Последняя фраза')
+        with patch('tools.MAC', True): e._dictation_result('Последняя фраза. Копировать.', 'test', 3)
+        self.assertEqual(e.events[0][1]['text'], 'Последняя фраза.')
         self.assertEqual(e.events[1][1]['state'], 'copy_requested')
         self.assertTrue(e.dictation_active)
         e.events.clear()
-        e._dictation_result('Лира, скопировать', 'test', 3)
+        with patch('tools.MAC', True): e._dictation_result('Копировать', 'test', 3)
         self.assertEqual(e.events[0][1]['action'], 'copy')
         e.events.clear()
         e._dictation_result('Лира, сотри', 'test', 3)
@@ -184,7 +216,7 @@ class Background(unittest.TestCase):
         e = Engine()
         e._dictation_result('Тестовый текст', 'test', 3)
         with patch('background_dictation.copy_text') as copy, patch('background_dictation.copy_and_insert') as insert:
-            e._dictation_result('Лира, скопировать', 'test', 3)
+            with patch('tools.MAC', True): e._dictation_result('Копировать', 'test', 3)
         copy.assert_called_once_with('Тестовый текст')
         insert.assert_not_called()
         self.assertEqual(e._background_draft, ['Тестовый текст'])
@@ -197,23 +229,20 @@ class Background(unittest.TestCase):
         e.pending_confirm = None
         e.tasks = SimpleNamespace(waiting=lambda:None)
         e.set_state = lambda state: None
-        AudioMixin.handle_text(e, 'Лира, вставить', True, False)
-        AudioMixin.handle_text(e, 'Лира, скопировать', True, False)
-        AudioMixin.handle_text(e, 'скопировать', True, False, forced='lira')
         AudioMixin.handle_text(e, 'Лира, очисти', True, False)
         AudioMixin.handle_text(e, 'Лира, перевод', True, False)
         AudioMixin.handle_text(e, 'Лира, перевести', True, False)
-        self.assertEqual(e.events, [('draft_command', {'action':'insert'}), ('draft_command', {'action':'copy'}), ('draft_command', {'action':'copy'}), ('draft_command', {'action':'clear'}), ('draft_command', {'action':'translate'}), ('draft_command', {'action':'translate'})])
+        self.assertEqual(e.events, [('draft_command', {'action':'clear'}), ('draft_command', {'action':'translate'}), ('draft_command', {'action':'translate'})])
     def test_insert_continues_listening_and_keeps_text_on_error(self):
         e = Engine()
         e._dictation_result('Добрый день.', 'test', 3)
         e._dictation_result('Как дела?', 'test', 3)
         with patch('background_dictation.copy_and_insert', return_value={'copied':True,'inserted':False,'reason':'Нет фокуса'}):
-            e._dictation_result('Лира, вставить', 'test', 3)
+            with patch('tools.MAC', True): e._dictation_result('Вставить', 'test', 3)
         self.assertEqual(e._background_draft, ['Добрый день.', 'Как дела?'])
         self.assertIn('скопирован', e.notes[-1])
         with patch('background_dictation.copy_and_insert', return_value={'copied':True,'inserted':True}) as insert:
-            e._dictation_result('Лира, добавить', 'test', 3)
+            with patch('tools.MAC', True): e._dictation_result('Вставить', 'test', 3)
             insert.assert_called_once_with('Добрый день. Как дела?')
         self.assertEqual(e._background_draft, [])
         self.assertTrue(e.dictation_active)
@@ -253,7 +282,7 @@ class Background(unittest.TestCase):
             e._background_draft.append('Новое.')   # правка из окна во время вставки
             return {'copied':True, 'inserted':True, 'app':'Заметки'}
         with patch('background_dictation.copy_and_insert', side_effect=paste):
-            e._dictation_result('Лира, вставить', 'test', 3)
+                with patch('tools.MAC', True): e._dictation_result('Вставить', 'test', 3)
         self.assertEqual(e._background_draft, ['Новое.'])
         result = [data for kind, data in e.events if kind == 'background_dictation' and data.get('state') == 'inserted'][-1]
         self.assertEqual(result['app'], 'Заметки')
@@ -264,7 +293,7 @@ class Background(unittest.TestCase):
         e._dictation_result('Текст', 'test', 3)
         failure = {'copied':True, 'inserted':False, 'reason':'Нет разрешения', 'reason_code':'accessibility'}
         with patch('background_dictation.copy_and_insert', return_value=failure):
-            e._dictation_result('Лира, вставить', 'test', 3)
+            with patch('tools.MAC', True): e._dictation_result('Вставить', 'test', 3)
         self.assertEqual(e._background_draft, ['Текст'])
         self.assertIn(('voice_command', {'action':'insert', 'status':'received'}), e.events)
         self.assertIn(('voice_command', {'action':'insert', 'status':'error', 'message':'Нет разрешения', 'reason_code':'accessibility'}), e.events)
@@ -287,7 +316,7 @@ class Background(unittest.TestCase):
                     e._background_draft = ['Исправленный текст']
                 return {'copied': True, 'inserted': True}
             with patch('background_dictation.copy_and_insert', side_effect=paste):
-                e._dictation_result('Лира, вставить', 'test', 3)
+                with patch('tools.MAC', True): e._dictation_result('Вставить', 'test', 3)
             self.assertEqual(e._background_draft, ['Старый текст' if new_session else 'Исправленный текст'])
 
     def mac(self, focused, windows, trusted=True, role='AXTextArea', subrole='', switches=True, chars=None, accepts=True):

@@ -194,6 +194,21 @@ _SOURCE_EXTENSION_RULES = {
     },
 }
 
+# Dewiar's own backup is intentionally source-only.  Runtime data, media,
+# documentation, virtual environments and generated bundles are not part of
+# the recoverable code baseline.  Lock/config files are kept because they are
+# required to recreate dependencies and packaging.
+_DEWIAR_CODE_EXTENSIONS = {
+    '.py', '.pyi', '.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.css',
+    '.scss', '.html', '.sh', '.command', '.bat', '.ps1', '.toml', '.yaml',
+    '.yml', '.ini', '.cfg', '.conf', '.spec', '.nsi', '.plist', '.xml',
+    '.json', '.lock', '.sql', '.graphql', '.gql', '.svg',
+}
+_DEWIAR_CODE_FILENAMES = {
+    'Dockerfile', 'Makefile', 'Procfile', 'Vagrantfile', '.editorconfig',
+    '.gitignore', '.gitattributes', '.dockerignore',
+}
+
 for key, (dirname, title, aliases, include, exclude, required, note) in _SOURCE_PROJECTS.items():
     PROJECT_BACKUPS[key] = {
         'title': title, 'root': Path.home() / 'Documents' / dirname, 'aliases': (dirname, *aliases),
@@ -203,6 +218,47 @@ for key, (dirname, title, aliases, include, exclude, required, note) in _SOURCE_
     }
     if key in _SOURCE_EXTENSION_RULES:
         PROJECT_BACKUPS[key]['exclude_extensions_by_prefix'] = _SOURCE_EXTENSION_RULES[key]
+
+PROJECT_BACKUPS['dewiar'] = {
+    'title': 'Dewiar',
+    'root': Path.home() / 'Documents/dewiar/app',
+    'aliases': ('dewiar', 'девиар', 'девиар app', 'проект dewiar'),
+    'mode': 'code_archive',
+    'source_dir': 'dewiar',
+    'include': ('.github', 'android', 'core', 'discover', 'native', 'packaging',
+                'server', 'tests', 'tools', 'ui', '.editorconfig', '.gitattributes',
+                '.gitignore', 'install.sh', 'requirements.txt', 'requirements-extra.txt',
+                'requirements-content-mcp.txt', 'requirements-macos.txt',
+                'requirements-macos-dev.lock', 'requirements-songs.txt',
+                'requirements-win.txt', 'requirements-win.lock'),
+    'exclude': ('**/.git', '**/.venv', '**/.songs-venv', '**/.songs-separation-venv',
+                '**/__pycache__', '**/.pytest_cache', '**/.mypy_cache', '**/.ruff_cache',
+                '**/.cache', '**/.playwright-mcp', '**/.cursor', '**/.claude', '**/.codex',
+                '**/node_modules', '**/build', '**/dist', '**/work', '**/coverage',
+                '**/artifacts', '**/tmp', '**/logs'),
+    'required': ('core/main.py', 'ui/studio/dewiar.js', 'packaging/macos.spec',
+                 'tools/rebuild_mac_app.command'),
+    'scope_note': 'Сохраняются только исходный код, тесты, скрипты сборки и файлы зависимостей. '
+                  'Рабочие данные, модели, медиа, кэши, окружения, собранные приложения и архивы исключены.',
+    'cloud_destinations': CLOUD_DEFAULTS,
+}
+
+PROJECT_BACKUPS['dewiar']['include_notes'] = {
+    'core': 'Основное Python-ядро Dewiar.',
+    'ui': 'Исходный интерфейс приложения.',
+    'tools': 'Скрипты сборки, проверки и разработки.',
+    'tests': 'Исходный код автоматических проверок проекта.',
+    'packaging': 'Сценарии упаковки и настройки приложения.',
+    'requirements-macos-dev.lock': 'Зафиксированные зависимости для воспроизводимой сборки.',
+}
+PROJECT_BACKUPS['dewiar']['exclude_notes'] = {
+    '**/.git': 'История хранится в GitHub; локальный Git-кэш не нужен для восстановления.',
+    '**/build': 'Промежуточные результаты PyInstaller; создаются пересборкой.',
+    '**/dist': 'Готовые приложения и установочные артефакты; создаются пересборкой.',
+    '**/work': 'Рабочие копии, логи, временные сборки и старые результаты задач.',
+    '**/node_modules': 'Локальные JavaScript-зависимости; восстанавливаются по lock-файлам.',
+    '**/.venv': 'Локальное Python-окружение; восстанавливается по requirements-файлам.',
+}
 
 PROJECT_BACKUPS['3d-lanmaster']['exclude_notes'] = {
     'lanmaster-cad/out': 'Сгенерированные STEP/IFC/GLB/DXF/PDF/PNG и отчёты CAD; повторно создаются из кода, параметров и исходных документов.',
@@ -234,6 +290,8 @@ def _defaults(project_id):
         excludes += ['dcmaster/static', 'cmms-rus/netbox', '.codex_tmp/models', '.codex_tmp/profiler', 'cursor_report']
     if mode == 'source_archive':
         excludes = ['**/' + name for name in _SOURCE_CACHE] + list(spec['exclude'])
+    if mode == 'code_archive':
+        excludes = list(spec.get('exclude', ()))
     include = list(spec.get('include', (spec.get('archive_subdir', '.'),)))
     description = spec.get('description') or spec.get('scope_note', '')
     include_notes = dict(spec.get('include_notes') or {})
@@ -291,6 +349,16 @@ def _default_exclude_note(pattern):
     if value.startswith('lanmaster-models'):
         return 'Большие производные 3D-модели и рендеры; сохраняются исходные данные и JSON-манифесты, модели генерируются заново.'
     return 'Исключено по правилам проекта; перед восстановлением проверьте источник этого каталога.'
+
+
+def _dewiar_code_file(path):
+    """Return true for source/config files needed to rebuild Dewiar."""
+    name = path.name
+    if name in _DEWIAR_CODE_FILENAMES:
+        return True
+    if name.startswith('requirements') and path.suffix.lower() in {'.txt', '.lock'}:
+        return True
+    return path.suffix.lower() in _DEWIAR_CODE_EXTENSIONS
 
 
 def _items(value, label):
@@ -589,7 +657,8 @@ def _inventory(root, profile, preset):
                 candidate = base / name
                 relative = candidate.relative_to(root)
                 if (candidate.is_symlink() or not candidate.is_file()
-                        or _skip(relative, profile, protected, extensions_for(relative), ignored_files)):
+                        or _skip(relative, profile, protected, extensions_for(relative), ignored_files)
+                        or (preset.get('mode') == 'code_archive' and not _dewiar_code_file(candidate))):
                     excluded += 1
                     continue
                 member = relative

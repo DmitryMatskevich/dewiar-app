@@ -504,7 +504,8 @@ class TaskManager:
 
                 local_only = self.host.s.get('privacy', 'local_only')
                 for label, ok, detail in deliver_backup(profile, archive, facts['sha256'], self.host.vault,
-                                                         task.cancel, delivery_progress, local_only=local_only):
+                                                         task.cancel, delivery_progress, local_only=local_only,
+                                                         manifest=manifest):
                     line = f'{label} · {detail}'
                     reports.append(line)
                     manual_web = detail.startswith('Веб-интерфейс:')

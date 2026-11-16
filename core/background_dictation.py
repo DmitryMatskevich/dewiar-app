@@ -6,9 +6,6 @@ import time
 
 def draft_command(text):
     value = ' '.join(str(text or '').casefold().replace('ё', 'е').strip(' ,.;:!?—–-').split())
-    if value in ('скопировать', 'скопируй', 'копировать', 'копируй',
-                 'скопировать текст', 'скопируй текст', 'копировать текст', 'копируй текст'):
-        return 'copy'
     if value in ('сотри', 'стереть', 'сотри текст', 'стереть текст',
                  'очисти', 'очистить', 'очисти текст', 'очистить текст'):
         return 'clear'
@@ -22,9 +19,6 @@ def draft_command(text):
         return 'layout_cyr'
     if value in ('латиница', 'латиницу', 'на латиницу', 'на английский'):
         return 'layout_lat'
-    if value in ('вставить', 'вставь', 'вставить текст', 'вставь текст',
-                 'ставить', 'ставить текст', 'добавить', 'добавь', 'добавить текст', 'добавь текст', 'текст'):
-        return 'insert'
     return None
 
 
@@ -120,7 +114,7 @@ def paste_into_focus():
     field = _ax_value(ax, ax.AXUIElementCreateSystemWide(), 'AXFocusedUIElement')
     _refuse_secure_field(ax, field)
     if _focused_pid(ax) not in (pid, 0):
-        raise RuntimeError('Фокус перешёл в другое приложение. Вернитесь в нужное поле и повторите «Лира, вставить».')
+        raise RuntimeError('Фокус перешёл в другое приложение. Вернитесь в нужное поле и повторите команду «вставить».')
     name = name or 'активное приложение'
     before = _field_state(ax, field)
     press_paste()
@@ -152,7 +146,7 @@ def paste_target(ax):
     for p, n in owners:  # front to back: the window right behind Dewiar
         if p not in own and n.casefold() != 'dewiar':
             return p, n, True
-    raise RuntimeError('Не вижу окна, куда вставить. Щёлкните в нужное поле и повторите «Лира, вставить».')
+    raise RuntimeError('Не вижу окна, куда вставить. Щёлкните в нужное поле и повторите команду «вставить».')
 
 
 def _require_access(ax):
@@ -245,7 +239,7 @@ def _activate(ax, pid, name):
             return
         time.sleep(.05)
     raise RuntimeError('Не удалось перейти в «' + (name or 'приложение') + '». '
-                       'Щёлкните в нужное поле и повторите «Лира, вставить».')
+                       'Щёлкните в нужное поле и повторите команду «вставить».')
 
 
 def _refuse_secure_field(ax, field):

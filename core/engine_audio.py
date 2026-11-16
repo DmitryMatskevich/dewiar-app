@@ -960,7 +960,7 @@ class AudioMixin:
                 if getattr(self, '_visual_dictation_target', None):
                     raise ValueError('Диктовка уже идёт в редакторе снимка. Сначала завершите её там.')
                 if getattr(self, "_background_dictation", False) and not background:
-                    raise ValueError("Фоновая диктовка уже идёт. Скажите «Лира, вставить» или «Лира, отмени» и «Лира, закончи диктовку».")
+                    raise ValueError("Фоновая диктовка уже идёт. Скажите «вставить», «Лира, отмени» или «Лира, закончи диктовку».")
                 return {"ok": True, "state": "finishing" if self._dictation_closed else "recording",
                         "session": self._dictation_session}
             if getattr(self, "muted", False):
@@ -1046,6 +1046,14 @@ class AudioMixin:
             for kind, value in segments or [('text', text)]:
                 if kind == 'layout':
                     actions.append(lambda action=value: self._switch_input_layout(action))
+                elif kind == 'clipboard':
+                    if getattr(self, "_background_dictation", False):
+                        action = value
+                        paste = self._background_clipboard_command(action)
+                        if paste:
+                            actions.append(paste)
+                    else:
+                        self._dictation_emit(state="copy_requested", action=value, session=sid)
                 elif getattr(self, "_background_dictation", False):
                     paste = self._background_dictation_result(value)
                     if paste:
@@ -1174,6 +1182,19 @@ class AudioMixin:
             self.dictation_cancel()
         elif action == "command":
             self._run_dictation_voice_command(argument)
+
+    def _background_clipboard_command(self, action):
+        """Bare «копировать»/«вставить» operates on the accumulated background draft."""
+        if action not in ("copy", "insert"):
+            return None
+        pasted = list(self._background_draft)
+        draft = " ".join(pasted).strip()
+        if not draft:
+            self.note("Нет текста для копирования или вставки. Продолжаю слушать.")
+            self.emit("voice_command", action=action, status="error", message="Нет текста для этой команды.")
+            return None
+        self.emit("voice_command", action=action, status="received")
+        return lambda: self._background_paste(action, draft, pasted, self._dictation_session)
 
     def _background_paste(self, action, draft, words, session):
         """«Скопировать» — как ⌘C; «вставить» — ⌘C и ⌘V в поле, где стоит курсор."""

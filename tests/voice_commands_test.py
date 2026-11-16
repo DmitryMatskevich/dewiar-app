@@ -76,6 +76,13 @@ class VoiceCommandsTest(unittest.TestCase):
                          [('text', 'Пишу'), ('layout', 'input_russian'), ('text', 'дальше')])
         self.assertEqual(vc.layout_segments('Лира английский Лира вставить', None, names),
                          [('layout', 'input_english'), ('text', 'Лира вставить')])
+        self.assertEqual(vc.layout_segments('Копировать', None, names), [('clipboard', 'copy')])
+        self.assertEqual(vc.layout_segments('Вставить.', None, names), [('clipboard', 'insert')])
+        self.assertEqual(vc.layout_segments('Привет. Копировать. Дальше.', None, names),
+                         [('text', 'Привет.'), ('clipboard', 'copy'), ('text', 'Дальше.')])
+        for text in ['надо копировать', 'копировать текст', 'скопировать', 'Лира, копировать',
+                     'вставить текст', 'Лира, вставить']:
+            self.assertIsNone(vc.layout_segments(text, None, names), text)
         for text in ['Перевод на английский язык.', 'Лира, английский язык сложный.', 'Русский язык', 'Обычный текст']:
             self.assertIsNone(vc.layout_segments(text, None, names), text)
         off = vc.config()

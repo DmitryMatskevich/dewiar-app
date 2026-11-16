@@ -29,6 +29,16 @@ for package in ("onnxruntime", "onnx_asr", "huggingface_hub", "vosk", "piper", "
     datas += data
     binaries += binary
     hidden += imports
+# Browser fallback: Playwright is used lazily by core/browser_backup.py.  The
+# browser itself is not bundled; the fallback launches the installed Chrome or
+# attaches to an explicitly configured CDP session.
+try:
+    data, binary, imports = collect_all("playwright")
+    datas += data
+    binaries += binary
+    hidden += imports
+except Exception as exc:  # noqa: BLE001 — keep builds usable without the optional wheel
+    print(f"WARNING: playwright не найден — браузерный бэкап будет недоступен ({exc})")
 for distribution in ("onnx-asr", "huggingface-hub"):
     datas += copy_metadata(distribution)
 # Разбиение встречи по участникам: sherpa-onnx импортируется только в процессе «Dewiar --diarize-worker».
@@ -50,7 +60,7 @@ else:
 
 a = Analysis([str(root / "tools/macos_entry.py")], pathex=[str(root / "core"), str(root / "ui")],
              binaries=binaries, datas=datas, hiddenimports=hidden,
-             excludes=["pytest", "playwright", "tkinter", "gi", "PyQt5", "PyQt6", "PySide6"],
+             excludes=["pytest", "tkinter", "gi", "PyQt5", "PyQt6", "PySide6"],
              noarchive=False)
 pyz = PYZ(a.pure)
 identity = os.environ.get("DEWIAR_CODESIGN_IDENTITY") or None

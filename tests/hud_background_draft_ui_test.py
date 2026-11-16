@@ -27,6 +27,13 @@ window.core={connected:true,_on:{},on(k,f){(this._on[k]??=[]).push(f);return thi
     page.evaluate("fire('background_dictation',{active:false,state:'stopped'});fire('dictation',{state:'recording',session:5});fire('dictation',{state:'partial',session:5,text:'диктовка'});fire('dictation',{state:'copy_requested',session:5})")
     page.wait_for_function("calls.some(x=>x[0]==='dictation_copy_text')")
     assert page.evaluate("calls.filter(x=>x[0]==='dictation_copy_text').at(-1)[1].text").endswith('диктовка')
+    page.locator('#askin').evaluate("e=>{e.value='Выделено всё остальное';e.setSelectionRange(0,8)}")
+    page.evaluate("fire('dictation',{state:'copy_requested',action:'copy',session:5})")
+    page.wait_for_function("calls.filter(x=>x[0]==='dictation_copy_text').at(-1)[1].copy_only===true")
+    assert page.evaluate("calls.filter(x=>x[0]==='dictation_copy_text').at(-1)[1].text") == 'Выделено'
+    page.locator('#askin').fill('диктовка')
+    page.evaluate("fire('dictation',{state:'copy_requested',action:'copy',session:5})")
+    page.wait_for_function("calls.filter(x=>x[0]==='dictation_copy_text').at(-1)[1].copy_only===true&&calls.filter(x=>x[0]==='dictation_copy_text').at(-1)[1].text==='диктовка'")
     assert page.evaluate('dictating')
     assert page.locator('#background-draft').is_hidden()
     page.evaluate("fire('dictation',{state:'done',session:5,submit:false});fire('draft_command',{action:'copy'})")

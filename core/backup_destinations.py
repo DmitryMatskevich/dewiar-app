@@ -265,9 +265,10 @@ def _local(archive, sha256, target, cancel, progress):
     return "размер и SHA-256"
 
 
-def deliver_backup(spec, archive, sha256, vault, cancel, progress, *, local_only=False):
+def deliver_backup(spec, archive, sha256, vault, cancel, progress, *, local_only=False, manifest=None):
     """Attempt each destination independently and return safe, displayable results."""
     results = []
+    manifest = Path(manifest) if manifest else archive.with_suffix('.manifest.json')
     for row in spec.get("destinations", []):
         _check_cancel(cancel)
         provider, target = row['provider'], row['target']
@@ -284,23 +285,47 @@ def deliver_backup(spec, archive, sha256, vault, cancel, progress, *, local_only
                 try:
                     credential = _value(vault, vault_name)
                 except DeliveryError as exc:
-                    # A missing/empty credential is an expected setup state,
-                    # not a generic network failure.  Hand the user over to
-                    # the already authenticated web service and keep the
-                    # result explicitly unconfirmed until they upload the
-                    # archive (and its manifest) there.
-                    web = _open_web_destination(provider, target)
-                    results.append((label, False,
-                                    f"Веб-интерфейс: токен недоступен ({exc}). {web}. "
-                                    f"Загрузите вручную {archive.name} и {archive.stem}.manifest.json; "
-                                    "Диск не подтвержден автоматически."))
+                    # No vault token: use the authenticated browser profile.
+                    # If Playwright/browser setup is unavailable, retain the
+                    # old explicit hand-off instead of claiming success.
+                    try:
+                        from browser_backup import browser_fallback_enabled, upload_backup_pair
+                        if not browser_fallback_enabled():
+                            raise DeliveryError('Браузерный fallback отключён настройкой.')
+                        browser_report = upload_backup_pair(
+                            provider, archive, manifest, target, cancel,
+                            lambda sent, size: report(sent, size),
+                        )
+                    except InterruptedError:
+                        raise
+                    except Exception as browser_exc:  # noqa: BLE001 — hand off with a concrete reason
+                        web = _open_web_destination(provider, target)
+                        results.append((label, False,
+                                        f"Веб-интерфейс: токен недоступен ({exc}); "
+                                        f"автоматическая загрузка не выполнена ({browser_exc}). {web}. "
+                                        f"Загрузите вручную {archive.name} и {manifest.name}."))
+                    else:
+                        results.append((label, True, f"браузерная копия подтверждена: {browser_report}"))
                     continue
                 if not _credential_ready(provider, credential):
-                    web = _open_web_destination(provider, target)
-                    results.append((label, False,
-                                    f"Веб-интерфейс: запись подключения есть, но токен не распознан. {web}. "
-                                    f"Загрузите вручную {archive.name} и {archive.stem}.manifest.json; "
-                                    "Диск не подтвержден автоматически."))
+                    try:
+                        from browser_backup import browser_fallback_enabled, upload_backup_pair
+                        if not browser_fallback_enabled():
+                            raise DeliveryError('Браузерный fallback отключён настройкой.')
+                        browser_report = upload_backup_pair(
+                            provider, archive, manifest, target, cancel,
+                            lambda sent, size: report(sent, size),
+                        )
+                    except InterruptedError:
+                        raise
+                    except Exception as browser_exc:  # noqa: BLE001 — hand off with a concrete reason
+                        web = _open_web_destination(provider, target)
+                        results.append((label, False,
+                                        f"Веб-интерфейс: запись подключения есть, но токен не распознан; "
+                                        f"автоматическая загрузка не выполнена ({browser_exc}). {web}. "
+                                        f"Загрузите вручную {archive.name} и {manifest.name}."))
+                    else:
+                        results.append((label, True, f"браузерная копия подтверждена: {browser_report}"))
                     continue
                 uploader = {'yandex': _yandex, 'google': _google}[provider]
                 with httpx.Client(timeout=httpx.Timeout(60, write=120), follow_redirects=False) as client:

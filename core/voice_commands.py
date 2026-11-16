@@ -247,7 +247,7 @@ def _words_rx(plain):
 
 
 def layout_segments(text, value=None, assistant_names=()):
-    """Продиктованный фрагмент → [('text', слова) | ('layout', 'input_english' | 'input_russian')].
+    """Продиктованный фрагмент → текст, команда раскладки или одиночная clipboard-команда.
     None — команды раскладки во фрагменте нет.
 
     Команда — отдельное предложение («… Английский. …», можно с именем: «Лира, английский»)
@@ -255,6 +255,7 @@ def layout_segments(text, value=None, assistant_names=()):
     или знак препинания («пишу письмо, Лира, английский, dear John»). Без имени слово
     внутри предложения остаётся текстом («перевод на английский язык»)."""
     c = config(value)
+    clipboard = {'копировать': 'copy', 'вставить': 'insert'}
     names = sorted({_plain(n) for n in assistant_names or () if isinstance(n, str) and _plain(n)},
                    key=len, reverse=True)
     whole, core = {}, {}
@@ -282,6 +283,10 @@ def layout_segments(text, value=None, assistant_names=()):
     for sentence in re.split(r'(?<=[.!?…])\s+', ' '.join(str(text or '').split())):
         if not sentence:
             continue
+        clipboard_action = clipboard.get(_plain(sentence))
+        if clipboard_action:
+            items.append(('clipboard', clipboard_action))
+            continue
         action = whole.get(_plain(sentence))
         if action:
             # «Лира. Английский.» — распознаватель отделил имя точкой: это одна команда,
@@ -299,7 +304,7 @@ def layout_segments(text, value=None, assistant_names=()):
             pos = match.end()
         if sentence[pos:].strip():
             items.append(('text', sentence[pos:].strip()))
-    if not any(kind == 'layout' for kind, _ in items):
+    if not any(kind in ('layout', 'clipboard') for kind, _ in items):
         return None
     merged = []
     for kind, value in items:
