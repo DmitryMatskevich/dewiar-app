@@ -1221,8 +1221,10 @@ class AudioMixin:
                     del self._background_draft[:len(words)]
                     self._background_revision += 1
                 log.info("Диктовка: команда ⌘V отправлена в «%s»", result.get("app") or "активное приложение")
-                self._background_state("inserted", app=result.get("app", ""))
-                self.emit("voice_command", action=action, status="done", app=result.get("app", ""))
+                extra = ({"clipboard_cleared": result["clipboard_cleared"]}
+                         if "clipboard_cleared" in result else {})
+                self._background_state("inserted", app=result.get("app", ""), **extra)
+                self.emit("voice_command", action=action, status="done", app=result.get("app", ""), **extra)
                 self.paste_tone(True)
                 return
             reason = result.get("reason", "")

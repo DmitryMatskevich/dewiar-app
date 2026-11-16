@@ -48,13 +48,14 @@ class Background(unittest.TestCase):
         with patch('tools.MAC', True):
             e._dictation_result('Копировать.', 'test', 3)
             e._dictation_result('Вставить', 'test', 3)
+            e._dictation_result('Ставить.', 'test', 3)
             e._dictation_result('Нужно скопировать этот текст', 'test', 3)
             e._dictation_result('Вставить текст', 'test', 3)
         requests = [event['action'] for kind, event in e.events
                     if kind == 'dictation' and event.get('state') == 'copy_requested']
         partials = [event['text'] for kind, event in e.events
                     if kind == 'dictation' and event.get('state') == 'partial']
-        self.assertEqual(requests, ['copy', 'insert'])
+        self.assertEqual(requests, ['copy', 'insert', 'insert'])
         self.assertEqual(partials, ['Нужно скопировать этот текст', 'Вставить текст'])
 
     def test_bare_clipboard_words_act_on_background_draft(self):
@@ -65,8 +66,10 @@ class Background(unittest.TestCase):
         with patch('tools.MAC', True):
             e._dictation_result('Копировать.', 'test', 3)
             e._dictation_result('Вставить.', 'test', 3)
+            e._dictation_result('Ставить.', 'test', 3)
         self.assertEqual([row[:3] for row in calls], [
             ('copy', 'Черновик для вставки', ['Черновик для вставки']),
+            ('insert', 'Черновик для вставки', ['Черновик для вставки']),
             ('insert', 'Черновик для вставки', ['Черновик для вставки']),
         ])
 
@@ -202,9 +205,12 @@ class Background(unittest.TestCase):
 
     def test_copy_command_replaces_image_even_without_focused_field(self):
         from background_dictation import copy_and_insert
-        board = SimpleNamespace(contents='image')
-        board.clearContents = lambda:setattr(board, 'contents', None)
-        def put(text, kind): board.contents=text; return True
+        board = SimpleNamespace(contents='image', count=0)
+        def clear(): board.contents=None; board.count += 1
+        board.clearContents = clear
+        board.changeCount = lambda:board.count
+        board.stringForType_ = lambda kind:board.contents if isinstance(board.contents, str) else None
+        def put(text, kind): board.contents=text; board.count += 1; return True
         board.setString_forType_ = put
         appkit=SimpleNamespace(NSPasteboard=SimpleNamespace(generalPasteboard=lambda:board), NSPasteboardTypeString='text')
         with patch.dict(sys.modules, AppKit=appkit), patch('background_dictation.paste_into_focus', side_effect=RuntimeError('Нет поля')):
@@ -423,15 +429,37 @@ class Background(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Универсальный доступ'):paste_into_focus()
         self.assertEqual((requests, keys), ([1], []))
 
-    def test_copy_and_insert_leaves_text_on_clipboard(self):
+    def test_copy_and_insert_clears_temporary_text_from_clipboard_on_success(self):
         from background_dictation import copy_and_insert
-        board = SimpleNamespace(contents='старое')
-        board.clearContents = lambda:setattr(board, 'contents', None)
-        def put(text, kind):board.contents = text; return True
+        board = SimpleNamespace(contents='старое', count=0)
+        def clear():board.contents = None; board.count += 1
+        board.clearContents = clear
+        board.changeCount = lambda:board.count
+        board.stringForType_ = lambda kind:board.contents
+        def put(text, kind):board.contents = text; board.count += 1; return True
         board.setString_forType_ = put
         appkit = SimpleNamespace(NSPasteboard=SimpleNamespace(generalPasteboard=lambda:board), NSPasteboardTypeString='text')
         with patch.dict(sys.modules, AppKit=appkit), patch('background_dictation.paste_into_focus', return_value='TextEdit'):
-            self.assertEqual(copy_and_insert('Фраза'), {'copied':True, 'inserted':True, 'app':'TextEdit'})
-        self.assertEqual(board.contents, 'Фраза')
+            self.assertEqual(copy_and_insert('Фраза'), {'copied':True, 'inserted':True, 'app':'TextEdit', 'clipboard_cleared':True})
+        self.assertIsNone(board.contents)
+
+    def test_copy_and_insert_preserves_clipboard_if_another_app_changes_it(self):
+        from background_dictation import copy_and_insert
+        board = SimpleNamespace(contents='старое', count=0)
+        def clear():board.contents = None; board.count += 1
+        board.clearContents = clear
+        board.changeCount = lambda:board.count
+        board.stringForType_ = lambda kind:board.contents
+        def put(text, kind):board.contents = text; board.count += 1; return True
+        board.setString_forType_ = put
+        appkit = SimpleNamespace(NSPasteboard=SimpleNamespace(generalPasteboard=lambda:board), NSPasteboardTypeString='text')
+        def paste():
+            board.contents = 'новый текст пользователя'; board.count += 1
+            return 'TextEdit'
+        with patch.dict(sys.modules, AppKit=appkit), patch('background_dictation.paste_into_focus', side_effect=paste):
+            result = copy_and_insert('Фраза')
+        self.assertTrue(result['inserted'])
+        self.assertFalse(result['clipboard_cleared'])
+        self.assertEqual(board.contents, 'новый текст пользователя')
 
 if __name__ == '__main__': unittest.main()

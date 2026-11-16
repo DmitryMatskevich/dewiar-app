@@ -78,6 +78,7 @@ class VoiceCommandsTest(unittest.TestCase):
                          [('layout', 'input_english'), ('text', 'Лира вставить')])
         self.assertEqual(vc.layout_segments('Копировать', None, names), [('clipboard', 'copy')])
         self.assertEqual(vc.layout_segments('Вставить.', None, names), [('clipboard', 'insert')])
+        self.assertEqual(vc.layout_segments('Ставить.', None, names), [('clipboard', 'insert')])
         self.assertEqual(vc.layout_segments('Привет. Копировать. Дальше.', None, names),
                          [('text', 'Привет.'), ('clipboard', 'copy'), ('text', 'Дальше.')])
         for text in ['надо копировать', 'копировать текст', 'скопировать', 'Лира, копировать',

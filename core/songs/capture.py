@@ -34,7 +34,6 @@ class SongCaptureManager:
         self._lock = threading.RLock()
         self._active: dict[str, dict] = {}
         self._closing = False
-        self.recover_interrupted()
 
     def state(self, song_id=""):
         def public(h):

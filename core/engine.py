@@ -168,22 +168,17 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         self.song_store = SongStore(STATE_DIR / "songs")
         self.toolbox.hooks["song_library"] = lambda args: self._song_library_action(args)
         self.toolbox.hooks['local_music_guard'] = lambda kind, args: self._guard_local_music(kind,args)
-        self.song_store.recover_interrupted()
         self.song_capture = SongCaptureManager(STATE_DIR / "songs", self.song_store, self.emit,
                                                on_complete=self._song_capture_finished)
         from songs.analysis import SongAnalyzer
         self.song_analyzer = SongAnalyzer(STATE_DIR / "songs", self.song_store, self, self.emit)
-        self.song_analyzer.resume_interrupted()
         from songs.instrumental import InstrumentalManager
         self.song_instrumental = InstrumentalManager(STATE_DIR / "songs", self.song_store, self.emit)
         # Share the bounded worker slots across recognition and separation.
         # Older builds used the single `_heavy_lock`; keeping one semaphore
         # here preserves the resource budget while allowing two songs at once.
         self.song_instrumental._heavy_slots = self.song_analyzer._heavy_slots
-        # Karaoke is a background stage, not a review gate.  Recover interrupted
-        # jobs and queue recordings which never received an instrumental file.
-        threading.Thread(target=self.song_instrumental.prepare_pending,
-                         name="song-instrumental-resume", daemon=True).start()
+        # Songs are loaded only when selected; no library recovery at boot.
         from songs.sources import SongSources
         self.song_sources = SongSources(self.song_store, self.emit, self.song_analyzer)
         from songs.processing import SongProcessing

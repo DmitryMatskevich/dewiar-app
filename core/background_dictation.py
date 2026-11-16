@@ -29,6 +29,19 @@ def copy_text(text):
     pasteboard.clearContents()
     if not pasteboard.setString_forType_(text, NSPasteboardTypeString):
         raise RuntimeError('Не удалось скопировать текст в буфер обмена.')
+    return pasteboard.changeCount()
+
+
+def _clear_pasted_text_if_unchanged(text, change_count):
+    """Clear our temporary paste only if another app hasn't changed the clipboard."""
+    from AppKit import NSPasteboard, NSPasteboardTypeString
+    pasteboard = NSPasteboard.generalPasteboard()
+    if pasteboard.changeCount() != change_count:
+        return False
+    if pasteboard.stringForType_(NSPasteboardTypeString) != text:
+        return False
+    pasteboard.clearContents()
+    return pasteboard.stringForType_(NSPasteboardTypeString) is None
 
 
 def parse(text, aliases):
@@ -83,14 +96,19 @@ class AccessibilityDenied(RuntimeError):
 
 
 def copy_and_insert(text):
-    """⌘C, then ⌘V: the text stays on the clipboard even if pasting fails."""
-    copy_text(text)
+    """Paste dictated text; clear the temporary clipboard value after successful insertion."""
+    change_count = copy_text(text)
     try:
-        return {'copied': True, 'inserted': True, 'app': paste_into_focus()}
+        app = paste_into_focus()
     except AccessibilityDenied as exc:
         return {'copied': True, 'inserted': False, 'reason': str(exc), 'reason_code': 'accessibility'}
     except Exception as exc:  # noqa: BLE001 — the reason is shown to the user and logged
         return {'copied': True, 'inserted': False, 'reason': str(exc)}
+    try:
+        cleared = _clear_pasted_text_if_unchanged(text, change_count)
+    except Exception:  # the paste already happened; don't report it as failed
+        cleared = False
+    return {'copied': True, 'inserted': True, 'app': app, 'clipboard_cleared': cleared}
 
 
 def insert_at_focus(text):

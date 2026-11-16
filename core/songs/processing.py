@@ -47,6 +47,11 @@ class SongProcessing:
                 return row  # repeated clicks cannot start another worker
             if not info['can_resume']:
                 raise ValueError('Добавьте аудиофайл или выберите запись для обработки; готовая песня доступна для проверки')
+            if row.get('analysis_state') == 'capturing':
+                self.capture.recover_interrupted(song_id)
+                row = self.store.get(song_id)
+                if not row.get('audio', {}).get('path'):
+                    return row
             if row.get('audio', {}).get('path'):
                 # Reconnect to a detached worker before considering a new run.
                 if row.get('status') in {'running', 'recording'}:

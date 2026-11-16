@@ -123,10 +123,10 @@ def review_command(store, cmd, args):
                                        args.get("reviewed") is True, args.get("base_revision"))
     if cmd not in {"song_phrase_audio", "song_full_audio"}:
         raise ValueError("Неизвестная команда проверки")
-    row = store.get(song_id)
+    full = cmd == 'song_full_audio'
+    row = store.card(song_id) if full else store.get(song_id)
     if not row:
         raise ValueError("Песня не найдена")
-    full = cmd == 'song_full_audio'
     pitch_steps = _pitch_steps(args)
     phrase = {'start_ms':0,'end_ms':row.get('audio',{}).get('duration_ms') or 600_000} if full else next((p for p in row.get("phrases", []) if p.get("phrase_id") == args.get("phrase_id")), None)
     if phrase is None:

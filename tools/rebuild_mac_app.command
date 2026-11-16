@@ -67,7 +67,7 @@ grep -q prMeetingBar "$UI" && echo "OK   новый интерфейс встр�
 
 step "Закрываю запущенный Dewiar"
 # The installed app stays available while the replacement is built and verified.
-osascript -e 'tell application id "pro.dewiar.macos" to quit' >/dev/null 2>&1 || true
+osascript -e 'if application id "pro.dewiar.macos" is running then tell application id "pro.dewiar.macos" to quit' >/dev/null 2>&1 || true
 "$PY" -B - <<'PY' || fail "завершение прежней версии"
 import os, signal, subprocess, time
 from pathlib import Path
@@ -91,6 +91,15 @@ if ! "$PY" -B tools/install_mac_app.py; then
   [ ! -d /Applications/Dewiar.app ] || open /Applications/Dewiar.app
   fail "установка /Applications/Dewiar.app"
 fi
+
+step "Краткий индекс музыкальных карточек"
+PYTHONPATH=core:tools "$PY" -B - <<'INDEX' || fail "индекс музыкальных карточек"
+from settings import STATE_DIR
+from song_cards_index import rebuild
+root = STATE_DIR / 'songs'
+if root.exists():
+    rebuild(root)
+INDEX
 
 step "Запуск установленной версии"
 open /Applications/Dewiar.app || fail "запуск /Applications/Dewiar.app"

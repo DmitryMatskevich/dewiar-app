@@ -11,6 +11,7 @@ import copy
 import datetime as dt
 import json
 import math
+import logging
 import os
 import re
 import shutil
@@ -81,6 +82,11 @@ class SongStore:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temp, path)
+            if path.name == "song.json":
+                try:
+                    self._save_card(path, value)
+                except OSError:
+                    logging.getLogger(__name__).exception("Не удалось обновить краткую карточку песни")
         finally:
             try:
                 os.unlink(temp)
@@ -103,32 +109,57 @@ class SongStore:
         """Validate identity/existence without loading recognition history."""
         return self._path(song_id).is_file()
 
+    @staticmethod
+    def _signature(path):
+        stat = path.stat()
+        return [stat.st_ino, stat.st_mtime_ns, stat.st_size]
+
+    def _save_card(self, path, row):
+        # Separate, disposable index. Never copy recognition archives or word timing.
+        from .public import CARD_KEYS
+        keys = set(CARD_KEYS) | {'audio', 'analysis_state', 'selected_source_id'}
+        card = {key: row[key] for key in keys if key in row}
+        card['phrases'] = [{'text': str(p.get('text') or '')} for p in row.get('phrases', []) if isinstance(p, dict)]
+        card['source_candidates'] = [{k: c[k] for k in ('candidate_id', 'kind') if k in c}
+                                     for c in row.get('source_candidates', [])]
+        card['_lyrics_text'] = self._lyrics_haystack(row)
+        self._write_json(path.with_name('card.json'),
+                         {'version': 2, 'source': self._signature(path), 'card': card})
+        self._card_cache.pop(row['song_id'], None)
+
     def _card(self, song_id):
         path = self._path(song_id)
+        if not path.is_file():
+            self._card_cache.pop(song_id, None)
+            return None
+        index = path.with_name('card.json')
         try:
-            stat = path.stat()
-        except OSError:
-            self._card_cache.pop(song_id, None)
-            return None
-        signature = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
-        cached = self._card_cache.get(song_id)
-        if cached and cached[0] == signature:
-            return cached[1]
-        row = self._read(song_id)
-        if not row:
-            self._card_cache.pop(song_id, None)
-            return None
-        fields = {'song_id', 'title', 'search_query', 'artist', 'rating', 'tags', 'tag_scores', 'status', 'stage', 'stage_label',
-                  'capabilities', 'audio', 'phrases', 'analysis_state',
-                  'source_candidates', 'selected_source_id', 'updated_at', 'created_at',
-                  'revision', 'source', 'source_ref', 'recording_version'}
-        card = {key: row[key] for key in fields if key in row}
-        self._card_cache[song_id] = (signature, card)
-        return card
+            signature = (tuple(self._signature(path)), tuple(self._signature(index)))
+            cached = self._card_cache.get(song_id)
+            if cached and cached[0] == signature:
+                return cached[1]
+            saved = json.loads(index.read_text(encoding='utf-8'))
+            if not isinstance(saved, dict) or saved.get('version') != 2 or not isinstance(saved.get('card'), dict):
+                raise ValueError('Invalid song card')
+            card = saved['card']
+            self._card_cache[song_id] = (signature, card)
+            return card
+        except (OSError, ValueError):
+            # Missing/legacy index must never trigger a full archive read on list.
+            # The migration tool or opening this one song rebuilds its card.
+            return {'song_id': song_id, 'revision': 0, 'title': 'Песня ' + song_id[:8],
+                    'status': 'needs_input', 'stage_label': 'Откройте песню для обновления карточки'}
+
+    def card(self, song_id):
+        """Playback metadata without opening the editor archive."""
+        with self._lock:
+            return copy.deepcopy(self._card(song_id))
 
     @staticmethod
     def _lyrics_haystack(row: dict) -> str:
         """Text-only index for searching phrases without model hypotheses."""
+        if '_lyrics_text' in row:
+            return row['_lyrics_text']
         chunks = []
         for phrase in row.get("phrases") or []:
             if not isinstance(phrase, dict):
@@ -173,7 +204,7 @@ class SongStore:
             for song_id in reversed(self._read_index()):
                 # A lyrics query may need the legacy top-level ``words`` field,
                 # which is intentionally omitted from compact cards.
-                row = self._read(song_id) if (not compact or lyrics_query) else self._card(song_id)
+                row = self._card(song_id) if compact else self._read(song_id)
                 if not row:
                     continue
                 haystack = f"{row.get('title', '')} {row.get('artist', '')} {' '.join(row.get('tags') or [])}".casefold()
@@ -198,17 +229,7 @@ class SongStore:
                     continue
                 if rating_filter is not None and int(row.get("rating") or 0) != rating_filter:
                     continue
-                if compact:
-                    # The songs list only needs card/progress metadata. Avoid
-                    # copying hypotheses, words and guitar sheets while an
-                    # analysis worker is writing large song records.
-                    fields = {'song_id', 'title', 'search_query', 'artist', 'rating', 'tags', 'tag_scores', 'status', 'stage', 'stage_label',
-                              'capabilities', 'audio', 'phrases', 'analysis_state',
-                              'source_candidates', 'selected_source_id', 'updated_at', 'created_at',
-                              'revision', 'source', 'source_ref', 'recording_version'}
-                    rows.append({key: copy.deepcopy(row[key]) for key in fields if key in row})
-                else:
-                    rows.append(copy.deepcopy(row))
+                rows.append(copy.deepcopy(row))
                 if len(rows) >= max(1, min(int(limit or 100), 500)):
                     break
             return rows
@@ -216,6 +237,8 @@ class SongStore:
     def get(self, song_id: str) -> dict | None:
         with self._lock:
             value = self._read(song_id)
+            if value:
+                self._save_card(self._path(song_id), value)
             return copy.deepcopy(value) if value else None
 
     def create(self, title: str, artist: str = "", source: str = "query", source_ref: str = "") -> dict:

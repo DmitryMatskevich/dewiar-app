@@ -76,8 +76,9 @@ class SongAnalyzer:
     def resume_interrupted(self, song_id=None):
         """Reconnect to detached workers, commit finished work, or restart safely."""
         resumed=[]
-        for row in self.store.list(limit=500):
-            if song_id and row['song_id'] != song_id:
+        rows = [self.store.get(song_id)] if song_id else self.store.list(limit=500)
+        for row in rows:
+            if not row:
                 continue
             if self.running(row['song_id']):
                 continue

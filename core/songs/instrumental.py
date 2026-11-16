@@ -29,7 +29,6 @@ class InstrumentalManager:
         self._threads: dict[str, threading.Thread] = {}
         self._processes: dict[str, subprocess.Popen] = {}
         self._cancelled: set[str] = set()
-        self.recover()
 
     def _folder(self, song_id):
         # Store validates IDs on get; resolve again before any filesystem operation.

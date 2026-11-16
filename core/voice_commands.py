@@ -255,7 +255,7 @@ def layout_segments(text, value=None, assistant_names=()):
     или знак препинания («пишу письмо, Лира, английский, dear John»). Без имени слово
     внутри предложения остаётся текстом («перевод на английский язык»)."""
     c = config(value)
-    clipboard = {'копировать': 'copy', 'вставить': 'insert'}
+    clipboard = {'копировать': 'copy', 'вставить': 'insert', 'ставить': 'insert'}
     names = sorted({_plain(n) for n in assistant_names or () if isinstance(n, str) and _plain(n)},
                    key=len, reverse=True)
     whole, core = {}, {}

@@ -62,8 +62,9 @@ window.core={connected:true,_on:{},on(k,f){(this._on[k]??=[]).push(f);return thi
     assert 'не вставлен' in status and 'Универсальный доступ' in status, status
     page.evaluate("fire('background_dictation',{active:true,state:'inserted',session:8,revision:2,text:'',app:'Заметки'})")
     assert 'вставки отправлена в «Заметки»' in page.locator('#background-dictation-status').inner_text()
-    page.evaluate("fire('background_dictation',{active:false,state:'stopped',session:9,revision:3,text:'Готовый текст'});pasteResult={copied:true,inserted:true,app:'Telegram'};fire('draft_command',{action:'insert'})")
+    page.evaluate("fire('background_dictation',{active:false,state:'stopped',session:9,revision:3,text:'Готовый текст'});pasteResult={copied:true,inserted:true,app:'Telegram',clipboard_cleared:true};fire('draft_command',{action:'insert'})")
     page.wait_for_function("document.getElementById('ask-feedback').textContent.includes('«Telegram»')")
+    assert 'Буфер обмена очищен' in page.locator('#ask-feedback').inner_text()
     assert field.is_hidden()
     page.locator('#askin').fill('Текст для вставки')
     page.evaluate("pasteResult={copied:true,inserted:false,reason:'Нет фокуса'};fire('draft_command',{action:'insert'})")
