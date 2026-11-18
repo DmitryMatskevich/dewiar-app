@@ -13,13 +13,15 @@
       <button class="btn primary" id="vc-save">Сохранить изменения</button><button class="btn" id="vc-reset">Вернуть стандартные</button></div>
     <p id="vc-status" role="status" aria-live="polite"></p>
     <div class="card vc-preview"><h2>Проверить команду</h2><p class="hint">Проверка показывает действие и приложение или поисковый запрос. Программы не открываются и не закрываются. Используются текущие, ещё не сохранённые изменения.</p>
-      <label class="f">Фраза без обращения «Лира»<input id="vc-test-text" type="text" placeholder="Включи песню Кино — Звезда по имени Солнце"></label>
+      <label class="f">Команда<input id="vc-test-text" type="text" placeholder="Например: открой Клод или Лира, скрытые файлы"></label>
       <button class="btn" id="vc-test">Проверить без выполнения</button><p id="vc-test-result" role="status" aria-live="polite"></p></div>
     <div id="vc-actions"></div><div id="vc-apps"></div>`;
   hands.append(tabs, abilities, panel);
   abilities.setAttribute('role', 'tabpanel'); abilities.setAttribute('aria-labelledby', 'hands-tab-abilities');
   panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', 'hands-tab-commands');
-  const el = id => document.getElementById(id);
+  // Other settings panels already contain a few legacy IDs such as vc-save.
+  // Resolve this editor's controls inside its own panel to avoid binding the hidden duplicate.
+  const el = id => panel.querySelector('#' + id);
   let draft = null, defaults = null, installed = [], page = 0, busy = false;
   function status(text) { el('vc-status').textContent = text; }
   function dirty() { status('Есть несохранённые изменения.'); }
@@ -51,7 +53,7 @@
     const matches = value => JSON.stringify(value).toLocaleLowerCase().includes(q);
     const actions = el('vc-actions'); actions.replaceChildren(); actions.hidden = filter === 'apps';
     actions.append(node('h2', 'Действия'));
-    actions.append(node('p', 'Одна фраза на строку. {приложение} — название программы, {запрос} — название песни. Для «Не беспокоить» указывайте цельную фразу без подстановок: «не беспокоить» или «переговоры».', 'hint'));
+    actions.append(node('p', 'Одна фраза на строку. {приложение} — название программы, {запрос} — название песни. Для «Не беспокоить» указывайте цельную фразу без подстановок: «не беспокоить» или «переговоры». Команда MacBook «скрытые файлы» работает только после имени ассистента.', 'hint'));
     const found = draft.actions.filter(matches);
     if (!found.length) actions.append(node('p', 'Подходящих действий нет.', 'hint'));
     found.forEach(a => {
@@ -102,7 +104,7 @@
     try {
       const r = await core.call('voice_command_test', {text: el('vc-test-text').value, config: draft});
       const appName = r && (draft.applications.find(x => x.target === r.application)?.name || installed.find(x => x.target === r.application)?.name || r.application);
-      const destination = r && r.action.startsWith('dnd_') ? 'Фокусировка macOS: «Не беспокоить»' : r?.query ? 'Поиск: ' + r.query : 'Приложение: ' + appName;
+      const destination = r && r.action.startsWith('dnd_') ? 'Фокусировка macOS: «Не беспокоить»' : r?.action === 'macbook_hidden_files' ? 'Показ скрытых файлов в Finder' : r?.query ? 'Поиск: ' + r.query : 'Приложение: ' + appName;
       el('vc-test-result').textContent = r ? `${r.title}. ${destination}. ${!r.enabled ? 'Команда выключена.' : !r.allowed ? 'Умение недоступно или запрещено.' : r.confirm ? 'Перед выполнением потребуется разрешение.' : 'Разрешено.'} Ничего не выполнено.` : 'Команда не распознана. Проверьте фразу и название приложения.';
     } catch (e) { el('vc-test-result').textContent = 'Проверьте настройки: ' + e.message; }
   };

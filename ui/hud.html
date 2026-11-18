@@ -1035,6 +1035,16 @@ function setRadio(r) {
   setState(state);
 }
 core.on("radio", setRadio);
+core.on("social_section_open", () => {
+  const a = api();
+  if (a?.open_settings) a.open_settings("social");
+  else toast("Раздел «Соцсети» доступен в Студии Dewiar.", 4000);
+});
+core.on("social_post_open", e => {
+  const a = api();
+  if (!a?.open_social_draft) { toast("Черновик сохранён. Откройте раздел «Соцсети», чтобы продолжить.", 5000); return; }
+  a.open_social_draft(e.post_id).catch(err => toast(err.message || "Не удалось открыть черновик соцсетей", 5000, "bad"));
+});
 const WAIT = {};   // метка для showCap: ответ готовится — вместо текста мигающие точки
 document.getElementById("rem-undo").onclick = async () => {
   const el = document.getElementById("rem"); const id = el.dataset.id;
@@ -1863,7 +1873,7 @@ async function showMicMenu() {
       const missing = selectedMic;
       await core.call("settings_save", { patch: { audio: { input: "" } } });
       selectedMic = "";
-      missingNotice = `Микрофон «${missing}» сейчас недоступен. Переключила Dewiar на системный микрофон по умолчанию. Если крышка MacBook закрыта, откройте её или выберите другое устройство ниже.`;
+      missingNotice = `Микрофон «${missing}» сейчас не передаётся macOS приложению. Dewiar переключилась на системный источник по умолчанию. Проверьте «Системные настройки → Звук → Вход» и снова откройте этот список. Если подключён Studio Display, его микрофон должен быть доступен отдельным устройством.`;
     }
     const add = (name, value) => { const b = document.createElement("button"); b.type = "button"; b.className = value === selectedMic ? "cur" : ""; b.textContent = name; b.title = name === "Системный по умолчанию" ? "Использовать микрофон, выбранный в macOS" : "Выбрать «" + name + "»"; b.onclick = async () => { try { await core.call("settings_save", { patch: { audio: { input: value } } }); selectedMic = value; menu.classList.remove("on"); } catch (e) { showErr(e); } }; list.appendChild(b); };
     add("Системный по умолчанию", "");

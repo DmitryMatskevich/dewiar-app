@@ -442,6 +442,10 @@ class MusicMixin:
         # Explicit playlist/tag requests refer to the user's curated song library,
         # not to a radio station. Keep station requests on the existing radio path.
         low=text.casefold().replace('ё','е')
+        social_request = (re.search(r'соцсет|социальн\w*\s+сет|facebook|linkedin|threads|instagram|pinterest|вконтакт|\bvk\b|\bx\b|телеграм|telegram|\bmax\b|дзен|youtube|ютуб', low)
+                          and re.search(r'новост|пост|публик|материал|размест|опублику|созда|сдела|подготов|добав|открой|открыть|редакт', low))
+        if social_request:
+            return False
         wants_playlist=bool(re.search(r"плейлист|подборк|включи музыку|поставь музыку|включи песни",low))
         if wants_playlist and not re.search(r"радио|станци|волн|яндекс|yandex|youtube|ютуб",low):
             tag=''
@@ -1011,6 +1015,41 @@ class MusicMixin:
         self._pc_cmd(text)
         if getattr(self, 'state', '') in ('thinking', 'listening'):
             self.set_state('idle')
+        return True
+
+    def _dispatch_macbook_command(self, text):
+        """Run MacBook commands only after the speech pipeline has recognized an assistant name."""
+        from voice_commands import match_named_literal
+        settings = getattr(self, 's', None)
+        command = match_named_literal(text, 'macbook_hidden_files',
+                                      settings.get('voice_commands') if settings else None)
+        if not command:
+            return False
+        self._run_hidden_files_voice_command(command['action'], command)
+        if getattr(self, 'state', '') in ('thinking', 'listening'):
+            self.set_state('idle')
+        return True
+
+    def _run_hidden_files_voice_command(self, action='macbook_hidden_files', command=None):
+        """Toggle Finder visibility silently; errors are surfaced as a status, never sent to the chat model."""
+        command = command or {'enabled': True}
+        if not command.get('enabled', True):
+            self.emit('voice_command', action=action, status='error',
+                      message='Команда выключена в настройках «MacBook».')
+            return False
+        try:
+            manager = self.macbook_controls
+            current = manager.state()['show_hidden_files']
+            result = manager.set_hidden_files(not current)
+            self.s.update({'macbook': {'show_hidden_files': result['show_hidden_files']}})
+            self.emit('settings', settings=self.s.snapshot())
+        except Exception as error:  # noqa: BLE001 — never turn a system command into a chat question
+            message = str(error) or 'Не удалось изменить показ скрытых файлов.'
+            log.warning('MacBook: %s', message)
+            self.emit('voice_command', action=action, status='error', message=message)
+            self.note(message)
+            return False
+        self.emit('voice_command', action=action, status='done')
         return True
 
     def _obsidian_index_info(self):

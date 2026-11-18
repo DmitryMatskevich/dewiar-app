@@ -195,6 +195,22 @@ class AnswerMixin:
         text = text.strip()
         if not raw and not quiet and not via and not images and text and self._dispatch_input_layout_command(text):
             return
+        if not raw and not quiet and not via and not images and text and re.fullmatch(
+                r"(?:пожалуйста\s+)?(?:открой(?:те)?|покажи(?:те)?|перейди(?:те)?\s+в|зайди(?:те)?\s+в)\s+"
+                r"(?:(?:раздел|вкладку)\s+)?(?:соцсет\w*|социальн\w*\s+сет\w*)[.!?]*", text, re.I):
+            enabled, needs_confirm = self.toolbox.policy("open_social_section")
+            if not enabled:
+                self._say_quick("Инструмент открытия раздела соцсетей выключен в настройках Dewiar.", text)
+                return
+            if not needs_confirm:
+                try:
+                    self.toolbox.run("open_social_section", {})
+                    self._say_quick("Открываю раздел «Соцсети» → «Новости для соцсетей».", text,
+                                    acts=["open_social_section"])
+                except Exception as error:
+                    log.exception("Не удалось открыть раздел соцсетей")
+                    self._say_quick(f"Не удалось открыть раздел соцсетей: {error}", text)
+                return
         if not raw and not quiet and self._explicit_external_music(text):
             self._song_context=None
         if not via and not raw and not images:
@@ -256,7 +272,8 @@ class AnswerMixin:
                     self.emit('contact_show',proposal_id=pending['id'])
                     self._say_quick('Открываю карточку контакта. Проверьте данные и подтвердите сохранение в интерфейсе.',text);return
                 self._contact_direct=None
-                proposal=get_book(self).proposal(text,'chat:'+str(getattr(self.chatlog,'active','legacy')),force=bool(re.match(r'^(?:найди|создай|добавь|сохрани)\s+контакт\b',text,re.I)),defer_native=True)
+                explicit_contact = bool(re.match(r'^(?:найди|создай|создать|добавь|добавить|сохрани|сохранить)\s+контакт\b',text,re.I))
+                proposal=get_book(self).proposal(text,'chat:'+str(getattr(self.chatlog,'active','legacy')),force=explicit_contact,defer_native=True)
                 if proposal:
                     self.emit('contact_suggestion',proposal=proposal)
                     if proposal.get('searching'):
@@ -271,7 +288,7 @@ class AnswerMixin:
                         timer=threading.Timer(15,expire_lookup);timer.daemon=True;timer.start()
                         threading.Thread(target=lookup,name='contacts-lookup',daemon=True).start()
                     from contacts_book import norm as contact_norm
-                    if contact_norm(text)==contact_norm(proposal['name']) or re.match(r'^(?:найди|создай|добавь|сохрани)\s+контакт\b',text,re.I):
+                    if contact_norm(text)==contact_norm(proposal['name']) or explicit_contact:
                         reply='Ищу совпадения в Контактах macOS. Найденные карточки появятся в предложении контакта; создание или копирование нужно подтвердить.' if proposal.get('searching') else 'Эта карточка уже есть в Dewiar. Открыть её?' if proposal['local'] else 'Нашёл карточку. Скопировать её в Dewiar? Проверьте предложение контакта.' if proposal['mac'] else 'Создать контакт? Откройте предложенную карточку, проверьте ФИО и укажите телефон или почту при необходимости.'
                         self._contact_direct={'scope':scope,'id':proposal['id'],'at':time.monotonic()}
                         self._say_quick(reply,text);return
@@ -618,8 +635,19 @@ class AnswerMixin:
                      "компьютер» — не выполняй, а уточни, что именно убрать. Выключение и перезагрузка — инструмент power."
                      " Пароли, пин-коды и ключи пользователя хранятся в его сейфе — ты их не видишь и не записываешь в "
                      "заметки; спрашивают пароль — подскажи сказать: «какой пароль от …», запомнить — «запомни пароль от …: …».")
+            base += ("\n\nСОЦСЕТИ: если человек просит только открыть/показать раздел соцсетей, вызывай open_social_section. "
+                     "Если просит создать, подготовить или отредактировать новость, пост, публикацию или материал для соцсетей "
+                     "(Facebook, LinkedIn, Threads, X, VK, Instagram, Pinterest, YouTube, Дзен, Telegram, MAX), используй social_post_draft: "
+                     "создай именно черновик в разделе «Соцсети», выбери все настроенные веб-площадки по умолчанию или только явно названные. "
+                     "Когда в просьбе уже есть тема или текст, не теряй их: составь подходящий заголовок и текст и сохрани черновик. "
+                     "Если для текста не хватает ключевых фактов, задай уточняющий вопрос. Фото и видео из текущего сообщения автоматически добавятся к черновику; "
+                     "в форме соцсети пользователь должен приложить их из папки загрузок; не утверждай, что они уже попали в форму. "
+                     "Этот маршрут важнее музыкальных, заметочных и обычных статейных маршрутов. Не публикуй от имени пользователя и не говори, "
+                     "что материал размещён.")
             sv = self._music_service()
-            base += ("\n\nМУЗЫКА: для поиска или включения конкретной песни сначала ищи в локальной библиотеке song_library, даже если источник не назвали и в настройках выбрана Яндекс Музыка. "
+            base += ("\n\nМУЗЫКА: эти правила применяются только когда человек явно просит найти, выбрать или включить музыку/песню. "
+                     "Не используй музыкальные инструменты для новостей, постов или материалов соцсетей, даже если их тема упоминает песни, видео или клипы. "
+                     "Для поиска или включения конкретной песни сначала ищи в локальной библиотеке song_library, даже если источник не назвали и в настройках выбрана Яндекс Музыка. "
                      "Если пользователь прямо указал локальный диск, локальную библиотеку или раздел «Задачи → Песни» — ищи только там; не открывай Яндекс Музыку. Если локально не найдено, спроси, искать ли в Яндекс Музыке. "
                      "Если прямо назвали Яндекс Музыку — используй yandex_music. В локальной библиотеке ищи по имени/исполнителю, неточному названию, строке текста или смыслу описания. "
                      "Для поиска по смыслу передай action=search, search_in=meaning и сопоставь возвращённые фрагменты с описанием. Подборку из своей библиотеки запускай action=playlist с тегом. "

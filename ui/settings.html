@@ -94,6 +94,7 @@
   <button data-p="voice">Голос</button>
   <button data-p="look">Оформление</button>
   <button data-p="hands">Руки</button>
+  <button data-p="macbook" title="Скрытые файлы и режим сна MacBook">MacBook</button>
   <button data-p="skills">Плагины</button>
   <button data-p="features" title="Что показывать: игры, встречи, радар — включайте только нужное">Возможности</button>
   <div class="ng">Связи и данные</div>
@@ -1579,6 +1580,22 @@
     <div id="remlist" class="hint">Все напоминания — на странице «Напоминания».</div>
   </section>
 
+  <section id="p-macbook">
+    <h1>MacBook</h1>
+    <p class="lead">Управление Finder и режимом сна этого Mac. Голосовая команда «имя ассистента, скрытые файлы» сразу переключает показ скрытых файлов.</p>
+    <div class="card">
+      <h2>Finder</h2>
+      <div class="switch"><div>Показывать скрытые файлы<span>Меняет системную настройку Finder и перезапускает Finder, чтобы изменение вступило в силу.</span></div><label class="tg"><input id="macbook-hidden-files" type="checkbox"><i></i></label></div>
+      <p id="macbook-hidden-status" class="hint" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h2>Режим сна</h2>
+      <div class="switch"><div>Не переводить MacBook в режим сна<span>Пока включено, macOS не будет усыплять компьютер. Dewiar завершит этот режим при выходе.</span></div><label class="tg"><input id="macbook-keep-awake" type="checkbox"><i></i></label></div>
+      <div class="switch"><div>Не выключать экран<span>Действует, пока включён режим выше. Если выключено, экран может погаснуть, а MacBook продолжит работать.</span></div><label class="tg"><input id="macbook-keep-display" type="checkbox"><i></i></label></div>
+      <p id="macbook-sleep-status" class="hint" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section id="p-skills">
     <h1>Плагины</h1>
     <p class="lead">Плагин — готовое умение одной кнопкой: инструкция для помощницы, нужные подключения, ваши настройки и дела
@@ -2152,6 +2169,7 @@
 <script src="studio/mac-permissions.js"></script>
 <script src="studio/mac-apps.js"></script>
 <script src="studio/voice-commands.js"></script>
+<script src="studio/macbook.js"></script>
 <script src="assets/rich.js"></script>
 <link rel="stylesheet" href="assets/screenshot-card.css">
 <script src="assets/screenshot-card.js"></script>

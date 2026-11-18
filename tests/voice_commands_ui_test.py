@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'work/voice-commands'; OUT.mkdir(parents=True, exist_ok=True)
 fixture = {'config': vc.config(), 'defaults': vc.config(), 'installed': [{'name': 'Claude', 'target': 'Claude'}]}
 script = """(() => {
+  const markTestData = () => { const b = document.createElement('div'); b.id = 'dewiar-test-data'; b.textContent = 'ТЕСТ — отдельные данные';
+    b.style.cssText = 'position:fixed;z-index:99999;top:0;right:0;padding:6px 10px;background:#b3261e;color:white;font:700 13px sans-serif'; document.body.prepend(b); };
+  document.addEventListener('DOMContentLoaded', markTestData, {once:true});
   window.pywebview = {api: new Proxy({}, {get: () => () => Promise.resolve(true)})};
   const ready = () => { if (!window.core) return setTimeout(ready, 5);
     core.retry = () => {}; core.connect = () => {};
@@ -39,13 +42,14 @@ with sync_playwright() as pw:
     errors = []; page.on('pageerror', lambda e: errors.append(str(e)))
     page.expose_function('validateCommands', vc.validate)
     def preview(args):
-        vc.validate(args['config']); r = vc.parse(args['text'], args['config'])
+        vc.validate(args['config']); r = vc.parse(args['text'], args['config'], assistant_names=['Лира', 'Вера'])
         return dict(r, allowed=True, confirm=False) if r else None
     page.expose_function('testPreview', preview)
     page.add_init_script(script)
     page.goto((ROOT / 'ui/settings.html').as_uri() + '?port=65534')
     page.click('nav button[data-p="hands"]'); page.click('#hands-tab-commands')
-    page.wait_for_function("document.querySelectorAll('#vc-actions details').length === 7")
+    page.wait_for_function(f"document.querySelectorAll('#vc-actions details').length === {len(fixture['config']['actions'])}")
+    assert page.locator('#dewiar-test-data').inner_text() == 'ТЕСТ — отдельные данные'
     assert page.locator('#hands-abilities').is_hidden()
     page.fill('#vc-search', 'клод')
     assert page.locator('#vc-apps details').count() == 1
@@ -54,10 +58,15 @@ with sync_playwright() as pw:
     page.fill('#vc-test-text', 'открой мой клод'); page.click('#vc-test')
     page.wait_for_function("document.querySelector('#vc-test-result').textContent.includes('Claude')")
     assert not page.evaluate("calls.some(c => ['control_mac_app', 'yandex_music'].includes(c[0]))")
-    page.click('#vc-save'); page.wait_for_function("document.querySelector('#vc-status').textContent.startsWith('Сохранено')")
+    page.fill('#vc-test-text', 'Лира, скрытые файлы'); page.click('#vc-test')
+    page.wait_for_function("document.querySelector('#vc-test-result').textContent.includes('Показ скрытых файлов в Finder')")
+    page.fill('#vc-test-text', 'скрытые файлы'); page.click('#vc-test')
+    page.wait_for_function("document.querySelector('#vc-test-result').textContent.includes('Команда не распознана')")
+    page.click('#hands-commands #vc-save'); page.wait_for_function("/^(Сохранено|Не сохранено)/.test(document.querySelector('#hands-commands #vc-status').textContent)")
+    assert page.locator('#hands-commands #vc-status').inner_text().startswith('Сохранено'), page.locator('#hands-commands #vc-status').inner_text()
     assert 'мой клод' in page.evaluate('savedCommands.applications[0].aliases')
-    aliases.fill('кодекс'); page.click('#vc-save')
-    page.wait_for_function("document.querySelector('#vc-status').textContent.startsWith('Не сохранено')")
+    aliases.fill('кодекс'); page.click('#hands-commands #vc-save')
+    page.wait_for_function("document.querySelector('#hands-commands #vc-status').textContent.startsWith('Не сохранено')")
     assert 'мой клод' in page.evaluate('savedCommands.applications[0].aliases')
     aliases.fill('Клод\nклод код\nмой клод')
     page.locator('#vc-apps select').select_option('Claude')

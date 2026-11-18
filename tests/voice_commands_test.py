@@ -53,6 +53,41 @@ class VoiceCommandsTest(unittest.TestCase):
         self.assertEqual(vc.parse('Патрик. Русский.', assistant_names=['Патрик'])['action'], 'input_russian')
         self.assertEqual(vc.parse('Эва английский', assistant_names=['Эва'])['action'], 'input_english')
 
+    def test_hidden_files_voice_command_requires_an_assistant_name(self):
+        self.assertIsNone(vc.parse('скрытые файлы'))
+        self.assertEqual(vc.parse('Лира, скрытые файлы', assistant_names=['Лира'])['action'], 'macbook_hidden_files')
+        self.assertEqual(vc.parse('Вера. Скрытые файлы.', assistant_names=['Вера'])['action'], 'macbook_hidden_files')
+        self.assertIsNone(vc.parse('покажи скрытые файлы', assistant_names=['Лира']))
+        self.assertIsNone(vc.parse('Лира, покажи скрытые файлы', assistant_names=['Лира']))
+        self.assertEqual(vc.match_named_literal('скрытые файлы.', 'macbook_hidden_files')['action'], 'macbook_hidden_files')
+
+    def test_hidden_files_dictation_command_is_not_inserted_as_text(self):
+        self.assertEqual(vc.layout_segments('Лира, скрытые файлы.', None, ['Лира']),
+                         [('macbook', 'macbook_hidden_files')])
+        self.assertEqual(vc.layout_segments('Лира. Скрытые файлы.', None, ['Лира']),
+                         [('macbook', 'macbook_hidden_files')])
+        self.assertEqual(vc.layout_segments('Напиши, Лира, скрытые файлы, дальше.', None, ['Лира']),
+                         [('text', 'Напиши'), ('macbook', 'macbook_hidden_files'), ('text', 'дальше.')])
+        self.assertIsNone(vc.layout_segments('скрытые файлы', None, ['Лира']))
+
+    def test_hidden_files_command_runs_silently_without_model(self):
+        from types import MethodType, SimpleNamespace
+        config = vc.config()
+        manager = Mock()
+        manager.state.return_value = {'show_hidden_files': False}
+        manager.set_hidden_files.return_value = {'show_hidden_files': True}
+        settings = SimpleNamespace(get=lambda *args: config, update=Mock(), snapshot=lambda: {'macbook': {'show_hidden_files': True}})
+        engine = SimpleNamespace(s=settings, macbook_controls=manager, emit=Mock(), note=Mock(), state='listening', set_state=Mock())
+        engine._run_hidden_files_voice_command = MethodType(MusicMixin._run_hidden_files_voice_command, engine)
+        with patch.object(tools, 'MAC', True):
+            self.assertTrue(MusicMixin._dispatch_macbook_command(engine, 'скрытые файлы'))
+        manager.set_hidden_files.assert_called_once_with(True)
+        settings.update.assert_called_once_with({'macbook': {'show_hidden_files': True}})
+        engine.emit.assert_any_call('voice_command', action='macbook_hidden_files', status='done')
+        engine.note.assert_not_called()
+        engine.set_state.assert_called_once_with('idle')
+        self.assertFalse(hasattr(engine, 'ask'))
+
     def test_keyboard_layout_command_switches_silently(self):
         config = vc.config()
         engine = SimpleNamespace(s=SimpleNamespace(get=lambda *_: config),

@@ -1924,6 +1924,32 @@ class Api:
                 if hasattr(win.events, ev):
                     getattr(win.events, ev).__iadd__(lambda *a, m=m: __import__("threading").Thread(target=remember, args=(m,), daemon=True).start())
 
+    def open_social_draft(self, post_id):
+        """Open the social editor and select a saved draft without replacing the current Studio window."""
+        if not isinstance(post_id, str) or not re.fullmatch(r"[a-f0-9]{32}", post_id):
+            raise ValueError("Некорректный ID социального материала")
+        previous = self._studio
+        self.open_settings("social")
+        win = self._studio
+        if win is None:
+            raise RuntimeError("Не удалось открыть Студию")
+        script = ("(()=>{if(window.__socialPostOpenWait)clearInterval(window.__socialPostOpenWait);"
+                  f"const id={json.dumps(post_id)};let n=0;window.__socialPostOpenWait=setInterval(()=>{{"
+                  "if(typeof window.socialPostOpenById==='function'){clearInterval(window.__socialPostOpenWait);"
+                  "window.__socialPostOpenWait=null;window.socialPostOpenById(id);return;}"
+                  "if(++n>100){clearInterval(window.__socialPostOpenWait);window.__socialPostOpenWait=null;}"
+                  "},100);})()")
+        def inject(*_):
+            try:
+                if self._studio is win:
+                    win.evaluate_js(script)
+            except Exception:
+                pass
+        if previous is not win:
+            win.events.loaded += inject
+        inject()
+        return {"ok": True}
+
     # ---------- перетаскивание окна без рамки (Linux) ----------
 
     @staticmethod

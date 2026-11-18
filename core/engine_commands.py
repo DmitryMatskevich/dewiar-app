@@ -6,7 +6,6 @@ command(cmd, a) — единый разбор: bridge.py вызывает его
 Многие команды лишь передают работу службам (reminders, money, telegram, cloud…) и шлют событие для обновления окна."""
 import sys
 from datetime import datetime, timedelta
-from songs.public import public_song_commands
 from engine_base import *  # noqa: F401,F403 — общие импорты и помощники движка
 
 
@@ -109,22 +108,6 @@ class CommandsMixin:
             threading.Thread(target=run, name="meeting-diarize", daemon=True).start()
             return {"started": True, "job": state}
         raise ValueError("неизвестная команда участников встречи")
-
-    def _song_capture_finished(self, saved, *, microphone=False, shutting_down=False):
-        """One completion path for manual stop, silence, device error and exit."""
-        if microphone and self.song_mic_capture_active:
-            self.song_mic_capture_active = False
-            if not getattr(self, "server", False):
-                self.set_mute(self._song_capture_resume_muted)
-        stopping = getattr(self, "stopping", None)
-        if shutting_down or (stopping and stopping.is_set()) or saved.get("status") != "queued":
-            return saved
-        try:
-            return self.song_analyzer.start(saved["song_id"], full=True)
-        except Exception as exc:
-            # Audio remains durable and retryable even if scheduling fails.
-            return self.song_store.patch(saved["song_id"], {
-                "status": "queued", "stage_label": "Запись сохранена. Продолжите пакетную обработку: " + str(exc)[:160]})
 
     def _screenshot_cmd(self, text):
         """Two local steps without invoking an LLM, with normal screen permission policy."""
@@ -385,8 +368,6 @@ class CommandsMixin:
         одна фраза."""
         if getattr(self, "server", False) and not on:
             raise ValueError("Голосовой ввод недоступен в текстовом режиме. Напишите сообщение в чате.")
-        if getattr(self, "song_mic_capture_active", False) and not on:
-            raise ValueError("Во время записи песни голосовой ввод ассистента выключен")
         self.muted = bool(on)
         if self.muted:
             self.cancel_turn()
@@ -406,7 +387,6 @@ class CommandsMixin:
                 "radio": self.radio.status(),
                 "pending_import": provision.preview(self.pending_import, self.s.snapshot()) if self.pending_import else None}
 
-    @public_song_commands
     def command(self, cmd, a):
         if cmd in ("sites_service", "sites_list", "sites_status", "sites_incidents", "sites_alert", "sites_scan_ports"):
             from sites.client import command
@@ -2054,235 +2034,6 @@ class CommandsMixin:
                 raise ValueError('Резервирование проектов отключено в настройках Dewiar.')
             task = self.tasks.create_project_backup(ids[0]) if len(ids) == 1 else self.tasks.create_project_backups(ids)
             return {'id': task.id, 'title': task.title}
-        if cmd == "songs_list":
-            songs = self.song_store.list(a.get("q", ""), a.get("status", ""), a.get("limit", 100), compact=True,
-                                         tags=a.get("tags", a.get("tag", "")), lyrics_query=a.get("lyrics_q", ""), rating=a.get("rating", ""))
-            for song in songs:
-                song["karaoke"] = self.song_instrumental.summary(song["song_id"])
-                song["processing"] = self.song_processing.describe(song)
-            return songs
-        if cmd == "songs_tags_list":
-            from songs.store import TAG_OPTIONS
-            tags = set(TAG_OPTIONS)
-            for song in self.song_store.list(limit=500, compact=True):
-                tags.update(tag for tag in song.get("tags", []) if isinstance(tag, str) and tag.strip())
-            return sorted(tags, key=str.casefold)
-        if cmd == "song_get":
-            song = self.song_store.get(str(a.get("song_id") or ""))
-            if not song:
-                raise ValueError("Песня не найдена")
-            song["karaoke"] = self.song_instrumental.summary(song["song_id"])
-            song["processing"] = self.song_processing.describe(song)
-            return song
-        if cmd == "song_create":
-            return self.song_store.create(a.get("title", ""), a.get("artist", ""), a.get("source", "query"), a.get("source_ref", ""))
-        if cmd == "song_instrumental_get":
-            return {"summary": self.song_instrumental.summary(str(a.get("song_id") or "")),
-                    "manifest": self.song_instrumental.get(str(a.get("song_id") or ""))}
-        if cmd == "song_instrumental_prepare":
-            return self.song_instrumental.start(str(a.get("song_id") or ""), force=a.get("force") is True)
-        if cmd == "song_instrumental_cancel":
-            return self.song_instrumental.cancel(str(a.get("song_id") or ""))
-        if cmd == "songs_instrumental_prepare_all":
-            started, ready, active, missing, errors = [], [], [], [], []
-            for row in self.song_store.list(limit=500):
-                song_id = str(row.get("song_id") or "")
-                audio = row.get("audio") or {}
-                source = (self.song_store.root / str(audio.get("path") or "")).resolve()
-                if self.song_store.root.resolve() not in source.parents or not source.is_file():
-                    missing.append({"song_id": song_id, "title": row.get("title", "")})
-                    continue
-                summary = self.song_instrumental.summary(song_id)
-                if summary.get("state") == "ready" and summary.get("artifact"):
-                    ready.append({"song_id": song_id, "title": row.get("title", "")})
-                    continue
-                if self.song_instrumental.running(song_id):
-                    active.append({"song_id": song_id, "title": row.get("title", "")})
-                    continue
-                try:
-                    result = self.song_instrumental.start(song_id)
-                    if result.get("reused"):
-                        ready.append({"song_id": song_id, "title": row.get("title", "")})
-                    else:
-                        started.append({"song_id": song_id, "title": row.get("title", "")})
-                except Exception as exc:  # one bad card must not prevent the rest from entering the queue
-                    errors.append({"song_id": song_id, "title": row.get("title", ""), "error": str(exc)[:240]})
-            return {"started": started, "ready": ready, "already_running": active,
-                    "missing_audio": missing, "errors": errors}
-        if cmd == "song_current_track":
-            import tools as _tools
-            return _tools.media_track_info()
-        if cmd == "song_patch":
-            changes = a.get("changes") or {}
-            if not isinstance(changes, dict) or set(changes) - {"title", "search_query", "artist", "tags", "rating", "recording_version"}:
-                raise ValueError("Эта команда меняет только название, исполнителя, теги, оценку и версию записи")
-            if a.get("base_revision") is None:
-                raise ValueError("Для сохранения нужна ревизия карточки")
-            return self.song_store.patch(str(a.get("song_id") or ""), changes, a.get("base_revision"))
-        if cmd in {"song_edit_phrase", "song_edit_display_line", "song_phrase_audio", "song_full_audio", "song_edit_structure", "song_edit_chords", "song_preview_chords", "song_finish_review", "song_edit_layout"}:
-            if cmd == "song_full_audio" and a.get("variant") == "instrumental":
-                from songs.review import instrumental_audio_command
-                return instrumental_audio_command(self.song_store, self.song_instrumental, a)
-            from songs.review import review_command
-            return review_command(self.song_store, cmd, a)
-        if cmd == "song_cancel":
-            self.song_sources.cancel(str(a.get("song_id") or ""))
-            return self.song_analyzer.cancel(str(a.get("song_id") or ""))
-        if cmd in {'song_text_source_add','song_text_source_confirm','song_text_source_apply','song_text_source_apply_all'}:
-            from songs.text_sources import command
-            return command(self.song_store, cmd.removeprefix('song_text_source_'), a)
-        if cmd == 'song_source_check':
-            return self.song_sources.check_candidate(str(a.get('song_id') or ''),str(a.get('candidate_id') or ''))
-        if cmd == 'song_source_select':
-            return self.song_sources.select_reference(str(a.get('song_id') or ''),str(a.get('candidate_id') or ''))
-        if cmd in {'song_find_sources', 'song_download_source', 'song_process_source'}:
-            return self.song_sources.start(str(a.get('song_id') or ''),
-                a.get('candidate_id') if cmd != 'song_find_sources' else None,
-                process=cmd == 'song_process_source')
-        if cmd == 'song_source_add':
-            from songs.manual_sources import add_manual_source, youtube_video_id
-            song_id = str(a.get('song_id') or '')
-            saved = add_manual_source(self.song_store, song_id, a.get('url'), a.get('lyrics'), a.get('base_revision'))
-            # A direct YouTube link supplied for a song is an explicit recording
-            # choice: download it and continue into the full batch pipeline.
-            candidate = next((c for c in reversed(saved.get('source_candidates', []))
-                if c.get('kind') == 'youtube' and c.get('candidate_id', '').startswith('reference:')), None)
-            if youtube_video_id(a.get('url')) and candidate and not (saved.get('audio') or {}).get('path') and not saved.get('phrases'):
-                return self.song_sources.start(song_id, candidate['candidate_id'], process=True)
-            return saved
-        if cmd == "song_delete":
-            if self.song_instrumental.running(str(a.get("song_id") or "")):
-                raise ValueError("Сначала отмените подготовку минусовки")
-            if self.song_sources.running(str(a.get('song_id') or '')):
-                raise ValueError('Дождитесь завершения работы с источником после отмены')
-            if self.song_analyzer.running(str(a.get("song_id") or "")):
-                raise ValueError("Дождитесь завершения распознавания после отмены")
-            if self.song_capture.state(str(a.get("song_id") or "")).get("running"):
-                raise ValueError("Сначала остановите запись песни")
-            if not self.song_store.delete(str(a.get("song_id") or "")):
-                raise ValueError("Песня не найдена")
-            return {"ok": True}
-        if cmd == "song_capture":
-            song_id, action = str(a.get("song_id") or ""), str(a.get("action") or "state")
-            if action == "start":
-                if self.song_analyzer.running(song_id) or self.song_sources.running(song_id):
-                    raise ValueError("Дождитесь завершения распознавания")
-                source = str(a.get("source", "system") or "system")
-                if source == "microphone":
-                    if self.song_mic_capture_active:
-                        raise ValueError("Запись с микрофона уже идёт")
-                    self._song_capture_resume_muted = bool(self.muted)
-                    self.song_mic_capture_active = True
-                    try:
-                        if getattr(self, "dictation_active", False):
-                            self.dictation_cancel()
-                        if getattr(self, "hold", None) is not None:
-                            self.hold_end(cancel=True)
-                        if not getattr(self, "server", False):
-                            self.set_mute(True)
-                        return self.song_capture.start(song_id, a.get("target", "all"), a.get("backend", "auto"), source=source)
-                    except Exception:
-                        self.song_mic_capture_active = False
-                        if not getattr(self, "server", False):
-                            self.set_mute(self._song_capture_resume_muted)
-                        raise
-                return self.song_capture.start(song_id, a.get("target", "all"), a.get("backend", "auto"), source=source)
-            if action == "stop":
-                return self.song_capture.stop(song_id)
-            return self.song_capture.state(song_id)
-        if cmd == "song_attach_audio":
-            # The UI sends a data URL so the file is copied into Dewiar's
-            # private Songs workspace.  We never retain a path supplied by a
-            # browser and reject formats that the transcription worker cannot
-            # hand to ffmpeg reliably.
-            import base64
-            import wave
-            song_id = str(a.get("song_id") or "")
-            song = self.song_store.get(song_id)
-            if not song:
-                raise ValueError("Песня не найдена")
-            if self.song_analyzer.running(song_id) or self.song_sources.running(song_id) or self.song_capture.state(song_id).get("running"):
-                raise ValueError("Сначала завершите обработку текущей записи")
-            if song.get("phrases"):
-                raise ValueError("Для другой записи создайте новую карточку: текст и правки относятся к текущей")
-            raw = str(a.get("data") or "")
-            if not raw:
-                raise ValueError("Аудиофайл не выбран")
-            encoded = raw.split(",", 1)[1] if raw.startswith("data:") and "," in raw else raw
-            if len(encoded) > 360_000_000:
-                raise ValueError("Файл слишком большой для первого импорта (лимит 256 МБ)")
-            try:
-                payload = base64.b64decode(encoded, validate=True)
-            except (ValueError, TypeError) as exc:
-                raise ValueError("Не удалось прочитать выбранный аудиофайл") from exc
-            if not payload:
-                raise ValueError("Выбран пустой аудиофайл")
-            if len(payload) > 256 * 1024 * 1024:
-                raise ValueError("Файл больше 256 МБ")
-            name = Path(str(a.get("name") or "audio.wav")).name
-            ext = Path(name).suffix.lower()
-            if ext not in {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".opus", ".webm", ".mp4"}:
-                raise ValueError("Поддерживаются WAV, MP3, M4A, FLAC, OGG, Opus, WebM и MP4")
-            folder = self.song_store.root / song_id / "audio"
-            folder.mkdir(parents=True, exist_ok=True)
-            import uuid
-            path = folder / ("imported-" + uuid.uuid4().hex + ext)
-            tmp = path.with_name("." + path.name + ".upload")
-            try:
-                tmp.write_bytes(payload)
-                tmp.replace(path)
-            finally:
-                tmp.unlink(missing_ok=True)
-            audio = {"path": str(path.relative_to(self.song_store.root)), "format": ext[1:], "owned": True,
-                     "duration_ms": 0, "sample_rate": None, "channels": None, "original_name": name}
-            if ext == ".wav":
-                try:
-                    with wave.open(str(path), "rb") as wav:
-                        rate, channels, frames = wav.getframerate(), wav.getnchannels(), wav.getnframes()
-                        audio.update({"sample_rate": int(rate), "channels": int(channels), "duration_ms": int(frames * 1000 / max(1, rate))})
-                except (OSError, wave.Error) as exc:
-                    path.unlink(missing_ok=True)
-                    raise ValueError("Файл имеет расширение WAV, но не читается как WAV") from exc
-            updated = self.song_store.patch(song_id, {
-                "source": "file", "status": "queued", "analysis_state": "audio_attached",
-                "review_state": "unreviewed", "stage": "lyrics",
-                "stage_label": "Аудиофайл добавлен — можно распознавать", "audio": audio,
-                "coverage": {**(song.get("coverage") or {}), "recorded_ms": audio["duration_ms"]},
-                "capabilities": {**(song.get("capabilities") or {}), "audio": True},
-            })
-            self.emit("song_capture", song_id=song_id, running=False, source="file", song=updated)
-            return updated
-        if cmd in {'song_upload_begin','song_upload_chunk','song_upload_finish','song_upload_cancel'}:
-            return self.song_importer.command(cmd,a)
-        if cmd == "song_resume":
-            return self.song_processing.resume(str(a.get("song_id") or ""))
-        if cmd == "song_restart_batch":
-            return self.song_processing.restart(str(a.get("song_id") or ""))
-        if cmd == "song_transcribe":
-            if self.song_sources.running(str(a.get('song_id') or '')):
-                raise ValueError('Дождитесь загрузки записи')
-            return self.song_analyzer.start(str(a.get("song_id") or ""), full=a.get('full') is True,
-                                            models=a.get('models'))
-        if cmd == "song_rerun_step":
-            if self.song_sources.running(str(a.get('song_id') or '')):
-                raise ValueError('Дождитесь завершения работы с источником')
-            return self.song_analyzer.rerun_step(str(a.get("song_id") or ""), a.get("step"))
-        if cmd == "song_patch_chords":
-            from songs.chord_layout import build_guitar_sheet
-            song_id = str(a.get("song_id") or "")
-            song = self.song_store.get(song_id)
-            if not song:
-                raise ValueError("Песня не найдена")
-            events = a.get("chords") or []
-            if not isinstance(events, list) or len(events) > 2000:
-                raise ValueError("Некорректный список аккордов")
-            sheet = build_guitar_sheet(song.get("phrases") or [], events)
-            updated = self.song_store.patch(song_id, {"chords": events, "guitar_sheet": sheet,
-                                                       "capabilities": {**(song.get("capabilities") or {}), "chords": any(r.get("chords") or r.get("unplaced_chords") for r in sheet)},
-                                                       "stage": "review", "stage_label": "Проверьте аккорды и их привязку к тексту"},
-                                            a.get("base_revision"))
-            self.emit("song_analysis", song_id=song_id, running=False, song=updated)
-            return updated
         if cmd == 'link_action':
             from link_actions import start
             return start(self, a)
@@ -2680,6 +2431,36 @@ class CommandsMixin:
             return {"ready": self.vosk_tts.ready}
         if cmd == "devices":
             return list_devices()
+        if cmd == "macbook_state":
+            return self.macbook_controls.state()
+        if cmd == "macbook_hidden_files_set":
+            enabled = a.get('enabled')
+            if not isinstance(enabled, bool):
+                raise ValueError('Укажите, показывать ли скрытые файлы')
+            previous = self.macbook_controls.state()['show_hidden_files']
+            try:
+                state = self.macbook_controls.set_hidden_files(enabled)
+                self.s.update({'macbook': {'show_hidden_files': enabled}})
+            except Exception:
+                try: self.macbook_controls.set_hidden_files(previous)
+                except Exception: pass
+                raise
+            self.emit('settings', settings=self.s.snapshot())
+            return state
+        if cmd == "macbook_sleep_set":
+            enabled, keep_display = a.get('enabled'), a.get('keep_display_awake')
+            if not isinstance(enabled, bool) or not isinstance(keep_display, bool):
+                raise ValueError('Проверьте настройки режима сна MacBook')
+            previous = self.macbook_controls.state()
+            try:
+                state = self.macbook_controls.set_sleep_prevention(enabled, keep_display)
+                self.s.update({'macbook': {'keep_awake': enabled, 'keep_display_awake': keep_display}})
+            except Exception:
+                try: self.macbook_controls.set_sleep_prevention(previous['keep_awake'], previous['keep_display_awake'])
+                except Exception: pass
+                raise
+            self.emit('settings', settings=self.s.snapshot())
+            return state
         if cmd == "voice_commands":
             from voice_commands import config
             import tools as _tools
@@ -2690,10 +2471,12 @@ class CommandsMixin:
             from voice_commands import parse, validate, config
             value = a.get("config") if a.get("config") is not None else self.s.get("voice_commands")
             value = validate(config(value))
-            result = parse(str(a.get("text") or ""), value)
+            names = []
+            try: names = [p.get('name') for p in self.personas.all() if isinstance(p, dict)]
+            except Exception: pass
+            result = parse(str(a.get("text") or ""), value, assistant_names=names)
             if result:
-                tool = ("song_library" if result["action"] == "song_library" else "yandex_music" if result["action"] == "yandex_search" else
-                        "start_task" if result["action"] == "song_process" else "control_mac_app")
+                tool = "yandex_music" if result["action"] == "yandex_search" else "control_mac_app"
                 result["allowed"], result["confirm"] = self.toolbox.policy(tool)
             return result
         if cmd == "tools":

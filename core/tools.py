@@ -152,6 +152,117 @@ def t_open_url(a, ctx):
     return f"Открыл в браузере: {url}"
 
 
+def t_social_post_draft(a, ctx):
+    """Save a social post draft in the workspace and open it in Studio."""
+    from content.store import ContentStore
+    from content.social_store import listing, get
+    from content import social_posts
+    import base64
+    import hashlib
+
+    workspace = ctx.get("workspace")
+    if workspace is None:
+        raise ToolError("Раздел «Соцсети» недоступен в этом запуске Dewiar.")
+    title = str(a.get("title") or "").strip()
+    body = str(a.get("text") or "").strip()
+    if not title or not body:
+        raise ToolError("Для черновика нужны заголовок и текст публикации.")
+    platforms = a.get("platforms") or []
+    if not isinstance(platforms, list) or any(not isinstance(p, str) for p in platforms):
+        raise ToolError("Не удалось разобрать выбранные соцсети.")
+    platforms = set(platforms)
+    store = ContentStore(workspace.ensure() / "Контент")
+    rows = listing(store, {"kind": "bindings", "limit": 100, "offset": 0})["items"]
+    bindings = []
+    for item in rows:
+        binding = get(store, "bindings", item["id"])
+        if binding.get("archived") or binding.get("route") != "manual":
+            continue
+        if platforms and binding.get("platform") not in platforms:
+            continue
+        try:
+            related = [get(store, kind, binding[field]) for kind, field in (
+                ("connections", "connection_id"), ("identities", "identity_id"), ("destinations", "destination_id"))]
+        except ValueError:
+            continue
+        if not any(row.get("archived") for row in related):
+            bindings.append(binding["id"])
+    if platforms and not bindings:
+        raise ToolError("В настройках нет активного веб-назначения для выбранных соцсетей.")
+    attachments = []
+    media_root = social_posts._media_root(store)
+    seen = set()
+
+    def keep_media(name, raw, mime):
+        if len(attachments) >= 8:
+            raise ToolError("В публикации можно прикрепить не более 8 файлов.")
+        ext = Path(name).suffix.lower()
+        if mime != social_posts.EXTENSIONS.get(ext) or not mime:
+            raise ToolError(f"Вложение «{name}» не является поддерживаемым фото или видео.")
+        if not raw or len(raw) > social_posts.MAX_FILE:
+            raise ToolError(f"Вложение «{name}» пустое или больше 100 МиБ.")
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest in seen:
+            return
+        seen.add(digest)
+        target = media_root / digest
+        if not target.exists():
+            target.write_bytes(raw)
+            os.chmod(target, 0o600)
+        attachments.append({"sha256": digest, "name": Path(name).name, "mime": mime, "size": len(raw)})
+
+    turn_text = str((ctx.get("turn_text") or (lambda: ""))())
+    media_refs = re.findall(r"(?:сохран[её]на|сохран[её]н(?: в папке ассистента)?):\s*(Входящие/[^\]\n;]+)", turn_text, re.I)
+    media_refs = [rel for rel in media_refs if Path(rel).suffix.lower() in social_posts.EXTENSIONS]
+    if len(media_refs) > 8:
+        raise ToolError("В публикации можно прикрепить не более 8 файлов. Выберите нужные вложения и повторите.")
+    for rel in media_refs[:8]:
+        path = Path(workspace.safe(rel))
+        if path.is_symlink() or not path.is_file():
+            raise ToolError(f"Не удалось найти вложение «{Path(rel).name}» в папке входящих.")
+        mime = social_posts.EXTENSIONS.get(path.suffix.lower())
+        if not mime:
+            continue
+        try:
+            keep_media(path.name, path.read_bytes(), mime)
+        except OSError as error:
+            raise ToolError(f"Не удалось добавить вложение «{path.name}»: {error}") from error
+
+    # Some image sources have no original file path (for example, an image pasted from the clipboard).
+    turn_images = (ctx.get("turn_images") or (lambda: []))()
+    if not media_refs:
+        if len(turn_images) > 8:
+            raise ToolError("В публикации можно прикрепить не более 8 картинок. Выберите нужные и повторите.")
+        for index, value in enumerate(turn_images[:8], 1):
+            if not isinstance(value, str):
+                continue
+            header, sep, encoded = value.partition(",")
+            mime = header[5:].split(";", 1)[0] if sep and header.startswith("data:") else "image/jpeg"
+            try:
+                raw = base64.b64decode(encoded if sep else value, validate=True)
+            except (ValueError, base64.binascii.Error) as error:
+                raise ToolError("Не удалось прочитать прикреплённую картинку для черновика.") from error
+            ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}.get(mime)
+            if ext:
+                keep_media(f"Вложение {index}{ext}", raw, mime)
+    result = social_posts.save(store, {"request_key": uuid.uuid4().hex, "title": title, "text": body,
+                                      "binding_ids": bindings, "attachments": attachments})
+    opener = ctx.get("open_social_draft")
+    if callable(opener):
+        opener(result["id"])
+    targets = len(result.get("targets") or [])
+    return {"text": f"Черновик «{title}» создан в разделе «Соцсети». Открываю его для редактирования. "
+                     f"Выбрано площадок: {targets}. Публикация не выполнялась."}
+
+
+def t_open_social_section(_a, ctx):
+    opener = ctx.get("open_social_section")
+    if not callable(opener):
+        raise ToolError("Раздел «Соцсети» доступен в Студии Dewiar.")
+    opener()
+    return "Открыл в Студии раздел «Соцсети» → «Новости для соцсетей»."
+
+
 def t_route(a, ctx):
     """Маршрут на карте в браузере (route.py): пешком по умолчанию, Яндекс Карты (или Google, если просят)."""
     import route as RT
@@ -2747,6 +2858,18 @@ TOOLS = {
               S({"to": {"type": "string"}, "from": {"type": "string"}, "mode": {"type": "string", "enum": ["walk", "transit", "car", "bike"]},
                  "app": {"type": "string", "enum": ["yandex", "google"]}}, ["to"]), "safe", t_route, "Карта: маршрут"),
     "open_url": ("Открыть сайт в браузере по умолчанию.", S({"url": {"type": "string", "description": "адрес сайта"}}, ["url"]), "safe", t_open_url, "Браузер: открыть сайт"),
+    "open_social_section": ("Открыть раздел «Соцсети» → «Новости для соцсетей» в Студии Dewiar, если пользователь просит открыть или показать этот раздел. "
+                            "Не создаёт и не публикует материал.", S({}, []), "safe", t_open_social_section, "Раздел соцсетей"),
+    "social_post_draft": ("Создать черновик новости или поста в разделе «Соцсети» Dewiar и открыть его для редактирования. "
+                          "Используй только если человек прямо просит подготовить/создать материал для публикации в соцсетях. "
+                          "Передай готовый заголовок и текст; platforms оставь пустым для всех настроенных веб-площадок "
+                          "или перечисли явно названные сети. Это сохраняет локальный черновик и НЕ публикует пост. "
+                          "Если текст, заголовок или нужные сведения отсутствуют — сначала уточни, не выдумывай содержание. "
+                          "Фото и видео, приложенные к текущему сообщению, перенеси во вложения черновика автоматически; "
+                          "не говори, что их нужно прикреплять заново. В самой соцсети приложи их через её форму, публикацию завершает пользователь.",
+                          S({"title": {"type": "string"}, "text": {"type": "string"},
+                             "platforms": {"type": "array", "items": {"type": "string", "enum": ["linkedin", "facebook", "threads", "x", "vk", "telegram", "pinterest", "dzen", "max", "youtube", "instagram"]}}},
+                            ["title", "text"]), "safe", t_social_post_draft, "Черновик для соцсетей"),
     "web_search": ("Найти в интернете свежую информацию (новости, курсы, факты; погода — инструментом weather). Возвращает список результатов со ссылками.", S({"query": {"type": "string"}}, ["query"]), "safe", t_web_search, "Поиск в интернете"),
     "app_update": ("Проверить обновления Dewiar на этом компьютере прямо сейчас: «проверь обновления», «есть новая версия?», "
                    "«обновись». Ставит обновление человек — нажатием в виджете.", S({}, []), "safe", t_app_update, "Обновления Dewiar"),

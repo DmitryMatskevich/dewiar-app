@@ -4,7 +4,7 @@
   const box=document.createElement('aside');box.id='contact-suggestion';box.hidden=true;box.setAttribute('aria-label','Предложение контакта');
   box.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:65;padding:12px 14px;border-radius:14px;background:var(--contact-prompt-bg,#edf2f8);color:var(--contact-prompt-ink,#253650);box-shadow:0 5px 24px rgba(0,0,0,.2);font:14px/1.45 system-ui;max-width:560px;';
   const text=document.createElement('p');text.style.margin='0 0 9px';text.setAttribute('role','status');const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-  const open=document.createElement('button');open.type='button';open.className='contact-prompt-action';open.textContent='Посмотреть карточки';open.title='Открыть предложение контакта для просмотра. Само открытие ничего не создаёт и не импортирует.';
+  const open=document.createElement('button');open.type='button';open.className='contact-prompt-action';open.textContent='Результаты: Контакты';open.title='Открыть результат в разделе «Контакты», чтобы проверить совпадения и продолжить создание или копирование.';
   const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='contact-prompt-action';dismiss.textContent='Не предлагать здесь';dismiss.title='Больше не предлагать этого человека в текущей беседе. Контакты и сообщения не удаляются.';
   for(const b of [open,dismiss])b.style.cssText='font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #bac7da;background:transparent;color:inherit;cursor:pointer';
   actions.append(open,dismiss);box.append(text,actions);document.body.append(box);

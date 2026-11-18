@@ -26,6 +26,7 @@ class Engine(AudioMixin):
     def note(self, value): self.notes.append(value)
     def _window_cmd(self, arg): return False
     def _voice_control_cmd(self, arg): return False
+    def _dispatch_macbook_command(self, text): return False
     def _dispatch_input_layout_command(self, text): return False
     def ask(self, arg): self.command = arg; self.command_done.set()
     def _switch_input_layout(self, action): return True

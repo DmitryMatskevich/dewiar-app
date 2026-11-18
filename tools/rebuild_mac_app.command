@@ -24,8 +24,7 @@ for t in meeting_player_test prompter_dual_track_test prompter_links_test prompt
          prompter_capture_test meeting_capture_regression_test meeting_video_test prompter_schedule_test \
          mac_access_test macos_screen_startup_test macos_install_test dictation_engine_test \
          hud_draft_actions_ui_test hud_voice_finish_ui_test screenshot_text_test screenshot_button_ui_test mac_access_ui_test \
-         song_source_search_test song_capture_unittest song_cards_ui_test song_capture_assistant_mode_test \
-         song_instrumental_batch_test voice_commands_test mac_input_source_test background_dictation_test song_context_test; do
+         voice_commands_test social_commands_test macbook_controls_test macbook_settings_ui_test mac_input_source_test background_dictation_test; do
   if "$PY" -B "tests/$t.py" >"work/rebuild-$TS-$t.log" 2>&1; then
     echo "OK   $t"
   else
@@ -34,9 +33,6 @@ for t in meeting_player_test prompter_dual_track_test prompter_links_test prompt
   fi
 done
 ) || fail "проверки в отдельном окружении"
-
-step "Установка локального runtime минусовок"
-"$PY" tools/install_song_separation_runtime.py || fail "runtime минусовок"
 
 step "Хелпер звука dewiar-audio-tap"
 bash tools/build_audio_tap.sh || fail "сборка dewiar-audio-tap"
@@ -91,15 +87,6 @@ if ! "$PY" -B tools/install_mac_app.py; then
   [ ! -d /Applications/Dewiar.app ] || open /Applications/Dewiar.app
   fail "установка /Applications/Dewiar.app"
 fi
-
-step "Краткий индекс музыкальных карточек"
-PYTHONPATH=core:tools "$PY" -B - <<'INDEX' || fail "индекс музыкальных карточек"
-from settings import STATE_DIR
-from song_cards_index import rebuild
-root = STATE_DIR / 'songs'
-if root.exists():
-    rebuild(root)
-INDEX
 
 step "Запуск установленной версии"
 open /Applications/Dewiar.app || fail "запуск /Applications/Dewiar.app"

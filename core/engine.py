@@ -31,9 +31,9 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         self.muted = (settings.get("privacy", "mic") == "button" or
                       settings.get("audio", "start_listening") is False)   # «Голос» → запуск: слушать сразу или кнопкой
         self._mute_pass = False                          # микрофон выключен, но нажали «говорить» — слушаем одну фразу
-        self.song_mic_capture_active = False             # исполнение песни записывается отдельно, в чат звук не попадает
-        self._song_capture_resume_muted = self.muted
         self.stopping = threading.Event()
+        from macbook_controls import MacBookControls
+        self.macbook_controls = MacBookControls(settings)
         self.aec = EchoCancel()
         self.capture = None
         self.player = None
@@ -130,7 +130,10 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
             # разовый перенос: перебивать можно просто речью, а не только именем; метка barge_v2 — сделано один раз
             self.s.update({"audio": {"barge_in": "smart", "barge_v2": True}})
         self.toolbox.hooks["call_persona"] = self._tool_call_persona
+        self.toolbox.hooks["open_social_section"] = lambda: self.emit("social_section_open")
+        self.toolbox.hooks["open_social_draft"] = lambda post_id: self.emit("social_post_open", post_id=post_id)
         self.toolbox.hooks["turn_images"] = lambda: list(getattr(getattr(self, "turn", None), "images", []) or [])
+        self.toolbox.hooks["turn_text"] = lambda: getattr(self, "_turn_text", "")
         self.workspace = Workspace(settings)
         self.pad = Pad(self.workspace, settings, emit=self.emit, share=lambda rel, paths: self.note_files_out(rel, paths))   # блокнот у виджета
         self.toolbox.hooks["workspace"] = self.workspace
@@ -163,28 +166,6 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         self.mic_voice_t = 0.0                             # когда микрофон последний раз слышал речь (monotonic)
         self.prompter = Prompter(self)                     # суфлёр на встречах (core/prompter.py, окно ui/prompter.html)
         self.toolbox.hooks["prompter"] = self.prompter
-        from songs import SongStore
-        from songs.capture import SongCaptureManager
-        self.song_store = SongStore(STATE_DIR / "songs")
-        self.toolbox.hooks["song_library"] = lambda args: self._song_library_action(args)
-        self.toolbox.hooks['local_music_guard'] = lambda kind, args: self._guard_local_music(kind,args)
-        self.song_capture = SongCaptureManager(STATE_DIR / "songs", self.song_store, self.emit,
-                                               on_complete=self._song_capture_finished)
-        from songs.analysis import SongAnalyzer
-        self.song_analyzer = SongAnalyzer(STATE_DIR / "songs", self.song_store, self, self.emit)
-        from songs.instrumental import InstrumentalManager
-        self.song_instrumental = InstrumentalManager(STATE_DIR / "songs", self.song_store, self.emit)
-        # Share the bounded worker slots across recognition and separation.
-        # Older builds used the single `_heavy_lock`; keeping one semaphore
-        # here preserves the resource budget while allowing two songs at once.
-        self.song_instrumental._heavy_slots = self.song_analyzer._heavy_slots
-        # Songs are loaded only when selected; no library recovery at boot.
-        from songs.sources import SongSources
-        self.song_sources = SongSources(self.song_store, self.emit, self.song_analyzer)
-        from songs.processing import SongProcessing
-        self.song_processing = SongProcessing(self.song_store, self.song_analyzer, self.song_sources, self.song_capture)
-        from songs.import_audio import AudioImporter
-        self.song_importer = AudioImporter(self.song_store)
         from mail_service import MailService
         self.mail = MailService(workspace=self.workspace)
         self.mail.badge_filters_provider = lambda: self.s.get("ui", "mail_badge_filters") or {}
@@ -451,6 +432,8 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
 
     def shutdown(self):
         self.stopping.set()
+        if getattr(self, "macbook_controls", None):
+            self.macbook_controls.close()
         if getattr(self,'_content_oauth_service',None):self._content_oauth_service.close()
         if getattr(self,'_content_archives',None):
             from content.archives import close as close_content_archives
@@ -462,8 +445,6 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         self.cancel_turn()
         if self.capture:
             self.capture.close()
-        if getattr(self, "song_capture", None):
-            self.song_capture.close()
         t = getattr(self, "_audio_thread", None)
         if t and t.is_alive():
             t.join(timeout=4)      # дать аудиопотоку выйти до завершения интерпретатора (иначе падает onnxruntime)
@@ -696,35 +677,7 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
 
     # ---------- события наружу ----------
 
-    def _queue_song_instrumental(self, song):
-        if self.stopping.is_set():
-            return
-        if not getattr(self, "song_instrumental", None) or not isinstance(song, dict):
-            return
-        song_id = str(song.get("song_id") or "")
-        audio = song.get("audio") or {}
-        if not song_id or not audio.get("path"):
-            return
-
-        def run():
-            try:
-                summary = self.song_instrumental.summary(song_id)
-                if summary.get("state") in {"ready", "queued", "preparing", "separating", "checking"}:
-                    return
-                self.song_instrumental.start(song_id)
-            except (ValueError, OSError, RuntimeError):
-                # The next startup or explicit retry can recover a failed job;
-                # never let a karaoke failure interrupt lyric processing.
-                return
-
-        threading.Thread(target=run, name="song-instrumental-auto", daemon=True).start()
-
     def emit(self, type_, **kw):
-        if type_ in {"song_capture", "song_analysis"} and not kw.get("running") and kw.get("song"):
-            self._queue_song_instrumental(kw["song"])
-        if type_.startswith('song_') and 'song' in kw:
-            from songs.public import public_song
-            kw['song'] = public_song(kw['song'], summary=True)
         if type_ == "wake":
             self._ui_wake()                                # имя услышано, а виджета нет (закрыт, упал) — открыть
         if type_ == "answer" and not kw.pop("model", False) and kw.get("text"):

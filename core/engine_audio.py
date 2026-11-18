@@ -949,8 +949,6 @@ class AudioMixin:
 
     def dictation_start(self, background=False):
         """Непрерывная диктовка: пауза отправляет фрагмент в STT, но не выключает запись."""
-        if getattr(self, "song_mic_capture_active", False):
-            raise ValueError("Идёт запись песни с микрофона. Остановите её, чтобы включить голосовой ввод.")
         if getattr(self, "server", False):
             raise ValueError("Голосовой ввод недоступен в текстовом режиме")
         if getattr(self, "hold", None) is not None:
@@ -1046,6 +1044,8 @@ class AudioMixin:
             for kind, value in segments or [('text', text)]:
                 if kind == 'layout':
                     actions.append(lambda action=value: self._switch_input_layout(action))
+                elif kind == 'macbook':
+                    actions.append(lambda action=value: self._run_hidden_files_voice_command(action))
                 elif kind == 'clipboard':
                     if getattr(self, "_background_dictation", False):
                         action = value
@@ -1692,6 +1692,8 @@ class AudioMixin:
             rest = text[end:].lstrip(" ,.!?:;—-").strip() if pid else text.strip()
             if rest and self._dispatch_input_layout_command(rest):
                 return
+            if rest and self._dispatch_macbook_command(rest):
+                return
             from background_dictation import draft_command
             action = draft_command(rest)
             if action:
@@ -1735,6 +1737,8 @@ class AudioMixin:
                 self.switch_persona(pid)
             rest = text[end:].lstrip(" ,.!?:;—-").strip()
             if rest and self._dispatch_input_layout_command(rest):
+                return
+            if rest and self._dispatch_macbook_command(rest):
                 return
             from background_dictation import draft_command
             action = draft_command(rest)

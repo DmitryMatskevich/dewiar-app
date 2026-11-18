@@ -13,7 +13,7 @@ def action(key, title, verbs, slot='приложение'):
 
 
 DEFAULT = {
-    'defaults_revision': 6,
+    'defaults_revision': 7,
     'actions': [
         action('open', 'Открыть приложение', ['открой', 'открыть', 'отрыть', 'запусти', 'запустить']),
         action('quit', 'Закрыть приложение', ['закрой', 'закрыть', 'заверши', 'завершить', 'отключи', 'отключить', 'выключи', 'выключить']),
@@ -29,6 +29,8 @@ DEFAULT = {
          'phrases': ['английский', 'лира английский', 'лира, английский', 'вера английский', 'вера, английский']},
         {'id': 'input_russian', 'title': 'Переключить набор на русский', 'enabled': True,
          'phrases': ['русский', 'лира русский', 'лира, русский', 'вера русский', 'вера, русский']},
+        {'id': 'macbook_hidden_files', 'title': 'Переключить показ скрытых файлов на Mac', 'enabled': True,
+         'phrases': ['скрытые файлы']},
         action('song_process', 'Добавить песню и запустить пакетную обработку',
                ['найти песню', 'поиск песни', 'поискать песню', 'обработать песню', 'обработай песню'], 'запрос'),
         action('yandex_search', 'Найти песню в Яндекс Музыке', ['найди песню', 'открой песню', 'включи песню', 'найди трек', 'включи трек'], 'запрос'),
@@ -62,7 +64,8 @@ DEFAULT = {
     ],
 }
 IDS = {a['id'] for a in DEFAULT['actions']}
-LITERAL_ACTIONS = {'dnd_on', 'dnd_off', 'input_english', 'input_russian'}
+LITERAL_ACTIONS = {'dnd_on', 'dnd_off', 'input_english', 'input_russian', 'macbook_hidden_files'}
+ASSISTANT_REQUIRED_IDS = {'macbook_hidden_files'}
 QUERY_ACTIONS = {'yandex_search', 'song_process'}
 NEW_APPLICATIONS = {'com.apple.iWork.Numbers', 'org.libreoffice.script', 'com.apple.mail', 'com.apple.AddressBook'}
 
@@ -111,6 +114,10 @@ def config(value=None):
                     bare = 'английский' if saved['id'] == 'input_english' else 'русский'
                     if isinstance(phrases, list) and bare not in phrases:
                         phrases.append(bare)
+        if revision < 7 and isinstance(result['actions'], list) and all(isinstance(a, dict) for a in result['actions']):
+            known = {a.get('id') for a in result['actions']}
+            result['actions'].extend(copy.deepcopy(a) for a in DEFAULT['actions']
+                                     if a['id'] in ASSISTANT_REQUIRED_IDS and a['id'] not in known)
     return result
 
 
@@ -184,7 +191,7 @@ def parse(text, value=None, assistant_names=None):
         if a['id'] in LITERAL_ACTIONS:
             literal = re.sub(r'[, ]+пожалуйста$', '', t, flags=re.I)
             literal = ' '.join(re.sub(r'[.,!?;:]+', ' ', literal).split())
-            phrases = list(a['phrases'])
+            phrases = [] if a['id'] in ASSISTANT_REQUIRED_IDS else list(a['phrases'])
             if a['id'] in {'input_english', 'input_russian'}:
                 language = 'английский' if a['id'] == 'input_english' else 'русский'
                 names = assistant_names or []
@@ -193,6 +200,14 @@ def parse(text, value=None, assistant_names=None):
                                if isinstance(name, str) and name.strip())
             if any(norm(literal) == norm(phrase) for phrase in phrases):
                 matches.append((1000, {'action': a['id'], 'enabled': a['enabled'], 'title': a['title']}))
+            if a['id'] in ASSISTANT_REQUIRED_IDS:
+                names = assistant_names or []
+                if isinstance(names, str): names = [names]
+                named_phrases = [f'{name} {phrase}' for name in names
+                                 if isinstance(name, str) and name.strip()
+                                 for phrase in a['phrases']]
+                if any(norm(literal) == norm(phrase) for phrase in named_phrases):
+                    matches.append((1000, {'action': a['id'], 'enabled': a['enabled'], 'title': a['title']}))
             continue
         slot = '{запрос}' if a['id'] in QUERY_ACTIONS else '{приложение}'
         for phrase in a['phrases']:
@@ -232,7 +247,20 @@ def parse(text, value=None, assistant_names=None):
     return result
 
 
+def match_named_literal(text, action_id, value=None):
+    """Match the command tail after the wake name was recognized by the speech pipeline."""
+    c = config(value)
+    action_ = next((a for a in c['actions'] if a.get('id') == action_id), None)
+    if not action_:
+        return None
+    literal = norm(re.sub(r'[.,!?;:]+', ' ', str(text or '')).strip())
+    if not literal or not any(literal == norm(phrase) for phrase in action_.get('phrases', [])):
+        return None
+    return {'action': action_id, 'enabled': action_['enabled'], 'title': action_['title']}
+
+
 LAYOUT_IDS = ('input_english', 'input_russian')
+DICTATION_DIRECT_IDS = ('macbook_hidden_files',)
 _SEP = r'[\s,.:;!?…—–-]'
 
 
@@ -260,14 +288,15 @@ def layout_segments(text, value=None, assistant_names=()):
                    key=len, reverse=True)
     whole, core = {}, {}
     for a in c['actions']:
-        if not isinstance(a, dict) or a.get('id') not in LAYOUT_IDS or not a.get('enabled'):
+        if not isinstance(a, dict) or a.get('id') not in (*LAYOUT_IDS, *DICTATION_DIRECT_IDS) or not a.get('enabled'):
             continue
         for phrase in a.get('phrases') or []:
             p = _plain(phrase)
             if not p:
                 continue
             bare = next((p[len(n) + 1:] for n in names if p.startswith(n + ' ')), p)
-            for key in [p, bare] + [n + ' ' + bare for n in names]:
+            named_keys = [n + ' ' + bare for n in names]
+            for key in (named_keys if a['id'] in ASSISTANT_REQUIRED_IDS else [p, bare] + named_keys):
                 whole.setdefault(key, a['id'])
             core.setdefault(bare, a['id'])
     if not core:
@@ -288,23 +317,28 @@ def layout_segments(text, value=None, assistant_names=()):
             items.append(('clipboard', clipboard_action))
             continue
         action = whole.get(_plain(sentence))
+        if action is None and items and items[-1][0] == 'text' and _plain(items[-1][1]) in names:
+            candidate = core.get(_plain(sentence))
+            if candidate in DICTATION_DIRECT_IDS:
+                action = candidate
         if action:
             # «Лира. Английский.» — распознаватель отделил имя точкой: это одна команда,
             # а не имя в конце черновика (оно отправило бы сообщение).
             if items and items[-1][0] == 'text' and _plain(items[-1][1]) in names:
                 items.pop()
-            items.append(('layout', action))
+            items.append(('macbook', action) if action in DICTATION_DIRECT_IDS else ('layout', action))
             continue
         pos = 0
         for match in inside.finditer(sentence) if inside else ():
             before = sentence[pos:match.start()].rstrip(' ,;:—–-')
             if before.strip():
                 items.append(('text', before))
-            items.append(('layout', core[_plain(match['cmd'])]))
+            action_id = core[_plain(match['cmd'])]
+            items.append(('macbook', action_id) if action_id in DICTATION_DIRECT_IDS else ('layout', action_id))
             pos = match.end()
         if sentence[pos:].strip():
             items.append(('text', sentence[pos:].strip()))
-    if not any(kind in ('layout', 'clipboard') for kind, _ in items):
+    if not any(kind in ('layout', 'clipboard', 'macbook') for kind, _ in items):
         return None
     merged = []
     for kind, value in items:
