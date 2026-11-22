@@ -27,7 +27,19 @@ function renderMemStats(s) {
     return `<rect x="${i * w + 1}" y="${46 - h}" width="${w - 2}" height="${h}" rx="2" fill="${v ? "#8B8CF7" : "rgba(255,255,255,.08)"}"><title>${d}: ${v}</title></rect>`; }).join("");
   $("#m-growth-t").textContent = `память растёт · ${s.days} ${plural(s.days, "день", "дня", "дней")} вместе`;
 }
-let mRamData = null, mRamBusy = false;
+let mRamData = null, mRamBusy = false, mRamSort = "memoryDesc";
+const mRamSortButtons = {
+  nameAsc: $("#m-ram-sort-name-asc"), nameDesc: $("#m-ram-sort-name-desc"),
+  memoryDesc: $("#m-ram-sort-memory-desc"), memoryAsc: $("#m-ram-sort-memory-asc"),
+};
+function sortRamItems(items) {
+  const rows = [...items];
+  const byName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ru", {sensitivity: "base"}) || Number(a.pid || 0) - Number(b.pid || 0);
+  const byMemory = (a, b) => Number(a.rss_gib || 0) - Number(b.rss_gib || 0) || byName(a, b);
+  return rows.sort(mRamSort === "nameAsc" ? byName : mRamSort === "nameDesc" ? (a, b) => byName(b, a)
+    : mRamSort === "memoryAsc" ? byMemory : (a, b) => byMemory(b, a));
+}
+function paintRamSort() { Object.entries(mRamSortButtons).forEach(([key, button]) => { if (!button) return; const active = key === mRamSort; button.classList.toggle("primary", active); button.setAttribute("aria-pressed", active ? "true" : "false"); }); }
 function renderRam(data) {
   mRamData = data || {};
   const total = Number(data?.ram_total_gib || 0), used = Number(data?.ram_used_gib || 0), available = Number(data?.ram_available_gib ?? data?.free_gib ?? 0);
@@ -43,7 +55,7 @@ function renderRam(data) {
   const entry = $("#m-ram-entry-summary");
   if (entry) entry.textContent = total ? `Занято ${used.toFixed(1)} ГБ из ${total.toFixed(1)} · Dewiar ${ownTotal.toFixed(2)} ГБ · нажмите для управления` : "ОЗУ компьютера, Dewiar и приложения — открыть подробности";
   const list = $("#m-ram-list"); list.replaceChildren();
-  const items = data?.items || data?.processes || [];
+  const items = sortRamItems(data?.items || data?.processes || []); paintRamSort();
   if (!items.length) { list.innerHTML = '<div class="mram-empty">Крупных пользовательских приложений не найдено.</div>'; return; }
   items.forEach(item => {
     const row = document.createElement("label"); row.className = "mram-item";
@@ -87,6 +99,7 @@ $("#m-ram-done").onclick = () => $("#m-ram-dlg").close();
 $("#m-ram-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $("#m-ram-refresh").onclick = mRamLoad;
 $("#m-ram-close").onclick = mRamClose;
+Object.entries(mRamSortButtons).forEach(([key, button]) => { if (button) button.onclick = () => { mRamSort = key; renderRam(mRamData); }; });
 function renderLegend() {
   const kinds = [...new Set(mData.nodes.map(n => n.kind))].filter(k => MK[k] && k !== "me");
   $("#m-legend").innerHTML = kinds.map(k => `<button data-k="${k}" class="${mOff.has(k) ? "off" : ""}"><i style="background:${MK[k][1]}"></i>${MK[k][0]}</button>`).join("");

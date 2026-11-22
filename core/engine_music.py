@@ -7,177 +7,6 @@ from engine_base import *  # noqa: F401,F403 — общие импорты и п
 
 
 class MusicMixin:
-    @staticmethod
-    def _explicit_external_music(text):
-        source=r'(?:яндекс|yandex|youtube|ютуб|spotify|радио)'
-        low=text.casefold().strip(' .!?')
-        if not re.search(source,low) or re.search(r'(?:не|без)\b.{0,35}'+source,low):return False
-        return bool(re.fullmatch(source+r'(?:\s+(?:музыка|музыке|music))?',low) or
-                    re.search(r'\b(?:найди|ищи|поищи|открой|включи|поставь|играй|запусти|переключи|искать)\b.*'+source,low))
-
-    def _local_song_context(self):
-        context=getattr(self,'_song_context',None)
-        scope=getattr(getattr(self,'chatlog',None),'active','legacy')
-        if context and context['scope']==scope and time.monotonic()<context['until']:
-            return context
-        return None
-
-    def _remember_local_songs(self, rows, action):
-        self._song_context={'ids':[r['song_id'] for r in rows], 'action':action,
-                            'scope':getattr(getattr(self,'chatlog',None),'active','legacy'),
-                            'until':time.monotonic()+1800}
-
-    def _local_song_control(self, action='play'):
-        context=self._local_song_context()
-        if not context:return None
-        ids=context['ids']
-        if len(ids)!=1:
-            return 'В локальном сборнике найдено несколько песен. Назовите песню или её номер в списке.'
-        if action=='play':return self._song_library_action({'action':'play','song_id':ids[0]})
-        if action in ('pause','stop','play_pause'):
-            self.emit('song_library_action',action=action,songs=[{'song_id':ids[0]}])
-            return 'Команда передана локальному проигрывателю.'
-        return 'Уточните, какую песню локального сборника включить.'
-
-    def _guard_local_music(self, kind, args):
-        if not self._local_song_context():return None
-        if kind=='media':return self._local_song_control(args.get('action','play'))
-        query=str(args.get('query') or '').strip()
-        if query:return self._song_library_action({'action':'play','query':query})
-        return self._local_song_control('play')
-
-    def _local_song_followup(self, text):
-        context=self._local_song_context()
-        if not context:return False
-        low=text.casefold().strip(' .!?')
-        if re.search(r'яндекс|yandex|youtube|ютуб|spotify|радио',low):return False
-        from music import control
-        action=control(text)
-        if not action and re.search(r'\b(?:играй|плей|play)\b',low) and not re.search(r'\b(?:песню|трек)\s+\S+|\bне\s+(?:играй|включай|запускай|нажимай)',low):
-            action='play'
-        if action:
-            self._say_quick(self._local_song_control(action),text)
-            return True
-        if len(context['ids'])>1:
-            ordinals={'первую':0,'первая':0,'вторую':1,'вторая':1,'третью':2,'третья':2,'четвертую':3,'четвёртую':3,'пятую':4}
-            choice=ordinals.get(low)
-            if low.isdigit():choice=int(low)-1
-            if choice is not None and 0<=choice<len(context['ids']):
-                result=self._song_library_action({'action':context['action'] if context['action'] in ('play','open') else 'open','song_id':context['ids'][choice]})
-                self._say_quick(result,text);return True
-            # A short title following a list is a selection within that list.
-            if not getattr(self,'_music_source_pending',None) and len(low.split())<=8 and low not in ('да','нет','спасибо','отмена','хорошо') and not re.search(r'найди|открой|покажи|включи|поставь|напомни|погода|сколько|почему',low):
-                result=self._song_library_action({'action':context['action'] if context['action'] in ('play','open') else 'open','query':text,'candidate_ids':context['ids']})
-                if result.startswith('Не нашёл'):return False
-                self._say_quick(re.sub(r'\s*\[id:[^\]]+\]','',result),text);return True
-        return False
-
-    def _song_library_action(self, args):
-        """Run a guarded, fuzzy lookup against the user's own saved song cards."""
-        import difflib
-        import unicodedata
-        action=str(args.get('action') or 'search')
-        search_in=str(args.get('search_in') or 'auto')
-        store=self.song_store
-        query=str(args.get('query') or '').strip()
-        query=re.sub(r'^(?:по\s+(?:словам|тексту|фразе)|со\s+словами|где\s+поется)\s*[:—-]?\s*','',query,flags=re.I)
-        def norm(value):
-            value=unicodedata.normalize('NFKD',str(value or '').casefold().replace('ё','е'))
-            return ' '.join(''.join(ch for ch in value if not unicodedata.combining(ch)).split())
-        def tokens(value):
-            return [re.sub(r'[^a-zа-я0-9]','',part) for part in norm(value).split() if re.sub(r'[^a-zа-я0-9]','',part)]
-        if action=='playlist':
-            tag=str(args.get('tag') or query).strip()
-            aliases={'шансон':'Шансон','шансончик':'Шансон','мужчинам':'Мужская','мужская':'Мужская',
-                     'для мужчин':'Мужская','любовь':'Любовь','грустное':'Грусть','веселое':'Юмор'}
-            tag=aliases.get(norm(tag),tag)
-            available=self.song_store.list(limit=500,compact=True)
-            known=list(dict.fromkeys(item for row in available for item in row.get('tags',[])))
-            if tag not in known:
-                near=sorted(((difflib.SequenceMatcher(None,norm(tag),norm(item)).ratio(),item) for item in known),reverse=True)
-                if near and near[0][0]>=.72:tag=near[0][1]
-            rows=store.list(limit=100,compact=True,tag=tag)
-            rows=[r for r in rows if r.get('audio',{}).get('path')]
-            if not rows:return f'В библиотеке нет песен с тегом «{tag}» и доступной записью.'
-            self.emit('song_library_action',action='playlist',tag=tag,songs=[{'song_id':r['song_id'],'title':r['title'],'artist':r.get('artist','')} for r in rows])
-            return f'Запускаю подборку «{tag}»: {len(rows)} песен.'
-        rows=store.list(limit=500,compact=True)
-        if args.get('candidate_ids'):
-            rows=[r for r in rows if r['song_id'] in args['candidate_ids']]
-        exact=next((r for r in rows if args.get('song_id') and r['song_id']==args['song_id']),None)
-        if action=='edit':
-            target=exact
-            if target is None and query:
-                target=next((r for r in rows if norm(r.get('title'))==norm(query)),None)
-            if not target:return 'Не удалось однозначно определить песню. Сначала найди её и уточни название.'
-            changes={k:args[k] for k in ('title','artist','tags') if k in args}
-            if not changes:return 'Назови, что изменить: название, исполнителя или теги.'
-            saved=store.patch(target['song_id'],changes,target['revision'])
-            self.emit('song_library_updated',song_id=target['song_id'])
-            return f'Обновил карточку «{saved["title"]}».'
-        if not exact:
-            if not query:return 'Назови песню или исполнителя.'
-            nq=norm(query);query_tokens=tokens(query);scored=[]
-            for r in rows:
-                identity=norm(r.get('title','')+' '+r.get('artist',''))
-                lyric_phrases=[str(p.get('text') or '').strip() for p in r.get('phrases',[]) if isinstance(p,dict) and p.get('text')]
-                lyrics=norm(' '.join(lyric_phrases))
-                hay=(norm(r.get('title','')) if search_in=='title' else
-                     norm(r.get('artist','')) if search_in=='artist' else
-                     lyrics if search_in=='lyrics' else identity+' '+lyrics if search_in=='meaning' else identity)
-                row_tokens=tokens(hay)
-                token_coverage=0.0
-                if len(query_tokens)>1:
-                    matched=sum(any(token==candidate or (len(token)>=5 and difflib.SequenceMatcher(None,token,candidate).ratio()>=.82)
-                                    for candidate in row_tokens) for token in query_tokens)
-                    token_coverage=.9*matched/len(query_tokens)
-                field_scores=([difflib.SequenceMatcher(None,nq,norm(r.get(k,''))).ratio() for k in ('title','artist')]
-                              if search_in=='auto' else [])
-                score=max([token_coverage,difflib.SequenceMatcher(None,nq,hay).ratio(),*field_scores])
-                if search_in in ('auto','artist') and len(query_tokens)==1 and len(nq)>=5:
-                    # A spoken surname may be inflected: «Высоцкого» vs
-                    # «Владимир Высоцкий». Compare it to individual name tokens.
-                    score=max(score,max((difflib.SequenceMatcher(None,nq,part).ratio()
-                                         for part in tokens(hay) if len(part)>=5),default=0))
-                if nq in hay:score=max(score,.88)
-                if search_in in ('auto','lyrics') and lyrics:
-                    meaningful=[t for t in query_tokens if t not in {'и','а','но','в','на','у','с','по','что','как','из','не','я','ты'}]
-                    for index,phrase in enumerate(lyric_phrases):
-                        window=norm(' '.join(lyric_phrases[index:index+2]))
-                        if nq in window:score=max(score,.95)
-                        if len(meaningful)>=2:
-                            words=tokens(window)
-                            coverage=sum(any(t==w or (len(t)>=5 and difflib.SequenceMatcher(None,t,w).ratio()>=.8) for w in words) for t in meaningful)/len(meaningful)
-                            if coverage>=.65:score=max(score,.9*coverage)
-                if search_in=='meaning':score=max(score,.01)
-                if score>=.34 or search_in=='meaning':scored.append((score,r))
-            scored.sort(key=lambda x:(-x[0],norm(x[1].get('title'))))
-            if not scored:return f'Не нашёл «{query}». Уточни название или исполнителя.'
-            if search_in=='meaning':
-                self._remember_local_songs([r for _,r in scored[:25]],action)
-                choices=[]
-                for _,r in scored[:25]:
-                    snippets=[str(p.get('text') or '').strip() for p in r.get('phrases',[]) if isinstance(p,dict) and str(p.get('text') or '').strip()]
-                    if len(snippets)>3:
-                        excerpts=[snippets[0],snippets[len(snippets)//2],snippets[-1]]
-                    else:excerpts=snippets
-                    excerpt=' … '.join(p[:75] for p in excerpts)
-                    choices.append(f'{r["title"]} — {r.get("artist") or "исполнитель не указан"} [id:{r["song_id"]}]'+(f': «{excerpt[:220]}»' if excerpt else ''))
-                return 'Кандидаты для поиска по смыслу (сверь описание пользователя с фрагментами; пока ничего не включай): '+'; '.join(choices)
-            # A weak single hit is still uncertain. Return candidates to the model so it
-            # can ask the user instead of silently opening the wrong song.
-            if scored[0][0]<.56 or (len(scored)>1 and scored[1][0]>=scored[0][0]-.08):
-                options=[item for item in scored if item[0]>=scored[0][0]-.12][:5]
-                self._remember_local_songs([r for _,r in options],action)
-                return 'Неоднозначное название. Возможные варианты: '+ '; '.join(f'{r["title"]}'+(f' — {r["artist"]}' if r.get('artist') else '')+f' [id:{r["song_id"]}]' for _,r in options)+'. Какую песню выбрать?'
-            exact=scored[0][1]
-        self._remember_local_songs([exact],action)
-        if action=='search':return f'Нашёл: «{exact["title"]}» — {exact.get("artist") or "исполнитель не указан"} [id:{exact["song_id"]}].'
-        if action not in ('open','play'):return 'Неизвестное действие с библиотекой песен.'
-        if action=='play' and not exact.get('audio',{}).get('path'):return f'У «{exact["title"]}» пока нет сохранённой аудиозаписи.'
-        self.emit('song_library_action',action=action,songs=[{'song_id':exact['song_id'],'title':exact['title'],'artist':exact.get('artist','')}])
-        return f'{"Открываю" if action=="open" else "Включаю"} «{exact["title"]}».'
-
     # ---------- дела по расписанию и утренняя сводка ----------
 
     def _job_cmd(self, text, via=None):
@@ -332,15 +161,12 @@ class MusicMixin:
             bot.send(f"⚠ {msg}")
         self.emit("push", title="⚠ Дело по расписанию не выполнено", text=msg[:300], critical=True)
 
-    # ---------- музыка: свой список радиостанций, без модели ----------
+    # ---------- поиск песен в Яндекс Музыке; радио обрабатывается отдельно ----------
 
     def _music_service(self):
-        """Где включать музыку: выбор в «Руках»; «сам выберу» — в Яндекс Музыке, если её открывали за последние полчаса."""
-        sv = self.s.get("music", "service") or "auto"
-        if sv in ("radio", "yandex", "youtube"):
-            return sv
+        """Текущим внешним плеером считаем недавно открытое приложение Яндекс Музыки."""
         name, at = getattr(self, "_music_app", ("", 0.0))
-        return name if name and time.monotonic() - at < 1800 else "radio"
+        return "yandex" if name == "yandex" and time.monotonic() - at < 1800 else ""
 
     def _player_cmd(self, act, text):
         """Кнопки открытого плеера (Яндекс Музыка, браузер): «играй», «пауза», «следующий трек» — без модели и без кликов."""
@@ -357,15 +183,10 @@ class MusicMixin:
         self.set_state("idle")
         return True
 
-    def _yandex_cmd(self, query, text, exact=False, authorize_external=False):
+    def _yandex_cmd(self, query, text, exact=False):
         """Открыть поиск в Яндекс Музыке (приложение или сайт) и ответить без модели. Пустой query — просто открыть.
         Из запроса убираются лишние слова, а «электронную музыку» превращаем в «электронная музыка» — как жанр."""
         import tools as _tools
-        if authorize_external or self._explicit_external_music(text):
-            self._song_context=None
-        elif self._local_song_context():
-            self._say_quick(self._guard_local_music('search',{'query':query}),text)
-            return True
         words = query.split()
         q = " ".join(re.sub(r"(\w{3,})ую$", r"\1ая", w) for w in words       # «электронную» → «электронная»
                      if w not in ("музыку", "музыка", "музычку", "мне", "пожалуйста", "что-нибудь", "какую-нибудь", "*"))
@@ -379,57 +200,6 @@ class MusicMixin:
         self._say_quick(msg, text)
         return True
 
-    def _run_local_song_choice(self, query, text, action='play'):
-        result=self._song_library_action({'action':action,'query':query})
-        if result.startswith(('Включаю','Открываю','Нашёл:')):
-            self._say_quick(result,text)
-            return True
-        if result.startswith('Неоднозначное название'):
-            self._say_quick(re.sub(r'\s*\[id:[^\]]+\]', '', result),text)
-            return True
-        self._music_source_pending={'kind':'local_miss','query':query,'until':time.monotonic()+180}
-        reason=(f'В локальной библиотеке у песни «{result.split("«",1)[1].split("»",1)[0]}» нет аудиозаписи. '
-                if result.startswith('У «') and 'нет сохранённой аудиозаписи' in result else
-                f'Не нашёл «{query}» в разделе «Задачи → Песни». ')
-        self._say_quick(reason+'Искать в Яндекс Музыке?',text)
-        return True
-
-    def _music_source_followup(self, text):
-        pending=getattr(self,'_music_source_pending',None)
-        if not pending:
-            return False
-        if time.monotonic()>pending.get('until',0):
-            self._music_source_pending=None
-            return False
-        low=text.casefold().replace('ё','е')
-        if re.search(r'\b(?:найди|поищи|ищи|отыщи|открой|покажи|включи|поставь|сыграй|воспроизведи)\b',low):
-            self._music_source_pending=None
-            return False
-        if re.search(r'яндекс\s*[- ]?музык|yandex\s*music|в\s+яндекс|^яндекс[.! ]*$',low):
-            self._music_source_pending=None
-            return self._yandex_cmd(pending['query'],text)
-        if re.search(r'локал|сборник|библиотек|сохраненн|мои\s+песн|моя\s+коллекц',low):
-            if pending.get('kind')=='local_miss':
-                self._music_source_pending=None
-                self._say_quick('Понял, буду искать только в локальной библиотеке.',text)
-                return True
-            self._music_source_pending=None
-            return self._run_local_song_choice(pending['query'],text)
-        if pending.get('kind')=='local_miss' and re.fullmatch(r'\s*(?:да|ага|давай|ищи|поищи|хорошо|ок(?:ей)?)[.! ]*',low):
-            self._music_source_pending=None
-            return self._yandex_cmd(pending['query'],text,authorize_external=True)
-        if pending.get('kind')=='local_miss' and re.fullmatch(r'\s*(?:нет|не надо|не ищи|только локально|отмена)[.! ]*',low):
-            self._music_source_pending=None
-            self._say_quick('Хорошо, останусь в локальной библиотеке.',text)
-            return True
-        if pending.get('kind')=='source' and re.fullmatch(r'\s*(?:да|нет|не знаю|без разницы|все равно)[.! ]*',low):
-            self._music_source_pending=pending
-            self._say_quick('Выберите источник: локальная библиотека песен или Яндекс Музыка?',text)
-            return True
-        # A new unrelated request must not inherit a stale song/source question.
-        self._music_source_pending=None
-        return False
-
     def _music_cmd(self, text):
         """«Включи музыку» → спросим жанр; «поставь джаз», «что-нибудь спокойное», «дальше», «выключи музыку».
         «Играй», «пауза», «следующий трек» — кнопки открытого плеера; «… в Яндекс Музыке» — там."""
@@ -437,69 +207,14 @@ class MusicMixin:
         from media_intent import protected
         if protected(text):
             return False
-        if self._music_source_followup(text):
-            return True
-        # Explicit playlist/tag requests refer to the user's curated song library,
-        # not to a radio station. Keep station requests on the existing radio path.
         low=text.casefold().replace('ё','е')
         social_request = (re.search(r'соцсет|социальн\w*\s+сет|facebook|linkedin|threads|instagram|pinterest|вконтакт|\bvk\b|\bx\b|телеграм|telegram|\bmax\b|дзен|youtube|ютуб', low)
                           and re.search(r'новост|пост|публик|материал|размест|опублику|созда|сдела|подготов|добав|открой|открыть|редакт', low))
         if social_request:
             return False
-        wants_playlist=bool(re.search(r"плейлист|подборк|включи музыку|поставь музыку|включи песни",low))
-        if wants_playlist and not re.search(r"радио|станци|волн|яндекс|yandex|youtube|ютуб",low):
-            tag=''
-            for pattern,value in ((r"шансон",'Шансон'),(r"для мужчин|мужчин|мужская",'Мужская'),
-                                  (r"любов",'Любовь'),(r"груст",'Грусть'),(r"юмор|весел",'Юмор')):
-                if re.search(pattern,low):tag=value;break
-            if not tag:
-                for row in self.song_store.list(limit=500,compact=True):
-                    tag=next((item for item in row.get('tags',[]) if item.casefold().replace('ё','е') in low), '')
-                    if tag:break
-            if tag:
-                result=self._song_library_action({'action':'playlist','tag':tag})
-                self._say_quick(result,text)
-                return True
-        # Search/open commands are often phrased outside music.parse(), so handle
-        # them here before the model can route an unspecified source to Yandex.
-        find_match=re.search(r'\b(найди(?:те)?|поищи(?:те)?|ищи|отыщи|открой(?:те)?|покажи(?:те)?)\b\s*(.*)',low)
-        play_match=re.search(r'\b(включи(?:те)?|поставь(?:те)?|сыграй(?:те)?|играй|запусти(?:те)?|вруби(?:те)?|воспроизведи(?:те)?)\b\s*(.*)',low)
-        request_match=find_match or play_match
-        if request_match and re.search(r'песн|трек|композици|музык|библиотек|сборник',low) and not re.search(r'радио|станци|волн',low):
-            query=request_match.group(2).strip().rstrip('.,!?»"\'')
-            query=re.sub(r'\s+(?:(?:в|на)\s+)?песн\w*\s*$','',query,flags=re.I).strip()
-            query=re.sub(r'\s+(?:(?:в|на)\s+)?(?:раздел\w*\s+)?задач\w*\s*$','',query,flags=re.I).strip()
-            query=re.sub(r'\s+(?:(?:на|в|из)\s+)?(?:мо[её]й\s+|мо[её]м\s+)?(?:локальн\w*\s+)?(?:диск\w*|библиотек\w*|сборник\w*|коллекци\w*|раздел\w*(?:\s+задач\w*)?|песн\w*|сохраненн\w*)\s*$','',query,flags=re.I).strip()
-            query=re.sub(r'\s+(?:(?:в|на|через)\s+)?(?:приложени\w+\s+)?яндекс(?:\s*[- ]?музык\w*)?\s*$','',query,flags=re.I).strip()
-            query=re.sub(r'^(?:(?:песню|песня|песни|трек|треки|композицию|композиция)\s+)+','',query,flags=re.I).strip()
-            query=re.sub(r'^(?:музыку|музыка|пожалуйста|мне)\s+','',query,flags=re.I).strip()
-            query=re.sub(r'^(?:мне|пожалуйста)\s+','',query,flags=re.I).strip().strip(' «»\"\'.,!?')
-            explicit_track=bool(re.search(r'песн|трек|композици|локальн|библиотек|сборник|диск|задач|яндекс',low))
-            tokens=[word for word in re.findall(r'[a-zа-яё0-9]+',query) if word not in {'музыку','музыка','песню','песни','что','нибудь','какую','пожалуйста','мне'}]
-            named_play=bool(play_match and tokens and (len(tokens)>1 or not genre_tag(query)))
-            if query and (find_match or explicit_track or named_play):
-                if re.search(r'яндекс\s*[- ]?музык|(?:в|на|через)\s+яндекс|yandex\s*music',low):
-                    return self._yandex_cmd(query,text)
-                action='open' if find_match else 'play'
-                return self._run_local_song_choice(query,text,action)
         asked=time.monotonic()<self._music_asked
         failed_recently=time.monotonic()-getattr(self,'_music_failed',-1e9)<120
         c=parse(text,active=self.radio.playing or bool(self.radio.paused) or failed_recently,asked=asked)
-        if c and c.get('op')=='play' and c.get('query') not in ('','*') and not re.search(r'радио|станци|волн',low):
-            query=re.sub(r'^(?:(?:песню|песня|песни|трек|треки|композицию|композиция)\s+)+','',c['query'],flags=re.I).strip()
-            query=re.sub(r'^(?:пожалуйста|мне)\s+','',query,flags=re.I).strip()
-            query=re.sub(r'\s+(?:(?:в|из|на)\s+)?(?:мо[её]й\s+|мо[её]м\s+)?(?:локальн\w*\s+)?(?:библиотек\w*|сборник\w*|коллекци\w*|сохраненн\w*)\s*$','',query,flags=re.I).strip()
-            query=re.sub(r'\s+(?:локально|в\s+локальном)\s*$','',query,flags=re.I).strip()
-            if query and query not in ('музыку','музыка','песни','песню') and not genre_tag(query):
-                local_source=bool(re.search(r'локал|сборник|библиотек|сохраненн|мои\s+песн|моя\s+коллекц',low))
-                yandex_source=bool(re.search(r'яндекс\s*[- ]?музык|yandex\s*music|(?:в|на|через)\s+яндекс',low))
-                other_source=bool(re.search(r'youtube\s*music|ютуб\s*музык|spotify|спотиф|вк\s*музык',low))
-                if local_source:
-                    return self._run_local_song_choice(query,text)
-                if yandex_source:
-                    return self._yandex_cmd(query,text)
-                if not other_source:
-                    return self._run_local_song_choice(query,text)
         act = control(text)
         if act == "play" and self.radio.playing and not self.radio.sounding and time.monotonic() - self.radio.last_at > 8:
             last = self.radio.station or self.radio.last         # «играет», а звука нет — станция зависла: включаем заново
@@ -539,18 +254,11 @@ class MusicMixin:
         op = c["op"]
         if op == "app":
             return self._yandex_cmd("", text)
-        if op == "play" and not self.radio.playing and (c.get("service") or self._music_service()) in ("yandex", "youtube"):
-            sv = c.get("service") or self._music_service()
-            if sv == "yandex":
-                query=re.sub(r'^(?:(?:песню|песня|песни|трек|треки|композицию|композиция)\s+)+','',c["query"],flags=re.I).strip()
-                return self._yandex_cmd(query, text)
-            if not c["strict"] and not re.search(r"радио|станц|волн", text.lower()):
-                import tools as _tools
-                q = " ".join(w for w in c["query"].split() if w not in ("музыку", "музыка", "музычку"))
-                _tools.t_play_music({"query": q}, self.toolbox.hooks)
-                self._say_quick(f"Открываю YouTube Music{': «' + q + '»' if q else ''}.", text)
-                return True
-        if op == "ask" and self._music_service() == "yandex":
+        radio_request = bool(re.search(r"\bрадио\b|радиостанц|\bстанци\w*|\bволн\w*", low))
+        if op == "play" and not self.radio.playing and not radio_request:
+            query=re.sub(r'^(?:(?:песню|песня|песни|трек|треки|композицию|композиция)\s+)+','',c["query"],flags=re.I).strip()
+            return self._yandex_cmd(query, text)
+        if op == "ask" and not radio_request:
             return self._yandex_cmd("", text)
         if op == "stop":
             if not (self.radio.playing or self.radio.paused):
@@ -793,9 +501,8 @@ class MusicMixin:
         from media_intent import protected
         if protected(text):
             return False
-        if getattr(self,'_local_song_followup',lambda _:False)(text):return True
         import tools as _tools
-        from voice_commands import parse as parse_voice
+        from voice_commands import MACBOOK_ACTION_IDS, parse as parse_voice
         settings = getattr(self, 's', None)
         assistant_names = []
         try:
@@ -804,26 +511,9 @@ class MusicMixin:
             pass
         configured = parse_voice(text, settings.get('voice_commands') if settings else None,
                                  assistant_names=assistant_names)
-        # Голосовые команды «найти/поискать/обработать песню …» добавляют
-        # карточку и сразу запускают фоновый поиск источников и пакетный разбор.
-        # Это локальная операция студии, поэтому она не должна превращаться
-        # в открытие Яндекс Музыки или ждать закрытого окна интерфейса.
-        if configured and configured['action'] == 'song_process':
-            if not configured['enabled']:
-                self._say_quick('Эта голосовая команда выключена в настройках «Руки → Голосовые команды».', text)
-                return True
-            query = configured.get('query', '').strip()
-            try:
-                row = self.song_store.create(query, source='query')
-                self.song_sources.start(row['song_id'], process=True)
-            except Exception as error:
-                self._say_quick('Не удалось запустить обработку песни: ' + str(error), text)
-                return True
-            self._say_quick(f'Песня «{query}» добавлена. Запустила пакетную обработку в фоне.', text,
-                            acts=['start_task'])
+        if configured and configured['action'] in MACBOOK_ACTION_IDS:
+            self._run_macbook_voice_command(configured['action'], configured)
             return True
-        if configured and configured['action'] not in ('yandex_search', 'song_library') and not _tools.MAC:
-            configured = None
         if configured and not configured['enabled']:
             self._say_quick('Эта голосовая команда выключена в настройках «Руки → Голосовые команды».', text)
             return True
@@ -839,24 +529,6 @@ class MusicMixin:
                 )
             except Exception as error:
                 self._say_quick(str(error), text)
-            return True
-        if configured and configured['action'] == 'song_library':
-            on, needs_confirm = self.toolbox.policy('song_library')
-            if not on:
-                self._say_quick('Локальная библиотека отключена в настройках умений.', text)
-                return True
-            def run_local():
-                if needs_confirm and not self.confirm('Открыть песню из локальной библиотеки: «' + configured['query'] + '»?', timeout=30):
-                    return
-                if not self.toolbox.policy('song_library')[0]:return
-                try:
-                    self._run_local_song_choice(configured['query'], text, configured['song_action'])
-                except Exception as error:
-                    self._say_quick('Не удалось обратиться к локальной библиотеке: ' + str(error), text)
-            if needs_confirm:
-                threading.Thread(target=run_local, name='local-song-confirm', daemon=True).start()
-            else:
-                run_local()
             return True
         if configured and hasattr(self, 'confirm'):
             tool = 'yandex_music' if configured['action'] == 'yandex_search' else 'control_mac_app'
@@ -1019,19 +691,20 @@ class MusicMixin:
 
     def _dispatch_macbook_command(self, text):
         """Run MacBook commands only after the speech pipeline has recognized an assistant name."""
-        from voice_commands import match_named_literal
+        from voice_commands import MACBOOK_ACTION_IDS, match_named_literal
         settings = getattr(self, 's', None)
-        command = match_named_literal(text, 'macbook_hidden_files',
-                                      settings.get('voice_commands') if settings else None)
-        if not command:
-            return False
-        self._run_hidden_files_voice_command(command['action'], command)
-        if getattr(self, 'state', '') in ('thinking', 'listening'):
-            self.set_state('idle')
-        return True
+        config = settings.get('voice_commands') if settings else None
+        for action in MACBOOK_ACTION_IDS:
+            command = match_named_literal(text, action, config)
+            if command:
+                self._run_macbook_voice_command(action, command)
+                if getattr(self, 'state', '') in ('thinking', 'listening'):
+                    self.set_state('idle')
+                return True
+        return False
 
-    def _run_hidden_files_voice_command(self, action='macbook_hidden_files', command=None):
-        """Toggle Finder visibility silently; errors are surfaced as a status, never sent to the chat model."""
+    def _run_macbook_voice_command(self, action='macbook_hidden_files', command=None):
+        """Run MacBook commands immediately and silently; never route them through the chat model."""
         command = command or {'enabled': True}
         if not command.get('enabled', True):
             self.emit('voice_command', action=action, status='error',
@@ -1039,12 +712,38 @@ class MusicMixin:
             return False
         try:
             manager = self.macbook_controls
-            current = manager.state()['show_hidden_files']
-            result = manager.set_hidden_files(not current)
-            self.s.update({'macbook': {'show_hidden_files': result['show_hidden_files']}})
+            if action == 'macbook_active_windows':
+                # The HUD opens the already existing MacBook page.  The page
+                # then asks the core for a fresh inventory, so a voice command
+                # never reuses a stale list from the meeting picker.
+                self.emit('voice_command', action=action, status='done')
+                return True
+            if action == 'macbook_hidden_files':
+                current = manager.state()['show_hidden_files']
+                result = manager.set_hidden_files(not current)
+                patch = {'show_hidden_files': result['show_hidden_files']}
+            elif action == 'macbook_keep_awake':
+                keep_display = manager.state()['keep_display_awake']
+                result = manager.set_sleep_prevention(True, keep_display)
+                patch = {'keep_awake': True, 'keep_display_awake': keep_display}
+            elif action == 'macbook_keep_display_awake':
+                result = manager.set_sleep_prevention(True, True)
+                patch = {'keep_awake': True, 'keep_display_awake': True}
+            elif action == 'macbook_allow_sleep':
+                keep_display = manager.state()['keep_display_awake']
+                result = manager.set_sleep_prevention(False, keep_display)
+                patch = {'keep_awake': False, 'keep_display_awake': keep_display}
+            elif action == 'macbook_allow_display_sleep':
+                result = manager.set_sleep_prevention(True, False)
+                patch = {'keep_awake': True, 'keep_display_awake': False}
+            else:
+                return False
+            self.s.update({'macbook': patch})
             self.emit('settings', settings=self.s.snapshot())
         except Exception as error:  # noqa: BLE001 — never turn a system command into a chat question
-            message = str(error) or 'Не удалось изменить показ скрытых файлов.'
+            fallback = ('Не удалось изменить показ скрытых файлов.' if action == 'macbook_hidden_files'
+                        else 'Не удалось изменить режим сна MacBook.')
+            message = str(error) or fallback
             log.warning('MacBook: %s', message)
             self.emit('voice_command', action=action, status='error', message=message)
             self.note(message)

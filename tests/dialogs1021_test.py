@@ -64,9 +64,16 @@ with sync_playwright() as p:
         ramCalls.push([cmd, args]);
         return {ram_total_gib: 16, ram_available_gib: 8, freed_gib: 1, items: []};
       };
-      renderRam({items: [{pid: 987654, name: 'Тестовое приложение', rss_gib: 1}]});
+      renderRam({items: [
+        {pid: 987654, name: 'Тестовое приложение', rss_gib: 1},
+        {pid: 987655, name: 'Альфа', rss_gib: 2}
+      ]});
       document.querySelector('#m-ram-dlg').showModal();
     }""")
+    pg.click('#m-ram-sort-name-asc')
+    ok(pg.locator('#m-ram-list .mram-item').first.inner_text().startswith('Альфа'), "ОЗУ сортируется по имени по возрастанию")
+    pg.click('#m-ram-sort-memory-asc')
+    ok(pg.locator('#m-ram-list .mram-item').first.inner_text().startswith('Тестовое приложение'), "ОЗУ сортируется по объёму по возрастанию")
     pg.check('#m-ram-list input'); pg.click('#m-ram-close')
     pg.wait_for_timeout(250)
     ok(pg.evaluate("""() => {

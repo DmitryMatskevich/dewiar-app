@@ -37,7 +37,7 @@ def resolve(query,rows,alias_config=None):
     aliases=config(alias_config)
     canonical=target(query,aliases)
     q=norm(canonical)
-    exact=[r for r in rows if q in (norm(r['name']),norm(r['id']),norm(Path(r['path']).stem) if r.get('path') else '')]
+    exact=[r for r in rows if q in (norm(r.get('name', '')),norm(r.get('id', '')),norm(Path(r['path']).stem) if r.get('path') else '')]
     candidates=exact or [r for r in rows if len(q)>=3 and re.search(r'(?:^|\s)'+re.escape(q)+r'(?:\s|$)',norm(r['name']))]
     if not candidates:
         label=next((a['name'] for a in aliases['applications'] if norm(a['target']) == q),str(query))
@@ -56,7 +56,13 @@ def running():
     result=[]
     for app in NSWorkspace.sharedWorkspace().runningApplications():
         try:
-            if app.activationPolicy()!=0 or app.isTerminated():continue
+            # Policy 0 is a normal Dock application; policy 1 is an accessory
+            # application (menu-bar utilities and helpers with a real UI).
+            # The old ``!= 0`` filter silently dropped the latter, which made
+            # the meeting/window list look incomplete.  Policy 2 is a
+            # background-only process and is intentionally not an application
+            # the user can close from the MacBook page.
+            if app.activationPolicy() not in (0, 1) or app.isTerminated():continue
             # A localized name can fail to bridge for one process (PyObjC has
             # raised codec errors here). Keep that process searchable by its
             # stable bundle id and continue enumerating the rest of the apps.
@@ -68,6 +74,132 @@ def running():
         except Exception:
             continue
     return result
+
+
+def _bundle_path(app):
+    """Return the stable .app path for an NSRunningApplication, if any."""
+    try:
+        url = app.bundleURL()
+        path = str(url.path() if url is not None else "")
+        return path if path.lower().endswith(".app") else ""
+    except Exception:
+        return ""
+
+
+def _app_memory_gib(pid, app_path=""):
+    """Best-effort RSS for one GUI application, including bundled helpers."""
+    try:
+        from device import memory_processes
+        wanted = os.path.realpath(app_path) if app_path else ""
+        for row in memory_processes(limit=128, include_dewiar=True):
+            candidate = os.path.realpath(str(row.get("app_path") or ""))
+            if wanted and candidate == wanted:
+                return round(float(row.get("rss_gib") or 0), 2)
+    except Exception:
+        pass
+    try:
+        import psutil
+        proc = psutil.Process(int(pid))
+        total = proc.memory_info().rss
+        for child in proc.children(recursive=True):
+            try: total += child.memory_info().rss
+            except (psutil.Error, OSError): pass
+        return round(total / 2**30, 2)
+    except Exception:
+        return 0.0
+
+
+def _all_application_windows(row):
+    """List every AX window, including minimized/off-screen Spaces windows.
+
+    This deliberately does not use CGWindowListCopyWindowInfo: that API's
+    on-screen mode was the reason meeting lists missed windows on another
+    Space or behind another application.
+    """
+    from ApplicationServices import AXUIElementCreateApplication, AXUIElementSetMessagingTimeout
+    root = AXUIElementCreateApplication(row['pid'])
+    AXUIElementSetMessagingTimeout(root, 2)
+    result = []
+    for element in _get(root, 'AXWindows') or []:
+        AXUIElementSetMessagingTimeout(element, 2)
+        title = str(_get(element, 'AXTitle') or '').strip()
+        try: rect = _rect(element)
+        except (ValueError, TypeError): rect = None
+        result.append({'number': len(result) + 1, 'title': title or 'Без названия',
+                       'subrole': str(_get(element, 'AXSubrole') or ''),
+                       'minimized': bool(_get(element, 'AXMinimized')),
+                       'fullscreen': bool(_get(element, 'AXFullScreen')),
+                       'rect': rect})
+    return result
+
+
+def active_applications():
+    """Return all open user applications, their memory and all AX windows.
+
+    Accessibility is needed for the complete window inventory.  Even without
+    it we still return every running application, so the user can see that the
+    list is not limited to the windows currently visible on the screen.
+    """
+    if sys.platform != 'darwin':
+        return {'supported': False, 'accessibility': False, 'applications': [],
+                'message': 'Список приложений доступен только в версии Dewiar для macOS.'}
+    rows = running()
+    try:
+        access = bool(permission().get('granted'))
+    except Exception:
+        access = False
+    result = []
+    for row in rows:
+        app = row['_app']
+        app_path = _bundle_path(app)
+        try: active = bool(app.isActive())
+        except Exception: active = False
+        try: policy = int(app.activationPolicy())
+        except Exception: policy = 0
+        windows_ = []
+        if access:
+            try: windows_ = _all_application_windows(row)
+            except Exception: windows_ = []
+        # Accessory policy also covers many macOS agents with no user window
+        # (Accessibility, location, update and menu-bar helpers). Keep a real
+        # accessory application when it owns a window, but don't turn this page
+        # into a background-process dump.
+        if policy == 1 and not windows_:
+            continue
+        protected = row['id'] in {'com.apple.finder', 'pro.dewiar.macos'}
+        result.append({'name': row['name'], 'id': row['id'], 'pid': row['pid'],
+                       'path': app_path, 'active': active, 'policy': policy,
+                       'memory_gib': _app_memory_gib(row['pid'], app_path),
+                       'windows': windows_, 'window_count': len(windows_),
+                       'closable': not protected, 'protected': protected})
+    result.sort(key=lambda item: (not item['active'], item['name'].casefold(), item['pid']))
+    return {'supported': True, 'accessibility': access, 'applications': result,
+            'count': len(result),
+            'message': '' if access else 'Разрешите Dewiar доступ в Универсальном доступе macOS, чтобы увидеть все окна, включая окна на других рабочих столах.'}
+
+
+def force_quit_application(pid):
+    """Force-quit exactly one freshly resolved application by PID."""
+    if sys.platform != 'darwin':
+        raise RuntimeError('Принудительное закрытие доступно только в версии Dewiar для macOS')
+    try: pid = int(pid)
+    except (TypeError, ValueError): raise ValueError('Некорректный PID приложения') from None
+    row = next((item for item in running() if item['pid'] == pid), None)
+    if not row:
+        raise ValueError('Приложение уже закрылось или список устарел. Обновите список.')
+    if row['id'] in {'com.apple.finder', 'pro.dewiar.macos'}:
+        raise ValueError('Finder и сам Dewiar нельзя закрыть из этого раздела')
+    app = row['_app']
+    if not app.forceTerminate():
+        raise ValueError('macOS не приняла принудительное закрытие «' + row['name'] + '»')
+    for _ in range(20):
+        try:
+            if app.isTerminated():
+                return {'closed': True, 'name': row['name'], 'pid': pid}
+        except Exception: break
+        time.sleep(.1)
+    return {'closed': False, 'name': row['name'], 'pid': pid,
+            'message': 'Принудительное закрытие «' + row['name'] + '» запрошено.'}
 
 
 def screens():

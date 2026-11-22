@@ -13,10 +13,10 @@ def action(key, title, verbs, slot='приложение'):
 
 
 DEFAULT = {
-    'defaults_revision': 7,
+    'defaults_revision': 12,
     'actions': [
         action('open', 'Открыть приложение', ['открой', 'открыть', 'отрыть', 'запусти', 'запустить']),
-        action('quit', 'Закрыть приложение', ['закрой', 'закрыть', 'заверши', 'завершить', 'отключи', 'отключить', 'выключи', 'выключить']),
+        action('quit', 'Закрыть приложение', ['закрой', 'закрыть', 'закрой окно', 'закрыть окно', 'заверши', 'завершить', 'отключи', 'отключить', 'выключи', 'выключить']),
         action('minimize', 'Свернуть приложение', ['сверни', 'свернуть']),
         action('focus', 'Переключиться на приложение', ['переключись на', 'переключиться на', 'перейди в', 'активируй', 'активировать',
                'покажи приложение', 'переведи фокус на', 'переключи фокус на', 'установи фокус на', 'фокус на', 'фокус', 'активная на', 'активное на',
@@ -31,8 +31,22 @@ DEFAULT = {
          'phrases': ['русский', 'лира русский', 'лира, русский', 'вера русский', 'вера, русский']},
         {'id': 'macbook_hidden_files', 'title': 'Переключить показ скрытых файлов на Mac', 'enabled': True,
          'phrases': ['скрытые файлы']},
-        action('song_process', 'Добавить песню и запустить пакетную обработку',
-               ['найти песню', 'поиск песни', 'поискать песню', 'обработать песню', 'обработай песню'], 'запрос'),
+        {'id': 'macbook_keep_awake', 'title': 'Не усыплять MacBook', 'enabled': True,
+         'phrases': ['не отключать ноутбук', 'не отключать MacBook', 'не отключать макбук',
+                     'не выключать ноутбук', 'не выключать MacBook', 'не выключать макбук',
+                     'не усыплять ноутбук', 'не усыплять MacBook']},
+        {'id': 'macbook_keep_display_awake', 'title': 'Не выключать экран MacBook', 'enabled': True,
+         'phrases': ['не отключать экран', 'не отключать экран MacBook', 'не отключать экран макбука',
+                     'не выключать экран', 'не выключать экран MacBook', 'не выключать дисплей']},
+        {'id': 'macbook_allow_sleep', 'title': 'Разрешить MacBook переходить в режим сна', 'enabled': True,
+         'phrases': ['отключать ноутбук', 'отключать MacBook', 'отключать макбук',
+                     'разрешить ноутбуку засыпать', 'разрешить MacBook засыпать']},
+        {'id': 'macbook_allow_display_sleep', 'title': 'Разрешить экрану выключаться', 'enabled': True,
+         'phrases': ['отключать экран', 'отключать экран MacBook', 'отключать экран макбука',
+                     'разрешить отключать экран', 'разрешить экрану выключаться']},
+        {'id': 'macbook_active_windows', 'title': 'Показать активные окна MacBook', 'enabled': True,
+         'phrases': ['активные окна', 'покажи активные окна', 'показать активные окна',
+                     'открытые окна', 'покажи открытые окна', 'показать открытые окна']},
         action('yandex_search', 'Найти песню в Яндекс Музыке', ['найди песню', 'открой песню', 'включи песню', 'найди трек', 'включи трек'], 'запрос'),
     ],
     'applications': [
@@ -50,6 +64,7 @@ DEFAULT = {
         {'name': 'Calculator', 'target': 'Calculator', 'aliases': ['калькулятор']},
         {'name': 'Terminal', 'target': 'Terminal', 'aliases': ['терминал']},
         {'name': 'Notes', 'target': 'Notes', 'aliases': ['заметки']},
+        {'name': 'Pages', 'target': 'com.apple.Pages', 'aliases': ['pages', 'пейджес']},
         {'name': 'Calendar', 'target': 'Calendar', 'aliases': ['календарь']},
         {'name': 'Numbers', 'target': 'com.apple.iWork.Numbers', 'aliases': ['таблица', 'таблицу', 'таблицы', 'намберс']},
         {'name': 'LibreOffice', 'target': 'org.libreoffice.script', 'aliases': ['офис', 'либреофис', 'либре офис', 'linbreoffice']},
@@ -64,10 +79,12 @@ DEFAULT = {
     ],
 }
 IDS = {a['id'] for a in DEFAULT['actions']}
-LITERAL_ACTIONS = {'dnd_on', 'dnd_off', 'input_english', 'input_russian', 'macbook_hidden_files'}
-ASSISTANT_REQUIRED_IDS = {'macbook_hidden_files'}
-QUERY_ACTIONS = {'yandex_search', 'song_process'}
-NEW_APPLICATIONS = {'com.apple.iWork.Numbers', 'org.libreoffice.script', 'com.apple.mail', 'com.apple.AddressBook'}
+MACBOOK_ACTION_IDS = ('macbook_hidden_files', 'macbook_keep_awake', 'macbook_keep_display_awake',
+                      'macbook_allow_sleep', 'macbook_allow_display_sleep', 'macbook_active_windows')
+LITERAL_ACTIONS = {'dnd_on', 'dnd_off', 'input_english', 'input_russian', *MACBOOK_ACTION_IDS}
+ASSISTANT_REQUIRED_IDS = set(MACBOOK_ACTION_IDS)
+QUERY_ACTIONS = {'yandex_search'}
+NEW_APPLICATIONS = {'com.apple.iWork.Numbers', 'org.libreoffice.script', 'com.apple.mail', 'com.apple.AddressBook', 'com.apple.Pages'}
 
 
 def config(value=None):
@@ -91,10 +108,6 @@ def config(value=None):
                     labels = {norm(x) for x in [a['name'], a['target']] + a['aliases']}
                     if a['target'] in NEW_APPLICATIONS and not labels.intersection(used):
                         result['applications'].append(copy.deepcopy(a)); used.update(labels)
-        if revision < 3 and isinstance(result['actions'], list) and all(isinstance(a, dict) for a in result['actions']):
-            known = {a.get('id') for a in result['actions']}
-            result['actions'].extend(copy.deepcopy(a) for a in DEFAULT['actions']
-                                     if a['id'] == 'song_process' and a['id'] not in known)
         if revision < 4 and isinstance(result['actions'], list) and all(isinstance(a, dict) for a in result['actions']):
             known = {a.get('id') for a in result['actions']}
             result['actions'].extend(copy.deepcopy(a) for a in DEFAULT['actions']
@@ -118,6 +131,29 @@ def config(value=None):
             known = {a.get('id') for a in result['actions']}
             result['actions'].extend(copy.deepcopy(a) for a in DEFAULT['actions']
                                      if a['id'] in ASSISTANT_REQUIRED_IDS and a['id'] not in known)
+        if revision < 8 and isinstance(result['actions'], list) and all(isinstance(a, dict) for a in result['actions']):
+            known = {a.get('id') for a in result['actions']}
+            result['actions'].extend(copy.deepcopy(a) for a in DEFAULT['actions']
+                                     if a['id'] in {'macbook_keep_awake', 'macbook_keep_display_awake'}
+                                     and a['id'] not in known)
+        if revision < 9 and isinstance(result['actions'], list) and all(isinstance(a, dict) for a in result['actions']):
+            known = {a.get('id') for a in result['actions']}
+            result['actions'].extend(copy.deepcopy(a) for a in DEFAULT['actions']
+                                     if a['id'] in {'macbook_allow_sleep', 'macbook_allow_display_sleep'}
+                                     and a['id'] not in known)
+        if revision < 11 and isinstance(result['actions'], list) and all(isinstance(a, dict) for a in result['actions']):
+            known = {a.get('id') for a in result['actions']}
+            result['actions'].extend(copy.deepcopy(a) for a in DEFAULT['actions']
+                                     if a['id'] == 'macbook_active_windows' and a['id'] not in known)
+        if revision < 12 and isinstance(result['applications'], list) and all(isinstance(a, dict) for a in result['applications']):
+            used = {norm(x) for a in result['applications'] for x in [a.get('name', ''), a.get('target', '')] + (a.get('aliases') if isinstance(a.get('aliases'), list) else [])}
+            for a in DEFAULT['applications']:
+                labels = {norm(x) for x in [a['name'], a['target']] + a['aliases']}
+                if a['target'] in NEW_APPLICATIONS and not labels.intersection(used):
+                    result['applications'].append(copy.deepcopy(a)); used.update(labels)
+        if isinstance(result['actions'], list):
+            result['actions'] = [a for a in result['actions']
+                                 if not (isinstance(a, dict) and a.get('id') == 'song_process')]
     return result
 
 
@@ -219,7 +255,7 @@ def parse(text, value=None, assistant_names=None):
             name = m[1].strip(' «»"„“')
             if slot == '{приложение}':
                 if re.search(r'\b(?:сайт|страниц|вкладк|задач|файл|папк|ссылк)\w*\b', t, re.I):continue
-                name = re.sub(r'^(?:приложени[еяюи]|программ[ауы]|программе)\s+', '', name, flags=re.I).strip(' «»"„“')
+                name = re.sub(r'^(?:приложени[еяюи]|программ[ауы]|программе|окн(?:о|а|у|ом|е))\s+', '', name, flags=re.I).strip(' «»"„“')
                 if re.fullmatch(r'(?:(?:на|в)\s+)?(?:приложени[еяюи]|программ[ауы]|программе|все(?:\s+приложения|\s+программы)?)', name, re.I):continue
             if name:
                 request = {'action': a['id'], 'enabled': a['enabled'], 'title': a['title']}
@@ -230,20 +266,6 @@ def parse(text, value=None, assistant_names=None):
     best = [r for score, r in matches if score == matches[0][0]]
     if len({r['action'] for r in best}) > 1:raise ValueError('Команда соответствует нескольким действиям. Уточните фразы в настройках.')
     result = best[0]
-    # The legacy template ID is retained for saved settings. A generic song
-    # command must never imply an external source merely because of that ID.
-    if result['action'] == 'yandex_search':
-        query = result['query'].strip().rstrip('.,!?')
-        local = re.search(r'локальн|библиотек|сборник|задач', query, re.I)
-        external = re.search(r'\b(?:яндекс\w*|yandex)\b', query, re.I)
-        if local or not external:
-            query = re.sub(r'\s+(?:на|в|из)\s+(?:(?:мо\w+|локальн\w+)\s+)*(?:диск\w*|библиотек\w*|сборник\w*|задач\w*).*$', '', query, flags=re.I)
-            query = re.sub(r'[,\s]+(?:плей|play)\s*$', '', query, flags=re.I)
-            result = dict(result, action='song_library', query=query,
-                          song_action='play' if re.search(r'включ|игра|постав|плей|play', t, re.I) else 'open')
-        else:
-            query = re.sub(r'\s+(?:(?:в|на|через)\s+)?(?:яндекс\w*|yandex)(?:[ -]+(?:музык\w*|music))?\s*$', '', query, flags=re.I)
-            result = dict(result, query=query)
     return result
 
 
@@ -260,7 +282,7 @@ def match_named_literal(text, action_id, value=None):
 
 
 LAYOUT_IDS = ('input_english', 'input_russian')
-DICTATION_DIRECT_IDS = ('macbook_hidden_files',)
+DICTATION_DIRECT_IDS = MACBOOK_ACTION_IDS
 _SEP = r'[\s,.:;!?…—–-]'
 
 
@@ -272,6 +294,69 @@ def _plain(value):
 
 def _words_rx(plain):
     return (_SEP + '+').join(re.escape(w).replace('е', '[её]') for w in plain.split())
+
+
+SOCIAL_SPEECH_NAMES = {
+    'facebook': ('facebook', 'фейсбук', 'фейсбука', 'фейсбуке', 'фейсбуком', 'фейс бука'),
+    'threads': ('threads', 'thread', 'тредс', 'тредсс', 'трендс', 'трендсс', 'тредсах', 'тредсами'),
+    'vk': ('вконтакте', 'в контакте', 'вк', 'в ка', 'vk'),
+    'linkedin': ('linkedin', 'линкедин', 'линкед ин', 'линкедине', 'линкедином'),
+    'instagram': ('instagram', 'инстаграм', 'инстаграме'),
+    'youtube': ('youtube', 'ютуб', 'ютубе'),
+    'pinterest': ('pinterest', 'пинтерест', 'пинтересте'),
+    'x': ('x', 'икс', 'твиттер', 'твиттере'),
+    'telegram': ('telegram', 'телеграм', 'телеграме'),
+    'dzen': ('дзен', 'dzen', 'яндекс дзен'),
+    'max': ('max', 'макс'),
+}
+
+
+def social_open_command(text, assistant_names=()):
+    """Разбирает хвост диктовки «Лира, соцсеть Facebook ЦОД» / «открой Facebook».
+    Возвращает (оставшийся текст, произнесённое название площадки) либо None."""
+    raw = ' '.join(str(text or '').split())
+    if not raw:
+        return None
+    plain = _plain(raw)
+    names = sorted({_plain(n) for n in assistant_names if isinstance(n, str) and _plain(n)}, key=len, reverse=True)
+    command = r'(?:соцсет\w*|социальн\w*\s+сет\w*|открой(?:те)?|открывай|зайди(?:те)?\s+в|перейди(?:те)?\s+в|покажи(?:те)?)'
+    prefixes = [r'(?:(?:' + '|'.join(_words_rx(n) for n in names) + r')\s+)?' + command] if names else [command]
+    for pattern in prefixes:
+        match = re.search(r'(?<!\w)(?:' + pattern + r')\s+(?P<target>[\w-]+(?:\s+[\w-]+){0,7})[.!?,;:…\s]*$', plain)
+        if match:
+            prefix_words = len(plain[:match.start()].split())
+            prefix = ' '.join(raw.split()[:prefix_words]).rstrip(' ,;:—–-')
+            target = match.group('target')
+            normalized_target = _plain(target)
+            platform = next((key for key, variants in SOCIAL_SPEECH_NAMES.items()
+                             if any(normalized_target == _plain(variant) or normalized_target.startswith(_plain(variant) + ' ')
+                                    for variant in variants)), None)
+            if platform is None:
+                continue
+            return prefix, target, platform
+    # Short natural form: «Лира, ВКонтакте» / «Лира, Facebook ЦОД».
+    # Require a known network name at the start so ordinary addressed dictation stays text.
+    for name in names:
+        match = re.search(r'(?<!\w)' + _words_rx(name) + r'\s+(?P<target>[\w-]+(?:\s+[\w-]+){0,7})[.!?,;:…\s]*$', plain)
+        if not match:
+            continue
+        target = match.group('target')
+        if not any(_plain(target) == _plain(variant) or _plain(target).startswith(_plain(variant) + ' ')
+                   for variants in SOCIAL_SPEECH_NAMES.values() for variant in variants):
+            continue
+        prefix_words = len(plain[:match.start()].split())
+        prefix = ' '.join(raw.split()[:prefix_words]).rstrip(' ,;:—–-')
+        platform = next((key for key, variants in SOCIAL_SPEECH_NAMES.items()
+                         if any(_plain(target) == _plain(variant) or _plain(target).startswith(_plain(variant) + ' ')
+                                for variant in variants)), None)
+        return prefix, target, platform
+    # After the wake name has already been consumed by the normal voice listener,
+    # a single unambiguous network name still means “open this network”.
+    for platform, variants in SOCIAL_SPEECH_NAMES.items():
+        for variant in variants:
+            if plain == _plain(variant):
+                return '', plain, platform
+    return None
 
 
 def layout_segments(text, value=None, assistant_names=()):

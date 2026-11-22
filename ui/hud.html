@@ -53,7 +53,7 @@
   body.light #cap .bot.wait::before, body.light #cap .bot.wait::after, body.light #cap .bot.wait i { background: var(--ink); }
   body.light #cap .bot::-webkit-scrollbar-thumb { background: rgba(0,0,0,.2); }
   body.light #bot .rep, body.light #yn button:not(.yes), body.light #team-list button.cur { background: rgba(20,20,40,.07); color: var(--ink); }
-  body.light #act, body.light #task, body.light #upd:not(.on), body.light #health, body.light #cloudlow { color: var(--ink); }
+  body.light #act, body.light #task, body.light #health, body.light #cloudlow { color: var(--ink); }
   body.light .btn:hover, body.light .btn:focus-visible, body.light #corner .btn:hover, body.light #corner-r .btn:hover, body.light .ab:hover { color: var(--ink); background: rgba(20,20,40,.07); }
   body.light #corner .btn, body.light #corner-r .btn, body.light #corner-l .btn { color: var(--muted); }
   body.light #team { background: #fff; color: var(--ink); box-shadow: 0 14px 40px rgba(20,30,60,.18), 0 0 0 100vmax rgba(20,30,60,.12); }
@@ -241,8 +241,8 @@
     #card.has-assistant-topbar #health { min-height: 0; overflow: auto; font-size: 11px; line-height: 1.2; padding: 2px 6px; }
     #card.has-assistant-topbar #note { min-height: 0; overflow: auto; font-size: 11px; line-height: 1.2; padding-block: 0; }
   }
-  #task, #upd { display: none; text-align: center; font-size: 12px; line-height: 1.35; color: #D6E4F0; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,.05); cursor: pointer; }
-  #task.on, #upd.on { display: block; }
+  #task { display: none; text-align: center; font-size: 12px; line-height: 1.35; color: #D6E4F0; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,.05); cursor: pointer; }
+  #task.on { display: block; }
   #task { text-align: left; padding: 8px 12px; }
   #rem { display: none; align-items: center; gap: 10px; padding: 9px 10px 9px 12px; border-radius: 16px;
          background: linear-gradient(135deg, rgba(255,181,71,.16), rgba(255,106,136,.12)); box-shadow: 0 10px 30px rgb(0 0 0 / 20%); }
@@ -324,7 +324,6 @@
   @keyframes taskPulse { 0%,100% { opacity: .8; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { #b-tasks.working, #task .spin { animation: none; } }
   @keyframes tspin { to { transform: rotate(360deg); } }
-  #upd { color: #fff; background: var(--brand); }
   #cloudlow { display: none; text-align: center; font-size: 12px; line-height: 1.35; padding: 7px 10px; border-radius: 12px; cursor: pointer;
               color: #FFE2B8; background: linear-gradient(135deg, rgba(255,138,101,.18), rgba(255,201,120,.12)); }
   #cloudlow.on { display: block; } #cloudlow.empty { color: #FFD0DA; background: rgba(255,107,138,.16); }
@@ -605,13 +604,7 @@
   #corner.pinned { opacity: 1; }
   #corner-l.lo { opacity: 1; }
   #corner-l.lo #b-lo, body.light #corner-l.lo #b-lo { color: #2fbf83; }
-  #corner-l.lo:not(:hover):not(:focus-within) #b-bug { opacity: 0; }
-  /* есть обновление — значок виден всегда, с точкой; без него — как жучок, по наведению */
-  #corner-l.upd { opacity: 1; } #corner-l.upd:not(:hover):not(:focus-within) #b-bug { opacity: 0; }
-  #b-upd { position: relative; } #b-upd.has, body.light #b-upd.has { color: var(--accent, #8B8CF7); }
-  #b-upd.has::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: #ff6f9c; box-shadow: 0 0 0 2px rgba(0,0,0,.15); }
-  #b-upd.busy svg { animation: updSpin 1.1s linear infinite; } @keyframes updSpin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { #b-upd.busy svg { animation: none; } }                                  /* блокнот открыт — кнопка видна и подсвечена */
+  /* блокнот открыт — кнопка видна и подсвечена */
   #b-pad.on, #b-play.on { color: var(--accent, #8B8CF7); background: rgba(139,140,247,.14); }
   body.light #b-pad.on, body.light #b-play.on { color: var(--accent, #4f6cf0); background: rgba(79,108,240,.12); }
   /* «Досуг» открывается голосом или из окна блокнота, но не занимает место в первой строке HUD. */
@@ -730,7 +723,6 @@ body.mini #assistant-topbar{display:none}
     <div id="tmr" aria-live="off"></div>
     <div id="rem"><span class="ri" id="rem-ico">⏰</span><span class="rt"><b id="rem-when"></b><span id="rem-text"></span></span><button id="rem-undo" title="Отменить напоминание">Отменить</button></div>
     <div id="task"></div>
-    <div id="upd"></div>
     <div id="cloudlow"></div>
     <div id="annb" role="button" tabindex="0"><span id="annb-t"></span><button id="annb-x" title="Скрыть" aria-label="Скрыть">✕</button></div>
     <div id="clb" role="button" tabindex="0" title="Открыть переписку"><span id="clb-t"></span><em id="clb-n" hidden></em><button id="clb-x" title="Скрыть" aria-label="Скрыть">✕</button></div>
@@ -778,14 +770,11 @@ body.mini #assistant-topbar{display:none}
   </div>
   <div id="lightbox" title="Закрыть — щелчок или Esc"><button id="lb-x" title="Закрыть (Esc)" aria-label="Закрыть картинку"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img alt=""><span></span></div>
   <button id="intro-skip" title="Закончить знакомство">Пропустить</button>
-  <!-- слева сверху (появляется при наведении, как «свернуть» справа): сообщить о проблеме — нужна редко, а место на
-       панели отдано заметкам (отзыв 11.10) -->
+  <!-- Быстрый переход в настройки MacBook находится рядом с настройками безопасности. -->
   <div id="corner-l">
     <!-- Безопасность доступна всегда, независимо от разрешения внешних подключений. -->
     <button class="btn" id="b-lo" title="Безопасность" aria-label="Безопасность"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 5 6v5.6c0 4.2 2.9 7.7 7 9.2 4.1-1.5 7-5 7-9.2V6z"/><path d="m9 12 2.2 2.2L15.3 10"/></svg></button>
-    <button class="btn" id="b-bug" title="Сообщить о проблеме — сниму экран и открою форму жалобы"><svg viewBox="0 0 24 24"><rect x="6.5" y="7" width="11" height="14.5" rx="5.5"/><path d="M8.8 7.6a3.2 3.2 0 0 1 6.4 0M12 11.5v10M6.5 12.5H2.5M21.5 12.5h-4M6.8 17.5 3 19.8M17.2 17.5l3.8 2.3M7.5 9.2 4 6.5M16.5 9.2 20 6.5"/></svg></button>
-    <!-- обновление одним нажатием (24.10, владелец: «возле жучка не хватает значка обновления») -->
-    <button class="btn" id="b-upd" title="Обновления — проверить и обновить одним нажатием" aria-label="Обновления"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    <button class="btn" id="b-macbook" title="Открыть настройки MacBook" aria-label="Настройки MacBook"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="1.8"/><path d="M2.5 19h19l-1.4-2H3.9z"/></svg></button>
   </div>
   <div id="corner-r">
     <!-- Глаз всегда доступен справа в первой строке: скрыть/вернуть большой образ помощника. -->
@@ -996,16 +985,7 @@ let hold = null;              // диктовка удержанием (ниже
 let audioMode = "voice";       // Ядро --server не захватывает звук: не показываем ложную запись.
 let dictating = false, selectedMic = "", dictationLevel = 0, lastDictationSelection = null;
 let turnUntil = 0;                           // до какого времени ждём ответа без имени (событие turn от ядра)
-// обновление: ядро перезапускается — это не «нет связи», а спокойное «обновляюсь» с обычным лицом (без притушенного
-// портрета и пунктирного круга); дольше 3 минут — значит, правда что-то не так, и снова честное «Нет связи с ядром»
-let updating = 0;
 function setState(s) {
-  if (s === "offline" && updating && Date.now() - updating < 180000) {
-    state = "offline"; entity.set({ state: "idle" });
-    $("bubble").classList.remove("live", "turn"); $("say").textContent = "Обновляюсь — скоро вернусь"; $("say").title = "";
-    return;
-  }
-  if (s !== "offline") updating = 0;
   if (s !== state) stateSince = Date.now();
   if (s !== "listening") turnUntil = 0;
   state = s; entity.set({ state: s });
@@ -1044,6 +1024,73 @@ core.on("social_post_open", e => {
   const a = api();
   if (!a?.open_social_draft) { toast("Черновик сохранён. Откройте раздел «Соцсети», чтобы продолжить.", 5000); return; }
   a.open_social_draft(e.post_id).catch(err => toast(err.message || "Не удалось открыть черновик соцсетей", 5000, "bad"));
+});
+core.on("social_voice_open", async e => {
+  const labels = {linkedin:"LinkedIn",facebook:"Facebook",threads:"Threads",x:"X",vk:"ВКонтакте",telegram:"Telegram",pinterest:"Pinterest",dzen:"Яндекс Дзен",max:"MAX",youtube:"YouTube",instagram:"Instagram"};
+  const homepages = {linkedin:"https://www.linkedin.com/",facebook:"https://www.facebook.com/",threads:"https://www.threads.com/",x:"https://x.com/",vk:"https://vk.com/",telegram:"https://web.telegram.org/",pinterest:"https://www.pinterest.com/",dzen:"https://dzen.ru/",max:"https://web.max.ru/",youtube:"https://www.youtube.com/",instagram:"https://www.instagram.com/"};
+  const speechNames = {facebook:["facebook","фейсбук","фейсбука","фейсбуке","фейсбуком","фейс бука"],threads:["threads","thread","тредс","тредсс","трендс","трендсс","тредсах","тредсами"],vk:["вконтакте","в контакте","вк","в ка","vk"],linkedin:["linkedin","линкедин","линкед ин","линкедине","линкедином"],instagram:["instagram","инстаграм","инстаграме"],youtube:["youtube","ютуб","ютубе"],pinterest:["pinterest","пинтерест","пинтересте"],x:["x","икс","твиттер","твиттере"],telegram:["telegram","телеграм","телеграме"],dzen:["дзен","dzen","яндекс дзен"],max:["max","макс"]};
+  const normalize = value => String(value || "").toLocaleLowerCase("ru-RU").replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
+  const target = normalize(e.target), text = String(e.text || "").trim(), a = api();
+  try {
+    if (!target) throw new Error("Не распознал название площадки.");
+    if (!a?.open_social_sites) throw new Error("Открытие соцсетей доступно в приложении Dewiar.");
+    // Голосовые названия принадлежат сохранённым адресам (закладкам), а не только
+    // привязкам публикации. Поэтому ищем destinations напрямую: закладка должна
+    // открываться и до настройки аккаунта/назначения для публикации.
+    const [destinationList, bindingList, connectionList] = await Promise.all([
+      core.call("content_social_list", {kind:"destinations", limit:100, offset:0}),
+      core.call("content_social_list", {kind:"bindings", limit:100, offset:0}),
+      core.call("content_social_list", {kind:"connections", limit:100, offset:0})
+    ]);
+    const destinations = [];
+    for (const item of destinationList.items || []) {
+      const destination = await core.call("content_social_get", {kind:"destinations", id:item.id});
+      if (!destination.archived && destination.url && (!e.platform || destination.platform === e.platform)) destinations.push(destination);
+    }
+    const browsersByDestination = new Map();
+    let preferredBrowser = "default";
+    for (const item of connectionList.items || []) {
+      const connection = await core.call("content_social_get", {kind:"connections", id:item.id});
+      if (!connection.archived && connection.platform === e.platform) { preferredBrowser = connection.browser || "default"; break; }
+    }
+    for (const item of bindingList.items || []) {
+      const binding = await core.call("content_social_get", {kind:"bindings", id:item.id});
+      if (binding.archived || (e.platform && binding.platform !== e.platform)) continue;
+      const connection = await core.call("content_social_get", {kind:"connections", id:binding.connection_id});
+      if (!connection.archived) browsersByDestination.set(binding.destination_id, connection.browser || "default");
+    }
+    const voiceMatches = destinations.map(destination => {
+      const platform = destination.platform, canonical = labels[platform];
+      const configured = String(destination.voice_names || "").split(/\r?\n/).map(normalize).filter(Boolean);
+      const defaults = [canonical, ...(speechNames[platform] || [])].filter(Boolean);
+      if (canonical && destination.name) defaults.push(`${canonical} ${destination.name}`);
+      const spokenPlatformNames = [canonical, ...(speechNames[platform] || [])].filter(Boolean);
+      const explicit = configured.includes(target) || configured.some(alias => spokenPlatformNames.some(name => target === normalize(`${name} ${alias}`)));
+      return {match:explicit || defaults.map(normalize).includes(target),explicit,destination};
+    });
+    const matching = voiceMatches.filter(item => item.match);
+    const explicitlyNamed = matching.filter(item => item.explicit);
+    let chosen = explicitlyNamed.length ? explicitlyNamed : matching;
+    const genericNetworkRequest = !explicitlyNamed.length && [labels[e.platform], ...(speechNames[e.platform] || [])].filter(Boolean).map(normalize).includes(target);
+    const baseNetwork = genericNetworkRequest && destinations.some(destination => destination.platform === e.platform);
+    const rank = (item) => (browsersByDestination.has(item.destination.id) ? 0 : 1)
+      + (item.destination.kind === "profile" ? 0 : 2);
+    if (baseNetwork) chosen = matching.filter(item => item.destination.platform === e.platform).sort((a,b) => rank(a)-rank(b)).slice(0,1);
+    if (!chosen.length && genericNetworkRequest && homepages[e.platform]) {
+      chosen = [{destination:{id:`homepage:${e.platform}`,platform:e.platform,name:labels[e.platform],url:homepages[e.platform]},homepage:true}];
+    }
+    if (!chosen.length) throw new Error(`Для «${e.target}» не нашёл сохранённой активной закладки. Добавьте её в «Соцсети» → «Управление соцсетями» и задайте голосовое название.`);
+    const entries = [], seen = new Set();
+    for (const item of chosen) {
+      const destination = item.destination, browser = item.homepage ? preferredBrowser : (browsersByDestination.get(destination.id) || "default");
+      const key = `${destination.url}|${browser}`;
+      if (!seen.has(key)) { seen.add(key); entries.push({platform:destination.platform,url:destination.url,browser}); }
+    }
+    if (text) await core.call("dictation_copy_text", {text, copy_only:true});
+    const opened = await a.open_social_sites(entries);
+    if (!opened?.opened) throw new Error("Браузер не подтвердил открытие закладки.");
+    toast(`${chosen.some(item => item.homepage) ? `Открыта главная страница ${labels[e.platform]}` : `Открыта закладка: ${chosen.map(item => item.destination.name).join(", ")}`}. Переключаю на браузер.${text ? " Весь текст до команды скопирован; вставьте его в публикацию и отправьте вручную." : ""}`, 7000);
+  } catch (err) { toast(err.message || "Не удалось открыть соцсеть", 7000, "bad"); }
 });
 const WAIT = {};   // метка для showCap: ответ готовится — вместо текста мигающие точки
 document.getElementById("rem-undo").onclick = async () => {
@@ -1496,7 +1543,7 @@ card.addEventListener("pointerdown", async (ev) => {
   // большая картинка (#lightbox) — тоже: захват указателя уводил щелчок «закрыть» на карточку, и картинка закрывала
   // виджет намертво (отчёт 70: «при картинке виснет виджет — нужно перезапускать»)
   // строки «ИИ-баланс…» и объявления — тоже кнопки (24.10: щелчок по #cloudlow уходил в перетаскивание и студия не открывалась)
-  if (ev.button !== 0 || ev.target.closest("button, input, textarea, select, option, summary, a, #assistant-topbar, #askin, #cap, #note, #upd, #task, #yn, #lightbox, #cloudlow, #annb, #clb") ||
+  if (ev.button !== 0 || ev.target.closest("button, input, textarea, select, option, summary, a, #assistant-topbar, #askin, #cap, #note, #task, #yn, #lightbox, #cloudlow, #annb, #clb") ||
       (ev.target.closest("[role=button]") && !ev.target.closest("#orb"))) return;
   card.setPointerCapture(ev.pointerId);
   drag = { sx: ev.screenX, sy: ev.screenY, moved: false, pos: null, orb: !!ev.target.closest("#orb") };
@@ -1703,7 +1750,7 @@ function showVoiceCommand(e) {
     if ($("voice-command-feedback").dataset.action?.startsWith("input_")) $("voice-command-feedback").hidden = true;
     return;
   }
-  const labels = {insert:"вставить", copy:"скопировать", clear:"очистить", process:"обработать текст", translate:"перевести", layout_cyr:"кириллица", layout_lat:"латиница", input_russian:"русская клавиатура", input_english:"английская клавиатура", stop:"стоп", cancel:"отмена"};
+  const labels = {insert:"вставить", copy:"скопировать", clear:"очистить", process:"обработать текст", translate:"перевести", layout_cyr:"кириллица", layout_lat:"латиница", input_russian:"русская клавиатура", input_english:"английская клавиатура", macbook_active_windows:"активные окна", stop:"стоп", cancel:"отмена"};
   const label = e.action === "command" ? String(e.command || "команда") : (labels[e.action] || "команда");
   let message = "Команда «" + label + "» получена.";
   if (e.status === "received") message += " Выполняю…";
@@ -1738,6 +1785,11 @@ $("voice-command-access").onclick = async () => {
   } catch (error) { showErr(error); }
 };
 core.on("voice_command", showVoiceCommand);
+core.on("voice_command", e => {
+  if (e.action !== "macbook_active_windows" || e.status !== "done") return;
+  const a = api();
+  if (a?.open_settings) a.open_settings("macbook", "&macbook_windows=1");
+});
 function pasteMessage(r, action) {
   if (r.inserted) {
     let message = "Команда вставки отправлена в «" + (r.app || "активное приложение") + "». Проверьте поле.";
@@ -2073,13 +2125,7 @@ modelMenu.addEventListener("keydown", e => {
   if (e.key === "Escape") { e.stopPropagation(); closeModelMenu(true); }
 });
 setInterval(() => { if (core.connected && !document.hidden) refreshModelHint(); }, 15000);
-// жалоба: сначала снимок экрана (каким его видит человек в момент проблемы), потом форма в студии («О программе»)
-$("b-bug").onclick = guard($("b-bug"), async () => {
-  note({ note: "Снимаю экран для жалобы…" });
-  try { await core.call("bug_shot"); } catch (e) { /* без снимка — форма всё равно откроется */ }
-  note({ note: "" });
-  const a = api(); if (a) a.open_settings("about");
-});
+$("b-macbook").onclick = () => api()?.open_settings("macbook");
 $("a-stop").onclick = () => {
   const b = $("a-stop");
   if (b.dataset.busy) return;
@@ -2394,79 +2440,18 @@ function renderTask_() {
     catch (error) { showCap('', error.message); hideCapLater(8000); stop.disabled = false; stop.textContent = 'Отменить'; }
   };
 }
-core.on("hello", d => { (d.tasks || []).forEach(t => tasks[t.id] = t); renderTask(); if (d.update && (d.update.available || d.update.failed)) showUpd(d.update); })
+core.on("hello", d => { (d.tasks || []).forEach(t => tasks[t.id] = t); renderTask(); })
     .on("task", e => {
       const prev = tasks[e.task.id];
       if (e.task.status === "done" && (!prev || prev.status !== "done")) doneAt[e.task.id] = Date.now();
       tasks[e.task.id] = e.task; renderTask();
       if (isNativeTask(e.task) && ["done", "failed"].includes(e.task.status)) showNativeTaskResult(e.task);
-    })
-    .on("update", e => showUpd(e.update));
+    });
 $("task").onclick = (event) => { if (event.target.closest('.task-stop')) return; const a = api(), id = $('b-tasks').dataset.taskId; if (a) a.open_settings("tasks", id ? '&task=' + encodeURIComponent(id) : ''); };
 $('b-tasks').onclick = () => { const a = api(), id = $('b-tasks').dataset.taskId; if (a) a.open_settings('tasks', id ? '&task=' + encodeURIComponent(id) : ''); };
 core.on('tasks', e => { Object.keys(tasks).forEach(id => delete tasks[id]); (e.tasks || []).forEach(t => tasks[t.id] = t); renderTask(); });
 core.on('hello',scheduleRecentActivity).on('chat_changed',scheduleRecentActivity).on('chat',scheduleRecentActivity)
   .on('answer',e=>{if(e.done)scheduleRecentActivity();}).on('task',scheduleRecentActivity).on('tasks',scheduleRecentActivity);
-/* значок обновления у жучка: есть обновление — ставит сразу (как строка «Доступна версия…»); нет — проверяет (и скачивает
-   найденное) и тоже ставит; новее нет — так и говорит строкой на 5 секунд */
-const UPD = { avail: null };
-function updMsg(t, ms) {
-  const u = $("upd"); u.classList.add("on"); u.textContent = t; u.onclick = null; clearTimeout(window._updMsgT);
-  if (ms) window._updMsgT = setTimeout(() => { if (!UPD.avail) u.classList.remove("on"); }, ms);
-}
-$("b-upd").onclick = async () => {
-  const b = $("b-upd"); if (b.classList.contains("busy") || updating) return;
-  if (UPD.avail) { $("upd").classList.add("on"); if ($("upd").onclick) $("upd").onclick(); return; }
-  b.classList.add("busy"); updMsg("Проверяю обновления…");
-  let u = null;
-  try { u = await core.call("update_check"); } catch (e) { b.classList.remove("busy"); updMsg("Не получилось проверить: " + (e.message || e), 6000); return; }
-  b.classList.remove("busy");
-  if (u && u.available) { showUpd(u); if ($("upd").onclick) $("upd").onclick(); return; }
-  updMsg(u && u.error ? `Не получилось проверить: ${String(u.error).slice(0, 120)}` : `У вас последняя версия${u && u.current ? " — " + u.current : ""}`, 5000);
-};
-function showUpd(u) {
-  const f = u && u.failed && u.failed.path ? u.failed : null;
-  if (f) {           // нажимали «обновить», а запустилась прежняя версия — открыть установщик обычным окном: в нём видно, что мешает
-    $("upd").classList.add("on");
-    $("upd").textContent = `Обновление до ${f.version} не установилось — нажмите, чтобы открыть установщик`;
-    $("upd").onclick = async () => {
-      const x = api(); if (!x) return;
-      if (typeof x.run_installer !== "function") { $("upd").textContent = `Скачайте Dewiar ${f.version} с dewiar.pro и запустите установщик`; return; }
-      const r = await x.run_installer(f.path).catch(e => ({ ok: false, error: e.message }));
-      $("upd").textContent = r.ok ? "Установщик открыт — следуйте его шагам" : `Не получилось: ${r.error}. Скачайте Dewiar ${f.version} с dewiar.pro`;
-    };
-    return;
-  }
-  const a = u && u.available; $("upd").classList.toggle("on", !!a);
-  UPD.avail = a || null; $("b-upd").classList.toggle("has", !!a); $("corner-l").classList.toggle("upd", !!a);
-  $("b-upd").title = a ? `Доступна версия ${a.version} — нажмите, чтобы обновить` : "Обновления — проверить и обновить одним нажатием";
-  if (a) $("upd").textContent = `Доступна версия ${a.version} — нажмите, чтобы обновить`;
-  $("upd").onclick = async () => {
-    const x = api(); if (!x || !a) return;
-    // страница новее запущенной программы (обновились, а интерфейс не перезапускали) — кнопки установки в ней нет
-    if (typeof x.install_update !== "function") { $("upd").textContent = "Закройте Dewiar и откройте снова — затем обновите"; return; }
-    $("upd").textContent = navigator.platform.startsWith("Win") ? "Устанавливаю… Dewiar перезапустится сам" : "Устанавливаю… система спросит пароль";
-    updating = Date.now();
-    const r = await x.install_update(a.path).catch(e => ({ ok: false, error: e.message }));
-    if (!r.ok) { $("upd").textContent = `Не получилось: ${r.error} — нажмите, чтобы попробовать снова`; updating = 0; return; }
-    updating = Date.now();
-    if (!r.started || typeof x.update_progress !== "function") { $("upd").textContent = "Готово — перезапускаюсь…"; return; }
-    // Linux: установка только началась — показываем ход, а не «готово» сразу (пакет 22.10, №173: «выглядит, как будто
-    // зависло»): ждём пароль → ставлю N % → перезапускаюсь; отменили пароль или ошибка — так и пишем, можно повторить
-    clearInterval(window._updT);
-    window._updT = setInterval(async () => {
-      let u = null; try { u = await x.update_progress(); } catch (e) { return; }
-      if (!u || !u.stage) return;
-      updating = Date.now();
-      if (u.stage === "auth") $("upd").textContent = "Введите пароль в окне системы — без него обновление не встанет";
-      else if (u.stage === "install") $("upd").textContent = `Ставлю обновление… ${u.pct ? u.pct + " %" : ""}`.trim();
-      else if (u.stage === "restart" || u.stage === "done") { $("upd").textContent = "Готово — перезапускаюсь…"; clearInterval(window._updT); }
-      else if (u.stage === "error") { clearInterval(window._updT); updating = 0;
-        $("upd").textContent = `Не встало: ${String(u.error || "ошибка установки").slice(0, 140)} — нажмите, чтобы попробовать снова`; }
-    }, 700);
-  };
-}
-
 /* карточка ↔ значок: это два окна; эта страница живёт в одном из них */
 const mode = new URLSearchParams(location.search).get("mode") === "mini" ? "mini" : "card";
 if (new URLSearchParams(location.search).get("tw") === "1") document.documentElement.classList.add("tw");

@@ -35,7 +35,7 @@ class ControlTest(unittest.TestCase):
             mc._desired_input_source(['com.apple.keylayout.Russian'], 'English')
 
     def test_russian_commands(self):
-        for text,action in [('Открой Калькулятор','open'),('Закрой приложение Safari','quit'),('Переключись на Safari','focus'),('Перенеси Safari на второй экран','move'),('Перемести курсор мыши на Safari','cursor'),('Покажи мониторы','screens')]:
+        for text,action in [('Открой Калькулятор','open'),('Закрой приложение Safari','quit'),('Закрой окно Safari','quit'),('Переключись на Safari','focus'),('Перенеси Safari на второй экран','move'),('Перемести курсор мыши на Safari','cursor'),('Покажи мониторы','screens')]:
             self.assertEqual(mc.parse(text)['action'],action)
         for text in ['открой сайт пример','закрой задачу','запусти файл','как закрыть Safari?']:
             self.assertIsNone(mc.parse(text))
@@ -110,12 +110,36 @@ class ControlTest(unittest.TestCase):
             mc.choose_screen('другой',[self.screen,dict(self.screen,id=2,number=2)],self.rect)
 
     def test_open_uses_fixed_argv(self):
-        with patch.object(mc,'running',return_value=[dict(id='test')]) as running,patch.object(mc,'applications',return_value=[dict(name='Test',id='test',path='/Applications/Test $(x).app')]),patch.object(mc.subprocess,'run') as run:
+        with patch.object(mc,'running',return_value=[]) as running,patch.object(mc,'applications',return_value=[dict(name='Test',id='test',path='/Applications/Test $(x).app')]),patch.object(mc.subprocess,'run') as run,patch.object(mc.time,'sleep'):
             run.return_value.returncode=0
             mc.execute(dict(action='open',application='Test'))
             self.assertEqual(run.call_args.args[0],['/usr/bin/open','-a','/Applications/Test $(x).app'])
             self.assertNotIn('shell',run.call_args.kwargs)
-            running.assert_not_called()
+            running.assert_called()
+
+    def test_active_applications_include_all_windows_and_memory(self):
+        accessory = Mock(); accessory.activationPolicy.return_value = 1; accessory.isTerminated.return_value = False
+        regular = Mock(); regular.activationPolicy.return_value = 0; regular.isTerminated.return_value = False
+        rows = [dict(name='Menu Utility', id='test.utility', pid=222, _app=accessory),
+                dict(name='Safari', id='com.apple.Safari', pid=123, _app=regular)]
+        with patch.object(mc, 'running', return_value=rows), patch.object(mc, 'permission', return_value={'granted': True}), \
+             patch.object(mc, '_all_application_windows', side_effect=[[{'number': 1, 'title': 'Другой Space'}], []]), \
+             patch.object(mc, '_app_memory_gib', side_effect=[0.12, 1.25]):
+            result = mc.active_applications()
+        self.assertEqual(result['count'], 2)
+        self.assertEqual(result['applications'][0]['name'], 'Menu Utility')
+        self.assertEqual(result['applications'][0]['windows'][0]['title'], 'Другой Space')
+        self.assertEqual(result['applications'][1]['memory_gib'], 1.25)
+
+    def test_force_quit_uses_force_terminate_and_protects_dewiar(self):
+        app = Mock(); app.forceTerminate.return_value = True; app.isTerminated.return_value = True
+        row = dict(name='Safari', id='com.apple.Safari', pid=123, _app=app)
+        with patch.object(mc, 'running', return_value=[row]):
+            result = mc.force_quit_application(123)
+        self.assertTrue(result['closed']); app.forceTerminate.assert_called_once_with()
+        with patch.object(mc, 'running', return_value=[dict(name='Dewiar', id='pro.dewiar.macos', pid=456, _app=Mock())]):
+            with self.assertRaisesRegex(ValueError, 'сам Dewiar'):
+                mc.force_quit_application(456)
 
     def test_quit_never_forces_and_preserves_save_dialog(self):
         self.app.isTerminated.return_value=False

@@ -1336,10 +1336,38 @@ html.st-light .strata-memory-item, html.st-light .strata-memory-empty { backgrou
 .mram-item b { display: block; font-size: 14px; }
 .mram-item small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mram-item strong { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mram-sort { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.mram-sort .btn { font-size: 12px; }
 .mram-empty { padding: 14px; border-radius: 13px; background: var(--glass2); color: var(--muted); }
 html.st-light .mram-item, html.st-light .mram-empty { background: rgba(20,35,70,.06); }
 html.st-light .mram-own-card { background: rgba(20,35,70,.06); }
 @media (max-width: 700px) { .mram-head { display: block; } .mram-head .actions { margin-top: 12px; } .mram-list { grid-template-columns: 1fr; } .mram-own { grid-template-columns: 1fr; } .mram-dialog-actions { justify-content: stretch; flex-wrap: wrap; } .mram-dialog-actions .btn { flex: 1 1 150px; } }
+.macbook-apps-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.macbook-apps-head h2 { margin-bottom: 5px; }
+.macbook-apps-head .hint { max-width: 760px; margin: 0; }
+.macbook-apps-head .btn { flex: none; }
+.macbook-apps-entry { margin: 12px 0 0; }
+.macbook-apps-entry svg { width: 28px; height: 28px; flex: none; fill: none; stroke: var(--accent, #8b8cf7); stroke-width: 1.7; }
+.macbook-apps-dlg { width: min(900px, calc(100% - 32px)); }
+.macbook-app-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 12px 0 8px; }
+.macbook-app-toolbar .btn { font-size: 12px; }
+.macbook-app-filter { display: flex; flex: 1 1 240px; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+.macbook-app-filter input { width: 100%; min-height: 34px; }
+.macbook-apps-dialog-actions { justify-content: flex-end; margin-top: 14px; }
+.macbook-apps-list { display: grid; gap: 9px; max-height: 520px; overflow: auto; margin-top: 12px; }
+.macbook-app-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 13px 14px; border-radius: 14px; background: var(--glass2); }
+.macbook-app-row.is-active { box-shadow: inset 3px 0 var(--accent, #8b8cf7); }
+.macbook-app-info { min-width: 0; }
+.macbook-app-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.macbook-app-title b { font-size: 15px; }
+.macbook-app-title strong { color: var(--accent, #8b8cf7); font-size: 13px; font-variant-numeric: tabular-nums; }
+.macbook-app-meta { margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.macbook-app-windows { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.macbook-app-window { display: inline-block; max-width: 100%; padding: 4px 8px; border-radius: 8px; background: rgba(139,140,247,.12); color: var(--ink); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.macbook-app-window.minimized { opacity: .65; }
+.macbook-app-empty { padding: 14px; border-radius: 13px; background: var(--glass2); color: var(--muted); }
+html.st-light .macbook-app-row, html.st-light .macbook-app-empty { background: rgba(20,35,70,.06); }
+@media (max-width: 700px) { .macbook-apps-head { display: block; } .macbook-apps-head .btn { margin-top: 10px; } .macbook-app-row { grid-template-columns: 1fr; } .macbook-app-row .btn { width: 100%; } .macbook-app-toolbar { align-items: stretch; } .macbook-app-toolbar .btn { flex: 1 1 140px; } }
 .anndlg #an-img { display: block; width: calc(100% + 56px); margin: -26px -28px 18px; max-height: 300px; object-fit: cover; }
 .anndlg #an-img[hidden] { display: none; }
 .anndlg #an-k { margin: 0 0 4px; } .anndlg #an-k.warn { color: #f0a63a; font-weight: 600; }

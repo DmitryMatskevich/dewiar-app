@@ -9,6 +9,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dewiar — студия</title>
 <link href="assets/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="studio/studio.css">
@@ -21,7 +22,17 @@
 <link rel="stylesheet" href="studio/contacts.css">
 <link rel="stylesheet" href="studio/voice-commands.css">
 </head>
-<body>
+<body id="studio-workspace">
+<script>
+if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
+  document.title = "ТЕСТ — Контакты Dewiar";
+  const badge = document.createElement("div");
+  badge.textContent = "ТЕСТ — отдельные данные";
+  badge.setAttribute("role", "status");
+  badge.style.cssText = "position:fixed;z-index:99999;top:8px;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:#9b1c1c;color:#fff;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 3px 14px #0008;pointer-events:none";
+  document.body.append(badge);
+}
+</script>
 <div id="upd"><div class="box">
   <div class="logo"><img src="assets/logo-white.png" alt=""><i></i></div>
   <small id="upd-ver">Dewiar</small>
@@ -60,24 +71,32 @@
   document.getElementById("wb-x").onclick = () => call("studio_close");
 })();
 </script>
-<nav>
-  <div class="brand agent-sleeping" id="agent-toggle" role="button" tabindex="0" aria-pressed="false" title="Загрузить помощника и показать его окно"><canvas id="brand" aria-hidden="true"></canvas><b id="bname">Помощник</b></div>
+<button id="section-menu" type="button" aria-expanded="false" aria-controls="studio-nav">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Разделы
+</button>
+<nav id="studio-nav" aria-label="Разделы Студии">
+  <div class="brand agent-sleeping" id="agent-toggle" role="button" tabindex="0" aria-pressed="false" title="Загрузить помощника и показать его окно"><canvas id="brand" aria-hidden="true"></canvas><span class="studio-identity"><strong>Dewiar</strong><b id="bname">Помощник</b></span></div>
   <button class="cchip" id="nav-cloud" style="display:none" title="ИИ-баланс: на сколько хватит моделей Dewiar. Нажмите — подробности и пополнение"><span>ИИ-баланс</span><em></em><i><b></b></i></button>
+  <label class="section-filter">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="section-search" type="search" aria-label="Найти раздел" placeholder="Найти раздел">
+  </label>
+  <p id="section-empty" role="status" hidden>Раздел не найден</p>
+  <button data-p="chat" class="cur" aria-current="page" title="Переписка с ассистентом">Чат</button>
   <button data-p="tasks">Задачи</button>
-  <button data-p="social">Соцсети</button>
-  <button data-p="home" class="cur" title="Сегодня и все приложения Dewiar" hidden>Главная</button>
+  <button data-p="mail" title="Входящие письма, ответы всем и настройки важности">Почта</button>
+  <button data-p="home" title="Сегодня и все приложения Dewiar">Главная</button>
   <div class="ng">Каждый день</div>
-  <button data-p="chat" title="Вся переписка с персонажами — голосом и текстом">Чат</button>
+  <button data-p="social">Соцсети</button>
   <button data-p="contacts">Контакты</button>
   <button data-p="calendar">Календарь</button>
   <button data-p="reminders">Дела и напоминания</button>
-  <button data-open-canvas title="Локальный холст: картинки, фигуры и схемы">Холст и схемы</button>
+  <button data-open-canvas title="Локальный холст: картинки, фигуры и схемы"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m5 17 5-5 3 3 3-4 4 5"/></svg>Холст и схемы</button>
   <button data-p="notes" title="Все заметки: поиск, фото и файлы">Заметки</button>
   <button data-p="pay" title="Деньги: счета, долги, сроки, возвраты и итоги">Деньги<i class="ndot" id="pay-dot"></i></button>
   <button data-p="vault" title="Пароли, пин-коды, коды от домофона — найти и скопировать">Сейф паролей</button>
   <button data-p="close" title="Переписка с помощниками близких людей">Близкие<i class="ndot" id="close-dot"></i></button>
   <button data-p="ref" title="Приглашённые друзья: созвездие, ссылка, награды">Рефералы</button>
-  <button data-p="mail" title="Входящие письма, ответы всем и настройки важности">Почта</button>
   <button data-p="prompter" title="Запись встреч, аудио, экрана и протоколы">Встречи</button>
   <div class="ng">Знания</div>
   <button data-p="memory">Память</button>
@@ -109,7 +128,7 @@
 </nav>
 
 <main>
-  <section id="p-home" class="cur wide">
+  <section id="p-home" class="wide">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
       <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#4f6cf0"/></linearGradient>
       <linearGradient id="hg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fb8"/><stop offset="1" stop-color="#d45cff"/></linearGradient>
@@ -255,18 +274,18 @@
     <p class="lead">Короткие фразы, которые я понимаю сразу. Скажите голосом — или нажмите ▶, и фраза уйдёт мне. Где «…» — допишите своё в «Чате».</p>
     <div id="tr-box" class="tr-box"></div>
   </section>
-  <section id="p-chat" class="wide">
+  <section id="p-chat" class="cur wide">
     <h1>Чат</h1>
-    <p class="lead">Вся переписка с персонажами: что вы сказали голосом или написали и что они ответили. Удобнее текстом — пишите здесь:
-      ответ появится в ленте и прозвучит голосом, если голос не выключен в виджете. Фото и файлы — скрепкой, перетаскиванием или Ctrl+V.</p>
-    <div class="cl-chat ch-chat" id="ch-box">
-      <div class="ch-search"><label for="ch-search">Поиск по переписке</label><input id="ch-search" type="search" placeholder="Слово или фраза…"><button class="btn small" id="ch-search-clear">Сбросить</button></div>
+    <div class="cl-chat ch-chat chat-start" id="ch-box">
       <div class="ch-search"><label for="ch-scope">Показать</label><select id="ch-scope"><option value="active">Переписка</option><option value="archive">Архив</option></select><label for="ch-thread">Беседа</label><select id="ch-thread"></select><button class="btn small" id="ch-new">Новый чат</button></div>
-      <div class="ch-bar"><span class="hint" id="ch-res" role="status" style="margin:0;flex:1"></span><details class="ch-manage" id="ch-manage"><summary class="btn small" aria-haspopup="menu" aria-label="Управление беседой">⋯ Управление</summary><div class="ch-manage-options" role="menu"><button class="btn small" id="ch-archive" data-chat-action="archive" role="menuitem">Перенести в архив</button><button class="btn small" id="ch-restore" data-chat-action="restore" role="menuitem" hidden>Восстановить беседу</button><button class="btn small danger" id="ch-clear" data-chat-action="delete" role="menuitem">Удалить беседу</button></div></details></div>
-      <div class="cl-empty" id="ch-empty"><b>Здесь будет ваша переписка</b><span>Скажите «Лира, …» или напишите ниже — разговор появится в ленте.</span></div>
-      <div class="cl-msgs" id="ch-msgs"></div>
+      <details class="ch-find"><summary>Поиск по переписке</summary>
+        <div class="ch-search"><input id="ch-search" type="search" aria-label="Поиск по переписке" placeholder="Слово или фраза"><button class="btn small" id="ch-search-clear">Сбросить</button></div>
+      </details>
+      <div class="ch-bar"><span class="hint" id="ch-res" role="status" style="margin:0;flex:1"></span><details class="ch-manage" id="ch-manage"><summary class="btn small" aria-haspopup="menu" aria-label="Управление беседой">Действия</summary><div class="ch-manage-options" role="menu"><button class="btn small" id="ch-archive" data-chat-action="archive" role="menuitem">Перенести в архив</button><button class="btn small" id="ch-restore" data-chat-action="restore" role="menuitem" hidden>Восстановить беседу</button><button class="btn small danger" id="ch-clear" data-chat-action="delete" role="menuitem">Удалить беседу</button></div></details></div>
+      <div class="ch-transcript"><div class="cl-empty" id="ch-empty"><b>Чем помочь?</b><span>Напишите сообщение или приложите файл.</span></div>
+      <div class="cl-msgs" id="ch-msgs"></div></div>
       <div class="ch-atts" id="ch-atts"></div>
-      <div class="cl-send"><label class="btn icon" title="Прикрепить фото или файл (txt, docx, pdf, jpeg, png — до 11 МБ). Можно перетащить сюда или вставить Ctrl+V"><input type="file" id="ch-file" hidden multiple accept=".txt,.md,.csv,.doc,.docx,.odt,.pdf,.rtf,.html,.json,.xlsx,.pptx,image/*"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-8"/></svg></label><textarea id="ch-text" rows="1" placeholder="Сообщение…"></textarea><button class="btn primary" id="ch-go">Отправить</button></div>
+      <div class="cl-send"><label class="btn icon" title="Прикрепить фото или файл (txt, docx, pdf, jpeg, png — до 11 МБ). Можно перетащить сюда или вставить Ctrl+V"><input type="file" id="ch-file" class="ch-file-input" aria-label="Прикрепить файл" multiple accept=".txt,.md,.csv,.doc,.docx,.odt,.pdf,.rtf,.html,.json,.xlsx,.pptx,image/*"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-8"/></svg></label><textarea id="ch-text" aria-label="Сообщение ассистенту" title="Enter — отправить, Shift+Enter — новая строка" rows="1" placeholder="Сообщение…"></textarea><button class="btn primary" id="ch-go">Отправить</button></div>
       <div class="ch-drop" id="ch-drop">Отпустите — приложу к сообщению</div>
     </div>
   </section>
@@ -475,7 +494,7 @@
 
   <section id="p-tasks" class="wide">
     <h1>Задачи</h1>
-<div class="actions" role="group" aria-label="Раздел задач"><button class="btn" id="tasks-work-tab" aria-pressed="true">Общие задачи</button><button class="btn" id="tasks-projects-tab" aria-pressed="false" aria-controls="p-projects">Проекты</button><button class="btn" id="tasks-songs-tab" aria-pressed="false">Песни</button><button class="btn" id="tasks-sites-tab" aria-pressed="false">Сайты</button><button class="btn" id="tasks-articles-tab" data-p="articles" aria-pressed="false">Статьи</button><button class="btn" id="tasks-video-tab" data-p="video" aria-pressed="false">Видео</button></div>
+<div class="actions" role="group" aria-label="Раздел задач"><button class="btn" id="tasks-work-tab" aria-pressed="true">Общие задачи</button><button class="btn" id="tasks-projects-tab" aria-pressed="false" aria-controls="p-projects">Проекты</button><button class="btn" id="tasks-sites-tab" aria-pressed="false">Сайты</button><button class="btn" id="tasks-articles-tab" data-p="articles" aria-pressed="false">Статьи</button><button class="btn" id="tasks-video-tab" data-p="video" aria-pressed="false">Видео</button></div>
 <section id="p-articles" class="wide" hidden><div id="content-app"></div></section><section id="p-video" class="wide" hidden><div id="video-app"></div></section><div id="tasks-work-content">
     <p class="lead">Большая работа в фоне: ассистент сам составляет план, выполняет шаги, пишет журнал и сообщает голосом, когда готово.
       Скажите «Агент, разберись…», «исправь в проекте…» — или поставьте задачу здесь. Для задач по коду он работает в копии проекта:
@@ -552,47 +571,7 @@
       </form>
     </div>
   </div>
-  <div id="p-songs" hidden>
-    <div class="songs-head">
-      <div><h1>Песни</h1><p class="lead">Личная библиотека песен: запись, текст по фразам, куплеты и припевы, предварительный подбор аккордов.</p></div>
-      <div class="actions songs-actions"><button class="btn primary" id="songs-new-current">Разобрать текущую песню</button><button class="btn" id="songs-new-query">Найти песню</button><button type="button" class="btn song-icon-btn" id="songs-new-create" title="Создать новую песню: открыть форму названия и исполнителя" aria-label="Создать новую песню"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 4v8m-3-5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="btn song-icon-btn" id="songs-instrumental-all" title="Караоке: запустить пакетную подготовку минусовок для всех песен с аудиозаписью" aria-label="Караоке: подготовить минусовки для всех песен"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8M18 4l3 2v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-    </div>
-    <div class="songs-toolbar">
-      <label class="f songs-search"><span class="sr-only">Поиск по названию или исполнителю</span><input id="songs-query" type="search" placeholder="Название или исполнитель" autocomplete="off"></label>
-      <label class="f songs-search songs-lyrics-search"><span class="sr-only">Поиск по тексту песни</span><input id="songs-lyrics-query" type="search" placeholder="Поиск по тексту песни" autocomplete="off"></label>
-      <div class="songs-filters" role="group" aria-label="Фильтр песен">
-        <button class="chip on" aria-pressed="true" data-song-status="">Все</button><button class="chip" aria-pressed="false" data-song-status="running">В работе</button><button class="chip" aria-pressed="false" data-song-status="batch">Пакетная обработка</button><button class="chip" aria-pressed="false" data-song-status="stopped">Остановились</button><button class="chip" aria-pressed="false" data-song-status="review">Проверить</button><button class="chip" aria-pressed="false" data-song-status="ready">Готовы</button>
-      </div>
-      <div class="songs-tag-filters" id="songs-tag-filters" role="group" aria-label="Фильтр по тегам"><button class="chip on" aria-pressed="true" data-song-tag="">Все</button></div>
-      <div class="songs-rating-filters" role="group" aria-label="Фильтр по оценке"><button class="chip on" aria-pressed="true" data-song-rating="">Все</button><button class="chip" aria-pressed="false" data-song-rating="5" title="Песни с оценкой 5 звёзд">★★★★★</button><button class="chip" aria-pressed="false" data-song-rating="4" title="Песни с оценкой 4 звезды">★★★★</button><button class="chip" aria-pressed="false" data-song-rating="3" title="Песни с оценкой 3 звезды">★★★</button><button class="chip" aria-pressed="false" data-song-rating="2" title="Песни с оценкой 2 звезды">★★</button><button class="chip" aria-pressed="false" data-song-rating="1" title="Песни с оценкой 1 звезда">★</button></div>
-    </div>
-    <div id="songs-empty" class="prof on songs-empty"><h2>Начните с песни</h2><p class="hint">Можно взять то, что сейчас играет в Яндекс Музыке, найти песню по названию или записать исполнение через микрофон.</p><div class="actions"><button class="btn primary" id="songs-empty-current">Разобрать текущую песню</button><button class="btn" id="songs-empty-query">Найти по названию</button><button type="button" class="btn song-icon-btn" id="songs-empty-mic" title="Создать песню и начать запись исполнения с микрофона" aria-label="Записать песню с микрофона"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0M12 16v4m-4 0h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-    <div id="songs-list" class="songs-list" aria-live="polite"></div>
-    <div id="songs-detail" class="songs-detail" hidden></div>
-    <div id="song-create-dialog" class="song-create-dialog" role="dialog" aria-modal="true" aria-labelledby="song-create-title" hidden>
-      <div class="song-create-card">
-        <h2 id="song-create-title">Добавить песню</h2>
-        <p class="hint" id="song-create-help">Введите название и исполнителя через тире.</p>
-        <label class="f">Название и исполнитель<input id="song-create-input" autocomplete="off" placeholder="Например: Правда ведь обидно — Высоцкий"></label>
-        <div class="actions"><button class="btn" id="song-create-cancel">Отмена</button><button class="btn primary" id="song-create-submit">Добавить</button></div>
-      </div>
-    </div>
-    <div id="song-transcribe-dialog" class="song-create-dialog" role="dialog" aria-modal="true" aria-labelledby="song-transcribe-title" hidden>
-      <div class="song-create-card song-transcribe-card">
-        <h2 id="song-transcribe-title">Распознать текст песни</h2>
-        <p class="hint">Можно запустить один распознаватель или сравнить несколько. Для пения итог выбирается по их совпадению; исходные варианты останутся в карточке песни.</p>
-        <div class="song-model-options">
-          <label class="song-model-option"><input type="checkbox" data-song-model="whisper" checked><span><b>Whisper large-v2</b><small>Надёжный базовый вариант для русской песни и временных сегментов.</small></span></label>
-          <label class="song-model-option"><input type="checkbox" data-song-model="qwen"><span><b>Qwen3-ASR 0.6B</b><small>Быстрый независимый вариант для сравнения с Whisper.</small></span></label>
-          <label class="song-model-option"><input type="checkbox" data-song-model="qwen_large" checked><span><b>Qwen3-ASR 1.7B</b><small>Более подробная проверка песни; работает дольше. Используется установленная локальная модель.</small></span></label>
-          <label class="song-model-option"><input type="checkbox" data-song-model="gigaam"><span><b>GigaAM — как в голосовом вводе</b><small>Дополнительный вариант для сравнения. По умолчанию Whisper и Qwen повторно проверяют спорные места по записи.</small></span></label>
-        </div>
-        <p class="hint">Во время песни модели получают полную запись. Отделённый голос используется только для проверки границ вокала и не заменяет исходный звук.</p>
-        <div class="actions"><button class="btn" id="song-transcribe-cancel" data-song-transcribe-cancel>Отмена</button><button class="btn primary" id="song-transcribe-submit" data-song-transcribe-submit>Запустить выбранные</button></div>
-        <p class="song-save-status" data-song-transcribe-status role="status"></p>
-      </div>
-    </div>
-  </div></section>
+  </section>
 
 
 
@@ -981,7 +960,7 @@
     <p class="lead">Контакты macOS и локальные копии Dewiar. Импортируйте все доступные карточки или только выбранные. Записи не добавляются в контекст модели автоматически.</p>
     <div class="ct-permission"><h2>Доступ к Контактам macOS</h2><p id="ct-permission" class="hint" role="status">Проверка доступа доступна по кнопке.</p>
       <div class="actions"><button id="ct-permit" class="btn">Разрешить доступ к Контактам</button><button id="ct-native-settings" class="btn">Настройки macOS</button><button id="ct-permission-refresh" class="btn">Проверить доступ</button><button id="ct-read" class="btn primary" disabled>Прочитать доступные контакты</button></div>
-      <p class="hint">Импортируются имя, телефоны, почта, организация и дата рождения. Фотографии, личные заметки и адреса не читаются. При ограниченном доступе видны только разрешённые macOS карточки.</p>
+      <p class="hint">Импортируются имя, организация и должность, рабочие и домашние телефоны и адреса почты, сайты, соцсети, комментарий и дата рождения. Фотографии не читаются. При ограниченном доступе видны только разрешённые macOS карточки.</p>
     </div>
     <p id="ct-status" role="status" aria-live="polite"></p>
     <div id="ct-proposal" hidden></div>
@@ -992,16 +971,25 @@
       <button id="ct-import" class="btn primary" disabled>Импортировать выбранные (0)</button>
     </div>
     <h2>Карточки Dewiar</h2><p id="ct-count" class="hint"></p>
-    <div class="actions"><button id="ct-new" class="btn primary">Создать контакт</button><label class="btn">Добавить из файла .vcf<input id="ct-vcf-file" type="file" accept=".vcf,text/vcard" hidden></label><input id="ct-local-search" type="search" placeholder="Поиск в Dewiar…" aria-label="Найти локальный контакт"></div>
-    <form id="ct-form" hidden><h2 id="ct-form-title">Новая карточка</h2><div class="row">
+    <div class="ct-book">
+      <aside class="ct-book-sidebar">
+        <div class="ct-book-tools"><input id="ct-local-search" type="search" placeholder="Поиск контактов" aria-label="Найти локальный контакт"><button id="ct-new" class="btn primary">＋ Новый контакт</button><label class="btn">Импорт vCard<input id="ct-vcf-file" type="file" accept=".vcf,text/vcard" hidden></label></div>
+        <p id="ct-local-total" class="hint"></p><div id="ct-local-list" class="ct-contact-list"></div><div class="actions ct-page-actions"><button id="ct-local-prev" class="btn" disabled>Предыдущие 100</button><button id="ct-local-next" class="btn" disabled>Следующие 100</button></div>
+      </aside>
+      <article id="ct-contact-detail" class="ct-contact-detail" aria-live="polite"><div class="ct-empty-detail"><div class="ct-avatar">＋</div><h3>Выберите контакт</h3><p class="hint">Здесь появятся данные, способы связи и день рождения.</p></div></article>
+    </div>
+    <dialog id="ct-dialog" aria-labelledby="ct-form-title"><form id="ct-form"><h2 id="ct-form-title">Новая карточка</h2><div class="row">
       <label class="f">Фамилия<input data-ct="family_name" maxlength="300"></label><label class="f">Имя<input data-ct="given_name" maxlength="300"></label><label class="f">Отчество<input data-ct="middle_name" maxlength="300"></label>
-      <label class="f">Организация<input data-ct="organization" maxlength="300"></label><label class="f">Дата рождения (необязательно)<input data-ct="birthday" type="date"></label>
-      <label class="f">Телефоны, по одному в строке<textarea data-ct="phones"></textarea></label><label class="f">Почта, по одному адресу в строке<textarea data-ct="emails"></textarea></label><label class="f">Сайты, по одному адресу в строке<textarea data-ct="websites"></textarea></label>
-      <label class="f">Telegram (имя пользователя или ссылка)<input data-ct="telegram" placeholder="@username или t.me/username"></label><label class="f">WhatsApp (номер телефона)<input data-ct="whatsapp" placeholder="+7 900 123-45-67"></label>
-    </div><label class="f"><span><input id="ct-to-mac" type="checkbox" checked> Сохранить также в Контактах macOS</span><span class="hint">По умолчанию новая карточка создаётся в обоих приложениях. Системная адресная книга может синхронизировать её через ваши учётные записи.</span></label>
+      <label class="f">Компания<input data-ct="organization" maxlength="300"></label><label class="f">Должность<input data-ct="title" maxlength="300"></label><label class="f">Дата рождения (необязательно)<input data-ct="birthday" type="date"></label>
+      <label class="f">Телефоны — по одному на строку, подпись | номер (например, Работа | +7 …)<textarea data-ct="phones" placeholder="Работа | +7 900 123-45-67\nДомашний | +7 495 123-45-67\nМобильный | +7 900 765-43-21"></textarea></label>
+      <label class="f">Электронная почта — по одному адресу на строку, подпись | адрес<textarea data-ct="emails" placeholder="Рабочая | name@company.ru\nДомашняя | name@example.com"></textarea></label>
+      <label class="f">Сайты, по одному адресу в строке<textarea data-ct="websites"></textarea></label>
+      <label class="f">Telegram (имя пользователя или ссылка)<input data-ct="telegram" placeholder="@username или t.me/username"></label><label class="f">WhatsApp (телефон)<input data-ct="whatsapp" placeholder="+7 900 123-45-67"></label>
+      <label class="f">Facebook (ссылка или имя пользователя)<input data-ct="facebook"></label><label class="f">ВКонтакте (ссылка или имя пользователя)<input data-ct="vk"></label>
+      <label class="f">Комментарий<textarea data-ct="note" maxlength="20000"></textarea><span class="hint">Комментарий сохраняется в Dewiar. Поле Notes системной карточки macOS требует отдельного разрешения Apple и здесь не читается и не изменяется.</span></label>
+    </div><label class="f"><span><input id="ct-to-mac" type="checkbox" checked> <span id="ct-destination-label">Сохранить также в Контактах macOS</span></span><span class="hint" id="ct-destination-hint">По умолчанию новая карточка создаётся в обоих приложениях. Системная адресная книга может синхронизировать её через ваши учётные записи.</span></label>
       <div class="actions"><button class="btn primary" type="submit">Проверить и создать</button><button id="ct-form-cancel" class="btn" type="button">Отмена</button></div>
-    </form>
-    <p id="ct-local-total" class="hint"></p><div id="ct-local-list"></div><div class="actions"><button id="ct-local-prev" class="btn" disabled>Предыдущие 100</button><button id="ct-local-next" class="btn" disabled>Следующие 100</button></div>
+    </form></dialog>
     <label class="f"><span><input id="ct-suggest" type="checkbox" checked> Предлагать карточку при упоминании ФИО</span><span class="hint">Предложение не прерывает ваш вопрос. Перед созданием или копированием нужно подтвердить конкретную карточку; совпадение ФИО само по себе не объединяет людей.</span></label>
   </section>
 
@@ -1563,14 +1551,7 @@
       <div class="actions"><button id="mac-app-settings" class="btn">Открыть Универсальный доступ</button><button id="mac-app-refresh" class="btn ghost">Проверить доступ</button></div>
     </div>
     <h2 style="margin-top:6px">Музыка</h2>
-    <label class="f" style="max-width:520px">Где включать музыку, когда просят жанр или настроение
-      <select data-k="music.service">
-        <option value="auto">Сам выберу: недавно открыта Яндекс Музыка — в ней, иначе радио Dewiar</option>
-        <option value="radio">Радио Dewiar — играет сразу, внутри ассистента</option>
-        <option value="yandex">Яндекс Музыка — приложение или сайт</option>
-        <option value="youtube">YouTube Music — в браузере</option>
-      </select>
-      <span class="hint">Кнопки уже открытого плеера — голосом: «играй», «пауза», «следующий трек», «предыдущий трек». «Включи джаз в Яндекс Музыке» — сразу там.</span></label>
+    <p class="hint">Поиск и запуск песен открываются в Яндекс Музыке. Радио Dewiar доступно отдельно. Кнопки уже открытого плеера — голосом: «играй», «пауза», «следующий трек», «предыдущий трек».</p>
     <h2>Умения</h2>
     <div id="toollist"></div>
     <h2>Поиск в интернете</h2>
@@ -1582,7 +1563,7 @@
 
   <section id="p-macbook">
     <h1>MacBook</h1>
-    <p class="lead">Управление Finder и режимом сна этого Mac. Голосовая команда «имя ассистента, скрытые файлы» сразу переключает показ скрытых файлов.</p>
+    <p class="lead">После имени ассистента скажите «не отключать ноутбук» или «отключать ноутбук», чтобы запретить или разрешить режим сна. «Не отключать экран» и «отключать экран» управляют экраном отдельно: Mac останется активным, если разрешено выключить только экран. Команды выполняются сразу. «Скрытые файлы» переключает показ скрытых файлов в Finder.</p>
     <div class="card">
       <h2>Finder</h2>
       <div class="switch"><div>Показывать скрытые файлы<span>Меняет системную настройку Finder и перезапускает Finder, чтобы изменение вступило в силу.</span></div><label class="tg"><input id="macbook-hidden-files" type="checkbox"><i></i></label></div>
@@ -1593,6 +1574,16 @@
       <div class="switch"><div>Не переводить MacBook в режим сна<span>Пока включено, macOS не будет усыплять компьютер. Dewiar завершит этот режим при выходе.</span></div><label class="tg"><input id="macbook-keep-awake" type="checkbox"><i></i></label></div>
       <div class="switch"><div>Не выключать экран<span>Действует, пока включён режим выше. Если выключено, экран может погаснуть, а MacBook продолжит работать.</span></div><label class="tg"><input id="macbook-keep-display" type="checkbox"><i></i></label></div>
       <p id="macbook-sleep-status" class="hint" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card macbook-apps-card">
+      <h2>Приложения</h2>
+      <p class="hint">Все открытые приложения, их окна и занятая оперативная память. Внутри окна можно найти приложение, отсортировать список и принудительно закрыть выбранное приложение.</p>
+      <button class="m-ram-entry prof on macbook-apps-entry" id="macbook-apps-open" type="button"
+              title="Открыть список приложений и окон MacBook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>
+        <span><b>Открыть приложения</b><small>Показать все окна, память и управление закрытием</small></span>
+        <i aria-hidden="true">›</i>
+      </button>
     </div>
   </section>
 
@@ -1675,7 +1666,6 @@
     <div class="switch"><div>Рядом<span>«Близкие» → «Рядом»: на карте видно, кто из близких где, если они сами делятся местом.</span></div><label class="tg"><input type="checkbox" data-k="features.near"><i></i></label></div>
     <div class="switch"><div>Встречи<span>«Близкие» → «Встречи»: знакомства с людьми, которые сейчас рядом с вашим телефоном.</span></div><label class="tg"><input type="checkbox" data-k="features.meet"><i></i></label></div>
     <div class="switch"><div>Встречи<span>Запись аудио, экрана, расшифровка и протокол переговоров; окно можно закрыть — фоновая запись продолжится.</span></div><label class="tg"><input type="checkbox" data-k="features.prompter"><i></i></label></div>
-    <div class="switch"><div>Песни<span>Личная библиотека песен: распознавание текста, куплетов и припевов, а позже — подбор аккордов. Результаты хранятся на этом компьютере.</span></div><label class="tg"><input type="checkbox" data-k="features.songs"><i></i></label></div>
     <p class="hint">На телефоне — свои переключатели: «Настройки» → «Ещё» → «Возможности».</p>
   </section>
 
@@ -1938,6 +1928,12 @@
     <p class="nwsub">Только физическая ОЗУ, не место на диске. Dewiar и текущий персонаж показаны отдельно от других приложений; персонаж работает внутри ядра и не создаёт отдельный процесс.</p>
     <div class="mram-own" id="m-ram-own" hidden></div>
     <p class="mram-summary" id="m-ram-summary" role="status" aria-live="polite">Проверяю оперативную память…</p>
+    <div class="mram-sort" role="group" aria-label="Сортировка приложений по памяти">
+      <button class="btn small" id="m-ram-sort-name-asc" type="button" aria-pressed="false">Имя ↑</button>
+      <button class="btn small" id="m-ram-sort-name-desc" type="button" aria-pressed="false">Имя ↓</button>
+      <button class="btn small" id="m-ram-sort-memory-desc" type="button" aria-pressed="true">Память ↓</button>
+      <button class="btn small" id="m-ram-sort-memory-asc" type="button" aria-pressed="false">Память ↑</button>
+    </div>
     <div class="mram-list" id="m-ram-list"><p class="hint">Загружаю список приложений…</p></div>
     <p class="res" id="m-ram-result" role="status" aria-live="polite"></p>
     <div class="actions mram-dialog-actions">
@@ -1945,6 +1941,17 @@
       <button class="btn danger" id="m-ram-close" title="После подтверждения штатно закрыть выбранные приложения; Dewiar завершит своё окно и ядро">Закрыть выбранные</button>
       <button class="btn primary" id="m-ram-done" title="Закрыть окно оперативной памяти без завершения выбранных приложений">Готово</button>
     </div>
+  </dialog>
+  <dialog class="nwdlg macbook-apps-dlg" id="macbook-apps-dlg" aria-labelledby="macbook-apps-title">
+    <div class="macbook-apps-head"><div><h2 id="macbook-apps-title">Приложения MacBook</h2><p class="nwsub">Показываются приложения на всех рабочих столах, включая свёрнутые и невыведенные на текущий экран окна.</p></div><button class="btn small" id="macbook-apps-refresh" type="button">Обновить список</button></div>
+    <p id="macbook-apps-status" class="hint" role="status" aria-live="polite">Загружаю список…</p>
+    <div class="macbook-app-toolbar">
+      <button class="btn small" id="macbook-sort-name" type="button" aria-pressed="false">Имя: А–Я</button>
+      <button class="btn small" id="macbook-sort-memory" type="button" aria-pressed="true">Память: больше → меньше</button>
+      <label class="macbook-app-filter"><span>Фильтр по имени</span><input id="macbook-app-filter" type="search" placeholder="Например, Pages или Chrome" autocomplete="off"></label>
+    </div>
+    <div id="macbook-apps-list" class="macbook-apps-list"><p class="hint">Откройте окно, чтобы получить список приложений.</p></div>
+    <div class="actions macbook-apps-dialog-actions"><button class="btn primary" id="macbook-apps-done" type="button">Готово</button></div>
   </dialog>
   <section id="p-about">
     <h1 id="ab-title">Dewiar</h1>
@@ -2113,10 +2120,6 @@
 <script src="studio/core.js"></script>
 <script src="studio/tasks.js"></script>
 <script src="studio/projects.js"></script>
-<link rel="stylesheet" href="studio/songs.css">
-<script src="studio/song_sheet.js"></script>
-<script src="studio/song_review.js"></script>
-<script src="studio/songs.js"></script>
 <link rel="stylesheet" href="studio/content.css">
 <script src="studio/content.js"></script>
 <script src="studio/content_archives.js"></script>
@@ -2191,5 +2194,7 @@
 <script src="assets/translate-panel.js"></script>
 <script src="assets/canvas-launch.js"></script>
 <script src="assets/canvas-attention.js"></script>
+<link rel="stylesheet" href="studio/workspace.css">
+<script src="studio/workspace.js"></script>
 </body>
 </html>

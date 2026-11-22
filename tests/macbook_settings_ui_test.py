@@ -1,4 +1,4 @@
-"""Isolated browser smoke test for MacBook settings with a visible test-data banner."""
+"""Isolated browser smoke test for MacBook settings and voice updates; uses a visible test-data banner."""
 import os
 import sys
 from pathlib import Path
@@ -21,6 +21,10 @@ fixture = """(() => {
     if (core.ws) { core.ws.onclose = null; core.ws.onerror = null; core.ws.close(); }
     window.calls = [];
     window.fixtureState = {supported:true, show_hidden_files:false, keep_awake:false, keep_display_awake:false};
+  window.fixtureApps = {supported:true, accessibility:true, applications:[
+    {name:'Safari', pid:123, active:true, memory_gib:1.25, window_count:2, windows:[{title:'Встреча', minimized:false},{title:'Вторая рабочая область', minimized:true}], closable:true, protected:false},
+    {name:'Dewiar', pid:456, active:false, memory_gib:0.42, window_count:1, windows:[{title:'Студия', minimized:false}], closable:false, protected:true}
+  ]};
     const copy = () => JSON.parse(JSON.stringify(fixtureState));
     core.call = async (cmd, args = {}) => {
       calls.push([cmd, args]);
@@ -29,6 +33,8 @@ fixture = """(() => {
       if (cmd === 'macbook_sleep_set') {
         fixtureState.keep_awake = args.enabled; fixtureState.keep_display_awake = args.keep_display_awake; return copy();
       }
+      if (cmd === 'macbook_applications') return JSON.parse(JSON.stringify(fixtureApps));
+      if (cmd === 'macbook_force_quit') { fixtureApps.applications = fixtureApps.applications.filter(x => x.pid !== args.pid); return {closed:true}; }
       return {};
     };
   };
@@ -44,6 +50,8 @@ with sync_playwright() as pw:
     page.goto((ROOT / 'ui/settings.html').as_uri() + '?port=65534')
     assert page.locator('#dewiar-test-data').inner_text() == 'ТЕСТ — отдельные данные'
     page.click('nav button[data-p="macbook"]')
+    lead = page.locator('#p-macbook .lead').text_content().casefold()
+    assert all(phrase in lead for phrase in ('не отключать ноутбук', 'отключать ноутбук', 'не отключать экран', 'отключать экран'))
     page.wait_for_function("document.querySelector('#macbook-hidden-status').textContent.includes('Finder скрывает')")
     page.locator('#macbook-hidden-files').check()
     page.wait_for_function("fixtureState.show_hidden_files === true")
@@ -53,9 +61,35 @@ with sync_playwright() as pw:
     page.locator('#macbook-keep-display').check()
     page.wait_for_function("fixtureState.keep_display_awake === true")
     assert 'экран останется включённым' in page.locator('#macbook-sleep-status').inner_text()
-    assert page.evaluate("calls.filter(c => c[0].startsWith('macbook_')).length") == 4
+    assert page.evaluate("calls.filter(c => c[0].startsWith('macbook_')).length") >= 5
+    page.evaluate("""() => { fixtureState.keep_awake = false; fixtureState.keep_display_awake = false;
+      core.emit('voice_command', {action:'macbook_keep_awake', status:'done'}); }""")
+    page.wait_for_function("!document.querySelector('#macbook-keep-awake').checked && !document.querySelector('#macbook-keep-display').checked")
+    page.evaluate("core.emit('voice_command', {action:'macbook_active_windows', status:'done'})")
+    page.wait_for_function("document.querySelector('#macbook-apps-dlg').open")
+    page.wait_for_function("document.querySelectorAll('#macbook-apps-list .macbook-app-row').length === 2")
+    assert 'Safari' in page.locator('#macbook-apps-list').inner_text()
+    assert 'ОЗУ 1.25 ГБ' in page.locator('#macbook-apps-list').inner_text()
+    assert 'Вторая рабочая область' in page.locator('#macbook-apps-list').inner_text()
+    page.locator('#macbook-sort-name').click()
+    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Dewiar')
+    page.locator('#macbook-sort-name').click()
+    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Safari')
+    page.locator('#macbook-sort-memory').click()
+    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Dewiar')
+    page.locator('#macbook-sort-memory').click()
+    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Safari')
+    page.locator('#macbook-app-filter').fill('Safari')
+    page.wait_for_function("document.querySelectorAll('#macbook-apps-list .macbook-app-row').length === 1")
+    assert page.locator('#macbook-apps-list').inner_text().startswith('Safari')
+    page.locator('#macbook-app-filter').fill('')
+    page.wait_for_function("document.querySelectorAll('#macbook-apps-list .macbook-app-row').length === 2")
+    page.evaluate("window.ask = async () => true")
+    page.locator('#macbook-apps-list .macbook-app-row').first.locator('button').click()
+    page.wait_for_function("fixtureApps.applications.length === 1")
+    assert page.locator('#macbook-apps-list').inner_text().count('Safari') == 0
     assert not errors, errors
     page.screenshot(path=str(OUT / 'macbook-settings.png'), full_page=True)
     browser.close()
 
-print('OK: MacBook settings UI uses isolated test data; Finder and sleep controls update correctly')
+print('OK: MacBook settings UI uses isolated test data; Finder, sleep controls, and voice command refresh work correctly')

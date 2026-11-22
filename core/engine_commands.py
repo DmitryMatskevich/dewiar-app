@@ -436,10 +436,12 @@ class CommandsMixin:
                 result=book.create(a.get('contact') or {},a.get('to_mac',True),a.get('request_id'));self.emit('contacts_changed');return result
             if cmd=='contacts_update':
                 if a.get('confirmed') is not True:raise ValueError('Подтвердите изменение карточки')
-                result=book.update(a.get('id'),a.get('contact') or {});self.emit('contacts_changed');return result
+                if not isinstance(a.get('to_mac',False),bool):raise ValueError('Проверьте место сохранения')
+                result=book.update(a.get('id'),a.get('contact') or {},a.get('to_mac',False));self.emit('contacts_changed');return result
             if cmd=='contacts_delete':
                 if a.get('confirmed') is not True:raise ValueError('Подтвердите удаление локальной копии')
-                result=book.delete(a.get('id'));self.emit('contacts_changed');return result
+                if not isinstance(a.get('to_mac',False),bool):raise ValueError('Проверьте место удаления')
+                result=book.delete(a.get('id'),a.get('to_mac',False));self.emit('contacts_changed');return result
             if cmd=='contacts_suggest_set':
                 if not isinstance(a.get('enabled'),bool):raise ValueError('Проверьте настройку подсказок')
                 with book.lock:
@@ -2433,6 +2435,12 @@ class CommandsMixin:
             return list_devices()
         if cmd == "macbook_state":
             return self.macbook_controls.state()
+        if cmd == "macbook_applications":
+            from mac_control import active_applications
+            return active_applications()
+        if cmd == "macbook_force_quit":
+            from mac_control import force_quit_application
+            return force_quit_application(a.get('pid'))
         if cmd == "macbook_hidden_files_set":
             enabled = a.get('enabled')
             if not isinstance(enabled, bool):
@@ -2468,7 +2476,7 @@ class CommandsMixin:
             return {"config": config(self.s.get("voice_commands")), "defaults": config(), "installed": [
                 {"name": x["name"], "target": x["id"]} for x in apps]}
         if cmd == "voice_command_test":
-            from voice_commands import parse, validate, config
+            from voice_commands import MACBOOK_ACTION_IDS, parse, validate, config
             value = a.get("config") if a.get("config") is not None else self.s.get("voice_commands")
             value = validate(config(value))
             names = []
@@ -2476,8 +2484,11 @@ class CommandsMixin:
             except Exception: pass
             result = parse(str(a.get("text") or ""), value, assistant_names=names)
             if result:
-                tool = "yandex_music" if result["action"] == "yandex_search" else "control_mac_app"
-                result["allowed"], result["confirm"] = self.toolbox.policy(tool)
+                if result["action"] in MACBOOK_ACTION_IDS:
+                    result["allowed"], result["confirm"] = True, False
+                else:
+                    tool = "yandex_music" if result["action"] == "yandex_search" else "control_mac_app"
+                    result["allowed"], result["confirm"] = self.toolbox.policy(tool)
             return result
         if cmd == "tools":
             return self.toolbox.catalog()

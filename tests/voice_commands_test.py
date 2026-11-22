@@ -26,6 +26,7 @@ class VoiceCommandsTest(unittest.TestCase):
             'org.libreoffice.script': ['офис', 'LibreOffice', 'LinbreOffice'],
             'com.apple.mail': ['почта', 'почту', 'mail'],
             'com.apple.AddressBook': ['контакты', 'контакт', 'Contacts'],
+            'com.apple.Pages': ['Pages', 'пейджес'],
         }.items():
             for word in words:
                 with self.subTest(word=word):self.assertEqual(vc.parse('открой ' + word)['application'], target)
@@ -61,6 +62,102 @@ class VoiceCommandsTest(unittest.TestCase):
         self.assertIsNone(vc.parse('Лира, покажи скрытые файлы', assistant_names=['Лира']))
         self.assertEqual(vc.match_named_literal('скрытые файлы.', 'macbook_hidden_files')['action'], 'macbook_hidden_files')
 
+    def test_active_windows_voice_command_opens_macbook_inventory(self):
+        for phrase in ['активные окна', 'покажи активные окна', 'показать открытые окна']:
+            with self.subTest(phrase=phrase):
+                self.assertIsNone(vc.parse(phrase, assistant_names=['Лира']))
+                parsed = vc.parse('Лира, ' + phrase, assistant_names=['Лира'])
+                self.assertEqual(parsed['action'], 'macbook_active_windows')
+                self.assertEqual(vc.match_named_literal(phrase, 'macbook_active_windows')['action'], 'macbook_active_windows')
+
+    def test_close_window_voice_alias_resolves_application(self):
+        self.assertEqual(vc.parse('закрой окно Safari')['action'], 'quit')
+        self.assertEqual(vc.parse('закрой окно Safari')['application'], 'Safari')
+        self.assertEqual(vc.parse('закрой приложение Pages')['application'], 'com.apple.Pages')
+        self.assertEqual(vc.parse('закрой окно Pages')['application'], 'com.apple.Pages')
+
+    def test_sleep_voice_commands_require_assistant_name_and_are_idempotent_actions(self):
+        cases = {
+            'не отключать ноутбук': 'macbook_keep_awake',
+            'не отключать MacBook': 'macbook_keep_awake',
+            'не отключать экран': 'macbook_keep_display_awake',
+            'не отключать экран MacBook': 'macbook_keep_display_awake',
+            'отключать ноутбук': 'macbook_allow_sleep',
+            'отключать экран': 'macbook_allow_display_sleep',
+        }
+        for phrase, action in cases.items():
+            with self.subTest(phrase=phrase):
+                self.assertIsNone(vc.parse(phrase, assistant_names=['Лира']))
+                parsed = vc.parse('Лира, ' + phrase + '.', assistant_names=['Лира'])
+                self.assertEqual(parsed['action'], action)
+                self.assertTrue(parsed['enabled'])
+                self.assertEqual(vc.match_named_literal(phrase, action)['action'], action)
+        self.assertEqual(vc.parse('Вера, не отключать экран', assistant_names=['Вера'])['action'],
+                         'macbook_keep_display_awake')
+        self.assertEqual(vc.parse('Лира, отключать ноутбук', assistant_names=['Лира'])['action'],
+                         'macbook_allow_sleep')
+
+    def test_sleep_voice_commands_are_direct_dictation_actions(self):
+        self.assertEqual(vc.layout_segments('Лира, не отключать ноутбук.', None, ['Лира']),
+                         [('macbook', 'macbook_keep_awake')])
+        self.assertEqual(vc.layout_segments('Пишу письмо. Лира, не отключать экран.', None, ['Лира']),
+                         [('text', 'Пишу письмо.'), ('macbook', 'macbook_keep_display_awake')])
+        self.assertEqual(vc.layout_segments('Лира, отключать ноутбук.', None, ['Лира']),
+                         [('macbook', 'macbook_allow_sleep')])
+        self.assertEqual(vc.layout_segments('Лира, отключать экран.', None, ['Лира']),
+                         [('macbook', 'macbook_allow_display_sleep')])
+        self.assertIsNone(vc.layout_segments('не отключать экран', None, ['Лира']))
+
+    def test_sleep_voice_commands_run_without_confirmation_or_chat_reply(self):
+        from types import MethodType, SimpleNamespace
+        config = vc.config()
+        manager = Mock()
+        manager.state.return_value = {'keep_display_awake': False}
+        manager.set_sleep_prevention.return_value = {'keep_awake': True, 'keep_display_awake': False}
+        settings = SimpleNamespace(get=lambda *args: config, update=Mock(), snapshot=lambda: {'macbook': {'keep_awake': True, 'keep_display_awake': False}})
+        engine = SimpleNamespace(s=settings, macbook_controls=manager, emit=Mock(), note=Mock(),
+                                 state='listening', set_state=Mock())
+        engine._run_macbook_voice_command = MethodType(MusicMixin._run_macbook_voice_command, engine)
+        self.assertTrue(MusicMixin._dispatch_macbook_command(engine, 'не отключать ноутбук'))
+        manager.set_sleep_prevention.assert_called_once_with(True, False)
+        settings.update.assert_called_once_with({'macbook': {'keep_awake': True, 'keep_display_awake': False}})
+        engine.emit.assert_any_call('voice_command', action='macbook_keep_awake', status='done')
+        engine.note.assert_not_called()
+        engine.set_state.assert_called_once_with('idle')
+
+        manager.reset_mock(); settings.update.reset_mock(); engine.emit.reset_mock(); engine.set_state.reset_mock()
+        manager.state.return_value = {'keep_display_awake': False}
+        manager.set_sleep_prevention.return_value = {'keep_awake': True, 'keep_display_awake': True}
+        settings.snapshot = lambda: {'macbook': {'keep_awake': True, 'keep_display_awake': True}}
+        self.assertTrue(MusicMixin._dispatch_macbook_command(engine, 'не отключать экран'))
+        manager.set_sleep_prevention.assert_called_once_with(True, True)
+        settings.update.assert_called_once_with({'macbook': {'keep_awake': True, 'keep_display_awake': True}})
+        engine.emit.assert_any_call('voice_command', action='macbook_keep_display_awake', status='done')
+        engine.note.assert_not_called()
+        engine.set_state.assert_called_once_with('idle')
+
+        manager.reset_mock(); settings.update.reset_mock(); engine.emit.reset_mock(); engine.set_state.reset_mock()
+        manager.state.return_value = {'keep_display_awake': True}
+        manager.set_sleep_prevention.return_value = {'keep_awake': False, 'keep_display_awake': True}
+        settings.snapshot = lambda: {'macbook': {'keep_awake': False, 'keep_display_awake': True}}
+        self.assertTrue(MusicMixin._dispatch_macbook_command(engine, 'отключать ноутбук'))
+        manager.set_sleep_prevention.assert_called_once_with(False, True)
+        settings.update.assert_called_once_with({'macbook': {'keep_awake': False, 'keep_display_awake': True}})
+        engine.emit.assert_any_call('voice_command', action='macbook_allow_sleep', status='done')
+        engine.note.assert_not_called()
+        engine.set_state.assert_called_once_with('idle')
+
+        manager.reset_mock(); settings.update.reset_mock(); engine.emit.reset_mock(); engine.set_state.reset_mock()
+        manager.state.return_value = {'keep_display_awake': True}
+        manager.set_sleep_prevention.return_value = {'keep_awake': True, 'keep_display_awake': False}
+        settings.snapshot = lambda: {'macbook': {'keep_awake': True, 'keep_display_awake': False}}
+        self.assertTrue(MusicMixin._dispatch_macbook_command(engine, 'отключать экран'))
+        manager.set_sleep_prevention.assert_called_once_with(True, False)
+        settings.update.assert_called_once_with({'macbook': {'keep_awake': True, 'keep_display_awake': False}})
+        engine.emit.assert_any_call('voice_command', action='macbook_allow_display_sleep', status='done')
+        engine.note.assert_not_called()
+        engine.set_state.assert_called_once_with('idle')
+
     def test_hidden_files_dictation_command_is_not_inserted_as_text(self):
         self.assertEqual(vc.layout_segments('Лира, скрытые файлы.', None, ['Лира']),
                          [('macbook', 'macbook_hidden_files')])
@@ -78,7 +175,7 @@ class VoiceCommandsTest(unittest.TestCase):
         manager.set_hidden_files.return_value = {'show_hidden_files': True}
         settings = SimpleNamespace(get=lambda *args: config, update=Mock(), snapshot=lambda: {'macbook': {'show_hidden_files': True}})
         engine = SimpleNamespace(s=settings, macbook_controls=manager, emit=Mock(), note=Mock(), state='listening', set_state=Mock())
-        engine._run_hidden_files_voice_command = MethodType(MusicMixin._run_hidden_files_voice_command, engine)
+        engine._run_macbook_voice_command = MethodType(MusicMixin._run_macbook_voice_command, engine)
         with patch.object(tools, 'MAC', True):
             self.assertTrue(MusicMixin._dispatch_macbook_command(engine, 'скрытые файлы'))
         manager.set_hidden_files.assert_called_once_with(True)
@@ -178,6 +275,14 @@ class VoiceCommandsTest(unittest.TestCase):
             self.assertTrue(MusicMixin._pc_cmd(engine, 'переговоры'))
             run.assert_not_called()
 
+    def test_pages_quit_routes_to_mac_control_with_bundle_id(self):
+        c = vc.config()
+        engine = SimpleNamespace(s=SimpleNamespace(get=lambda *args: c), toolbox=Mock(), _say_quick=Mock())
+        engine.toolbox.policy.return_value = (True, False)
+        with patch.object(tools, 'MAC', True), patch.object(tools, 't_control_mac_app', return_value='Приложение «Pages» закрыто.') as run:
+            self.assertTrue(MusicMixin._pc_cmd(engine, 'закрой приложение Pages'))
+        self.assertEqual(run.call_args.args[0], {'action': 'quit', 'application': 'com.apple.Pages'})
+
     def test_focus_preview_and_validation_do_not_change_system(self):
         c = vc.config()
         engine = SimpleNamespace(s=SimpleNamespace(get=lambda *args: c), toolbox=Mock())
@@ -188,41 +293,22 @@ class VoiceCommandsTest(unittest.TestCase):
         next(a for a in c['actions'] if a['id'] == 'dnd_on')['phrases'] = ['режим {приложение}']
         with self.assertRaisesRegex(ValueError, 'без подстановок'):vc.validate(c)
 
-    def test_specific_song_template_precedes_generic_open(self):
+    def test_yandex_song_template_precedes_generic_open(self):
         song = 'Земфира — Хочешь & Live 2026'
         for verb in ['найди', 'открой', 'включи']:
             result = vc.parse(verb + ' песню ' + song)
-            self.assertEqual(result['action'], 'song_library'); self.assertEqual(result['query'], song)
+            self.assertEqual(result['action'], 'yandex_search'); self.assertEqual(result['query'], song)
         self.assertEqual(vc.parse('открой музыку')['application'], 'ru.yandex.desktop.music')
         self.assertEqual(vc.parse('найди песню Пожалуйста')['query'], 'Пожалуйста')
 
-    def test_song_processing_phrases_extract_query(self):
-        song = 'Папа тоже плачет Фролова'
-        for command in ('найти песню', 'поиск песни', 'поискать песню', 'обработать песню', 'обработай песню'):
-            with self.subTest(command=command):
-                result = vc.parse(f'{command} {song}')
-                self.assertEqual(result['action'], 'song_process')
-                self.assertEqual(result['query'], song)
-
-    def test_song_processing_command_creates_card_and_starts_background_batch(self):
-        row = {'song_id': 'song-id'}
-        store, sources = Mock(), Mock()
-        store.create.return_value = row
-        engine = SimpleNamespace(
-            s=SimpleNamespace(get=lambda *args: vc.config()),
-            song_store=store, song_sources=sources, _say_quick=Mock())
-        with patch.object(tools, 'MAC', False):
-            self.assertTrue(MusicMixin._pc_cmd(engine, 'найти песню Папа тоже плачет Фролова'))
-        store.create.assert_called_once_with('Папа тоже плачет Фролова', source='query')
-        sources.start.assert_called_once_with('song-id', process=True)
-        self.assertIn('Папа тоже плачет Фролова', engine._say_quick.call_args.args[0])
-
-    def test_old_voice_config_migrates_song_processing_action(self):
+    def test_old_song_processing_voice_action_is_pruned(self):
         old = vc.config()
-        old.pop('defaults_revision')
-        old['actions'] = [a for a in old['actions'] if a['id'] != 'song_process']
+        old['defaults_revision'] = 9
+        old['actions'].append({'id':'song_process','title':'Обработать песню','enabled':True,
+                               'phrases':['обработать песню {запрос}']})
         migrated = vc.validate(old)
-        self.assertEqual(vc.parse('обработать песню Ленинград МГА', migrated)['action'], 'song_process')
+        self.assertNotIn('song_process', {a['id'] for a in migrated['actions']})
+        self.assertIsNone(vc.parse('обработать песню Ленинград МГА', migrated))
 
     def test_edit_remove_disable_and_validate(self):
         c = vc.config(); self.assertEqual(vc.validate(c), c)
@@ -257,53 +343,16 @@ class VoiceCommandsTest(unittest.TestCase):
             self.assertEqual(result['application'], 'Claude'); self.assertTrue(result['confirm'])
             run.assert_not_called(); music.assert_not_called()
 
-    def test_music_routing_exact_title_and_disabled_action(self):
+    def test_music_routing_uses_yandex_and_respects_disabled_action(self):
         c = vc.config()
-        engine = SimpleNamespace(s=SimpleNamespace(get=lambda *args: c), toolbox=Mock(), _say_quick=Mock(), _yandex_cmd=Mock(return_value=True), _run_local_song_choice=Mock(return_value=True))
+        engine = SimpleNamespace(s=SimpleNamespace(get=lambda *args: c), toolbox=Mock(), _say_quick=Mock(), _yandex_cmd=Mock(return_value=True))
         engine.toolbox.policy.return_value = (True, False)
         self.assertTrue(MusicMixin._pc_cmd(engine, 'Включи песню Любимую музыку'))
-        engine._run_local_song_choice.assert_called_once_with('Любимую музыку', 'Включи песню Любимую музыку', 'play')
-        engine._yandex_cmd.assert_not_called()
-        engine._run_local_song_choice.reset_mock(); c['actions'][-1]['enabled'] = False
+        engine._yandex_cmd.assert_called_once_with('Любимую музыку', 'Включи песню Любимую музыку', exact=True)
+        engine._yandex_cmd.reset_mock()
+        c['actions'][-1]['enabled'] = False
         self.assertTrue(MusicMixin._pc_cmd(engine, 'Включи песню Любимую музыку'))
         engine._yandex_cmd.assert_not_called()
-        engine._run_local_song_choice.assert_not_called()
-
-    def test_legacy_saved_song_templates_route_through_pc_before_music(self):
-        from songs.store import SongStore
-        class Engine(MusicMixin):
-            def __init__(self, store, saved):
-                self.song_store=store
-                self.s=SimpleNamespace(get=lambda *args: saved)
-                self.toolbox=Mock(); self.toolbox.policy.return_value=(True,False)
-                self._say_quick=Mock(); self.emit=Mock(); self._yandex_cmd=Mock(return_value=True)
-            def dispatch(self, text):
-                # Engine.ask calls _pc_cmd before _music_cmd. Exercise that order.
-                return self._pc_cmd(text) or self._music_cmd(text)
-        with tempfile.TemporaryDirectory() as folder:
-            store=SongStore(Path(folder)/'songs')
-            row=store.create('Кони привередливые','Владимир Высоцкий')
-            store.patch(row['song_id'], {'audio':{'path':'fixture.wav'}}, row['revision'])
-            saved=copy.deepcopy(vc.DEFAULT)  # existing persisted yandex_search templates
-            for command,action in [('включи песню Высоцкого, плей','play'),
-                                   ('открой песню Высоцкого','open'),
-                                   ('Найди песню Высоцкого на локальном диске.','open')]:
-                with self.subTest(command=command):
-                    engine=Engine(store,saved)
-                    with patch.object(tools,'t_yandex_music',side_effect=AssertionError('external search forbidden')):
-                        self.assertTrue(engine.dispatch(command))
-                    engine._yandex_cmd.assert_not_called()
-                    self.assertEqual(engine.emit.call_args.args[0],'song_library_action')
-                    self.assertEqual(engine.emit.call_args.kwargs['action'],action)
-                    self.assertEqual(engine.emit.call_args.kwargs['songs'][0]['song_id'],row['song_id'])
-            engine=Engine(store,saved)
-            self.assertTrue(engine.dispatch('найди песню Высоцкого в Яндекс Музыке'))
-            engine._yandex_cmd.assert_called_once_with('Высоцкого','найди песню Высоцкого в Яндекс Музыке',exact=True)
-            store.create('Охота на волков','Владимир Высоцкий')
-            engine=Engine(store,saved)
-            self.assertTrue(engine.dispatch('включи песню Высоцкого'))
-            engine.emit.assert_not_called(); engine._yandex_cmd.assert_not_called()
-            self.assertIn('Неоднозначное',engine._say_quick.call_args.args[0])
 
     def test_yandex_native_detection_and_encoded_query(self):
         row = {'id': 'ru.yandex.desktop.music', 'name': 'Яндекс Музыка'}

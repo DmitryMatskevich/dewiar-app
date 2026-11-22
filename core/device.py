@@ -9,6 +9,7 @@
 """
 
 import os
+import plistlib
 import re
 import subprocess
 import time
@@ -183,7 +184,14 @@ def _memory_bundle(proc):
     for i, part in enumerate(parts):
         if part.lower().endswith(".app"):
             bundle = Path(*parts[:i + 1])
-            return str(bundle), part[:-4] or part
+            label = part[:-4] or part
+            try:
+                with (bundle / "Contents" / "Info.plist").open("rb") as stream:
+                    info = plistlib.load(stream)
+                label = str(info.get("CFBundleName") or info.get("CFBundleDisplayName") or label).strip() or label
+            except (OSError, ValueError, TypeError, plistlib.InvalidFileException):
+                pass
+            return str(bundle), label
     return "", ""
 
 
@@ -270,7 +278,8 @@ def memory_processes(limit=24, skip=(), include_dewiar=False):
             # Prefer the real app executable over renderer/helper processes.
             try:
                 exe = str(proc.exe())
-                if bundle and (exe.endswith(f"/Contents/MacOS/{bundle_name}") or proc.ppid() == 1):
+                bundle_stem = Path(bundle).stem if bundle else ""
+                if bundle and (exe.endswith(f"/Contents/MacOS/{bundle_name}") or exe.endswith(f"/Contents/MacOS/{bundle_stem}") or proc.ppid() == 1):
                     row["leader"] = pid
             except (psutil.Error, OSError):
                 pass
