@@ -29,8 +29,7 @@ function renderMemStats(s) {
 }
 let mRamData = null, mRamBusy = false, mRamSort = "memoryDesc";
 const mRamSortButtons = {
-  nameAsc: $("#m-ram-sort-name-asc"), nameDesc: $("#m-ram-sort-name-desc"),
-  memoryDesc: $("#m-ram-sort-memory-desc"), memoryAsc: $("#m-ram-sort-memory-asc"),
+  name: $("#m-ram-sort-name"), memory: $("#m-ram-sort-memory"),
 };
 function sortRamItems(items) {
   const rows = [...items];
@@ -39,7 +38,11 @@ function sortRamItems(items) {
   return rows.sort(mRamSort === "nameAsc" ? byName : mRamSort === "nameDesc" ? (a, b) => byName(b, a)
     : mRamSort === "memoryAsc" ? byMemory : (a, b) => byMemory(b, a));
 }
-function paintRamSort() { Object.entries(mRamSortButtons).forEach(([key, button]) => { if (!button) return; const active = key === mRamSort; button.classList.toggle("primary", active); button.setAttribute("aria-pressed", active ? "true" : "false"); }); }
+function paintRamSort() {
+  const name = mRamSortButtons.name, memory = mRamSortButtons.memory;
+  if (name) { const asc = mRamSort === "nameAsc"; name.title = `Сортировать по имени: ${asc ? "А–Я" : "Я–А"}. Нажмите ещё раз для ${asc ? "Я–А" : "А–Я"}.`; name.classList.toggle("primary", mRamSort.startsWith("name")); name.setAttribute("aria-pressed", mRamSort.startsWith("name") ? "true" : "false"); }
+  if (memory) { const asc = mRamSort === "memoryAsc"; memory.title = `Сортировать по памяти: ${asc ? "меньше → больше" : "больше → меньше"}. Нажмите ещё раз для ${asc ? "больше → меньше" : "меньше → больше"}.`; memory.classList.toggle("primary", mRamSort.startsWith("memory")); memory.setAttribute("aria-pressed", mRamSort.startsWith("memory") ? "true" : "false"); }
+}
 function renderRam(data) {
   mRamData = data || {};
   const total = Number(data?.ram_total_gib || 0), used = Number(data?.ram_used_gib || 0), available = Number(data?.ram_available_gib ?? data?.free_gib ?? 0);
@@ -99,7 +102,8 @@ $("#m-ram-done").onclick = () => $("#m-ram-dlg").close();
 $("#m-ram-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $("#m-ram-refresh").onclick = mRamLoad;
 $("#m-ram-close").onclick = mRamClose;
-Object.entries(mRamSortButtons).forEach(([key, button]) => { if (button) button.onclick = () => { mRamSort = key; renderRam(mRamData); }; });
+if (mRamSortButtons.name) mRamSortButtons.name.onclick = () => { mRamSort = mRamSort === "nameAsc" ? "nameDesc" : "nameAsc"; renderRam(mRamData); };
+if (mRamSortButtons.memory) mRamSortButtons.memory.onclick = () => { mRamSort = mRamSort === "memoryAsc" ? "memoryDesc" : "memoryAsc"; renderRam(mRamData); };
 function renderLegend() {
   const kinds = [...new Set(mData.nodes.map(n => n.kind))].filter(k => MK[k] && k !== "me");
   $("#m-legend").innerHTML = kinds.map(k => `<button data-k="${k}" class="${mOff.has(k) ? "off" : ""}"><i style="background:${MK[k][1]}"></i>${MK[k][0]}</button>`).join("");

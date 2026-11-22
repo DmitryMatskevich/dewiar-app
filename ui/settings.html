@@ -1929,10 +1929,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="mram-own" id="m-ram-own" hidden></div>
     <p class="mram-summary" id="m-ram-summary" role="status" aria-live="polite">Проверяю оперативную память…</p>
     <div class="mram-sort" role="group" aria-label="Сортировка приложений по памяти">
-      <button class="btn small" id="m-ram-sort-name-asc" type="button" aria-pressed="false">Имя ↑</button>
-      <button class="btn small" id="m-ram-sort-name-desc" type="button" aria-pressed="false">Имя ↓</button>
-      <button class="btn small" id="m-ram-sort-memory-desc" type="button" aria-pressed="true">Память ↓</button>
-      <button class="btn small" id="m-ram-sort-memory-asc" type="button" aria-pressed="false">Память ↑</button>
+      <button class="btn small sort-toggle" id="m-ram-sort-name" type="button" aria-label="Сортировать по имени" title="Сортировать по имени: А–Я" aria-pressed="false"><svg class="sort-icon sort-icon-name" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h10M5 10h7M5 15h4M17 5v14M14 16l3 3 3-3"/></svg></button>
+      <button class="btn small sort-toggle" id="m-ram-sort-memory" type="button" aria-label="Сортировать по памяти" title="Сортировать по памяти: больше → меньше" aria-pressed="true"><svg class="sort-icon sort-icon-memory" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></svg></button>
     </div>
     <div class="mram-list" id="m-ram-list"><p class="hint">Загружаю список приложений…</p></div>
     <p class="res" id="m-ram-result" role="status" aria-live="polite"></p>
@@ -1946,8 +1944,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="macbook-apps-head"><div><h2 id="macbook-apps-title">Приложения MacBook</h2><p class="nwsub">Показываются приложения на всех рабочих столах, включая свёрнутые и невыведенные на текущий экран окна.</p></div><button class="btn small" id="macbook-apps-refresh" type="button">Обновить список</button></div>
     <p id="macbook-apps-status" class="hint" role="status" aria-live="polite">Загружаю список…</p>
     <div class="macbook-app-toolbar">
-      <button class="btn small" id="macbook-sort-name" type="button" aria-pressed="false">Имя: А–Я</button>
-      <button class="btn small" id="macbook-sort-memory" type="button" aria-pressed="true">Память: больше → меньше</button>
+      <button class="btn small sort-toggle" id="macbook-sort-name" type="button" aria-label="Сортировать по имени" title="Сортировать по имени: А–Я" aria-pressed="false"><svg class="sort-icon sort-icon-name" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h10M5 10h7M5 15h4M17 5v14M14 16l3 3 3-3"/></svg></button>
+      <button class="btn small sort-toggle" id="macbook-sort-memory" type="button" aria-label="Сортировать по памяти" title="Сортировать по памяти: больше → меньше" aria-pressed="true"><svg class="sort-icon sort-icon-memory" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></svg></button>
       <label class="macbook-app-filter"><span>Фильтр по имени</span><input id="macbook-app-filter" type="search" placeholder="Например, Pages или Chrome" autocomplete="off"></label>
     </div>
     <div id="macbook-apps-list" class="macbook-apps-list"><p class="hint">Откройте окно, чтобы получить список приложений.</p></div>

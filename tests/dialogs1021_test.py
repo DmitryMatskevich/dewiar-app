@@ -70,9 +70,9 @@ with sync_playwright() as p:
       ]});
       document.querySelector('#m-ram-dlg').showModal();
     }""")
-    pg.click('#m-ram-sort-name-asc')
+    pg.click('#m-ram-sort-name')
     ok(pg.locator('#m-ram-list .mram-item').first.inner_text().startswith('Альфа'), "ОЗУ сортируется по имени по возрастанию")
-    pg.click('#m-ram-sort-memory-asc')
+    pg.click('#m-ram-sort-memory')
     ok(pg.locator('#m-ram-list .mram-item').first.inner_text().startswith('Тестовое приложение'), "ОЗУ сортируется по объёму по возрастанию")
     pg.check('#m-ram-list input'); pg.click('#m-ram-close')
     pg.wait_for_timeout(250)

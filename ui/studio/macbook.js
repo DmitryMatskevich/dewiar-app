@@ -41,11 +41,11 @@
   }
   function paintSortButtons() {
     if (sortName) {
-      const asc = appsSort === 'nameAsc'; sortName.textContent = `Имя: ${asc ? 'А–Я' : 'Я–А'}`;
+      const asc = appsSort === 'nameAsc'; sortName.title = `Сортировать по имени: ${asc ? 'А–Я' : 'Я–А'}. Нажмите ещё раз для ${asc ? 'Я–А' : 'А–Я'}.`;
       sortName.classList.toggle('primary', appsSort.startsWith('name')); sortName.setAttribute('aria-pressed', appsSort.startsWith('name') ? 'true' : 'false');
     }
     if (sortMemory) {
-      const asc = appsSort === 'memoryAsc'; sortMemory.textContent = `Память: ${asc ? 'меньше → больше' : 'больше → меньше'}`;
+      const asc = appsSort === 'memoryAsc'; sortMemory.title = `Сортировать по памяти: ${asc ? 'меньше → больше' : 'больше → меньше'}. Нажмите ещё раз для ${asc ? 'больше → меньше' : 'меньше → больше'}.`;
       sortMemory.classList.toggle('primary', appsSort.startsWith('memory')); sortMemory.setAttribute('aria-pressed', appsSort.startsWith('memory') ? 'true' : 'false');
     }
   }

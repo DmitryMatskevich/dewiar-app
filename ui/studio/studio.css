@@ -1338,6 +1338,8 @@ html.st-light .strata-memory-item, html.st-light .strata-memory-empty { backgrou
 .mram-item strong { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
 .mram-sort { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
 .mram-sort .btn { font-size: 12px; }
+.sort-toggle { width: 34px; height: 32px; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.sort-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .mram-empty { padding: 14px; border-radius: 13px; background: var(--glass2); color: var(--muted); }
 html.st-light .mram-item, html.st-light .mram-empty { background: rgba(20,35,70,.06); }
 html.st-light .mram-own-card { background: rgba(20,35,70,.06); }
@@ -1367,7 +1369,7 @@ html.st-light .mram-own-card { background: rgba(20,35,70,.06); }
 .macbook-app-window.minimized { opacity: .65; }
 .macbook-app-empty { padding: 14px; border-radius: 13px; background: var(--glass2); color: var(--muted); }
 html.st-light .macbook-app-row, html.st-light .macbook-app-empty { background: rgba(20,35,70,.06); }
-@media (max-width: 700px) { .macbook-apps-head { display: block; } .macbook-apps-head .btn { margin-top: 10px; } .macbook-app-row { grid-template-columns: 1fr; } .macbook-app-row .btn { width: 100%; } .macbook-app-toolbar { align-items: stretch; } .macbook-app-toolbar .btn { flex: 1 1 140px; } }
+@media (max-width: 700px) { .macbook-apps-head { display: block; } .macbook-apps-head .btn { margin-top: 10px; } .macbook-app-row { grid-template-columns: 1fr; } .macbook-app-row .btn { width: 100%; } .macbook-app-toolbar { align-items: stretch; } .macbook-app-toolbar .sort-toggle { flex: 0 0 34px; } }
 .anndlg #an-img { display: block; width: calc(100% + 56px); margin: -26px -28px 18px; max-height: 300px; object-fit: cover; }
 .anndlg #an-img[hidden] { display: none; }
 .anndlg #an-k { margin: 0 0 4px; } .anndlg #an-k.warn { color: #f0a63a; font-weight: 600; }
