@@ -766,6 +766,82 @@ class TaskManager:
         task.save(); task.journal(f'Создана задача локального извлечения текста из {len(records)} файл(а). Модели не используются.')
         return self.start(task.id)
 
+    def create_pdf_processing(self, files, goal=''):
+        """Stage current-message PDFs for OCR-aware extraction and verified web compression."""
+        import base64
+        if not isinstance(files, list) or not 1 <= len(files) <= 10:
+            raise ValueError('Прикрепите от 1 до 10 PDF-файлов')
+        prepared, total = [], 0
+        for item in files:
+            if not isinstance(item, dict):
+                raise ValueError('Не удалось прочитать вложение')
+            name = Path(str(item.get('name') or 'document.pdf')).name
+            if Path(name).suffix.lower() != '.pdf':
+                raise ValueError(f'Для этой задачи нужен PDF-файл: «{name}»')
+            raw = str(item.get('b64') or '')
+            if raw.startswith('data:'):
+                raw = raw.split(',', 1)[-1]
+            try:
+                data = base64.b64decode(raw, validate=True)
+            except (ValueError, base64.binascii.Error) as exc:
+                raise ValueError(f'Вложение «{name}» повреждено при передаче') from exc
+            if not data or len(data) > 11 * 1024 * 1024:
+                raise ValueError(f'«{name}»: выберите непустой PDF размером до 11 МБ')
+            if data[:5] != b'%PDF-':
+                raise ValueError(f'«{name}» не является PDF-файлом')
+            total += len(raw)
+            prepared.append((name[:160], data))
+        if total > 14_000_000:
+            raise ValueError('Суммарный размер вложений слишком велик. Обработайте PDF по одному.')
+        return self._create_pdf_processing_task(prepared, goal)
+
+    def create_pdf_processing_from_paths(self, files, goal=''):
+        """Stage already-uploaded PDFs without loading large files into memory."""
+        if not isinstance(files, list) or not 1 <= len(files) <= 10:
+            raise ValueError('Прикрепите от 1 до 10 PDF-файлов')
+        prepared = []
+        for item in files:
+            path = Path(str(item.get('path') or '')).resolve()
+            name = Path(str(item.get('name') or path.name)).name
+            if not path.is_file() or not name:
+                raise ValueError('Загруженный PDF не найден')
+            if Path(name).suffix.lower() != '.pdf':
+                raise ValueError(f'Для этой задачи нужен PDF-файл: «{name}»')
+            if not 0 < path.stat().st_size <= 2 * 1024**3:
+                raise ValueError(f'«{name}»: поддерживаются PDF от 1 байта до 2 ГБ')
+            with path.open('rb') as stream:
+                if stream.read(5) != b'%PDF-':
+                    raise ValueError(f'«{name}» не является PDF-файлом')
+            prepared.append((name[:160], path))
+        return self._create_pdf_processing_task(prepared, goal)
+
+    def _create_pdf_processing_task(self, prepared, goal=''):
+        count = len(prepared)
+        title = ('Обработать PDF' if count == 1 else
+                 f'Обработать {count} PDF-файла' if 2 <= count <= 4 else f'Обработать {count} PDF-файлов')
+        task = self.create(title, (goal or 'Извлечь текст и создать проверенную сжатую web-копию PDF').strip(), start=False)
+        input_dir = task.dir / 'inputs'; input_dir.mkdir(parents=True, exist_ok=True)
+        records = []
+        for index, (name, source) in enumerate(prepared, 1):
+            clean = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', '_', name).strip(' .')[:140] or f'document-{index}.pdf'
+            path = input_dir / f'{index:02d}-{clean}'
+            if isinstance(source, Path):
+                shutil.copyfile(source, path)
+                size = path.stat().st_size
+            else:
+                path.write_bytes(source)
+                size = len(source)
+            records.append({'path':path.relative_to(task.dir).as_posix(), 'name':clean, 'size':size})
+        checklist = ['Извлечь текстовый слой и распознать OCR только нечитаемые страницы',
+                     'Создать отдельную web-копию 150 dpi и сохранить исходник',
+                     'Проверить страницы, геометрию, метаданные, ссылки и текстовый слой',
+                     'Сохранить PDF, TXT, превью и отчёты в outputs/']
+        (task.dir / 'план.md').write_text('# ' + task.title + '\n\n' + '\n'.join('- [ ] ' + item for item in checklist) + '\n', encoding='utf-8')
+        task.data.update(workflow='pdf-processing', pdf_inputs=records, pdf_profile={'dpi':150, 'mono_dpi':300, 'jpeg_quality':84, 'ocr':True},
+                         progress=[0,len(records)], activity='Подготовка PDF-обработки…')
+        task.save(); task.journal(f'Создана локальная PDF-задача для {len(records)} файл(а). Языковые модели не используются.')
+        return self.start(task.id)
+
     def create_contact_extraction(self, files, goal=''):
         """Create a native local-OCR workflow that extracts only contact fields from attached images."""
         import base64
@@ -985,6 +1061,88 @@ class TaskManager:
         task.journal(summary)
         self.host.announce('Задача извлечения текста ' + ('готова. Результаты — во вкладке «Результаты».' if success else 'завершилась с ошибками. Подробности — в журнале.'))
         task.save(); self._beat(task); self._emit(task)
+
+    def _run_pdf_processing(self, task):
+        """Run the LANMASTER-compatible PDF pipeline as a deterministic native task."""
+        from pdf_processing import process_pdf
+        output_dir = task.dir / 'outputs'; output_dir.mkdir(parents=True, exist_ok=True)
+        staging_root = output_dir / '.pdf-processing'; staging_root.mkdir(exist_ok=True)
+        inputs = list(task.data.get('pdf_inputs') or [])
+        profile = dict(task.data.get('pdf_profile') or {})
+        results, reports, errors = [], [], []
+
+        def size_label(value):
+            return f'{value / 1024 / 1024:.2f} МБ' if value >= 1024 * 1024 else f'{value / 1024:.1f} КБ'
+
+        for index, record in enumerate(inputs, 1):
+            if task.cancel.is_set():
+                break
+            task.data['activity'] = f'Обрабатываю PDF {index} из {len(inputs)}: текст, OCR и сжатие…'
+            task.save(); self._beat(task); self._emit(task)
+            try:
+                source = (task.dir / record['path']).resolve()
+                if task.dir.resolve() not in source.parents:
+                    raise ValueError('Небезопасный путь входного PDF')
+                temporary = staging_root / f'{index:02d}'
+                shutil.rmtree(temporary, ignore_errors=True); temporary.mkdir()
+                processed = process_pdf(source, temporary, dpi=int(profile.get('dpi', 150)),
+                                        mono_dpi=int(profile.get('mono_dpi', 300)),
+                                        jpeg_quality=int(profile.get('jpeg_quality', 84)),
+                                        ocr=bool(profile.get('ocr', True)), cancel=task.cancel)
+                clean_stem = re.sub(r'[^\w.-]+', '-', Path(record['name']).stem, flags=re.UNICODE).strip('-.')[:80] or f'document-{index}'
+                final_dir = output_dir / f'{index:02d}-{clean_stem}'
+                shutil.rmtree(final_dir, ignore_errors=True)
+                temporary.replace(final_dir)
+                report = processed['report']; compression = report['compression']; extraction = report['extraction']
+                moved = {key: final_dir / Path(path).name if path else None for key, path in processed.items() if key != 'report'}
+                title = Path(record['name']).name
+                for key, label in (('report_markdown', f'{title} — отчёт'), ('report_json', f'{title} — JSON-отчёт'),
+                                   ('text', f'{title} — извлечённый текст'), ('preview', f'{title} — превью'),
+                                   ('web_pdf', f'{title} — web-PDF')):
+                    path = moved.get(key)
+                    if path and path.is_file():
+                        results.append({'path':path.relative_to(task.dir).as_posix(), 'title':label, 'source':record['name'], 'kind':key})
+                reports.append({'source':record['name'], 'folder':final_dir.name, 'pages':extraction['page_count'],
+                                'readable':extraction['readable_pages'], 'ocr':len(extraction['ocr_pages']),
+                                'source_bytes':compression['source_bytes'], 'output_bytes':compression['output_bytes'],
+                                'reduction':compression['reduction_percent'], 'compressed':compression['compressed']})
+                task.journal(f'✅ {record["name"]}: {extraction["page_count"]} стр., OCR {len(extraction["ocr_pages"])}; '
+                             f'{size_label(compression["source_bytes"])} → {size_label(compression["output_bytes"])}.')
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f'{record["name"]}: {exc}')
+                task.journal(f'❌ {record["name"]}: {exc}')
+            task.data.update(progress=[index,len(inputs)], activity=f'Обработано {index} из {len(inputs)} PDF…')
+            task.save(); self._beat(task); self._emit(task)
+        shutil.rmtree(staging_root, ignore_errors=True)
+        stopped = task.cancel.is_set()
+        summary_lines = ['# Обработка PDF', '', '| Файл | Страницы | Читаемые | OCR | Размер | Уменьшение |',
+                         '|---|---:|---:|---:|---:|---:|']
+        for row in reports:
+            source_name = str(row['source']).replace('|', '\\|')
+            summary_lines.append(f'| [{source_name}]({row["folder"]}/) | {row["pages"]} | {row["readable"]} | {row["ocr"]} | '
+                                 f'{size_label(row["source_bytes"])} → {size_label(row["output_bytes"])} | {row["reduction"]:.2f}% |')
+        if errors:
+            summary_lines.extend(['', '## Ошибки', '', *[f'- {error}' for error in errors]])
+        summary_lines.extend(['', 'Исходные PDF не изменены. OCR нужно сверять с оригиналом.', ''])
+        if reports and not stopped:
+            summary_path = output_dir / 'pdf-processing-summary.md'
+            summary_path.write_text('\n'.join(summary_lines), encoding='utf-8')
+            results.insert(0, {'path':summary_path.relative_to(task.dir).as_posix(), 'title':'Общий отчёт PDF-обработки', 'kind':'summary'})
+        success = len(reports) == len(inputs) and not errors and not stopped
+        summary = (f'Готово: извлечён текст и созданы проверенные web-копии для {len(reports)} PDF.' if success else
+                   f'PDF-обработка завершена частично: {len(reports)} из {len(inputs)}.' if reports else
+                   'PDF-обработка не выполнена.')
+        if errors:
+            summary += '\n\nОшибки:\n' + '\n'.join('- ' + error for error in errors)
+        (task.dir / 'итог.md').write_text(summary + '\n', encoding='utf-8')
+        if success:
+            plan = (task.dir / 'план.md').read_text(encoding='utf-8').replace('- [ ]', '- [x]')
+            (task.dir / 'план.md').write_text(plan, encoding='utf-8')
+        task.data.update(status='stopped' if stopped else 'done' if success else 'failed', finished=success,
+                         activity='', outputs=results, result=summary, error='; '.join(errors)[:2000] if errors else '',
+                         pdf_reports=reports, progress=[len(reports)+len(errors),len(inputs)])
+        task.journal(summary); task.save(); self._beat(task); self._emit(task)
+        self.host.announce(f'Задача «{task.title}» ' + ('готова. PDF, текст и отчёты — во вкладке «Результаты».' if success else 'завершилась с ошибками. Подробности — в журнале.'))
 
     def _run_file_conversion(self, task):
         from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -1465,6 +1623,7 @@ class TaskManager:
                   self._run_media_translation if t.data.get('workflow') == 'video-translation' else
                   self._run_file_conversion if t.data.get('workflow') == 'file-conversion' else
                   self._run_text_extraction if t.data.get('workflow') == 'text-extraction' else
+                  self._run_pdf_processing if t.data.get('workflow') == 'pdf-processing' else
                   self._run_contact_extraction if t.data.get('workflow') == 'contact-extraction' else
                   self._run_webpage_extraction if t.data.get('workflow') == 'webpage-extraction' else self._run)
         t.thread = threading.Thread(target=runner, args=(t,), name=f"task-{t.id}", daemon=True)

@@ -153,13 +153,13 @@ function outUrl(t, rel) { const p = (t.dir + "/" + rel).replace(/\\/g, "/"); ret
 const OUT_FILE_OK = location.protocol === "file:";
 function renderOutputs(t) {
   const outs = t.outputs || [];
-  const stages = ["media-transcription", "text-extraction", "contact-extraction"].includes(t.workflow);
+  const stages = ["media-transcription", "text-extraction", "contact-extraction", "pdf-processing"].includes(t.workflow);
   const preferred = t.workflow === 'media-transcription' ? (outs.slice().reverse().find(o => o.path.endsWith('/transcript.summary.md')) || outs.slice().reverse().find(o => o.path.endsWith('/transcript.clean.md')) || outs.slice().reverse().find(o => o.path.endsWith('/transcript.txt'))) : null;
   if (!outs.find(o => o.path === tOutSel)) tOutSel = (preferred || outs[outs.length - 1] || {}).path || "";
   const shown = t.workflow === 'media-transcription' ? outs.slice() : outs.slice().reverse();
   return `<div class="outs${stages ? " stages" : ""}">${shown.map(o => { const ext = o.path.split(".").pop().toLowerCase();
       const textFile = ["md", "txt", "srt", "csv", "tsv", "json", "html", "htm"].includes(ext);
-      const editable = ["media-transcription", "text-extraction", "contact-extraction", "file-conversion", "webpage-extraction"].includes(t.workflow) && ["md", "txt", "srt", "csv", "tsv", "html", "htm"].includes(ext);
+      const editable = ["media-transcription", "text-extraction", "contact-extraction", "file-conversion", "webpage-extraction", "pdf-processing"].includes(t.workflow) && ["md", "txt", "srt", "csv", "tsv", "html", "htm"].includes(ext);
       const targets = TASK_CONVERT_TARGETS[ext] || [];
       const convert = targets.length ? `<div class="task-convert"><select aria-label="Преобразовать ${escH(o.title || o.path)}" data-out-convert="${escH(o.path)}"><option value="">Преобразовать…</option>${targets.map(fmt=>`<option value="${fmt}">${fmt.toUpperCase()}</option>`).join("")}</select></div>` : "";
       return `<div class="oi-row"><button class="oi${o.path === tOutSel ? " on" : ""}" data-p="${escH(o.path)}"><b>${OUT_ICON[ext] || "📎"}</b><span>${escH(o.title || o.path)}<small>${escH(o.path)}</small></span></button>${textFile ? `<div class="oi-actions"><button class="btn small icon task-output-icon" data-out-copy="${escH(o.path)}" title="Скопировать текст результата" aria-label="Скопировать текст результата">${TASK_COPY_ICON}</button>${editable ? `<button class="btn small icon task-output-icon" data-out-edit="${escH(o.path)}" title="Редактировать файл результата" aria-label="Редактировать файл результата">${TASK_EDIT_ICON}</button>` : ""}${t.workflow==='contact-extraction'&&o.path.endsWith('contacts.md')?'<button class="btn small" data-out-contacts title="Создать карточки из найденных контактов">Создать контакты</button>':''}${convert}</div>` : convert}</div>`; }).join("")}</div>

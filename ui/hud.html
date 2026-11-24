@@ -502,6 +502,9 @@
   .att .att-convert { width: 25px; height: 25px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%; color: #93b2ff; background: rgba(99,130,235,.14); }
   .att .att-convert:hover, .att .att-convert[aria-expanded="true"] { color: #fff; background: rgba(86,120,232,.48); }
   .att-convert svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .att .att-pdf-process { width:25px; height:25px; flex:none; display:grid; place-items:center; padding:0; border-radius:50%; color:#8ed7bc; background:rgba(42,174,129,.14); }
+  .att .att-pdf-process:hover { color:#fff; background:rgba(42,174,129,.48); }
+  .att-pdf-process svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   /* Меню форматов использует ту же тему и визуальную основу, что и штатное меню вложений (#att-menu). */
   .att .att-format-picker { position: fixed; z-index: 9999; min-width: 172px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 6px; border: 0; border-radius: 15px; background: #171a25; color: var(--ink); box-shadow: 0 15px 35px rgba(0,0,0,.42); }
   .att-format-picker[hidden] { display: none; }
@@ -2163,7 +2166,7 @@ $('b-notes').onclick = guard($('b-notes'), async () => {
 /* фоновые задачи и обновления — строкой в карточке */
 const tasks = {}, doneAt = {}, dismissed = new Set();
 let recentActivityTimer;
-const isNativeTask = t => ["file-conversion", "text-extraction"].includes(t?.workflow);
+const isNativeTask = t => ["file-conversion", "text-extraction", "pdf-processing"].includes(t?.workflow);
 let recentActivityVersion = 0;
 let activityThread;
 function scheduleRecentActivity() { clearTimeout(recentActivityTimer); recentActivityTimer=setTimeout(refreshRecentActivity,250); }
@@ -2294,12 +2297,14 @@ async function showNativeTaskResult(t) {
   nativeResultShown.add(t.id);
   const outs = t.outputs || [];
   const extracting = t.workflow === "text-extraction";
+  const pdfProcessing = t.workflow === "pdf-processing";
   if (t.status !== "done") {
-    showCap("", `${extracting ? "Не удалось извлечь текст" : "Не удалось преобразовать файл"}: ${t.error || t.result || "ошибка обработки"}`, true);
+    const failed = pdfProcessing ? "Не удалось обработать PDF" : extracting ? "Не удалось извлечь текст" : "Не удалось преобразовать файл";
+    showCap("", `${failed}: ${t.error || t.result || "ошибка обработки"}`, true);
     return;
   }
   const lines = outs.map(o => o.source ? `${o.source} → ${o.title || o.path}` : (o.title || o.path));
-  showCap("", extracting ? `Текст извлечён${lines.length ? ": " + lines.join("; ") : ""}. Результат:` : `Преобразование завершено${lines.length ? ": " + lines.join("; ") : ""}. Готовые файлы:`);
+  showCap("", pdfProcessing ? `PDF обработан${lines.length ? ": " + lines.join("; ") : ""}. Сжатая копия, текст и отчёты:` : extracting ? `Текст извлечён${lines.length ? ": " + lines.join("; ") : ""}. Результат:` : `Преобразование завершено${lines.length ? ": " + lines.join("; ") : ""}. Готовые файлы:`);
   const box = document.createElement("div"); box.className = "native-operation-result";
   const actions = document.createElement("div"); actions.className = "native-operation-actions";
   const status = document.createElement("span"); status.className = "native-operation-status"; status.setAttribute("role", "status");
@@ -2638,10 +2643,13 @@ function renderAtts() {
     const d = document.createElement("div"); d.className = "att";
     d.style.position = "relative";
     const ext = (a.name.split(".").pop() || "").slice(0, 4).toUpperCase();
-    const actions = `<button class="att-convert" type="button" title="Выбрать формат и преобразовать это вложение локально; результат появится сверху и сохранится в задаче" aria-label="Выбрать формат преобразования для этого файла" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 4h8l4 4v4M13 4v4h4M7 13h8m-3-3 3 3-3 3M6 20h12"/></svg></button><button class="att-open" type="button" title="Открыть файл для редактирования в приложении macOS по умолчанию" aria-label="Открыть файл для редактирования"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20z"/></svg></button><button class="att-remove" title="Убрать это вложение из сообщения" aria-label="Убрать вложение">×</button>`;
+    const pdfAction = /\.pdf$/i.test(a.name) ? `<button class="att-pdf-process" type="button" title="Извлечь текст (OCR по необходимости) и создать проверенную сжатую web-копию" aria-label="Обработать PDF: извлечь текст и сжать"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/><path d="m4 10-2 2 2 2M20 10l2 2-2 2"/></svg></button>` : "";
+    const actions = `${pdfAction}<button class="att-convert" type="button" title="Выбрать формат и преобразовать это вложение локально; результат появится сверху и сохранится в задаче" aria-label="Выбрать формат преобразования для этого файла" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 4h8l4 4v4M13 4v4h4M7 13h8m-3-3 3 3-3 3M6 20h12"/></svg></button><button class="att-open" type="button" title="Открыть файл для редактирования в приложении macOS по умолчанию" aria-label="Открыть файл для редактирования"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20z"/></svg></button><button class="att-remove" title="Убрать это вложение из сообщения" aria-label="Убрать вложение">×</button>`;
     d.innerHTML = a.kind === "image" ? `<img alt=""><span></span>${actions}` : `<i class="ic"></i><span></span>${actions}`;
     if (a.kind === "image") d.querySelector("img").src = a.url; else d.querySelector(".ic").textContent = ext || "ФАЙЛ";
     d.querySelector("span").textContent = a.name;
+    const pdfButton = d.querySelector(".att-pdf-process");
+    if (pdfButton) pdfButton.onclick = ev => { ev.stopPropagation(); processPdfAttachment(i); };
     d.querySelector(".att-open").onclick = ev => { ev.stopPropagation(); openAttachedFile(a, "open").catch(showErr); };
     const previewable = /\.(pdf|png|jpe?g|tiff?)$/i.test(a.name);
     if (previewable) { const p = document.createElement("button"); p.className="att-preview"; p.type="button"; p.title="Открыть в Просмотре macOS"; p.setAttribute("aria-label","Открыть в Просмотре macOS"); p.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>'; p.onclick=ev=>{ev.stopPropagation();openAttachedFile(a,"preview").catch(showErr);}; d.querySelector(".att-open").after(p); }
@@ -2695,6 +2703,20 @@ async function convertAttachment(index, target) {
     else showCap("", `Преобразую «${a.name}» → ${target.toUpperCase()}. Готовый результат появится здесь, в верхней карточке.`);
   } catch (err) { showErr(err); }
 }
+async function processPdfAttachment(index) {
+  const a = atts[index]; if (!a) return;
+  try {
+    showCap("", `Обрабатываю «${a.name}»: извлекаю текст, OCR по необходимости и создаю web-PDF.`);
+    const data = a.b64 || a.ocrData;
+    let task;
+    if (data) task = await core.call("pdf_process", {files:[{name:a.name,b64:data}]});
+    else if (a.sourceFile) task = await uploadPdfProcessingFile(a.sourceFile);
+    else throw new Error(`Оригинал «${a.name}» недоступен для PDF-обработки.`);
+    const current = tasks[task.id] || task;
+    if (["done", "failed"].includes(current.status)) showNativeTaskResult(current);
+    else showCap("", `Обрабатываю «${a.name}». PDF, текст и отчёты появятся здесь сверху.`);
+  } catch (error) { showErr(error); }
+}
 async function openAttachedFile(a, action) {
   const file = a.sourceFile;
   if (!file) throw new Error("Исходный файл недоступен. Прикрепите его заново.");
@@ -2727,6 +2749,23 @@ async function uploadConversionFile(file, target, goal = "") {
   } catch (err) {
     if (upload?.upload_id) core.call("file_convert_abort", { upload_id: upload.upload_id }).catch(() => {});
     throw err;
+  }
+}
+async function uploadPdfProcessingFile(file, goal = "") {
+  let upload;
+  try {
+    upload = await core.call("pdf_process_begin", {name:file.name,size:file.size});
+    const step = upload.chunk_bytes || 2 * 1024 * 1024;
+    for (let offset=0; offset<file.size; offset+=step) {
+      const end = Math.min(file.size, offset + step);
+      await core.call("pdf_process_chunk", {upload_id:upload.upload_id,b64:await b64of(file.slice(offset,end))});
+      if (offset === 0 || end === file.size || Math.floor(offset / step) % 4 === 0)
+        showCap(`Загружаю PDF ${file.name}: ${end} из ${file.size} байт`, WAIT);
+    }
+    return await core.call("pdf_process_finish", {upload_id:upload.upload_id,goal});
+  } catch (error) {
+    if (upload?.upload_id) core.call("pdf_process_abort", {upload_id:upload.upload_id}).catch(()=>{});
+    throw error;
   }
 }
 async function uploadChatAttachment(file, progress = () => {}) {

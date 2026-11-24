@@ -1302,6 +1302,29 @@ class CommandsMixin:
                     files.append({"name": session["name"], "path": str(path), "upload_id": upload_id,
                                   "upload_dir": str(session["dir"])})
             text_request = str(a.get('text') or '')
+            from pdf_processing import is_pdf_processing_command
+            if is_pdf_processing_command(text_request):
+                pdf_files = [item for item in files if Path(str(item.get('name') or '')).suffix.lower() == '.pdf']
+                if not pdf_files:
+                    self._say_quick('Прикрепите PDF и напишите «обработай PDF».', text_request)
+                    return True
+                if len(pdf_files) != len(files):
+                    raise ValueError('В PDF-задачу можно передать только PDF-файлы')
+                path_files = [item for item in pdf_files if item.get('path')]
+                if path_files and len(path_files) != len(pdf_files):
+                    raise ValueError('Отправьте PDF единым способом загрузки')
+                task = (self.tasks.create_pdf_processing_from_paths(path_files, goal=text_request) if path_files else
+                        self.tasks.create_pdf_processing(pdf_files, goal=text_request))
+                # The task has copied every staged upload into its own immutable inputs/ folder.
+                import shutil as _shutil
+                with upload_lock:
+                    for item in pdf_files:
+                        token = str(item.get('upload_id') or '')
+                        session = upload_sessions.pop(token, None) if token else None
+                        if session:
+                            _shutil.rmtree(session['dir'], ignore_errors=True)
+                self._say_quick(f'Начала PDF-обработку: извлеку текст, распознаю сканы и создам проверенную web-копию. Результаты появятся в задаче {task.id}.', text_request)
+                return task.public()
             from file_converter import is_contact_extraction_command
             if is_contact_extraction_command(text_request):
                 if not files:
@@ -2140,6 +2163,9 @@ class CommandsMixin:
         if cmd == "file_convert":
             t = self.tasks.create_file_conversion(a.get("files") or [], a.get("target") or "", goal=a.get("goal", ""))
             return t.public()
+        if cmd == 'pdf_process':
+            t = self.tasks.create_pdf_processing(a.get('files') or [], goal=a.get('goal', ''))
+            return t.public()
         if cmd == 'text_extract':
             t = self.tasks.create_text_extraction(a.get('files') or [], goal=a.get('goal', ''))
             return t.public()
@@ -2149,7 +2175,7 @@ class CommandsMixin:
             allowed = {str(o.get('path') or '') for o in (t.data.get('outputs') or [])}
             src = (t.dir / rel).resolve()
             outdir = (t.dir / 'outputs').resolve()
-            if t.data.get('workflow') not in {'text-extraction', 'contact-extraction', 'file-conversion', 'media-transcription', 'webpage-extraction'} or rel not in allowed or outdir not in src.parents:
+            if t.data.get('workflow') not in {'pdf-processing', 'text-extraction', 'contact-extraction', 'file-conversion', 'media-transcription', 'webpage-extraction'} or rel not in allowed or outdir not in src.parents:
                 raise ValueError('Такого текстового результата у задачи нет')
             if src.suffix.lower() not in {'.txt', '.md', '.html', '.csv', '.tsv'} or not src.is_file():
                 raise ValueError('Этот результат нельзя показать как текст')
@@ -2161,7 +2187,7 @@ class CommandsMixin:
             allowed = {str(o.get('path') or '') for o in (t.data.get('outputs') or [])}
             src = (t.dir / rel).resolve()
             outdir = (t.dir / 'outputs').resolve()
-            if t.data.get('workflow') not in {'text-extraction', 'contact-extraction', 'file-conversion', 'media-transcription', 'webpage-extraction'} or rel not in allowed or outdir not in src.parents:
+            if t.data.get('workflow') not in {'pdf-processing', 'text-extraction', 'contact-extraction', 'file-conversion', 'media-transcription', 'webpage-extraction'} or rel not in allowed or outdir not in src.parents:
                 raise ValueError('Такого текстового результата у задачи нет')
             if src.suffix.lower() not in {'.txt', '.md', '.html', '.csv', '.tsv'} or not src.is_file():
                 raise ValueError('Этот тип результата нельзя редактировать здесь')
@@ -2180,7 +2206,7 @@ class CommandsMixin:
             allowed = {str(o.get('path') or '') for o in (t.data.get('outputs') or [])}
             src = (t.dir / rel).resolve()
             outdir = (t.dir / 'outputs').resolve()
-            if t.data.get('workflow') not in {'text-extraction', 'file-conversion'} or rel not in allowed or outdir not in src.parents or not src.is_file():
+            if t.data.get('workflow') not in {'pdf-processing', 'text-extraction', 'file-conversion'} or rel not in allowed or outdir not in src.parents or not src.is_file():
                 raise ValueError('Такого файла результата у задачи нет')
             if src.suffix.lower() not in {'.png', '.jpg', '.jpeg', '.gif', '.webp'} or src.stat().st_size > 8 * 1024 * 1024:
                 raise ValueError('Предпросмотр доступен для изображений до 8 МБ')
@@ -2243,6 +2269,68 @@ class CommandsMixin:
                 return task.public()
             finally:
                 _shutil.rmtree(session["dir"], ignore_errors=True)
+        if cmd in {"pdf_process_begin", "pdf_process_chunk", "pdf_process_finish", "pdf_process_abort"}:
+            import base64 as _b64
+            import shutil as _shutil
+            import time as _time
+            import uuid as _uuid
+            sessions = self.__dict__.setdefault('_pdf_processing_uploads', {})
+            lock = self.__dict__.setdefault('_pdf_processing_uploads_lock', threading.RLock())
+            upload_id = str(a.get('upload_id') or '')
+            if cmd == 'pdf_process_begin':
+                name = Path(str(a.get('name') or 'document.pdf')).name
+                try:
+                    size = int(a.get('size') or 0)
+                except (TypeError, ValueError):
+                    raise ValueError('Не удалось определить размер PDF')
+                if Path(name).suffix.lower() != '.pdf':
+                    raise ValueError('Для обработки выберите PDF-файл')
+                if not 0 < size <= 2 * 1024**3:
+                    raise ValueError('Поддерживаются PDF от 1 байта до 2 ГБ')
+                root = self.workspace.ensure() / '.media-cache' / 'pdf-processing-uploads'
+                root.mkdir(parents=True, exist_ok=True)
+                now = _time.time()
+                with lock:
+                    for key, old in list(sessions.items()):
+                        if now - old['created'] > 3600:
+                            _shutil.rmtree(old['dir'], ignore_errors=True); sessions.pop(key, None)
+                    if size > _shutil.disk_usage(root).free:
+                        raise ValueError('На диске недостаточно места для PDF')
+                    token = _uuid.uuid4().hex
+                    folder = root / token; folder.mkdir()
+                    safe_name = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', '_', name)[:140] or 'document.pdf'
+                    path = folder / safe_name; path.touch()
+                    sessions[token] = {'dir':folder, 'path':path, 'name':name, 'size':size, 'received':0, 'created':now}
+                return {'upload_id':token, 'chunk_bytes':2 * 1024 * 1024}
+            with lock:
+                session = sessions.get(upload_id)
+                if not session:
+                    raise ValueError('Загрузка PDF истекла или не найдена. Начните ещё раз.')
+                if cmd == 'pdf_process_abort':
+                    sessions.pop(upload_id, None); _shutil.rmtree(session['dir'], ignore_errors=True)
+                    return {'aborted':True}
+                if cmd == 'pdf_process_chunk':
+                    raw = str(a.get('b64') or '')
+                    if raw.startswith('data:'):
+                        raw = raw.split(',', 1)[-1]
+                    try:
+                        data = _b64.b64decode(raw, validate=True)
+                    except (ValueError, _b64.binascii.Error) as exc:
+                        raise ValueError('Блок PDF повреждён') from exc
+                    if not data or len(data) > 2 * 1024 * 1024 or session['received'] + len(data) > session['size']:
+                        raise ValueError('Неверный размер блока PDF')
+                    with session['path'].open('ab') as stream:
+                        stream.write(data)
+                    session['received'] += len(data)
+                    return {'received':session['received'], 'size':session['size']}
+                if session['received'] != session['size']:
+                    raise ValueError(f'Загружено {session["received"]} из {session["size"]} байт')
+                sessions.pop(upload_id, None)
+            try:
+                task = self.tasks.create_pdf_processing_from_paths([{'name':session['name'], 'path':session['path']}], goal=a.get('goal', ''))
+                return task.public()
+            finally:
+                _shutil.rmtree(session['dir'], ignore_errors=True)
         if cmd == 'media_transcribe':
             sources = a.get('sources') or []
             uploads = a.get('files') or []
