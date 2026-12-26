@@ -1519,7 +1519,8 @@ class Api:
         self._markdown_files[doc_id] = {"path": doc["path"], "mtime_ns": doc["mtime_ns"], "size": doc["size"]}
         # Keep a small window of active selections; the editor has only one open file at a time.
         while len(self._markdown_files) > 8:
-            self._markdown_files.pop(next(iter(self._markdown_files)))
+            oldest = next(key for key in self._markdown_files if key != getattr(self, "_markdown_active", None))
+            self._markdown_files.pop(oldest)
         doc["doc_id"] = doc_id
         return doc
 

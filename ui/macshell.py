@@ -983,7 +983,19 @@ def make_api(app):
                 self._studio.events.loaded += lambda: self._studio.evaluate_js(
                     "document.querySelector(" + json.dumps(f'nav button[data-p="{page}"]') + ")?.click()")
 
+        def markdown_edit_state(self, doc_id, dirty):
+            """Protect unsaved Studio edits when the user closes the window or quits macOS."""
+            if self._studio:
+                self._markdown_active = doc_id if doc_id in self._markdown_files else None
+                self._studio.confirm_close = bool(dirty)
+                if dirty:
+                    self._studio.localization.update({
+                        "global.quitConfirmation": "В документе Markdown есть несохранённые изменения. Закрыть без сохранения?",
+                        "global.quit": "Закрыть без сохранения", "global.cancel": "Отмена",
+                    })
+
         def _mac_studio_closed(self):
+            self._markdown_active = None
             self._studio = None
 
         def _raise_studio(self):

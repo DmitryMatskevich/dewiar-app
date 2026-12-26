@@ -110,9 +110,22 @@ function editorBox(text, mode) {
   ta.value = text || ""; ta.setAttribute("aria-label", mode === "code" ? "Исходный код файла" : "Текст файла");
   return ta;
 }
+function notifyMarkdownState(doc, dirty) {
+  const api = window.api?.();
+  if (api?.markdown_edit_state) api.markdown_edit_state(doc?.doc_id || "", dirty).catch(() => {});
+}
 function fUpdateButtons() {
   const dirty = !!fEdit && fEdit.text !== fEdit.original;
   const save = $("#f-save"), saveAs = $("#f-save-as"), state = $("#f-edit-state");
+  if (fEdit?.markdown) {
+    if (fEdit.reportedDirty !== dirty) {
+      fEdit.reportedDirty = dirty;
+      notifyMarkdownState(fEdit, dirty);
+    }
+    save.disabled = !dirty || !!fEdit.saving;
+    state.textContent = dirty ? "Есть несохранённые изменения" : "Сохранено";
+    return;
+  }
   if (save) { save.disabled = !dirty; save.hidden = !dirty; save.title = dirty ? "Сохранить изменения в этом файле" : "Изменений нет"; }
   if (saveAs) { saveAs.disabled = !dirty; saveAs.hidden = !dirty; }
   if (state) state.textContent = dirty ? "Есть несохранённые изменения" : "Изменения сохранены";
@@ -122,9 +135,9 @@ function fMountEditor(mode) {
   fEdit.mode = mode;
   const body = $("#f-body"); if (!body) return;
   body.innerHTML = "";
-  if (mode === "view" && /^Встречи\/[^/]+\.md$/i.test(fEdit.path)) {
+  if (mode === "view" && /\.(md|markdown)$/i.test(fEdit.path)) {
     const note = document.createElement("p"); note.className = "hint f-edit-note";
-    note.textContent = "Просмотр итога. Для изменений нажмите «Редактировать», затем «Сохранить».";
+    note.textContent = "Для изменений нажмите «Редактировать», затем «Сохранить».";
     const preview = document.createElement("div"); preview.className = "md f-markdown";
     // Служебные ссылки встречи отображаем названиями; открыть файлы можно на панели встречи.
     const readable = fEdit.text.replace(/<!--[^]*?-->/g, "").replace(/\[([^\]]+)\]\((?:dwr-file:|file:\/\/)[^)]+\)/g, "$1");
@@ -205,7 +218,7 @@ async function loadFolder() {
     if ($("#f-obs")) $("#f-obs").onclick = () => openExt(ob.open);
     const box = $("#f-tree"); box.innerHTML = "";
     renderTree(t.items, box);
-    if (!fCur) { const readme = t.items.find(n => n.name === "README.md"); if (readme) openFile(readme.path); }
+    if (!fCur) { const readme = t.items.find(n => n.name === "README.md"); if (readme) openFile(readme.path, { inline: true }); }
   } catch (e) { toast(e.message); }
 }
 async function changeWorkspaceFolder() {
@@ -240,7 +253,7 @@ $("#f-open-md").onclick = openMarkdownFile;
 window.openFinderMarkdown = function (doc) {
   $('nav button[data-p="folder"]').click();
   if (fEdit?.external && fEdit.path === doc.path && fEdit.text !== fEdit.original) {
-    fEdit.textarea?.focus();
+    (fEdit.controller || fEdit.textarea)?.focus();
     return;
   }
   return openFile(doc.path, { external: true, loaded: doc });
@@ -252,7 +265,32 @@ document.addEventListener("keydown", event => {
     fSave();
   }
 });
+let markdownBundle = null;
+function loadMarkdownEditor() {
+  if (!markdownBundle) markdownBundle = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "assets/vendor/markdown/editor.js";
+    script.onload = () => resolve(window.DewiarMarkdown);
+    script.onerror = () => {
+      markdownBundle = null;
+      reject(new Error("Не удалось загрузить редактор Markdown"));
+    };
+    document.head.appendChild(script);
+  });
+  return markdownBundle;
+}
+async function closeMarkdownEditor() {
+  if (!fEdit?.markdown || fEdit.saving) return;
+  if (fEdit.text !== fEdit.original && !await ask("Закрыть документ без сохранения изменений?")) return;
+  fEdit.controller.destroy();
+  notifyMarkdownState(null, false);
+  fEdit = null; fCur = ""; fReq++;
+  $("#f-view").innerHTML = '<div class="fempty">Выберите файл слева или откройте Markdown…</div>';
+  $$("#f-tree .node.cur").forEach(n => n.classList.remove("cur"));
+  $("#f-open-md").focus();
+}
 async function openFile(path, options = {}) {
+  if (fEdit?.saving) return toast("Дождитесь сохранения файла");
   if (fEdit && fEdit.text !== fEdit.original) {
     const choice = await ask("В текущем файле есть несохранённые изменения. Открыть другой файл без сохранения?");
     if (!choice) return;
@@ -286,6 +324,23 @@ async function openFile(path, options = {}) {
     };
     const media = ["img", "audio", "video"].includes(kind), canCode = !f.binary && ["page", "svg", "table", "md"].includes(kind);
     const canEdit = !f.binary && editableFile(name) && !f.truncated;
+    const meeting = /^Встречи\/[^/]+\.md$/i.test(path);
+    if (kind === "md" && canEdit && !options.inline && (!meeting || options.edit)) {
+      const plugin = await loadMarkdownEditor();
+      if (req !== fReq || fCur !== path) return;
+      fEdit?.controller?.destroy();
+      fEdit = { path, external: !!options.external, markdown: true, doc_id: f.doc_id,
+        mtime_ns: f.mtime_ns, size: f.size, original: f.text || "", text: f.text || "" };
+      fEdit.controller = plugin.mount($("#f-view"), fEdit, {
+        changed: fUpdateButtons, save: fSave, copy: fSaveAs,
+        close: closeMarkdownEditor, open: openMarkdownFile
+      });
+      return;
+    }
+    if (fEdit?.controller) {
+      fEdit.controller.destroy();
+      notifyMarkdownState(null, false);
+    }
     const body = options.external ? "" : f.binary && !media ? `<div class="fempty">Этот файл открывается в своей программе — нажмите «${inPreview ? "Открыть в Просмотре" : "Открыть"}».</div>` : views[kind]();
     const page = kind === "page", printable = page || /\.(md|txt)$/i.test(name);
     // «Удалить» нет у файлов, которые ядро ведёт само (README, «Обо мне», «Напоминания»), и у результатов задач
@@ -298,7 +353,7 @@ async function openFile(path, options = {}) {
       ${options.external ? "" : `<button class="btn small" id="f-app">${inPreview ? "Открыть в Просмотре" : "Открыть"}</button>`}${options.external || ["README.md", "Память/Обо мне.md", "Напоминания.md"].includes(path) || path.startsWith("Задачи/") ? "" : '<button class="btn small" id="f-del" title="В корзину">Удалить</button>'}${options.external ? "" : `<button class="btn small primary" id="f-dl">${page ? "Скачать HTML" : "Скачать"}</button>`}
       ${printable && !options.external ? '<button class="btn small primary" id="f-pdf">PDF</button>' : ""}</div></div><div id="f-body">${body}</div>`;
     $("#f-view .fhead b").textContent = name;
-    if (canEdit && /^Встречи\/[^/]+\.md$/i.test(path)) $("#f-mode [data-m=code]").textContent = "Редактировать";
+    if (canEdit && kind === "md") $("#f-mode [data-m=code]").textContent = "Редактировать";
     // файл встречи — полоса переходов: итог ↔ текст записи ↔ прослушать ↔ кадры ↔ папка (studio/links.js)
     if (typeof prMeetingBar === "function" && path.startsWith("Встречи/")) prMeetingBar(path).then(bar => {
       if (bar && req === fReq && fCur === path) $("#f-view .fhead").after(bar);
@@ -311,7 +366,9 @@ async function openFile(path, options = {}) {
     }
     $$("#f-mode button").forEach(b => b.onclick = () => {
       $$("#f-mode button").forEach(x => x.classList.toggle("on", x === b));
-      if (canEdit) fMountEditor(b.dataset.m);
+      if (canEdit && kind === "md" && b.dataset.m === "code") {
+        openFile(path, { edit: true });
+      } else if (canEdit) fMountEditor(b.dataset.m);
       else $("#f-body").innerHTML = b.dataset.m === "code" ? code() : views[kind]();
     });
     if ($("#f-full")) $("#f-full").onclick = () => { const el = $("#f-body").firstElementChild; if (el) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); };
