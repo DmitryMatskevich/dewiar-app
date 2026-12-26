@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     for width in (260, 340, 440, 640):
         page.set_viewport_size({'width':width,'height':900})
         bounds = page.evaluate("""() => {
-          const ids=['a-meet','a-shot','b-mail','b-cal','b-notes','b-chat','b-set'];
+          const ids=['a-meet','a-shot','b-mail','b-notes','b-cal','b-chat','b-set'];
           return ids.map(id=>{let r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});
         }""")
         assert bounds[0]['left'] >= 0 and bounds[-1]['right'] <= width, (width,bounds)
@@ -79,6 +79,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert not page.locator('#qm-app-wrap').is_visible()
     page.locator('[data-source=application]').click()
     page.locator('#qm-app').select_option('demo');page.locator('#qm-consent').check()
+    assert page.locator('#qm-interval').input_value() == '1'
+    assert page.locator('#qm-quality').input_value() == '85'
+    page.locator('#qm-interval').select_option('0.5')
+    page.locator('#qm-quality').select_option('100')
     page.locator('#qm-start').click();page.wait_for_function("opens.some(o=>o[0]==='prompter')")
     args=page.evaluate("commands.find(c=>c[0]==='prompter_start')[1]")
     assert args['capture_application']=='demo' and args['auto_interval']==.5 and args['frame_quality']==100

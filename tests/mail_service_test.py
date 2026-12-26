@@ -1,4 +1,5 @@
 """Focused offline tests for triage, account defaults, draft revisions and one-shot sending."""
+from datetime import datetime
 import json
 import os
 import sys
@@ -223,7 +224,7 @@ class MailServiceTests(unittest.TestCase):
             stored = db.execute("SELECT received_at FROM messages WHERE uid='43'").fetchone()[0]
         self.assertEqual(stored, received)
         quoted = _message_date_for_quote(row["date"], received)
-        self.assertIn("Получено Fri, 06 Nov 2026 09:11:37 +0300", quoted)
+        self.assertIn(datetime.fromtimestamp(received).astimezone().strftime("Получено %a, %d %b %Y %H:%M:%S %z"), quoted)
         self.assertIn("заголовке письма: Sun, 04 Jan 2015", quoted)
 
     def test_reply_draft_to_bad_date_mail_quotes_server_receipt_time(self):
@@ -233,7 +234,7 @@ class MailServiceTests(unittest.TestCase):
         with patch.object(self.service, "open_mail", return_value=original):
             draft = self.service.reply_prepare("dcnt:77:42", "Проверочный ответ")
         self.assertIn("Проверочный ответ", draft["body"])
-        self.assertIn("Получено Fri, 06 Nov 2026 09:11:37 +0300", draft["body"])
+        self.assertIn(datetime.fromtimestamp(received).astimezone().strftime("Получено %a, %d %b %Y %H:%M:%S %z"), draft["body"])
         self.assertIn("заголовке письма: Sun, 04 Jan 2015", draft["body"])
 
     def _index_action_message(self, uid="42"):

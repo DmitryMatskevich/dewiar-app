@@ -22,7 +22,11 @@ def fake_run(cmd, *a, **k):
     calls.append(cmd)
     if cmd[:2] == ["runuser", "-u"]:                     # выполняем код настройки как есть, но от себя и с HOME во временной папке
         i = cmd.index("env")
-        return real([cmd[i + 2], *cmd[i + 3:]], *a, env=dict(os.environ, HOME=str(M.HOME)), **k)
+        env = dict(os.environ, HOME=str(M.HOME))
+        for prefix in ("AI_HELP_", "DEWIAR_"):
+            for name in ("CONFIG_DIR", "STATE_DIR"):
+                env.pop(prefix + name, None)
+        return real([cmd[i + 2], *cmd[i + 3:]], *a, env=env, **k)
     return subprocess.CompletedProcess(cmd, 0, "", "")
 
 
@@ -30,7 +34,8 @@ M.subprocess.run = fake_run
 os.environ.update(DEWIAR_LLM_URL="http://127.0.0.1:11434/v1/", DEWIAR_LLM_MODEL="qwen3:8b", DEWIAR_LLM_KEY="", DEWIAR_LOGIN="")
 M.HOME.mkdir(parents=True)
 M.configure()
-cfg = json.loads((M.HOME / ".config/dewiar/settings.json").read_text(encoding="utf-8"))
+config = "Library/Application Support/ai_help" if sys.platform == "darwin" else ".config/ai_help"
+cfg = json.loads((M.HOME / config / "settings.json").read_text(encoding="utf-8"))
 prof = cfg["llm"]["profiles"].get(cfg["llm"]["active"]) or {}
 ok(prof.get("base_url") == "http://127.0.0.1:11434/v1" and prof.get("model") == "qwen3:8b", f"модель записана: {prof}")
 ok(cfg["sync"]["enabled"] is True, "синхронизация включена — телефон увидит сервер")

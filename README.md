@@ -1,6 +1,4 @@
-<div align="center">
-
-<img src="docs/img/banner.webp" width="880" alt="ai_help — Лира и Патрик">
+# ai_help
 
 ### Голосовая помощница с командой персонажей — на компьютере, телефоне и вашем сервере
 
@@ -8,27 +6,10 @@
 поручаете большую задачу — и она делается в фоне, пока вы заняты своим. Думает любой моделью: вашей
 (vLLM, Ollama, llama.cpp, LM Studio) или облачной (ai_help, OpenRouter, OpenAI, Claude).
 
-<a href="https://github.com/dwr-git/dewiar-app/releases/latest/download/Dewiar-Setup-online.exe"><img src="https://img.shields.io/badge/Windows-%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-667eea?style=for-the-badge&logo=windows&logoColor=white" alt="Windows — скачать"></a>
-<a href="https://github.com/dwr-git/dewiar-app/releases/latest/download/ai-help-assistant_all.deb"><img src="https://img.shields.io/badge/Ubuntu-%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-764ba2?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu — скачать"></a>
-<a href="https://dewiar.pro/dwrapp/Dewiar.apk"><img src="https://img.shields.io/badge/Android-%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Android — скачать"></a>
-<a href="https://dewiar.pro/dwrapp/web/"><img src="https://img.shields.io/badge/%D0%92%20%D0%B1%D1%80%D0%B0%D1%83%D0%B7%D0%B5%D1%80%D0%B5-%D0%B1%D0%B5%D0%B7%20%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B8-4BE3A1?style=for-the-badge&logo=safari&logoColor=white" alt="В браузере — без установки"></a>
-<a href="https://dewiar.pro/dwrapp/download.php"><img src="https://img.shields.io/badge/%D0%92%D1%81%D0%B5%20%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0-dewiar.pro-FF7AC6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Все устройства — dewiar.pro"></a>
+Ветка `ai_help` устанавливается отдельно. Для macOS используйте [инструкцию сборки](#macos-из-исходников).
+Старые адреса сервисов, форматы документов и имена некоторых системных параметров сохранены для совместимости.
 
-[![версия](https://img.shields.io/github/v/release/dwr-git/dewiar-app?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=7c5cff)](https://github.com/dwr-git/dewiar-app/releases/latest)
-[![звёзды](https://img.shields.io/github/stars/dwr-git/dewiar-app?style=flat&label=%E2%98%85&color=FFB547)](https://github.com/dwr-git/dewiar-app/stargazers)
-[![Проверки](https://github.com/dwr-git/dewiar-app/actions/workflows/checks.yml/badge.svg)](https://github.com/dwr-git/dewiar-app/actions/workflows/checks.yml)
-
-[Сайт](https://dewiar.pro) · [Руководство](https://dewiar.pro/dwrapp/guide.php) · [Свой сервер](docs/self-hosting.md) ·
-[История версий](CHANGELOG.md) · [Для разработчика](CONTRIBUTING.md)
-
-</div>
-
-> **In English.** ai_help is a voice assistant with a team of AI characters for Windows, Ubuntu and Android. Call it
-> by name and talk: it sets reminders (with screenshots attached), calls and messages your people, builds walking
-> routes, reads receipts from a photo, remembers what you told it — and how that changed, runs big tasks (even code
-> fixes against tests) in the background. Risky actions need your "yes". Any model works: your own (vLLM, Ollama,
-> llama.cpp, LM Studio) or a cloud one. Every release passes a 50+ scenario exam judged by a separate model.
-> The interface speaks Russian for now. If you like the idea, a ⭐ helps the project grow.
+[Свой сервер](docs/self-hosting.md) · [История версий](CHANGELOG.md) · [Для разработчика](CONTRIBUTING.md)
 
 ## Что умеет
 
@@ -111,29 +92,10 @@
 - **Телефон** — Android 7 и новее. **iPhone, iPad и Mac** — [в браузере](https://dewiar.pro/dwrapp/web/), без установки;
   на iPhone: Safari → «Поделиться» → «На экран Домой».
 
-## Скачать — всегда последняя версия
-
-Проще всего — страница **[dewiar.pro/dwrapp/download.php](https://dewiar.pro/dwrapp/download.php)**: сама узнаёт ваше
-устройство и даёт свежую версию, для телефона на компьютере — QR-код.
-
-Все файлы последнего выпуска — на странице [Releases → latest](https://github.com/dwr-git/dewiar-app/releases/latest). Прямые
-ссылки ниже не меняются и всегда ведут на самое свежее:
-
-| Где | Файл |
-|---|---|
-| **Windows 10 / 11** | [ai_help-Setup-online.exe](https://github.com/dwr-git/dewiar-app/releases/latest/download/Dewiar-Setup-online.exe) |
-| **Ubuntu 22.04 / 24.04** | [ai-help-assistant_all.deb](https://github.com/dwr-git/dewiar-app/releases/latest/download/ai-help-assistant_all.deb) |
-| **Android** | [ai_help.apk](https://dewiar.pro/dwrapp/Dewiar.apk) · с управлением приложениями — [ai_help-hands.apk](https://dewiar.pro/dwrapp/Dewiar-hands.apk) — с сайта, подписаны ключом выпуска |
-
 ## Установка
 
-| Где | Как |
-|---|---|
-| **Ubuntu 22.04 / 24.04** | `sudo apt install ./ai-help-assistant_X.Y.Z_all.deb` — дальше обновляется сам |
-| **Другой Linux** (Arch, Manjaro, Omarchy, Fedora, openSUSE, ALT, Void, Debian…) | `curl -fsSL https://raw.githubusercontent.com/dwr-git/dewiar-app/main/install.sh \| bash` — поставит библиотеки окна и звука вашим менеджером пакетов и сам ai_help; удалить — `bash install.sh --remove` |
-| **Windows 10 / 11** | `ai_help-Setup-X.Y.Z-online.exe` (< 30 МБ) или полный `ai_help-Setup-X.Y.Z.exe`; права администратора не нужны |
-| **Android** | [`ai_help.apk`](https://dewiar.pro/dwrapp/Dewiar.apk) или QR-код в студии → «Подключение» → «ai_help на телефоне» |
-| **Сервер, круглосуточно** | тот же `.deb`, затем `sudo ai_help-server setup` — [подробнее](docs/self-hosting.md#ассистент-круглосуточно-ai_help-server) |
+Готовые пакеты из исходного проекта относятся к прежнему приложению.
+Для этой ветки используйте исходный код `ai_help`.
 
 ### macOS из исходников
 
@@ -143,14 +105,29 @@
 запустите `xcode-select --install` и дождитесь завершения установки.
 
 ```bash
-git clone https://github.com/DmitryMatskevich/dewiar-app.git
-cd dewiar-app
+git clone --branch ai_help https://github.com/DmitryMatskevich/dewiar-app.git ai_help
+cd ai_help
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-macos-dev.lock
 .venv/bin/python -m pip check
 .venv/bin/python -m playwright install chromium
 ./tools/rebuild_mac_app.command
 ```
+
+Чтобы перенести данные, закройте оба приложения и выполните команды ниже **до первого запуска**.
+Для установки без запуска добавьте к команде сборки флаг `--no-launch`.
+
+```bash
+.venv/bin/python tools/migrate_ai_help.py
+.venv/bin/python tools/migrate_ai_help.py --apply
+```
+
+Первая команда проверяет пути. Вторая создаёт отдельные копии настроек и рабочих файлов.
+Существующие каталоги назначения сохраняются, при совпадении имён перенос прерывается.
+Проверьте синхронизацию и расписания перед параллельной работой двух приложений.
+
+Встроенный редактор схем использует Excalidraw только в окне холста.
+Для локальной сборки редактора см. [инструкцию](tools/canvas/README.md).
 
 Флаг `--build-only` позволяет проверить сборку без установки и запуска.
 При локальной подписи ad hoc после обновления macOS может повторно запросить разрешения.

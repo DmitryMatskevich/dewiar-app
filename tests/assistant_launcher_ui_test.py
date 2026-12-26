@@ -50,7 +50,8 @@ with sync_playwright() as pw:
       active='lira';renderPersonas();studioSkin('neusky');
     }""", avatar)
     button = page.locator("#agent-toggle")
-    assert button.inner_text() == "Лира"
+    assert button.locator("strong").inner_text() == "ai_help"
+    assert button.locator("#bname").inner_text() == "Лира"
     assert page.locator("#bsub").count() == 0
     assert button.get_attribute("aria-pressed") == "false"
     assert "спит" in button.get_attribute("title")
@@ -112,7 +113,7 @@ with sync_playwright() as pw:
 
     # Another persona updates the label safely, independent of layout.
     page.evaluate("personas[0].name='<Лира & помощник>';renderPersonas()")
-    assert button.inner_text() == "<Лира & помощник>"
+    assert button.locator("#bname").inner_text() == "<Лира & помощник>"
     assert button.locator("b img,b script").count() == 0
     page.evaluate("showHelp('home')")
     assert "портрет спит" in page.locator("#help-body").inner_text()

@@ -506,7 +506,7 @@
   .att .att-pdf-process:hover { color:#fff; background:rgba(42,174,129,.48); }
   .att-pdf-process svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   /* Меню форматов использует ту же тему и визуальную основу, что и штатное меню вложений (#att-menu). */
-  .att .att-format-picker { position: fixed; z-index: 9999; min-width: 172px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 6px; border: 0; border-radius: 15px; background: #171a25; color: var(--ink); box-shadow: 0 15px 35px rgba(0,0,0,.42); }
+  .att .att-format-picker { position: fixed; z-index: 9999; min-width: min(172px, calc(100vw - 12px)); max-width: calc(100vw - 12px); max-height: calc(100vh - 12px); overflow:auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 6px; border: 0; border-radius: 15px; background: #171a25; color: var(--ink); box-shadow: 0 15px 35px rgba(0,0,0,.42); }
   .att-format-picker[hidden] { display: none; }
   .att .att-open, .att .att-preview { width:25px; height:25px; flex:none; display:grid; place-items:center; padding:0; border-radius:50%; color:var(--muted); background:rgba(255,255,255,.07); }
   .att .att-open:hover, .att .att-preview:hover { color:#fff; background:rgba(255,255,255,.16); }
@@ -2261,19 +2261,21 @@ function renderDone(el, t) {
       || latest.find(o => /(?:^|\/)transcript\.txt$/.test(o.path || ''))
       || latest.find(o => /\.(?:md|txt|srt)$/.test(o.path || ''));
     const summary = result && /transcript\.summary\.md$/.test(result.path);
-    const statusText = summary
-      ? `Пакетная транскрибация завершена. Полный пакет из ${outs.length} файлов — в задаче.`
-      : result ? 'Готовый текст сохранён: ' + esc(result.title || result.path)
+    const batch = outs.filter(o => /(?:^|\/)transcript\.summary\.md$/.test(o.path || '')).length > 1;
+    const statusText = batch
+      ? `Пакетная транскрибация завершена. Файлов в задаче — ${outs.length}.`
+      : result ? 'Готовый текст сохранён — ' + esc(result.title || result.path)
       : 'Обработка завершена. Проверьте итог и журнал задачи.';
-    el.innerHTML = `<div class="tl">✅ <b>${esc(t.title)}</b><button class="tx" title="Скрыть готовый результат">×</button></div>`
-      + `<div class="tsub">${statusText}</div>`
-      + `<div class="tbtn">${summary ? `<button data-a="task" title="Открыть задачу и все результаты"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="18" rx="2"/><path d="M9 3h6v4H9zM8 12h8M8 16h6"/></svg> Задача</button><button data-a="ready" title="Открыть краткое резюме">Открыть резюме</button>` : `${result ? `<button data-a="ready" title="Открыть сохранённый текст результата. Видео повторно не скачивается.">${'Открыть расшифровку'}</button>` : ''}<button data-a="task" title="Открыть задачу со всеми файлами, журналом и итогом"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="18" rx="2"/><path d="M9 3h6v4H9zM8 12h8M8 16h6"/></svg> ${result ? 'Задача' : 'Открыть задачу'}</button>`}</div>`;
+    const label = summary ? (batch ? 'Открыть последнее резюме' : 'Открыть резюме') : 'Открыть расшифровку';
+    el.innerHTML = `<div class="tl">✅ <b>${esc(t.title)}</b><button class="tx" title="Скрыть готовый результат">×</button></div>
+      <div class="tsub">${statusText}</div><div class="tbtn">
+      ${result ? `<button data-a="ready" title="Открыть сохранённый текст без повторной загрузки">${label}</button>` : ''}
+      <button data-a="results" title="Открыть задачу со всеми файлами, журналом и итогом">Открыть задачу</button></div>`;
     el.querySelector('.tx').onclick = e => { e.stopPropagation(); dismissed.add(t.id); renderTask(); };
     el.querySelectorAll('.tbtn button').forEach(b => b.onclick = async e => {
       e.stopPropagation(); b.disabled = true;
       try {
-        if (b.dataset.a === 'task') { const a = api(); if (a?.open_settings) await a.open_settings('tasks','&task='+encodeURIComponent(t.id)); else showCap('', 'Откройте раздел «Задачи», чтобы посмотреть обработку и файлы.'); }
-        else if (b.dataset.a === 'ready') await core.call('task_open_result', {id:t.id,path:result.path});
+        if (b.dataset.a === 'ready') await core.call('task_open_result', {id:t.id,path:result.path});
         else { const a = api(); if (a?.open_settings) await a.open_settings('tasks','&task=' + encodeURIComponent(t.id));
                else showCap('', 'Готовые файлы находятся в разделе «Задачи»: ' + t.title); }
       } catch (error) { showCap('', error.message); hideCapLater(8000); }
@@ -2281,7 +2283,7 @@ function renderDone(el, t) {
     });
     return;
   }
-  const o = (t.workflow === 'media-transcription' && (outs.slice().reverse().find(o => o.path.endsWith('/transcript.summary.md')) || outs.slice().reverse().find(o => o.path.endsWith('/transcript.clean.md')) || outs.slice().reverse().find(o => o.path.endsWith('/transcript.txt')))) || outs[outs.length - 1], ext = o ? o.path.split(".").pop().toLowerCase() : "", page = ["html", "htm"].includes(ext);
+  const o = outs[outs.length - 1], ext = o ? o.path.split(".").pop().toLowerCase() : "", page = ["html", "htm"].includes(ext);
   el.innerHTML = `<div class="tl">✅ <b>${esc(t.title)}</b><button class="tx" title="Скрыть">×</button></div>` +
     (o ? `<div class="tsub">${esc(o.title || o.path)}</div><div class="tbtn"><button data-a="view">Посмотреть</button>` +
          `<button data-a="${page ? "html" : "file"}">${page ? "HTML" : "Скачать"}</button>${page || ext === "md" ? `<button data-a="pdf">PDF</button>` : ""}</div>`
@@ -2672,14 +2674,14 @@ function renderAtts() {
     convertButton.onclick = ev => { ev.stopPropagation(); const show = picker.hidden;
       document.querySelectorAll(".att-format-picker").forEach(x => { x.hidden = true; x.parentElement?.querySelector(".att-convert")?.setAttribute("aria-expanded", "false"); });
       picker.hidden = !show; convertButton.setAttribute("aria-expanded", String(show));
-      if (show) requestAnimationFrame(() => {
+      if (show) {
         const r = convertButton.getBoundingClientRect(), menu = picker.getBoundingClientRect(), gap = 6;
         const rightSide = r.right + gap + menu.width <= innerWidth - 6;
         const left = rightSide ? r.right + gap : Math.max(6, r.left - menu.width - gap);
         const below = innerHeight - r.bottom, above = r.top;
         const top = below >= menu.height + gap || below >= above ? Math.min(innerHeight - menu.height - 6, r.bottom + gap) : Math.max(6, r.top - menu.height - gap);
         picker.style.left = `${left}px`; picker.style.top = `${top}px`;
-      }); };
+      } };
     d.append(picker);
     if (a.kind === "image") {
       const extractMenu = document.createElement("details"); extractMenu.className = "image-extract-menu";
@@ -2693,6 +2695,23 @@ function renderAtts() {
         }; options.append(action);
       });
       extractMenu.append(summary, options); d.querySelector(".att-remove").before(extractMenu);
+      if (a.ocrData) {
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "image-extract-task";
+        button.setAttribute("aria-label", "Распознать текст в отдельной задаче");
+        button.title = "Распознать текст локальным OCR и сохранить результат";
+        button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M8 8h8m-4 0v8m-2 0h4"/></svg>';
+        button.onclick = async ev => {
+          ev.stopPropagation(); button.disabled = true;
+          try {
+            const task = await core.call("text_extract", {files:[{name:a.name, b64:a.ocrData}]});
+            const current = tasks[task.id] || task;
+            if (["done", "failed"].includes(current.status)) showNativeTaskResult(current);
+            else showCap("", "Распознаю текст. Результат появится в верхней карточке.");
+          } catch (error) { showErr(error); } finally { button.disabled = false; }
+        };
+        extractMenu.before(button);
+      }
     }
     box.appendChild(d);
   });
@@ -2700,8 +2719,8 @@ function renderAtts() {
 }
 async function convertAttachment(index, target) {
   const a = atts[index]; if (!a) return;
-  const b64 = a.kind === "image" ? a.ocrData : a.b64;
   try {
+    const b64 = a.ocrData || a.b64 || (a.sourceFile && a.sourceFile.size <= MAXF ? await b64of(a.sourceFile) : null);
     showCap("", `Преобразую «${a.name}» → ${target.toUpperCase()}. Результат появится здесь сверху.`);
     let task;
     if (b64) task = await core.call("file_convert", { files: [{ name: a.name, b64 }], target });

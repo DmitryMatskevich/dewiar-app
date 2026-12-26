@@ -14,7 +14,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto((ui/'hud.html').as_uri())
     page.wait_for_function("typeof renderDone==='function'")
-    page.evaluate("""() => {applyLook({skin:'neusky'});window.fixture={id:'abc12345',workflow:'media-transcription',status:'done',title:'Извлечение текста из видео',outputs:[
+    # Ignore the initial scope queries, but keep every command triggered by rendering.
+    assert set(page.evaluate("calls.map(([cmd])=>cmd)")) <= {"canvas_scope_state", "mail_scope_state"}
+    page.evaluate("""() => {calls.length=0;applyLook({skin:'neusky'});window.fixture={id:'abc12345',workflow:'media-transcription',status:'done',title:'Извлечение текста из видео',outputs:[
       {path:'outputs/clip/transcript.txt',title:'Исходная расшифровка'},
       {path:'outputs/clip/transcript.clean.md',title:'Чистовой текст'},
       {path:'outputs/clip/transcript.summary.md',title:'Резюме ролика'},

@@ -24,6 +24,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
+      - name: Проверка ресурсов и конфигурации
+        run: python tests/packaged_credentials_test.py
+
       - name: Библиотеки
         run: |
           # зеркала Ubuntu иногда виснут — каждый шаг с пределом по времени и повторами, без вечного ожидания

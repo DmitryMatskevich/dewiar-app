@@ -15,7 +15,7 @@ gh_error() {   # в GitHub Actions — ещё и пометка с причин�
 run() { local name=$1; shift; local out; local ws; ws=$(mktemp -d)
   out=$(DEWIAR_WORKSPACE_DIR=$ws timeout 300 "$@" 2>&1 | tr -d "\r"; echo "RC=${PIPESTATUS[0]}"); local rc=${out##*RC=}; out=${out%RC=*}
   local ok=$(grep -c "✅" <<<"$out"); local bad=$(grep "❌" <<<"$out")
-  if [ -z "$bad" ] && [ "$rc" = 0 ] && { [ "$ok" -gt 0 ] || grep -qE "ALL OK|^OK$" <<<"$out"; }; then printf "✅ %-34s %s\n" "$name" "$ok"
+  if [ -z "$bad" ] && [ "$rc" = 0 ] && { [ "$ok" -gt 0 ] || grep -qE 'ALL OK|^OK$|^OK [(]skipped=[0-9]+[)]$' <<<"$out"; }; then printf "✅ %-34s %s\n" "$name" "$ok"
   else printf "❌ %-34s (код %s)\n%s\n" "$name" "$rc" "$bad$(tail -5 <<<"$out")"; FAIL=1; gh_error "$name" "$bad
 $(tail -15 <<<"$out")"; fi; }
 

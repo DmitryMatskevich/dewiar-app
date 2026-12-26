@@ -19,6 +19,12 @@ class PackagedCredentials(unittest.TestCase):
         for name, digest in manifest.items():
             self.assertEqual(hashlib.sha256((CANVAS / name).read_bytes()).hexdigest(), digest, name)
 
+    def test_canvas_loaded_only_in_editor(self):
+        ui = ROOT / "ui"
+        consumers = {p.relative_to(ui).as_posix() for p in ui.rglob("*.html")
+                     if "assets/vendor/canvas/" in p.read_text(encoding="utf-8")}
+        self.assertEqual(consumers, {"canvas.html"})
+
     def test_no_google_api_key_in_ui(self):
         for root in ("ui", "android/assets", "data"):
             for path in (ROOT / root).rglob("*"):
