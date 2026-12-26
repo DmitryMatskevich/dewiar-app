@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>ai_help</title>
+  <defs>
+    <linearGradient id="tile" x2=".28" y2="1">
+      <stop stop-color="#fff"/><stop offset=".62" stop-color="#f8fffe"/><stop offset="1" stop-color="#d8f0ed"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".35" y2="1">
+      <stop stop-color="#498f8b"/><stop offset="1" stop-color="#105955"/>
+    </linearGradient>
+    <linearGradient id="spark" x2=".38" y2="1">
+      <stop stop-color="#27baa6"/><stop offset="1" stop-color="#07605f"/>
+    </linearGradient>
+    <path id="base" d="M512 100C703 100 785 100 854 170S924 321 924 512 924 785 854 854 703 924 512 924 239 924 170 854 100 703 100 512 100 239 170 170 321 100 512 100Z"/>
+    <filter id="shadow" x="-13%" y="-13%" width="126%" height="130%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+  </defs>
+  <use href="#base" y="16" fill="#112f36" opacity=".26" filter="url(#shadow)"/>
+  <use href="#base" fill="url(#tile)" stroke="#aac4c4" stroke-width="5"/>
+  <path d="M412 258H612C741 258 797 327 797 464S741 670 612 670H514L371 779V666C271 648 227 576 227 464 227 327 283 258 412 258Z"
+        stroke="url(#edge)" stroke-width="48" stroke-linejoin="round" fill="white"/>
+  <path fill="url(#spark)" d="M512 306C522 306 525 314 529 331 548 404 573 430 645 447 662 451 670 454 670 464S662 477 645 481C573 498 548 524 529 597 525 614 522 622 512 622S499 614 495 597C476 524 451 498 379 481 362 477 354 474 354 464S362 451 379 447C451 430 476 404 495 331 499 314 502 306 512 306Z"/>
+</svg>

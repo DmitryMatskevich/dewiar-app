@@ -27,6 +27,7 @@
     root.classList.toggle("st-neu", !!sk.neu);
     root.classList.toggle("st-skin", sk.id !== "brand");
     root.dataset.skin = sk.id;
+    document.dispatchEvent(new Event("studio-skin-change"));
     Object.values(VARS).forEach(v => root.style.removeProperty(v));
     if (sk.id === "brand") { root.style.removeProperty("--scene"); return; }
     const probe = document.createElement("div");

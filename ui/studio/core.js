@@ -13,7 +13,15 @@ function escH(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ 
 window.__jsErr = window.__jsErr || [];
 window.addEventListener("error", (e) => { window.__jsErr.push(`${e.message} @ ${(e.filename || "").split("/").pop()}:${e.lineno || 0}`); });
 let S = null, personas = [], active = "lira", entities = [];
-const brand = new AIHelpEntity($("#brand"), { style: "nexus", color: "#8A9BFF", ring: false, still: true });
+const brand = new AIHelpEntity($("#brand"), { style: "tactical", ring: false, still: true });
+function updateStudioMark() {
+  const mark = document.documentElement.classList.contains("st-light") ? "outline" : "filled";
+  if (brand.assistantMark === mark) return;
+  brand.assistantMark = mark;
+  brand.configure();
+}
+updateStudioMark();
+document.addEventListener("studio-skin-change", updateStudioMark);
 const COLORS = ["#FFB547", "#3DF5C8", "#4FC3FF", "#9BD4FF", "#B78CFF", "#FF7AB6", "#FF6B5A", "#9BE15D", "#F5E663", "#7C8CFF", "#E6EEFF"];
 const STYLE_NAMES = { nexus: "Нейросфера", aura: "Сфера", holobrain: "Голограмма мозга", lattice: "Кристалл", orbital: "Орбиты", tactical: "Радар", rings: "Кольца", strings: "Струны", particles: "Частицы" };
 

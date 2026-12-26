@@ -83,6 +83,7 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="ai_help", console=Fal
           entitlements_file=str(root / "packaging/macos-entitlements.plist"))
 coll = COLLECT(exe, a.binaries, a.datas, name="ai_help")
 app = BUNDLE(coll, name="ai_help.app", bundle_identifier="pro.ai-help.macos",
+             icon=str(root / "icons/ai_help.icns"),
              info_plist={"CFBundleDisplayName": "ai_help", "CFBundleShortVersionString": "0.45.3",
                          "AIHelpBuildID": build_id,
                          "CFBundleDocumentTypes": [{

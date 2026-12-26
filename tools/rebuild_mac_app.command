@@ -57,7 +57,14 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path('tools').resolve()))
 from mac_build_identity import validate_manifest, source_fingerprint
-validate_manifest(Path('dist/ai_help.app'), Path('.').resolve(), source_fingerprint(Path('.').resolve()))
+import plistlib
+bundle = Path('dist/ai_help.app')
+validate_manifest(bundle, Path('.').resolve(), source_fingerprint(Path('.').resolve()))
+info = plistlib.loads((bundle / 'Contents/Info.plist').read_bytes())
+icon = Path('icons/ai_help.icns')
+if info.get('CFBundleIconFile') != icon.name or (bundle / 'Contents/Resources' / icon.name).read_bytes() != icon.read_bytes():
+    raise SystemExit('Вместо значка ai_help упакована другая иконка Dock')
+print('OK   иконка Dock ai_help')
 print('OK   манифест свежести исходников')
 PY
 TAP=$(find dist/ai_help.app -name ai_help-audio-tap -type f | head -1)

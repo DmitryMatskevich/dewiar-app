@@ -1371,8 +1371,8 @@
       // Непрозрачный тёмный диск. Всё свечение рисуется ПО НЕМУ, а не по прозрачному окну:
       // иначе на рабочем столе с аппаратным ускорением свечение «пересвечивается» пятнами.
       // сдержанный портрет — без диска-подложки: портрет «на стекле», как в окне вокруг
-      const outlined = this.style === "tactical" && this.assistantMark === "outline";
-      const plate = this.plate && !outlined && this.style !== "aura" && !((this.tone === "mono" || this.tone === "ink" || this.tone === "neu") && this.style === "photo"), ringOn = this.ring && this.style !== "aura";
+      const mark = this.style === "tactical" && this.assistantMark;
+      const plate = this.plate && !mark && this.style !== "aura" && !((this.tone === "mono" || this.tone === "ink" || this.tone === "neu") && this.style === "photo"), ringOn = this.ring && this.style !== "aura";
       this._dt = dt;
       if (plate) {
         const pg = ctx.createRadialGradient(0, -PR * 0.25, PR * 0.1, 0, 0, PR);

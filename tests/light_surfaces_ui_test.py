@@ -20,8 +20,35 @@ def open_page(page, name):
     page.evaluate("document.fonts.ready")
 
 
+def check_studio_mark(page):
+    page.evaluate("""()=>{
+      loadGallery=async()=>{};
+      personas=[{id:'coder',name:'Кодер',style:'tactical',color:'#3DF5C8'}];
+      active='coder';
+      renderPersonas();
+    }""")
+    for skin, light in [('neusky',True),('brand',False),('snow',True)]:
+        page.evaluate("id=>studioSkin(id)",skin)
+        for awake in (False,True):
+            page.evaluate("on=>{agentCoreOnline=true;agentToggleState(on)}",awake)
+            page.wait_for_function("""light=>{
+              const c=document.querySelector('#brand'),x=c.getContext('2d');
+              if(!c.width || getComputedStyle(c).filter!=='none') return false;
+              const pixel=(a,b)=>x.getImageData(c.width*a,c.height*b,1,1).data;
+              const spark=pixel(.5,.5),inside=pixel(.72,.48);
+              return spark[3]===255 && spark[1]===(light?89:39) &&
+                inside[3]===(light?0:255) && pixel(.5,.09)[3]===0;
+            }""",arg=light)
+            if awake:
+                assert page.locator('#bname').evaluate("n=>getComputedStyle(n,'::before').content!=='none'")
+            if skin!='snow' and not awake and (folder:=os.getenv('AI_HELP_TEST_SHOTS')):
+                Path(folder).mkdir(parents=True,exist_ok=True)
+                page.locator('#agent-toggle').screenshot(path=str(Path(folder)/f'launcher-{skin}.png'))
+
+
 def check_settings(page):
     open_page(page, 'settings')
+    check_studio_mark(page)
     page.evaluate("""()=>{
       document.querySelectorAll('main section').forEach(n=>n.classList.toggle('cur',n.id==='p-safety'));
       document.querySelectorAll('nav button[data-p]').forEach(n=>n.classList.toggle('cur',n.dataset.p==='safety'));

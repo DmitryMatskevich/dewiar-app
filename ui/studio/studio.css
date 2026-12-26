@@ -34,7 +34,11 @@ nav { position: relative; z-index: 1; padding: 22px 14px; overflow-y: auto; scro
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; border-radius: 16px; cursor: pointer; transition: opacity .15s, background .15s; }
 .brand:hover { background: rgba(255,255,255,.06); }
 .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.brand.agent-sleeping canvas { filter: brightness(.55) saturate(.65); }
+/* Window state should never obscure the assistant or a custom portrait. */
+.brand[aria-pressed="true"] #bname::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px;
+  border-radius: 50%; background: var(--ui-success); vertical-align: .08em;
+}
 .brand[aria-busy="true"] { cursor: progress; }
 .brand canvas { width: 46px; height: 46px; flex: none; transition: filter .2s; }
 .brand b { font-family: "Unbounded", sans-serif; font-size: 15px; display: block; background: linear-gradient(90deg, #A5B4FC, #E0AAFF); -webkit-background-clip: text; background-clip: text; color: transparent; }

@@ -1375,7 +1375,9 @@ def main_mac(args, extra, app):
             finally:
                 api.quit_all()
     try:
-        webview.start(ready, gui="cocoa", debug=bool(os.environ.get("DEWIAR_UI_DEBUG")))
+        # Keep the running Dock tile in sync with CFBundleIconFile.
+        webview.start(ready, gui="cocoa", icon=str(app.ROOT / "icons/ai_help.icns"),
+                      debug=bool(os.environ.get("DEWIAR_UI_DEBUG")))
     finally:
         if process and process.poll() is None:
             process.terminate()
