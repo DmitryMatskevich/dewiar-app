@@ -25,7 +25,7 @@ export DEWIAR_CONFIG_DIR="$test_root/config" DEWIAR_STATE_DIR="$test_root/state"
 export DEWIAR_WORKSPACE_DIR="$test_root/workspace"
 DEWIAR_PORT=$("$PY" -B -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])') || exit 1
 export DEWIAR_PORT
-for t in meeting_player_test prompter_dual_track_test prompter_links_test prompter_recording_test \
+for t in ai_help_migration_test macos_platform_test meeting_player_test prompter_dual_track_test prompter_links_test prompter_recording_test \
          prompter_capture_test meeting_capture_regression_test meeting_video_test prompter_schedule_test \
          mac_access_test macos_screen_startup_test macos_install_test dictation_engine_test \
          hud_draft_actions_ui_test hud_voice_finish_ui_test screenshot_text_test screenshot_button_ui_test mac_access_ui_test \

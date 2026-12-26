@@ -898,16 +898,16 @@ window.addEventListener("blur", lookAway);
    правый нижний угол на месте, новое положение — в настройки). Ctrl + / Ctrl − / Ctrl 0 и Ctrl + колесо — прямо в виджете. */
 let zoomNow = null, zoomSaveT = 0;
 function applyZoom(ui) {
-  if (!window.DewiarZoom) return;
-  const z = DewiarZoom.apply(ui).zoom;
+  if (!window.AIHelpZoom) return;
+  const z = AIHelpZoom.apply(ui).zoom;
   if (zoomNow === null) { zoomNow = z; return; }          // первый раз — окно уже создано под этот масштаб
   if (z === zoomNow) return;
   zoomNow = z;
   const a = api(); if (a && a.set_zoom) a.set_zoom(z).then(p => { if (p) core.call("settings_save", { patch: { ui: { hud_x: p[0], hud_y: p[1] } } }).catch(() => {}); }).catch(() => {});
 }
-if (window.DewiarZoom) DewiarZoom.keys(() => zoomNow || 1, z => {
-  applyZoom({ zoom: z, text: DewiarZoom.get().text });
-  showCap("", "Масштаб " + DewiarZoom.pct(z) + " · Ctrl 0 — как было"); hideCapLater(1800);
+if (window.AIHelpZoom) AIHelpZoom.keys(() => zoomNow || 1, z => {
+  applyZoom({ zoom: z, text: AIHelpZoom.get().text });
+  showCap("", "Масштаб " + AIHelpZoom.pct(z) + " · Ctrl 0 — как было"); hideCapLater(1800);
   clearTimeout(zoomSaveT); zoomSaveT = setTimeout(() => core.call("settings_save", { patch: { ui: { zoom: z } } }).catch(() => {}), 500);
 });
 applyLook({});

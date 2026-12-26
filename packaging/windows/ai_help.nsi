@@ -262,7 +262,7 @@ Function DirLeave
 FunctionEnd
 
 Function .onInit
-  System::Call 'kernel32::CreateMutexW(p 0, i 0, w "DewiarSetup") p .r1 ?e'
+  System::Call 'kernel32::CreateMutexW(p 0, i 0, w "AIHelpSetup") p .r1 ?e'
   Pop $0
   ${If} $0 == 183
     MessageBox MB_OK|MB_ICONINFORMATION "Установщик ai_help уже запущен." /SD IDOK

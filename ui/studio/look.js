@@ -46,29 +46,29 @@ function zoomSave(patch, label) {
   zoomT = setTimeout(() => save({ ui: patch }, true).then(() => toast(label)), 350);
 }
 function zoomSet(k, v) {
-  const ui = Object.assign({}, (S && S.ui) || {}, DewiarZoom.get(), { [k]: v });
-  const cur = DewiarZoom.apply(ui);
+  const ui = Object.assign({}, (S && S.ui) || {}, AIHelpZoom.get(), { [k]: v });
+  const cur = AIHelpZoom.apply(ui);
   zoomSync(cur);
-  zoomSave({ [k]: cur[k] }, (k === "zoom" ? "Масштаб " : "Текст ") + DewiarZoom.pct(cur[k]));
+  zoomSave({ [k]: cur[k] }, (k === "zoom" ? "Масштаб " : "Текст ") + AIHelpZoom.pct(cur[k]));
 }
 function zoomSync(cur) {
-  if (!window.DewiarZoom || !$("#zm-zoom")) return;
-  cur = cur || DewiarZoom.get();
+  if (!window.AIHelpZoom || !$("#zm-zoom")) return;
+  cur = cur || AIHelpZoom.get();
   for (const k of ["zoom", "text"]) {
     const r = $("#zm-" + k);
     if (document.activeElement !== r) r.value = cur[k];
-    $("#zm-" + k + "-v").textContent = DewiarZoom.pct(cur[k]);
+    $("#zm-" + k + "-v").textContent = AIHelpZoom.pct(cur[k]);
   }
 }
-if (window.DewiarZoom && $("#zm")) {
-  $("#zm-zoom").oninput = (e) => { $("#zm-zoom-v").textContent = DewiarZoom.pct(+e.target.value); };
+if (window.AIHelpZoom && $("#zm")) {
+  $("#zm-zoom").oninput = (e) => { $("#zm-zoom-v").textContent = AIHelpZoom.pct(+e.target.value); };
   $("#zm-zoom").onchange = (e) => zoomSet("zoom", +e.target.value);
   $("#zm-text").oninput = (e) => zoomSet("text", +e.target.value);
   $$("#zm .zm-b").forEach(b => b.onclick = () => {
-    const k = b.dataset.k, d = +b.dataset.d, cur = DewiarZoom.get()[k];
-    zoomSet(k, k === "zoom" ? DewiarZoom.step(cur, d) : Math.round((cur + d * 0.05) * 100) / 100);
+    const k = b.dataset.k, d = +b.dataset.d, cur = AIHelpZoom.get()[k];
+    zoomSet(k, k === "zoom" ? AIHelpZoom.step(cur, d) : Math.round((cur + d * 0.05) * 100) / 100);
   });
-  $("#zm-reset").onclick = () => { DewiarZoom.apply({ zoom: 1, text: 1 }); zoomSync(); clearTimeout(zoomT); save({ ui: { zoom: 1, text: 1 } }, true).then(() => toast("Обычный размер")); };
-  DewiarZoom.keys(() => DewiarZoom.get().zoom, z => { zoomSync(); zoomSave({ zoom: z }, "Масштаб " + DewiarZoom.pct(z) + " · Ctrl 0 — обычный"); });
+  $("#zm-reset").onclick = () => { AIHelpZoom.apply({ zoom: 1, text: 1 }); zoomSync(); clearTimeout(zoomT); save({ ui: { zoom: 1, text: 1 } }, true).then(() => toast("Обычный размер")); };
+  AIHelpZoom.keys(() => AIHelpZoom.get().zoom, z => { zoomSync(); zoomSave({ zoom: z }, "Масштаб " + AIHelpZoom.pct(z) + " · Ctrl 0 — обычный"); });
   window.zoomSync = zoomSync;
 }

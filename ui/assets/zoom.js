@@ -44,5 +44,5 @@
     }, { passive: false, capture: true });
   }
   const pct = (v) => Math.round(v * 100) + " %";
-  window.DewiarZoom = { apply, step, keys, pct, STEPS, LIM, get: () => cur };
+  window.AIHelpZoom = { apply, step, keys, pct, STEPS, LIM, get: () => cur };
 })();

@@ -9,7 +9,7 @@
   const q = new URLSearchParams(location.search);
   class Core {
     constructor() {
-      this.token = q.get("token") || ""; this.port = q.get("port") || "8765";
+      this.token = q.get("token") || ""; this.port = q.get("port") || "18765";
       this.handlers = {}; this.pending = {}; this.n = 0; this.snapshot = null; this.connected = false;
       this.later = [];                   // сообщения, написанные без связи (sendLater) — уйдут, когда ядро вернётся
       this.connect();
