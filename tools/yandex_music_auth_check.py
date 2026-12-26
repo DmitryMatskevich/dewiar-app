@@ -9,8 +9,9 @@
     python3 tools/yandex_music_auth_check.py --paste         # запасной способ: проверить готовый токен
     python3 tools/yandex_music_auth_check.py --track https://music.yandex.ru/album/…/track/…
 
-Токен никуда не сохраняется и целиком не выводится — в отчёте только начало и конец.
-Отчёт можно присылать как есть.
+Перед запуском задайте YANDEX_MUSIC_CLIENT_ID, YANDEX_MUSIC_CLIENT_SECRET
+и YANDEX_MUSIC_SIGN_KEY в окружении. Для --paste нужен только ключ подписи.
+Не передавайте ключи в аргументах. Токены и ключи скрываются в отчёте.
 """
 import argparse
 import base64
@@ -18,6 +19,7 @@ import getpass
 import hashlib
 import hmac
 import json
+import os
 import re
 import secrets
 import ssl
@@ -30,10 +32,9 @@ import webbrowser
 
 OAUTH_URL = "https://oauth.yandex.ru"
 API_URL = "https://api.music.yandex.net"
-# Публичные данные приложения Яндекс Музыки для Android — их же использует библиотека yandex-music (MarshalX).
-CLIENT_ID = "23cabbbdc6cd418abb4b39c32c41195d"
-CLIENT_SECRET = "53bc75238f0c4d08a118e51fe9203300"
-SIGN_KEY = b"p93jhgh689SBReK6ghtw62"          # подпись запроса текста (yandex_music/utils/sign_request.py)
+CLIENT_ID = os.environ.get("YANDEX_MUSIC_CLIENT_ID", "")
+CLIENT_SECRET = os.environ.get("YANDEX_MUSIC_CLIENT_SECRET", "")
+SIGN_KEY = os.environ.get("YANDEX_MUSIC_SIGN_KEY", "").encode()
 MUSIC_CLIENT = "YandexMusicAndroid/24023621"   # заголовок X-Yandex-Music-Client, как в библиотеке
 USER_AGENT = "Dewiar-check/1.0"
 DEFAULT_QUERY = "Кино Кукушка"
@@ -125,7 +126,7 @@ class Report:
 
 def mask(token):
     token = token or ""
-    return f"{token[:4]}…{token[-4:]} ({len(token)} симв.)" if len(token) > 12 else "***"
+    return "[скрыто]"
 
 
 def short(value, limit=200):
@@ -276,6 +277,7 @@ def run(args, rep, http):
         except Fail as e:
             rep.step("fail", "Запрос кода входа", str(e))
             return
+        rep.secret(code.get("device_code"))
         rep.step("ok", "Запрос кода входа", f"код действует {int(code.get('expires_in') or 0) // 60} мин")
         url = code.get("verification_url") or "https://ya.ru/device"
         rep.say("")
@@ -372,7 +374,9 @@ def run(args, rep, http):
 
 
 def main(argv=None, out=None):
-    p = argparse.ArgumentParser(description="Проверка подключения Яндекс Музыки для Dewiar (вход по коду, тексты LRC).")
+    p = argparse.ArgumentParser(
+        epilog="Окружение: YANDEX_MUSIC_CLIENT_ID, YANDEX_MUSIC_CLIENT_SECRET, YANDEX_MUSIC_SIGN_KEY. Для --paste нужен только YANDEX_MUSIC_SIGN_KEY.",
+        description="Проверка подключения Яндекс Музыки для Dewiar (вход по коду, тексты LRC).")
     p.add_argument("--paste", action="store_true", help="проверить готовый токен (запасной способ) вместо входа по коду")
     p.add_argument("--track", help="ссылка на трек или его номер для проверки текста")
     p.add_argument("--query", default=DEFAULT_QUERY, help=f"поиск трека, если --track не задан (по умолчанию «{DEFAULT_QUERY}»)")
@@ -383,6 +387,11 @@ def main(argv=None, out=None):
     p.add_argument("--api-url", default=API_URL, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     rep = Report(out)
+    if not SIGN_KEY or (not args.paste and not (CLIENT_ID and CLIENT_SECRET)):
+        rep.say("Не заданы переменные окружения Яндекс Музыки. См. --help.")
+        return 1
+    for value in (CLIENT_ID, CLIENT_SECRET, SIGN_KEY.decode()):
+        rep.secret(value)
     rep.say("Проверка подключения Яндекс Музыки для Dewiar\n")
     try:
         run(args, rep, Http(args.timeout))
