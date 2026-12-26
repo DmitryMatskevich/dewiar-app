@@ -140,12 +140,13 @@ def _tesseract(data, languages="rus+eng", strict=False, psm=6, details=False):
             src = Path(td) / "frame.png"
             src.write_bytes(data)
             models = tessdata_dir(languages)
-            command = [exe, str(src), "stdout"] + (["--tessdata-dir", models] if models else [])
+            # Leptonica on macOS rejects /tmp aliases. Pass a canonical file path.
+            command = [exe, str(src.resolve()), "stdout"] + (["--tessdata-dir", models] if models else [])
             # ai_help bundles traineddata, but not Tesseract's configs/tsv file.
             # Select the renderer explicitly so missing config files can't silently
             # turn a coordinate request into plain text with exit code zero.
             r = subprocess.run(command + ["-l", languages, "--psm", str(psm)] + (["-c", "tessedit_create_tsv=1"] if details else []),
-                               capture_output=True, text=True, timeout=30)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
             if strict and "Failed loading language" in r.stderr:
                 raise RuntimeError("Tesseract: не установлен русский языковой пакет rus. " + r.stderr.strip()[:200])
             if r.returncode:

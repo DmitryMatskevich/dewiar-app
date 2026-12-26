@@ -33,7 +33,10 @@ def visible_windows():
         owner = str(item.get('kCGWindowOwnerName') or '')
         title = str(item.get('kCGWindowName') or '')
         pid = int(item.get('kCGWindowOwnerPID') or 0); app = apps.get(pid, {})
-        if app.get('id') == 'pro.ai-help.macos' or (ui_pid and pid == ui_pid) or owner.casefold() == 'dewiar' or title.casefold().startswith('dewiar —'):continue
+        if (app.get('id') in {'pro.ai-help.macos', 'pro.dewiar.macos'} or (ui_pid and pid == ui_pid)
+                or owner.casefold() in {'ai_help', 'dewiar'}
+                or title.casefold().startswith(('ai_help —', 'dewiar —'))):
+            continue
         bounds = item.get('kCGWindowBounds') or {}
         rect = tuple(float(bounds.get(k, 0)) for k in ('X','Y','Width','Height'))
         if rect[2] < 2 or rect[3] < 2:continue

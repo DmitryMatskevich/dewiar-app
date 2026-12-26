@@ -12,7 +12,19 @@ gh_error() {   # в GitHub Actions — ещё и пометка с причин�
   local m=${2:-без подробностей — см. журнал шага} t=$1; m=${m//'%'/'%25'}; m=${m//$'\n'/'%0A'}; t=${t//'%'/'%25'}; t=${t//':'/'%3A'}; t=${t//','/'%2C'}; echo "::error title=$t::$m"
   local s="$1 — $(head -c 300 <<<"$2" | tr '\n' ' ')"; s=${s//'%'/'%25'}; echo "::error::$s"   # и простая пометка без заголовка — на случай, если заголовок не принят
   printf '### ❌ %s\n```\n%s\n```\n' "$1" "$2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
-run() { local name=$1; shift; local out; local ws; ws=$(mktemp -d)
+# A manual CI matrix partitions the same ordered list. Local runs still execute every test.
+parts=${AI_HELP_TEST_PARTS:-1}
+part=${AI_HELP_TEST_PART:-0}
+if ! [[ "$parts" =~ ^[1-9][0-9]*$ && "$part" =~ ^(0|[1-9][0-9]*)$ ]] || ((part >= parts)); then
+  echo "Invalid test partition" >&2
+  exit 2
+fi
+test_index=0
+run() {
+  local ordinal=$test_index
+  test_index=$((test_index + 1))
+  ((ordinal % parts == part)) || return 0
+  local name=$1; shift; local out; local ws; ws=$(mktemp -d)
   out=$(DEWIAR_WORKSPACE_DIR=$ws timeout 300 "$@" 2>&1 | tr -d "\r"; echo "RC=${PIPESTATUS[0]}"); local rc=${out##*RC=}; out=${out%RC=*}
   local ok=$(grep -c "✅" <<<"$out"); local bad=$(grep "❌" <<<"$out")
   if [ -z "$bad" ] && [ "$rc" = 0 ] && { [ "$ok" -gt 0 ] || grep -qE 'ALL OK|^OK$|^OK [(]skipped=[0-9]+[)]$' <<<"$out"; }; then printf "✅ %-34s %s\n" "$name" "$ok"

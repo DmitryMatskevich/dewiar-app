@@ -6,7 +6,7 @@
      Код находит элементы по id: id должны быть уникальны на всей странице, переименовывая — ищите в studio/*.js.
      Адрес открывает ui/app.py: ?token=…&port=… — для связи с ядром (assets/ai_help.js), &frame=1 — своя рамка окна
      на Linux (скрипт сразу за рамкой), #раздел — какой раздел открыть. -->
-<html lang="ru">
+<html lang="ru" data-window="settings">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2195,5 +2195,6 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 <link rel="stylesheet" href="studio/workspace.css">
 <link rel="stylesheet" href="studio/tasks-visibility.css">
 <script src="studio/workspace.js"></script>
+<link rel="stylesheet" href="assets/dispatcher.css">
 </body>
 </html>

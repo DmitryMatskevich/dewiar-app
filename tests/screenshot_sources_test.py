@@ -124,6 +124,10 @@ class ScreenshotSourcesTest(unittest.TestCase):
             {'kCGWindowNumber':4,'kCGWindowOwnerName':'ai_help','kCGWindowBounds':{'X':200,'Y':0,'Width':100,'Height':100}},
             {'kCGWindowNumber':5,'kCGWindowOwnerName':'Hidden','kCGWindowIsOnscreen':False},
             {'kCGWindowNumber':6,'kCGWindowOwnerName':'Overlay','kCGWindowLayer':3},
+            {'kCGWindowNumber':7,'kCGWindowOwnerName':'Python','kCGWindowName':'ai_help — Студия',
+             'kCGWindowBounds':{'X':300,'Y':0,'Width':100,'Height':100}},
+            {'kCGWindowNumber':8,'kCGWindowOwnerName':'Dewiar',
+             'kCGWindowBounds':{'X':400,'Y':0,'Width':100,'Height':100}},
         ]
         with patch('Quartz.CGPreflightScreenCaptureAccess',return_value=True),patch('Quartz.CGWindowListCopyWindowInfo',return_value=raw), \
              patch('AppKit.NSWorkspace') as workspace:

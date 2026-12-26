@@ -43,12 +43,12 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 393, "height": 820}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("https://**", lambda r: r.abort())
     pg.goto((www / "index.html").as_uri()); pg.wait_for_timeout(900)
-    r = pg.evaluate("""() => { const seen = []; D.mock = false; D.viewHtml = (t, h) => { seen.push([t, h.length]); return true; };
+    r = pg.evaluate("""() => { const seen = []; D.mock = false; D.viewHtml = (t, h) => { seen.push([t, h]); return true; };
       let saved = 0; openHtmlView('Калькулятор', '<script>ai_help.pref("settings")</script>', () => saved++);
       const iframe = !!document.querySelector('#appview iframe');
       N.ev({ type: 'htmlview', save: true }); N.ev({ type: 'htmlview', save: true });
       D.mock = true; return [seen, iframe, saved]; }""")
-    ok(r == [[["Калькулятор", 40]], False, 1], f"чужой HTML уходит в отдельное окно, не в iframe главного; «В «Загрузки»» сохраняет один раз: {r}")
+    ok(r == [[["Калькулятор", '<script>ai_help.pref("settings")</script>']], False, 1], f"чужой HTML уходит в отдельное окно, не в iframe главного; «В «Загрузки»» сохраняет один раз: {r}")
     asked = pg.evaluate("""() => { const a = []; const a0 = ask; ask = (t) => a.push(t);
       handleIntent({ action: 'say', text: 'позвони +70000000000' }); ask = a0; return [a, $('#typed').value, $('#typebox').classList.contains('on')]; }""")
     ok(asked == [[], "позвони +70000000000", True], f"текст из «Поделиться» — в поле ввода, отправляет сам человек: {asked}")

@@ -1,0 +1,229 @@
+/* Shared Dispatcher palette. Controls always have a paired surface and foreground. */
+:root {
+  --d-base:#151c25; --d-rail:#0e151e; --d-panel:#1c2633; --d-field:#111a24;
+  --d-text:#f2f6fc; --d-muted:#bac8d8; --d-line:#354555; --d-edge:#75899d;
+  --d-hot:#74e2ce; --d-on:#092d2b; --d-tint:#1d3b3d; --d-hover:#2a3848;
+  --d-warn:#ffdf9a; --d-amber:#483311; --d-danger:#ffabb9; --d-alert:#502431;
+  --d-mode:dark;
+}
+:root.st-light, :root[data-tone=light], body.light {
+  --d-base:#f1f4f7; --d-rail:#e8eef3; --d-panel:#ffffff; --d-field:#ffffff;
+  --d-text:#192435; --d-muted:#485b6e; --d-line:#c6d1dc; --d-edge:#76889a;
+  --d-hot:#006659; --d-on:#ffffff; --d-tint:#d2f3ed; --d-hover:#dae6ef;
+  --d-warn:#6f4100; --d-amber:#ffebbe; --d-danger:#932340; --d-alert:#ffe4eb;
+  --d-mode:light;
+}
+html[data-window] body {
+  color-scheme:var(--d-mode);color:var(--d-text);
+  --bg:var(--d-base); --fg:var(--d-text); --ink:var(--d-text); --muted:var(--d-muted);
+  --dim:var(--d-muted); --faint:var(--d-muted); --panel:var(--d-panel); --panel2:var(--d-panel);
+  --line:var(--d-line); --field:var(--d-field); --glass:var(--d-panel); --glass2:var(--d-hover);
+  --glass3:var(--d-tint); --glass-shadow:none; --frost:var(--d-panel); --frost-hi:var(--d-hover);
+  --frost-on:var(--d-tint); --accent:var(--d-hot); --accent-soft:var(--d-tint);
+  --bad:var(--d-danger); --good:var(--d-hot); --warn:var(--d-warn); --error:var(--d-danger);
+  --work-base:var(--d-base); --work-card:var(--d-panel); --work-rail:var(--d-rail);
+  --work-line:var(--d-line); --work-text:var(--d-text); --work-muted:var(--d-muted);
+  --work-accent:var(--d-hot); --work-hover:var(--d-hover); --work-button:var(--d-hot);
+  --work-button-text:var(--d-on);
+}
+html[data-window] body :is(input,textarea)::placeholder{opacity:1;color:var(--d-muted)}
+html[data-window] :is(button,input,summary,select,textarea,a,[tabindex="0"]):focus-visible {
+  outline:2px solid var(--d-hot);outline-offset:2px;
+}
+html[data-window] :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--d-hot)}
+html[data-window] body option{color:var(--d-text);background:var(--d-panel)}
+html[data-window] body :is(button,select,input,textarea):disabled {
+  color:var(--d-muted);opacity:1;background-color:var(--d-base);cursor:not-allowed;
+}
+
+/* Studio — use the same colours for active navigation, status and action controls. */
+#studio-workspace{--brand:#006659;--soft:var(--d-hover);--soft2:var(--d-tint)}
+#studio-workspace :is(main,#tbar){background:var(--d-base);color:var(--d-text)}
+#studio-workspace #studio-nav{background:var(--d-rail);border-right:1px solid var(--d-line)}
+#studio-workspace #studio-nav>button:is(.cur,[aria-current=page]),#t-list .titem.cur{
+  background:var(--d-tint);color:var(--d-hot);box-shadow:inset 3px 0 var(--d-hot);border-radius:7px;
+}
+#studio-workspace #studio-nav>button:is(.cur,[aria-current=page]) .ni{color:currentColor}
+#studio-workspace main :is(h1,h2,h3,.fhead .t b){color:var(--d-text)}
+#studio-workspace main :is(.hint,.lead,.sub,.fempty){color:var(--d-muted);opacity:1}
+#studio-workspace main :is(input[type=text],input[type=search],input[type=password],input[type=email],select,textarea),
+#studio-workspace #section-search{background:var(--d-field);color:var(--d-text);border-color:var(--d-edge);box-shadow:none}
+#studio-workspace main :is(.btn,.tabs button,.stabs button){font-weight:650;box-shadow:none;border-radius:7px}
+#studio-workspace main :is(.btn.on,.btn[aria-pressed=true],.stabs button.on,.tabs button.on){
+  background:var(--d-tint);border-color:var(--d-hot);color:var(--d-hot);box-shadow:inset 0 -2px var(--d-hot)
+}
+#studio-workspace main .btn.danger{background:var(--d-alert);color:var(--d-danger)}
+#studio-workspace main .btn:disabled{background:var(--d-base);color:var(--d-muted);border:1px dashed var(--d-edge)}
+#studio-workspace main .btn.primary:not(:disabled){background:var(--d-hot);color:var(--d-on)}
+#studio-workspace main .btn.primary:not(:disabled):hover{filter:none;box-shadow:0 0 0 2px var(--d-base),0 0 0 3px var(--d-hot)}
+#studio-workspace main #t-list{background:var(--d-rail);padding:10px;border-radius:10px}
+#studio-workspace main #t-view{background:var(--d-base);border-radius:10px}
+#t-box{--task-ask:var(--d-warn);--task-ask-bg:var(--d-amber)}
+#t-list .titem{padding:14px 12px;border-bottom:1px solid var(--d-line);box-shadow:none;color:var(--d-text)}
+#t-list .titem b{font-weight:750;font-size:15px}
+#t-list .titem.cur>b{color:var(--d-hot)}
+#t-list .titem span{margin-top:5px}
+#t-view .fhead .t b{font-size:clamp(21px,2.1vw,28px);line-height:1.28}
+#t-view .fhead .t span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#t-view .badge{display:inline-flex;align-items:center;gap:6px}
+#t-view .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#t-view .tprog .bar{position:relative;height:6px;overflow:hidden}
+#t-view .tprog .bar[data-steps]::after{position:absolute;content:"";inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--step) - 5px),var(--d-base) calc(var(--step) - 5px) var(--step))}
+#t-view .tprog .bar b{background:var(--d-hot)}
+#t-view .tq{background:var(--d-panel);border:1px solid var(--d-line);padding:16px;color:var(--d-text);margin:10px 0 12px}
+#t-view .tq b{display:block;color:var(--d-hot);font:700 14px/1.5 Manrope,sans-serif;margin-bottom:5px}
+#t-view .tq .question{display:block;font:750 19px/1.35 Manrope,sans-serif;margin:0 0 14px}
+#t-view .tq #t-ans{background:var(--d-field);color:var(--d-text);border:1px solid var(--d-edge);border-radius:7px}
+#t-view .pchk .pi.done i{background:var(--d-hot);color:var(--d-on)}
+#t-view .tline em{white-space:normal}
+#t-view .tabs{flex-wrap:wrap}
+#t-view .task-steps h3{margin:0 0 8px;font-size:17px}
+#t-view .task-steps{min-width:0}
+#t-view .task-steps .pchk .pi{border-bottom:1px solid var(--d-line);padding:9px 0}
+#t-view .task-steps .pi span{overflow-wrap:anywhere}
+#t-view .task-steps .pnow{background:var(--d-tint);color:var(--d-hot)}
+#t-view{container-type:inline-size}
+@container (min-width:660px){
+  #t-view .decision-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(225px,1fr);gap:18px;align-items:start}
+  #t-view .decision-layout .task-steps{padding-left:18px;border-left:1px solid var(--d-line);margin-top:10px}
+  #t-view .decision-layout .tq{margin-bottom:0}
+}
+@media (max-width:980px){
+  #studio-workspace main #t-list{padding:4px}
+  #t-view .tq{padding:12px}
+  #t-view .tq .question{font-size:17px;margin:0 0 8px}
+  #t-view .task-steps .pchk .pi{padding:5px 0}
+}
+
+/* Assistant and text pad. Preserve native transparent window edges. */
+html[data-window=hud] body,html[data-window=pad] body{
+  --skin-bg:var(--d-base);--brand:#006659;--chip:var(--d-panel);--chip2:var(--d-hover);
+  --acc:var(--d-hot);--acc-soft:var(--d-tint);--sel:var(--d-tint);--code:var(--d-panel)
+}
+html[data-window=hud] #card{background:var(--d-base);color:var(--d-text)}
+html[data-window=hud] #card :is(#bar,#cap,#task,#askbox,#bubble,#model-menu,#ask-model) {
+  background:var(--d-panel);color:var(--d-text);box-shadow:inset 0 0 0 1px var(--d-line)
+}
+html[data-window=hud] #card :is(#bot,#askin,.tl,.btn,#say,#bname){color:var(--d-text)}
+html[data-window=hud] #card :is(#you,#note,#act,.tsub,#health){color:var(--d-muted);opacity:1}
+html[data-window=hud] #card :is(#bar,.btn,#ask-model){opacity:1}
+html[data-window=hud] #card :is(.btn:hover,.btn.on,#bar .attention,#task .tbtn button,#yn button){
+  background:var(--d-tint);color:var(--d-hot);box-shadow:none
+}
+html[data-window=hud] #card :is(#yn .yes,#a-send:not(:disabled),#task .tbtn button:first-child){
+  background:var(--d-hot);color:var(--d-on);box-shadow:none
+}
+html[data-window=hud] #card .att-format-picker{background:var(--d-panel);color:var(--d-text)}
+html[data-window=hud] #card .att-format-picker button{color:var(--d-text)}
+html[data-window=hud] #card .att-format-picker button:hover{background:var(--d-hover)}
+html[data-window=hud] #card :is(.att-convert,.att-remove,.image-extract-task,.image-extract-menu summary){color:var(--d-hot)}
+html[data-window=hud] #card #task .tbtn button:disabled{background:var(--d-base);color:var(--d-muted)}
+
+/* Companion windows share the selected light/dark palette, never the document colour. */
+html:is([data-window=canvas],[data-window=visual-editor],[data-window=html-editor],[data-window=screenshot-window],[data-window=call]) body{
+  background:var(--d-base);color:var(--d-text);font-family:Manrope,system-ui,sans-serif;
+}
+html[data-window=call] #wait{color:var(--d-muted)}
+html:is([data-window=prompter],[data-window=alarm]) body{
+  --scene:var(--d-base);--soft:var(--d-text);--them:var(--d-muted);--brand:var(--d-hot);--brand-glow:none;
+  --calm:var(--d-hot);--cue:var(--d-warn)
+}
+html:is([data-window=prompter],[data-window=alarm]) #wrap{background:var(--d-base);color:var(--d-text)}
+html:is([data-window=prompter],[data-window=alarm]) #wrap :is(button,input,textarea,select){
+  color:var(--d-text);background:var(--d-panel);box-shadow:none
+}
+html:is([data-window=prompter],[data-window=alarm]) #wrap :is(button.on,button.primary,button#ok,button.action){color:var(--d-on);background:var(--d-hot)}
+html:is([data-window=prompter],[data-window=alarm]) #wrap button:hover{color:var(--d-hot);background:var(--d-tint)}
+html[data-window=html-editor] :is(.topbar,.insert-text-dialog,.canvas-footer){color:var(--d-text);background:var(--d-panel)}
+html[data-window=html-editor] :is(.topbar,.insert-text-dialog,.canvas-footer) button{color:var(--d-text);background:var(--d-panel);border-color:var(--d-edge)}
+html[data-window=html-editor] :is(.topbar,.insert-text-dialog,.canvas-footer) button:is(.active,.primary,[aria-pressed=true]){
+  background:var(--d-hot);color:var(--d-on)
+}
+html:is([data-window=canvas],[data-window=visual-editor]) body :is(header,nav,footer,.props,.command-bar) {
+  background:var(--d-base);color:var(--d-text);border-color:var(--d-line)
+}
+html:is([data-window=canvas],[data-window=visual-editor]) body header{background:var(--d-rail);border-bottom:1px solid var(--d-line)}
+html:is([data-window=canvas],[data-window=visual-editor]) body dialog{background:var(--d-panel);color:var(--d-text);border-color:var(--d-edge)}
+html:is([data-window=canvas],[data-window=visual-editor]) dialog::backdrop{background:#050c1880}
+html:is([data-window=canvas],[data-window=visual-editor]) body :is(header,nav,footer,dialog,.props,.command-bar,#canvas-palette,#canvas-assistant,#canvas-root) :is(button,select,input,textarea):not([type=color]){
+  background:var(--d-field);border-color:var(--d-edge);color:var(--d-text);border-radius:7px
+}
+html:is([data-window=canvas],[data-window=visual-editor]) body :is(header,nav,footer,dialog,.props,.command-bar,#canvas-palette,#canvas-assistant,#canvas-root) button:not(:disabled):hover{
+  background:var(--d-tint);color:var(--d-hot)
+}
+html[data-window=canvas] :is(#canvas-palette,#canvas-root,#canvas-assistant,footer){border-color:var(--d-line)}
+html[data-window=canvas] #canvas-root{background:var(--d-panel)}
+html[data-window=canvas] #canvas-assistant{background:var(--d-rail);color:var(--d-text)}
+html[data-window=canvas] #canvas-assistant :is(.chat-message,#canvas-chat-proposal){
+  background:var(--d-panel);color:var(--d-text);border-color:var(--d-line)
+}
+html[data-window=canvas] #canvas-assistant .chat-message.user{background:var(--d-tint);color:var(--d-text)}
+html[data-window=canvas] #canvas-assistant :is(.chat-message strong,.canvas-chat-heading span,#canvas-chat-progress){color:var(--d-hot)}
+html[data-window=canvas] #canvas-assistant :is(#canvas-object-list button,#canvas-chat-input){font-size:14px}
+html[data-window=canvas] body #canvas-root :is(#drawing-tools,#drawing-zoom,#drawing-options){
+  background:var(--d-rail);color:var(--d-text);border:1px solid var(--d-edge);box-shadow:0 3px 10px #06141d24
+}
+html[data-window=canvas] body #canvas-root :is(#drawing-options,#drawing-tools,#drawing-zoom) button{border:0;background:var(--d-panel);color:var(--d-text)}
+html[data-window=canvas] body #canvas-root :is(#drawing-options,#drawing-tools,#drawing-zoom) button:disabled{background:var(--d-base);color:var(--d-muted)}
+html[data-window=canvas] body #canvas-root #drawing-options span{color:var(--d-muted)}
+html[data-window=canvas] body #canvas-root :is(#drawing-options,#drawing-tools,#drawing-zoom) button:not(:disabled):hover,
+html[data-window=canvas] body #canvas-assistant #canvas-object-list button[aria-pressed=true]{background:var(--d-tint);color:var(--d-hot);outline-color:var(--d-hot)}
+html[data-window=canvas] body #canvas-root :is(#drawing-tools,#drawing-options) button[aria-pressed=true]:not(:disabled),
+html[data-window=canvas] body #canvas-assistant #canvas-chat-send:not(:disabled),
+html[data-window=canvas] body #canvas-assistant #canvas-chat-apply:not(:disabled),
+html[data-window=canvas] body #outputs #copy:not(:disabled),
+html[data-window=canvas] body #diagram-dialog #diagram-apply:not(:disabled),
+html[data-window=canvas] body #task-dialog #task-send:not(:disabled){background:var(--d-hot);color:var(--d-on);border-color:transparent;font-weight:700}
+html[data-window=canvas] body :is(#actions,#outputs,#canvas-assistant,header,footer) button:disabled{
+  opacity:1;color:var(--d-muted);background:var(--d-base);border-style:dashed
+}
+html[data-window=canvas] body #diagram-error{color:var(--d-danger)}
+html[data-window=canvas] body header #canvas-chat-toggle[aria-expanded=true]{background:var(--d-tint);color:var(--d-hot)}
+html[data-window=canvas] #canvas-palette{max-height:30vh;overflow:auto}
+html[data-window=canvas] #palette-swatches button{border-color:var(--d-edge)}
+html[data-window=canvas] #canvas-root{container-type:inline-size}
+#drawing-tools button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#drawing-tools svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+@container(max-width:1050px){
+  #drawing-tools button span{display:none}
+  #drawing-tools button[aria-pressed=true] span{display:inline}
+  #canvas-root #drawing-tools button{min-width:36px}
+}
+@container(max-width:520px){
+  #drawing-tools button[aria-pressed=true] span{display:none}
+  #canvas-root #drawing-tools button{min-width:29px;padding-inline:4px}
+}
+@media(max-width:980px){
+  html[data-window=canvas] body :is(#actions,#outputs){flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+  html[data-window=canvas] body :is(#actions,#outputs) button{flex:none}
+  html[data-window=canvas] header strong{font-size:14px}
+}
+
+
+#t-view .pchk .pi.done i::after{border-color:var(--d-on)}
+#t-view .task-steps h3{font-family:Manrope,system-ui,sans-serif}
+#t-view .task-steps .pchk .pi{border-radius:0}
+#studio-workspace #section-search{background:transparent}
+#studio-workspace main .tabs button:not(.on){color:var(--d-muted)}
+#studio-workspace main .btn.primary:not(:disabled) svg{color:inherit}
+#studio-workspace main :is(.badge,.btn,.tabs button){text-shadow:none}
+#studio-workspace main .btn.danger:not(:disabled){background:var(--d-alert);color:var(--d-danger)}
+#studio-workspace main #t-view .t-delete{opacity:1}
+#studio-workspace main #t-view .t-delete svg{stroke:currentColor}
+#studio-workspace main #t-list .tpin:focus-visible{opacity:1}
+#studio-workspace main #t-box .badge.waiting{background:var(--d-amber);color:var(--d-warn)}
+#studio-workspace main #t-box .badge.done{background:var(--d-tint);color:var(--d-hot)}
+#studio-workspace main #t-box .badge.failed{background:var(--d-alert);color:var(--d-danger)}
+#studio-workspace main #t-view .tabs button.on{background:var(--d-tint);color:var(--d-hot)}
+#studio-workspace main #p-tasks>.actions{gap:6px;flex-wrap:wrap}
+#studio-workspace main #p-tasks>.actions button{padding:8px 12px}
+#studio-workspace main #p-tasks>h1{margin-bottom:10px}
+#studio-workspace main #t-view .task-steps .pi.now{background:var(--d-panel)}
+html[data-window=canvas] body #canvas-root .drawing-text{color:var(--d-text);background:var(--d-field);border-color:var(--d-hot)}
+
+#studio-workspace main #t-view .t-delete{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:7px}
+#studio-workspace main #t-view .t-delete svg{display:block;width:18px;height:18px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html[data-window=hud] #card #ask #askin::placeholder{color:var(--d-muted);opacity:1}
+html[data-window=hud] #card #ask-model{border-radius:7px;font-size:12px}
+html[data-window=hud] #card #cap .you::before{opacity:1}
+html[data-window=visual-editor] body #tools button[aria-pressed=true]:not(:disabled){background:var(--d-hot);color:var(--d-on)}

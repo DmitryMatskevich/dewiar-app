@@ -13,7 +13,7 @@ def ok(c, m):
     if not c: fails.append(m)
 PERSONAS_DIR.mkdir(parents=True)
 w = lambda n, x: (PERSONAS_DIR / n).write_text(json.dumps(x, ensure_ascii=False), encoding="utf-8")
-w("ai_help.json", {"name": "Девиар", "wake": ["девиар"], "color": "#ff0000", "tagline": "Фирменный помощник ai_help"})
+w("dewiar.json", {"name": "Девиар", "wake": ["девиар"], "color": "#ff0000", "tagline": "Фирменный помощник ai_help"})
 w("agent.json", {"name": "Агент", "wake": ["агент"], "avatar": "agent.avatar.png", "tagline": "Собранный, точный, без лишних слов"})
 w("agent.heard.json", {"gigaam": ["агенд", "огент"]})
 old_p = {"name": "Патрик", "wake": ["патрик"], "avatar": "patrik.avatar.png", "role": "Собеседник и весельчак",

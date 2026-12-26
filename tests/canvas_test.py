@@ -105,8 +105,8 @@ with sync_playwright() as playwright:
     chat_send('Обведи текст «Итого» красным')
     page.wait_for_function('canvasEditor.api.getSceneElements().length===2')
     assert page.evaluate("canvasEditor.api.getSceneElements().some(e=>e.type==='rectangle'&&e.strokeColor==='#e5484d')")
-    # Chat edits enter Excalidraw's undo stack as a normal, single action.
-    page.locator('.excalidraw').focus();page.keyboard.press('Meta+z')
+    # Chat edits enter the local undo stack as a normal, single action.
+    page.locator('#drawing-surface').focus();page.keyboard.press('Meta+z')
     try:page.wait_for_function('canvasEditor.api.getSceneElements().length===1',timeout=5000)
     except Exception:
         print(page.evaluate('({elements:canvasEditor.api.getSceneElements().map(e=>e.type),active:document.activeElement?.className,selection:canvasEditor.api.getAppState().selectedElementIds})'),flush=True);raise
@@ -185,7 +185,7 @@ with sync_playwright() as playwright:
     page.locator('#canvas-chat-toggle').click()
     box=page.locator('#canvas-root').bounding_box()
     def draw(x,y):
-        page.locator('.excalidraw').click(position={'x':x,'y':y-25});page.keyboard.press('r')
+        page.locator('#drawing-surface').click(position={'x':x,'y':y-25});page.keyboard.press('r')
         page.mouse.move(box['x']+x,box['y']+y);page.mouse.down()
         page.mouse.move(box['x']+x+90,box['y']+y+60,steps=8);page.mouse.up()
     draw(310,230);page.wait_for_function("canvasEditor.api.getSceneElements().filter(e=>e.type==='rectangle').length===1")
@@ -193,11 +193,11 @@ with sync_playwright() as playwright:
     draw(520,230);page.wait_for_function("canvasEditor.api.getSceneElements().filter(e=>e.type==='rectangle').length===2")
     page.wait_for_function("canvasEditor.api.getAppState().selectedElementIds[canvasEditor.api.getSceneElements().filter(e=>e.type==='rectangle').at(-1).id]")
     def click_shape(x,modifiers=()):
-        page.locator('.excalidraw').click(position={'x':x,'y':233},modifiers=list(modifiers))
+        page.locator('#drawing-surface').click(position={'x':x,'y':233},modifiers=list(modifiers))
     click_shape(350,('Shift',))
     page.wait_for_function("Object.values(canvasEditor.api.getAppState().selectedElementIds).filter(Boolean).length===2")
-    # Use the built-in Excalidraw property button to edit both objects.
-    page.locator('label:has([data-testid="strokeWidth-extraBold"])').click()
+    # Use the local toolbar to edit both objects.
+    page.locator('button[data-width="4"]').click()
     page.wait_for_function("canvasEditor.api.getSceneElements().filter(e=>e.type==='rectangle').every(e=>e.strokeWidth===4)")
     page.locator('#canvas-palette summary').click()
     page.locator('#palette-r').fill('12');page.locator('#palette-g').fill('34');page.locator('#palette-b').fill('56')
@@ -228,19 +228,19 @@ with sync_playwright() as playwright:
     texts=[r for r in rows if r['type']=='text']
     assert len(texts)==2 and page.evaluate('(id)=>canvasEditor.api.getAppState().selectedElementIds[id]',texts[-1]['id'])
     chat_send('Выбери '+' и '.join(f"#{r['number']}" for r in texts))
-    page.locator('label:has([data-testid="fontSize-large"])').click()
+    page.locator('button[data-size="32"]').click()
     page.wait_for_function("canvasEditor.api.getSceneElements().filter(e=>e.type==='text').every(e=>e.fontSize>24)")
-    page.locator('.excalidraw').click(position={'x':760,'y':400})
+    page.locator('#drawing-surface').click(position={'x':830,'y':330})
     page.wait_for_function("!Object.values(canvasEditor.api.getAppState().selectedElementIds).some(Boolean)")
     # Brush finalizes with the stroke selected, so its width can change immediately.
     page.keyboard.press('p')
-    root=page.locator('.excalidraw').bounding_box()
+    root=page.locator('#drawing-surface').bounding_box()
     page.mouse.move(root['x']+320,root['y']+490);page.mouse.down()
     page.mouse.move(root['x']+460,root['y']+490,steps=12);page.mouse.up()
     page.wait_for_function("canvasEditor.api.getSceneElements().some(e=>e.type==='freedraw'&&canvasEditor.api.getAppState().selectedElementIds[e.id])")
-    page.locator('.excalidraw').click(position={'x':390,'y':520})
+    page.locator('#drawing-surface').click(position={'x':390,'y':520})
     page.wait_for_function("!Object.values(canvasEditor.api.getAppState().selectedElementIds).some(Boolean)")
-    page.locator('.excalidraw').click(position={'x':390,'y':492})
+    page.locator('#drawing-surface').click(position={'x':390,'y':492})
     page.wait_for_function("canvasEditor.api.getSceneElements().some(e=>e.type==='freedraw'&&canvasEditor.api.getAppState().selectedElementIds[e.id])")
     print('PASS: latest shape selected; shift multi-select; native stroke width; RGB and palette; repeat-click deselect; chat selection',flush=True)
     scope_id=page.evaluate('canvasEditor.doc.id')
@@ -259,10 +259,40 @@ with sync_playwright() as playwright:
     try:
         page.wait_for_function('window.canvasEditor',timeout=30000)
         box=page.locator('#canvas-root').bounding_box()
-        page.locator('.excalidraw').click(position={'x':350,'y':250});page.keyboard.press('r')
+        page.locator('#drawing-surface').click(position={'x':350,'y':250});page.keyboard.press('r')
         page.mouse.move(box['x']+350,box['y']+250);page.mouse.down();page.mouse.move(box['x']+500,box['y']+350,steps=12);page.mouse.up()
         page.wait_for_function('canvasEditor.api.getSceneElements().length===1')
         page.keyboard.press('Meta+z');page.wait_for_function('canvasEditor.api.getSceneElements().length===0')
+        # Native canvas tools. Exercise layout, persistence and history without a model.
+        surface=page.locator('#drawing-surface')
+        page.locator('[data-tool=text]').click()
+        surface.click(position={'x':120,'y':220})
+        area=page.locator('.drawing-text')
+        area.fill('Проверка ввода');area.press('Enter')
+        assert page.evaluate('canvasEditor.api.getSceneElements()[0].text')=='Проверка ввода'
+        surface.dblclick(position={'x':140,'y':233})
+        area.fill('Новая подпись');area.press('Enter')
+        assert page.evaluate('canvasEditor.api.getSceneElements()[0].text')=='Новая подпись'
+        page.mouse.move(box['x']+130,box['y']+233);page.mouse.down()
+        page.mouse.move(box['x']+170,box['y']+243,steps=6);page.mouse.up()
+        assert page.evaluate('canvasEditor.api.getSceneElements()[0].x')==160
+        page.locator('[data-command=store]').click()
+        page.locator('#drawing-options select').select_option('0')
+        assert page.evaluate('canvasEditor.api.getSceneElements().length')==2
+        page.locator('[data-command=plus]').click()
+        assert page.evaluate('canvasEditor.api.getAppState().zoom.value')>1
+        page.locator('[data-command=reset]').click()
+        surface.focus();page.keyboard.press('Control+a');page.keyboard.press('Delete')
+        assert page.evaluate('canvasEditor.api.getSceneElements().length')==0
+        assert page.evaluate("""async()=>{try{await canvasEditor.insertMermaid('graph LR;A --> A');return false}catch{return true}}""")
+        assert page.evaluate("""async()=>{try{await canvasEditor.insertMermaid('graph LR; A[<script>] --> B');return false}catch{return true}}""")
+        await_result=page.evaluate("""async()=>{
+          const items=await canvasEditor.insertMermaid('graph TD; A[Старт] --> B{Выбор}; B -- Да --> C((Финиш)); B -- Нет --> A');
+          canvasEditor.api.history();return items.filter(e=>e.type==='text').map(e=>e.text);
+        }""")
+        assert set(await_result)=={'Старт','Выбор','Финиш','Да','Нет'}
+        assert page.evaluate('canvasEditor.api.getSceneElements().length')==0
+        print('PASS: text editing, drag, library insert, zoom, select-all/delete, diagram labels, cycles and undo',flush=True)
         page.get_by_role('button',name='Стиль «Инструкция»').click();page.get_by_role('button',name='Следующий номер').click()
         page.evaluate('canvasEditor.flush()');assert page.evaluate('canvasEditor.api.getSceneElements().length')==2
         page.evaluate("canvasEditor.api.updateLibrary({libraryItems:[{id:'test-library',status:'unpublished',created:Date.now(),elements:canvasEditor.api.getSceneElements()}]})")

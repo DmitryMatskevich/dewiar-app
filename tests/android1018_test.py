@@ -70,13 +70,13 @@ with sync_playwright() as p:
        f"«Ещё»: «Лёгкий режим» — сам/всегда/никогда и почему сейчас включён: {r}")
     # ---------- обновление ----------
     r = pg.evaluate("""async () => { const out = {}; let box = document.getElementById("upd-res"); if (!box) { box = document.createElement("div"); box.id = "upd-res"; document.body.appendChild(box); }
-      window.http = async () => ({ body: JSON.stringify({ android: { version: "9.9.9", apk: "ai_help-9.9.9.apk", sha256: "ab12" } }) });
+      window.http = async () => ({ body: JSON.stringify({ name: "ai_help", android: { version: "9.9.9", apk: "ai_help-9.9.9.apk", sha256: "ab12" } }) });
       await checkUpdate(true); out.offer = box.textContent; out.btn = !!document.getElementById("upd-go");
       document.getElementById("upd-go").click(); await new Promise(r => setTimeout(r, 300));
       out.got = window._upd; out.inst = window._updInst || 0; out.after = box.textContent;
       window._updPerm = true; updInstall(); out.perm = box.textContent;
       window._updPerm = false; document.dispatchEvent(new Event("visibilitychange")); out.inst2 = window._updInst || 0; out.after2 = box.textContent;
-      window.http = async () => ({ body: JSON.stringify({ android: { version: "0.0.1", apk: "x.apk" } }) });
+      window.http = async () => ({ body: JSON.stringify({ name: "ai_help", android: { version: "0.0.1", apk: "x.apk" } }) });
       await checkUpdate(true); out.latest = box.textContent; document.getElementById("upd-dl").click(); out.dls = window._dls || 0;
       return out; }""")
     ok("Есть ai_help 9.9.9" in r["offer"] and r["btn"] and r["got"] and r["got"][0].endswith("/ai_help-9.9.9.apk") and r["got"][1] == "ab12"

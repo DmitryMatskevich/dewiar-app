@@ -51,9 +51,9 @@ ok("MUI_PAGE_DIRECTORY" in nsi and "латинские буквы" in nsi, "ус
 ok("Function DirLeave" in nsi and "WideCharToMultiByte(i 20127" in nsi, "папка с русскими буквами — предупреждение")
 ok('InstallDirRegKey HKCU "${UNKEY}" "InstallLocation"' in nsi, "переустановка — в ту же папку")
 ok("GetFullPathName /SHORT" in nsi and 'StrCpy $INSTDIR "C:\\ai_help"' in nsi, "новая установка с русским именем пользователя — короткий путь или C:\\ai_help")
-import stop_dewiar  # noqa: E402
+import stop_ai_help  # noqa: E402
 
-ok(stop_dewiar._long("/x/y") == "/x/y", "остановка перед обновлением: не Windows — путь как есть")
+ok(stop_ai_help._long("/x/y") == "/x/y", "остановка перед обновлением: не Windows — путь как есть")
 
 print("\nИТОГ:", "все проверки прошли" if not FAILS else f"не прошло {len(FAILS)}")
 sys.exit(1 if FAILS else 0)

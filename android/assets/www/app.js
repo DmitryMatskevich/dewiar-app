@@ -2970,7 +2970,7 @@ async function closeCallFirst(who) {
 const PSTN_RX = /(?:^|\s)(?:(?:на|по|через)\s+)?(?:(?:обычн|простой|прост|мобильн|сотов|городск|домашн|рабоч)[а-яё]*\s+)*(?:телефон[а-яё]*|номер[а-яё]*|сотов[а-яё]*|мобильн[а-яё]*|связ[ьи])(?=\s|$)/gi;
 function callTarget(who) {
   let w = String(who || ""), phone = false;
-  w = w.replace(PSTN_RX, () => { phone = true; return " "; }).replace(/(?:^|\s)не\s+через\s+(?:dewiar|девиар|дэвиар)(?=\s|$)/gi, () => { phone = true; return " "; });
+  w = w.replace(PSTN_RX, () => { phone = true; return " "; }).replace(/(?:^|\s)не\s+через\s+(?:ai[_ -]?help|dewiar|девиар|дэвиар)(?=\s|$)/gi, () => { phone = true; return " "; });
   return { who: w.replace(/\s+/g, " ").trim(), phone };
 }
 async function doCall(who) {
@@ -3181,12 +3181,11 @@ const HANDS_TOOLS = [
     parameters: O({ action: { type: "string", enum: ["back", "home", "recents", "notifications", "dewiar"] } }, ["action"]) },
 ];
 const HANDS_SET = new Set(HANDS_TOOLS.map(t => t.name));
-const HANDS_APK = "https://dewiar.pro/dwrapp/Dewiar-hands.apk";
+
 function handsCard() {
   const st = typeof D.handsState === "function" ? D.handsState() : "";
-  if (st === "none") return `<p class="hint" style="margin:0 0 10px">Ассистент может сам нажимать кнопки, вводить текст и листать в других приложениях: «напиши маме в Telegram…», «найди в YouTube…». Для этого нужна расширенная версия ai_help — она ставится поверх этой, всё сохранится.
-    Android предупредит, что приложение просит «специальные возможности»: так он встречает любое приложение не из магазина, которое умеет нажимать за вас. Если установка не идёт — Настройки → Google → Play Защита → на время выключить проверку приложений.</p>
-    <button class="btn p w" id="hands-dl">Скачать версию с «руками»</button>`;
+  if (st === "none") return `<p class="hint" style="margin:0 0 10px">Для управления другими приложениями нужна расширенная версия ai_help. Проверьте доступность выпуска для вашего устройства.</p>
+    <button class="btn p w" id="hands-dl">Проверить расширенную версию</button>`;
   if (st === "on") return `<div class="row2"><span class="res ok" style="flex:1;margin:0">Включено</span><button class="btn" id="hands-go">Настройки</button></div>
     <p class="hint" style="margin:8px 0 0">Просите голосом: «напиши маме в Telegram, что я задержусь», «найди в YouTube новости», «включи вайфай». Перед отправкой, оплатой и удалением ассистент спросит. Пароли не читаются и не вводятся.</p>`;
   if (st === "pending") return `<p class="hint" style="margin:0 0 10px">Включено в настройках Android — подключается…</p><button class="btn p w" id="hands-go">Настройки</button>`;
@@ -3202,7 +3201,19 @@ function handsCard() {
 function androidSdk() { try { return +JSON.parse(D.info() || "{}").sdk || 0; } catch (e) { return 0; } }
 function wireHands() {
   const dl = $("#hands-dl");
-  if (dl) dl.onclick = () => { D.openUrl(HANDS_APK); };
+  if (dl) dl.onclick = async () => {
+    dl.disabled = true;
+    try {
+      const feed = JSON.parse((await http("GET", UPD_URL, { timeout: 10000 })).body || "{}");
+      const file = feed.android?.hands_apk || "";
+      if (feed.name !== "ai_help" || !/^ai_help[-_.a-z0-9]*-hands[-_.a-z0-9]*\.apk$/i.test(file)) {
+        toast("Расширенная версия ai_help пока не опубликована");
+        return;
+      }
+      D.openUrl(new URL(file, UPD_URL).href);
+    } catch { toast("Не удалось проверить выпуск ai_help"); }
+    finally { dl.disabled = false; }
+  };
   const b = $("#hands-go");
   if (b) b.onclick = () => { handsAsked = Date.now(); if (!D.openSettings("accessibility")) toast("Откройте Настройки Android → Специальные возможности → ai_help"); };
   const ap = $("#hands-app");
@@ -4654,7 +4665,7 @@ function doneQuick(text) {
    чужие приложения Android никому не даёт (с Android 6), поэтому честно: свой кэш чистим сами, а для остального
    открываем системное «Хранилище» — там Android показывает, что занимает место, и сам предлагает очистку.
    «Очисти память» сюда не входит — это про память помощницы. */
-const FREE_RX = /^(?:(?:освободи|освободить|почисти|почистить|очисти|очистить|разгреби)\s+(?:мне\s+)?(?:место|телефон|хранилище|мусор|кэш|кеш)(?:\s+(?:на\s+)?телефон[еа]?)?|(?:мало|не\s+хватает|кончается|закончилось|заканчивается)\s+(?:места|память)(?:\s+(?:на\s+)?телефон[еа]?)?|сколько\s+(?:места\s+)?(?:занимает|весит)\s+(?:dewiar|девиар|приложение|ты)(?:\s+места)?)$/;
+const FREE_RX = /^(?:(?:освободи|освободить|почисти|почистить|очисти|очистить|разгреби)\s+(?:мне\s+)?(?:место|телефон|хранилище|мусор|кэш|кеш)(?:\s+(?:на\s+)?телефон[еа]?)?|(?:мало|не\s+хватает|кончается|закончилось|заканчивается)\s+(?:места|память)(?:\s+(?:на\s+)?телефон[еа]?)?|сколько\s+(?:места\s+)?(?:занимает|весит)\s+(?:ai[_ -]?help|dewiar|девиар|приложение|ты)(?:\s+места)?)$/;
 const mbRu = (b) => b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " ГБ" : Math.max(1, Math.round(b / 1e6)) + " МБ";
 function freeSpaceQuick(t) {
   if (!FREE_RX.test(t) || !D.appSize || examOn()) return null;       // в экзамене настоящий кэш не трогаем

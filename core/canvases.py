@@ -1,4 +1,4 @@
-"""Local Excalidraw documents. Scenes are small JSON; raster assets are immutable files.
+"""Local ai_help canvas documents. Scenes are small JSON; raster assets are immutable files.
 
 Uploads follow a bounded offset/chunk protocol with SHA256 and a purpose.
 Neither opening a canvas nor importing a diagram starts an AI model.
@@ -35,7 +35,7 @@ def read(engine,identifier):
 
 def create(engine,title='Новый холст'):
     identifier=uuid.uuid4().hex;folder=root(engine)/identifier;folder.mkdir()
-    doc={'schema':1,'id':identifier,'title':str(title)[:120],'revision':0,'updated':time.time(),'editor':'excalidraw-0.18.1','elements':[],
+    doc={'schema':1,'id':identifier,'title':str(title)[:120],'revision':0,'updated':time.time(),'editor':'ai_help-canvas-1','elements':[],
          'appState':{'viewBackgroundColor':'#ffffff'},'libraryItems':[],'files':{},'sources':[]}
     save(folder/'state.json',doc);return doc
 
@@ -194,7 +194,7 @@ def command(engine,cmd,a):
             state=a.get('scene',{});elements=state.get('elements');app=state.get('appState');library=state.get('libraryItems',[])
             app=validate(elements,app,library,doc['files']);title=str(a.get('title',doc['title'])).strip()[:120] or 'Холст'
             if (doc['elements'],doc['appState'],doc['libraryItems'],doc['title'])!=(elements,app,library,title):
-                doc.update(elements=elements,appState=app,libraryItems=library,title=title,revision=doc['revision']+1,updated=time.time())
+                doc.update(editor='ai_help-canvas-1',elements=elements,appState=app,libraryItems=library,title=title,revision=doc['revision']+1,updated=time.time())
                 if run_id:doc['applied_runs']=(doc.get('applied_runs',[])+[str(run_id)[:100]])[-100:]
                 save(folder/'state.json',doc)
             return {'revision':doc['revision']}

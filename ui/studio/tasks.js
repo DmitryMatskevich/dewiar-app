@@ -74,7 +74,7 @@ async function loadTasks() {
       const pr = t.progress && t.progress[1] ? t.progress[0] / t.progress[1] : 0;
       el.innerHTML = `<b></b><span><i class="badge ${escH(t.status)}">${escH(t.status_ru)}</i>${tsince(t.created)}${t.project ? " · код" : ""}</span>` +
         (["running", "waiting", "sleeping"].includes(t.status) || pr ? `<i class="tbar${t.status === "running" ? " live" : ""}"><b style="width:${Math.max(3, (t.status === "done" ? 1 : pr) * 100)}%"></b></i>` : "");
-      $("b", el).textContent = t.title; el.onclick = () => openTask(t.id);
+      el.dataset.taskId = t.id; $("b", el).textContent = t.title; el.onclick = () => openTask(t.id);
       const pb = document.createElement("button"); pb.className = "tpin"; pb.type = "button";
       pb.title = pinned ? "Открепить" : "Закрепить сверху"; pb.setAttribute("aria-label", pb.title); pb.setAttribute("aria-pressed", String(pinned));
       pb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5.5 3.5 3.5v1.5h-11V12.5L10 9z"/><path d="M12 14v6.5"/></svg>';
@@ -357,7 +357,7 @@ async function openTask(id) {
     if (t.status === "waiting") acts.push(deleteAction);
     const prog = t.progress && t.progress[1] ? ` · план ${t.progress[0]}/${t.progress[1]}` : "";
     let body = "";
-    if (tTab === "plan") body = renderPlan(t.plan, ["running", "waiting"].includes(t.status), t.activity);
+    if (tTab === "plan") body = renderPlan(t.plan, ["running", "waiting"].includes(t.status), t.status === "waiting" ? "" : t.activity);
     if (tTab === "results") body = renderOutputs(t);
     if (tTab === "notebook") body = `<div class="md">${md(t.notebook)}</div><p class="hint">Блокнот — память задачи: факты, номера, договорённости. Ассистент ведёт его сам и сверяется с ним на каждом шаге.</p>`;
     if (tTab === "journal") body = `<div class="md">${md(t.journal)}</div>`;
@@ -372,15 +372,21 @@ async function openTask(id) {
     const pr = t.status === "done" ? 1 : (t.progress && t.progress[1] ? t.progress[0] / t.progress[1] : 0);
     const mins = Math.max(0, Math.round((Date.now() - new Date(t.created)) / 60000));
     const live = t.status === "running";
+    const steps = Number(t.progress?.[1]);
+    const segments = Number.isInteger(steps) && steps > 1 && steps <= 20
+      ? ` data-steps="${steps}" style="--step:${100 / steps}%"` : "";
+    const split = t.status === "waiting" && tTab === "plan" && !!t.plan;
     $("#t-view").innerHTML = `<div class="fhead"><div class="t"><b></b><span><i class="badge ${escH(t.status)}">${escH(t.status_ru)}</i>шагов ${t.steps}${prog}${t.project ? " · " + escH(t.project) : ""}</span></div><button type="button" class="btn task-copy" id="t-copy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button></div>
-      <div class="tprog${live ? " live" : ""}"><div class="bar"><b style="width:${Math.max(2, pr * 100)}%"></b></div>
-        <div class="tline">${live ? `<i class="tspin"></i>` : ""}<span>${t.status === "done" ? "готово" : live ? (escH(t.activity) || "думает…") : escH(t.activity || t.status_ru)}</span><em>${t.progress && t.progress[1] ? `${t.progress[0]} из ${t.progress[1]} пунктов плана · ` : ""}${live ? `идёт ${mins} мин` : ""}</em></div></div>
+      <div class="tprog${live ? " live" : ""}"><div class="bar"${segments}><b style="width:${Math.min(100, Math.max(2, pr * 100))}%"></b></div>
+        <div class="tline">${live ? `<i class="tspin"></i>` : ""}<span>${t.status === "done" ? "готово" : live ? (escH(t.activity) || "думает…") : escH(t.activity || t.status_ru)}</span><em>${t.progress && t.progress[1] ? `${t.progress[0]} из ${t.progress[1]} пунктов плана${live ? " · " : ""}` : ""}${live ? `идёт ${mins} мин` : ""}</em></div></div>
       ${t.error ? `<p class="res bad" style="margin-bottom:10px">${escH(t.error)}</p>` : ""}
       ${t.team?.enabled ? `<p class="hint task-council-status" role="status">${escH(COUNCIL_STATES[t.council?.status] || 'Совет ещё не начал работу')} · круг ${t.council?.round || 0}/${t.team.max_rounds} · запросов ${t.council?.calls || 0} · голосов за текущую версию ${Object.keys(t.council?.votes || {}).length}/${t.team.planners.length}</p>` : ''}
       ${t.council?.judge ? `<p class="hint">Оценщик: ${escH(t.council.judge.name)} · проверок ${t.council.judge_calls || 0}${t.council.evaluation?.reason ? ' · '+escH(t.council.evaluation.reason) : ''}</p>` : ''}
       ${t.status === "sleeping" ? `<div class="twait">⏳ <b>${escH(t.status_ru)}</b>${t.wait_reason ? " — " + escH(t.wait_reason) : ""}. Напишите задаче ниже — продолжит сразу.</div>` : ""}
-      ${t.status === "waiting" ? `<div class="tq" role="region" aria-label="Вопрос агента"><b>Вопрос:</b> ${escH(t.question)}<div class="actions" style="margin-top:8px"><input type="text" id="t-ans" aria-label="Ваш ответ" placeholder="Ваш ответ" style="flex:1"><button class="btn primary" id="t-ansgo">Ответить</button></div></div>` : ""}
-      <div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${k === tTab ? "on" : ""}">${n}</button>`).join("")}</div><div id="t-content">${body}</div>
+      ${split ? '<div class="decision-layout">' : ''}
+      ${t.status === "waiting" ? `<div class="tq" role="region" aria-label="Вопрос агента"><b>Нужно решение</b><span class="question">${escH(t.question || "Как продолжить задачу?")}</span><div class="actions" style="margin-top:8px"><input type="text" id="t-ans" aria-label="Ваш ответ" placeholder="Ваш ответ" style="flex:1"><button class="btn primary" id="t-ansgo">Ответить</button></div></div>` : ""}
+      ${split ? `<div class="task-steps"><h3>Ход работы</h3><div id="t-content">${body}</div></div></div>` : ''}
+      <div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${k === tTab ? "on" : ""}">${n}</button>`).join("")}</div>${split ? "" : `<div id="t-content">${body}</div>`}
       ${t.status !== "waiting" ? `<div class="tmsg"><input type="text" id="t-msg" placeholder="${t.status === "done" ? "Дополнить задачу: что ещё сделать…" : "Написать задаче: новые сведения, уточнение, просьба…"}" aria-label="Команда выбранной задаче"><div class="tmsg-foot"><button class="btn small primary tmsg-send" id="t-msggo" title="Отправить команду задаче" aria-label="Отправить команду">${TASK_SEND_ICON}</button><button class="btn small tmsg-copy" id="t-msgcopy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button><span></span>${deleteAction}</div></div>` : ""}
       <div class="actions">${acts.join("")}</div>`;
     $("#t-view .fhead b").textContent = t.title;
@@ -412,7 +418,7 @@ async function openTask(id) {
       try { const r = await core.call(b.dataset.a, { id }); if (typeof r === "string") toast(r); if (b.dataset.a === "task_delete") tCur = ""; loadTasks(); if (b.dataset.a !== "task_delete") openTask(id); else $("#t-view").innerHTML = ""; } catch (e) { toast(e.message); }
     });
     if ($("#t-ansgo")) $("#t-ansgo").onclick = () => core.call("task_answer", { id, text: $("#t-ans").value }).then(() => openTask(id)).catch(e => toast(e.message));
-    $$("#t-list .titem").forEach(el => el.classList.toggle("cur", $("b", el).textContent === t.title));
+    $$("#t-list .titem").forEach(el => el.classList.toggle("cur", el.dataset.taskId === id));
   } catch (e) { toast(e.message); }
 }
 $("#t-new").onclick = () => {

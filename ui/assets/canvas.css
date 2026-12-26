@@ -14,3 +14,25 @@
 #palette-controls :focus-visible{outline:2px solid #4055a2;outline-offset:2px}
 
 #palette-rgb{display:flex;gap:6px}#palette-rgb input{width:54px}
+
+/* Local canvas. Scroll tool strips independently of the scene and chat. */
+#canvas-root{overflow:hidden;isolation:isolate}
+#drawing-surface{width:100%;height:100%;display:block;touch-action:none;outline:none}
+#drawing-tools,#drawing-options,#drawing-zoom{
+  display:flex;align-items:center;gap:3px;position:absolute;max-width:calc(100% - 20px);
+  padding:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;
+  background:#fff;border:1px solid #c7cfdf;box-shadow:0 2px 6px #24365514;border-radius:10px
+}
+#drawing-tools,#drawing-options{left:50%;transform:translateX(-50%);top:9px}
+#drawing-options{top:59px;font-size:13px}
+#drawing-options span{padding-left:6px;color:#515e75}
+#drawing-options label{display:flex;gap:4px;align-items:center}
+#drawing-options input{width:30px}
+#drawing-zoom{bottom:12px;left:12px;font-variant-numeric:tabular-nums}
+#canvas-root :is(button,select){background:white;border:1px solid transparent;min-height:32px;min-width:30px;flex-shrink:0;padding:5px 7px;border-radius:6px;color:#223048}
+#canvas-root button:hover{background:#edf1fa}
+#canvas-root button[aria-pressed=true]{color:white;background:#374f9a}
+#canvas-root button:focus-visible{outline-offset:-3px}
+#canvas-root select{max-width:160px;border-color:#c7cfdf}
+.drawing-text{position:absolute;width:min(240px,100%);height:98px;background:#fff;color:#152448;padding:6px;border:2px solid #4056c4;border-radius:6px}
+@media(max-height:620px){header,nav,footer{padding:3px 6px;gap:3px}#canvas-root{min-height:130px}body{overflow-y:auto}#canvas-workspace{min-height:170px}}

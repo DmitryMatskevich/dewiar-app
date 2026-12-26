@@ -12,7 +12,14 @@ concurrency:
 
 jobs:
   quick:
-    name: Быстрые проверки
+    name: Проверки (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      AI_HELP_TEST_PART: ${{ matrix.part }}
+      AI_HELP_TEST_PARTS: 4
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -37,5 +44,10 @@ jobs:
           pip install --timeout 60 --retries 3 -r requirements.txt playwright fastapi uvicorn python-multipart
           timeout 600 python -m playwright install --with-deps chromium || timeout 600 python -m playwright install chromium
 
+      - name: Контраст интерфейса
+        if: matrix.part == 0
+        run: python tests/dispatcher_ui_test.py
+
       - name: Проверки
+        if: success() || failure()
         run: tests/run_quick.sh python
