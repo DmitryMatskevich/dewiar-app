@@ -252,8 +252,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(500, {'error':'Не удалось прочитать данные мониторинга'})
             return
         files = {'/':'index.html', '/app.js':'app.js', '/style.css':'style.css'}
-        if u.path in files:
-            p = UI / files[u.path]
+        shared = {'/assets/controls.css', '/assets/controls.js'}
+        if u.path in files or u.path in shared:
+            p = UI / files[u.path] if u.path in files else UI.parent / u.path[1:]
             return self.reply(200, p.read_bytes(), (mimetypes.guess_type(p)[0] or 'text/plain')+'; charset=utf-8')
         self.reply(404, {'error':'Не найдено'})
 

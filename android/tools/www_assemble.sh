@@ -7,6 +7,7 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 W="$1"; mkdir -p "$W"
 cp -r "$HERE/assets/www/." "$W/"
+cp "$ROOT/ui/assets/controls.css" "$ROOT/ui/assets/controls.js" "$W/"
 cp "$ROOT/ui/assets/entities.js" "$W/entities.js"
 cp "$ROOT/ui/assets/skins.css" "$ROOT/ui/assets/skins.js" "$W/"     # темы оформления — те же, что у виджета
 cp "$ROOT/ui/assets/privacy.js" "$W/"                    # «Ваши данные» — тот же текст, что в студии

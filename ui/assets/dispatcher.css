@@ -75,7 +75,6 @@ html.st-light #studio-workspace main .btn:not(.primary,.danger,.on,:disabled,[ar
 #t-view .fhead .t b{font-size:clamp(21px,2.1vw,28px);line-height:1.28}
 #t-view .fhead .t span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #t-view .badge{display:inline-flex;align-items:center;gap:6px}
-#t-view .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 #t-view .tprog .bar{position:relative;height:6px;overflow:hidden}
 #t-view .tprog .bar[data-steps]::after{position:absolute;content:"";inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--step) - 5px),var(--d-base) calc(var(--step) - 5px) var(--step))}
 #t-view .tprog .bar b{background:var(--d-hot)}
@@ -83,7 +82,6 @@ html.st-light #studio-workspace main .btn:not(.primary,.danger,.on,:disabled,[ar
 #t-view .tq b{display:block;color:var(--d-hot);font:700 14px/1.5 Manrope,sans-serif;margin-bottom:5px}
 #t-view .tq .question{display:block;font:750 19px/1.35 Manrope,sans-serif;margin:0 0 14px}
 #t-view .tq #t-ans{background:var(--d-field);color:var(--d-text);border:1px solid var(--d-edge);border-radius:7px}
-#t-view .pchk .pi.done i{background:var(--d-hot);color:var(--d-on)}
 #t-view .tline em{white-space:normal}
 #t-view .tabs{flex-wrap:wrap}
 #t-view .task-steps h3{margin:0 0 8px;font-size:17px}
@@ -220,7 +218,6 @@ html[data-window=canvas] #canvas-root{container-type:inline-size}
 }
 
 
-#t-view .pchk .pi.done i::after{border-color:var(--d-on)}
 #t-view .task-steps h3{font-family:Manrope,system-ui,sans-serif}
 #t-view .task-steps .pchk .pi{border-radius:0}
 #studio-workspace #section-search{background:transparent}
@@ -231,14 +228,10 @@ html[data-window=canvas] #canvas-root{container-type:inline-size}
 #studio-workspace main #t-view .t-delete{opacity:1}
 #studio-workspace main #t-view .t-delete svg{stroke:currentColor}
 #studio-workspace main #t-list .tpin:focus-visible{opacity:1}
-#studio-workspace main #t-box .badge.waiting{background:var(--d-amber);color:var(--d-warn)}
-#studio-workspace main #t-box .badge.done{background:var(--d-tint);color:var(--d-hot)}
-#studio-workspace main #t-box .badge.failed{background:var(--d-alert);color:var(--d-danger)}
 #studio-workspace main #t-view .tabs button.on{background:var(--d-tint);color:var(--d-hot)}
 #studio-workspace main #p-tasks>.actions{gap:6px;flex-wrap:wrap}
 #studio-workspace main #p-tasks>.actions button{padding:8px 12px}
 #studio-workspace main #p-tasks>h1{margin-bottom:10px}
-#studio-workspace main #t-view .task-steps .pi.now{background:var(--d-panel)}
 html[data-window=canvas] body #canvas-root .drawing-text{color:var(--d-text);background:var(--d-field);border-color:var(--d-hot)}
 
 #studio-workspace main #t-view .t-delete{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:7px}

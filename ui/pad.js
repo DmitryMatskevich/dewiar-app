@@ -72,7 +72,7 @@ function tabsFit() {
   const box = $("#tabs"), over = box.scrollWidth > box.clientWidth + 1;
   box.classList.toggle("more-l", over && box.scrollLeft > 1);
   box.classList.toggle("more-r", over && box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
-  $("#b-list").hidden = !over; $("#b-list").title = `Все вкладки (${P.tabs.length})`;
+  $("#b-list").hidden = !over; $("#b-list").title = `Все вкладки (${P.tabs.length}). Открыть список заметок и перейти к нужной вкладке.`;
   if (!over) tlOpen(false);
 }
 function tlOpen(on) {

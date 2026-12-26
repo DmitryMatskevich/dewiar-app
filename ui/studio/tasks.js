@@ -72,7 +72,7 @@ async function loadTasks() {
       const pinned = pins.includes(t.id);
       const el = document.createElement("div"); el.className = "titem" + (t.id === tCur ? " cur" : "") + (pinned ? " pinned" : "");
       const pr = t.progress && t.progress[1] ? t.progress[0] / t.progress[1] : 0;
-      el.innerHTML = `<b></b><span><i class="badge ${escH(t.status)}">${escH(t.status_ru)}</i>${tsince(t.created)}${t.project ? " · код" : ""}</span>` +
+      el.innerHTML = `<b></b><span>${taskBadge(t)}${tsince(t.created)}${t.project ? " · код" : ""}</span>` +
         (["running", "waiting", "sleeping"].includes(t.status) || pr ? `<i class="tbar${t.status === "running" ? " live" : ""}"><b style="width:${Math.max(3, (t.status === "done" ? 1 : pr) * 100)}%"></b></i>` : "");
       el.dataset.taskId = t.id; $("b", el).textContent = t.title; el.onclick = () => openTask(t.id);
       const pb = document.createElement("button"); pb.className = "tpin"; pb.type = "button";
@@ -131,14 +131,48 @@ function taskHtmlText(html) {
   doc.querySelectorAll('p,div,section,article,h1,h2,h3,h4,h5,h6,li,tr').forEach(e => e.append(doc.createTextNode('\n')));
   return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
 }
-/* план — живым чек-листом: сделано ✓, текущий пункт крутится, остальные ждут */
-function renderPlan(text, live, activity) {
+const TASK_STAGE = {
+  running: ['running','В работе. Откройте журнал, чтобы увидеть последние действия агента.'],
+  done: ['success','Готово. Итог и созданные файлы доступны в карточке задачи.'],
+  waiting: ['attention','Нужен ваш ответ. Прочитайте вопрос и нажмите «Ответить», чтобы продолжить.'],
+  sleeping: ['notice','Ожидание. Агент вернётся в указанное время. Можно продолжить задачу раньше.'],
+  paused: ['notice','Пауза. Проверьте журнал и выберите «Продолжить», когда будете готовы.'],
+  failed: ['error','Ошибка. Проверьте причину в карточке и журнале задачи перед повторным запуском.'],
+  stopped: ['stopped','Задача остановлена. Откройте журнал, чтобы проверить выполненные действия.']
+};
+const TASK_TAB_HELP = {
+  plan:'Показать выполненные пункты, текущий этап и оставшуюся часть плана.',
+  notebook:'Открыть факты и промежуточные записи, которые агент сохранил для этой задачи.',
+  results:'Посмотреть созданные файлы, открыть их или сохранить копию.',
+  journal:'Посмотреть последовательность действий агента, результаты проверок и причины сбоев.',
+  diff:'Сравнить рабочую копию проекта с исходными файлами перед принятием изменений.',
+  summary:'Прочитать итог работы агента и его рекомендации.',
+  team:'Посмотреть состав команды, роли и лимиты совместной работы.',
+  discussion:'Посмотреть предложения команды по плану и ход обсуждения.',
+  team_review:'Посмотреть выводы проверяющих и замечания к выполненной работе.'
+};
+function taskBadge(t) {
+  const hint = TASK_STAGE[t.status]?.[1] || t.status_ru || 'Состояние задачи';
+  return `<i class="badge ${escH(t.status)}" title="${escH(hint)}">${escH(t.status_ru || t.status)}</i>`;
+}
+// Checkboxes describe completed work. Only the first unfinished item reflects the live task state.
+function renderPlan(text, status, activity) {
   const lines = (text || "").split("\n"), items = [], rest = [];
   lines.forEach(l => { const m = l.match(/^\s*[-*]\s*\[( |x|X)\]\s*(.*)$/); if (m) items.push({ done: m[1] !== " ", text: m[2] }); else if (!items.length) rest.push(l); });
   if (!items.length) return `<div class="md">${md(text || "План ещё не составлен.")}</div>`;
-  const cur = live ? items.findIndex(x => !x.done) : -1, done = items.filter(x => x.done).length;
+  const live = status === 'running';
+  const cur = status === 'done' ? -1 : items.findIndex(x => !x.done);
+  const done = items.filter(x => x.done).length;
+  const rows = items.map((item, index) => {
+    const current = index === cur && Object.hasOwn(TASK_STAGE,status);
+    const [state,hint] = item.done ? ['success','Пункт плана выполнен.'] :
+      current ? TASK_STAGE[status] : ['pending','Этот пункт пока не отмечен как выполненный.'];
+    const label = `Этап ${index+1} из ${items.length}. ${hint}`;
+    return `<div class="pi ${item.done ? 'done' : current ? 'now' : ''}" ${state==='pending'?'':`data-ui-state="${state}"`} title="${escH(label)}">
+      <i role="img" aria-label="${escH(label)}"></i><span>${md(item.text).replace(/^<p>|<\/p>\s*$/g, '')}</span></div>`;
+  });
   return `<div class="md" style="margin-bottom:6px">${md(rest.join("\n").replace(/^#.*$/m, ""))}</div>
-    <div class="pchk">${items.map((x, i) => `<div class="pi ${x.done ? "done" : i === cur ? "now" : ""}"><i></i><span>${md(x.text).replace(/^<p>|<\/p>\s*$/g, "")}</span></div>`).join("")}</div>
+    <div class="pchk">${rows.join("")}</div>
     ${live && activity ? `<div class="pnow"><i class="tspin"></i><span>${escH(activity)}</span></div>` : ""}
     <div class="hint" style="margin-top:8px">Выполнено ${done} из ${items.length}</div>`;
 }
@@ -338,6 +372,7 @@ async function openTask(id) {
     const t = await core.call("task_get", { id });
     if (version !== taskViewVersion || tCur !== id) return;
     // карточка перерисовывается целиком на каждое событие задачи — запоминаем набранный текст и фокус полей
+    const focusTab = tOpenedFor === id && document.activeElement?.matches('#t-view [data-tab]');
     const keep = tOpenedFor === id ? ["t-msg", "t-ans"].map(k => [k, $("#" + k) ? $("#" + k).value : "", document.activeElement && document.activeElement.id === k]) : [];
     const outs = t.outputs || [];
     const nbFacts = (t.notebook || "").split("\n").filter(l => /^\s*[-*]\s+\S/.test(l)).length;
@@ -353,11 +388,11 @@ async function openTask(id) {
       else acts.push(`<button class="btn primary" data-a="task_resume">Продолжить</button>`);
     }
     if (t.project && t.changes && t.changes.length && !["running", "waiting", "sleeping"].includes(t.status)) acts.push(`<button class="btn primary" data-a="task_accept">Принять изменения</button><button class="btn" data-a="task_discard">Отклонить</button>`);
-    const deleteAction = `<button class="btn small danger t-delete" data-a="task_delete" title="Удалить задачу вместе с её папкой" aria-label="Удалить задачу">${TASK_DELETE_ICON}</button>`;
+    const deleteAction = `<button class="btn small danger t-delete" data-a="task_delete" data-ui-action="delete" title="Удалить задачу вместе с её папкой" aria-label="Удалить задачу">${TASK_DELETE_ICON}</button>`;
     if (t.status === "waiting") acts.push(deleteAction);
     const prog = t.progress && t.progress[1] ? ` · план ${t.progress[0]}/${t.progress[1]}` : "";
     let body = "";
-    if (tTab === "plan") body = renderPlan(t.plan, ["running", "waiting"].includes(t.status), t.status === "waiting" ? "" : t.activity);
+    if (tTab === "plan") body = renderPlan(t.plan, t.status, t.activity);
     if (tTab === "results") body = renderOutputs(t);
     if (tTab === "notebook") body = `<div class="md">${md(t.notebook)}</div><p class="hint">Блокнот — память задачи: факты, номера, договорённости. Ассистент ведёт его сам и сверяется с ним на каждом шаге.</p>`;
     if (tTab === "journal") body = `<div class="md">${md(t.journal)}</div>`;
@@ -376,7 +411,7 @@ async function openTask(id) {
     const segments = Number.isInteger(steps) && steps > 1 && steps <= 20
       ? ` data-steps="${steps}" style="--step:${100 / steps}%"` : "";
     const split = t.status === "waiting" && tTab === "plan" && !!t.plan;
-    $("#t-view").innerHTML = `<div class="fhead"><div class="t"><b></b><span><i class="badge ${escH(t.status)}">${escH(t.status_ru)}</i>шагов ${t.steps}${prog}${t.project ? " · " + escH(t.project) : ""}</span></div><button type="button" class="btn task-copy" id="t-copy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button></div>
+    $("#t-view").innerHTML = `<div class="fhead"><div class="t"><b></b><span>${taskBadge(t)}шагов ${t.steps}${prog}${t.project ? " · " + escH(t.project) : ""}</span></div><button type="button" class="btn task-copy" id="t-copy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button></div>
       <div class="tprog${live ? " live" : ""}"><div class="bar"${segments}><b style="width:${Math.min(100, Math.max(2, pr * 100))}%"></b></div>
         <div class="tline">${live ? `<i class="tspin"></i>` : ""}<span>${t.status === "done" ? "готово" : live ? (escH(t.activity) || "думает…") : escH(t.activity || t.status_ru)}</span><em>${t.progress && t.progress[1] ? `${t.progress[0]} из ${t.progress[1]} пунктов плана${live ? " · " : ""}` : ""}${live ? `идёт ${mins} мин` : ""}</em></div></div>
       ${t.error ? `<p class="res bad" style="margin-bottom:10px">${escH(t.error)}</p>` : ""}
@@ -386,10 +421,15 @@ async function openTask(id) {
       ${split ? '<div class="decision-layout">' : ''}
       ${t.status === "waiting" ? `<div class="tq" role="region" aria-label="Вопрос агента"><b>Нужно решение</b><span class="question">${escH(t.question || "Как продолжить задачу?")}</span><div class="actions" style="margin-top:8px"><input type="text" id="t-ans" aria-label="Ваш ответ" placeholder="Ваш ответ" style="flex:1"><button class="btn primary" id="t-ansgo">Ответить</button></div></div>` : ""}
       ${split ? `<div class="task-steps"><h3>Ход работы</h3><div id="t-content">${body}</div></div></div>` : ''}
-      <div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${k === tTab ? "on" : ""}">${n}</button>`).join("")}</div>${split ? "" : `<div id="t-content">${body}</div>`}
+      <div class="tabs" role="tablist" aria-label="Сведения о задаче">${tabs.map(([k, n]) => `<button data-tab="${k}" id="task-tab-${k}" title="${TASK_TAB_HELP[k]}" role="tab" aria-controls="t-content" aria-selected="${k === tTab}" tabindex="${k === tTab ? 0 : -1}" class="${k === tTab ? "on" : ""}">${n}</button>`).join("")}</div>${split ? "" : `<div id="t-content">${body}</div>`}
       ${t.status !== "waiting" ? `<div class="tmsg"><input type="text" id="t-msg" placeholder="${t.status === "done" ? "Дополнить задачу: что ещё сделать…" : "Написать задаче: новые сведения, уточнение, просьба…"}" aria-label="Команда выбранной задаче"><div class="tmsg-foot"><button class="btn small primary tmsg-send" id="t-msggo" title="Отправить команду задаче" aria-label="Отправить команду">${TASK_SEND_ICON}</button><button class="btn small tmsg-copy" id="t-msgcopy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button><span></span>${deleteAction}</div></div>` : ""}
       <div class="actions">${acts.join("")}</div>`;
     $("#t-view .fhead b").textContent = t.title;
+    const panel = $("#t-content");
+    panel.setAttribute("role","tabpanel");
+    panel.setAttribute("aria-labelledby","task-tab-"+tTab);
+    panel.tabIndex = 0;
+    if (focusTab) $("#task-tab-"+tTab).focus({preventScroll:true});
     wireTaskCopy(t, tTab);
     keep.forEach(([k, v, f]) => { const el = $("#" + k); if (el && v) el.value = v; if (el && f) el.focus(); });
     if ($("#t-msggo")) {
@@ -411,7 +451,19 @@ async function openTask(id) {
         };
       }
     }
-    $$("#t-view [data-tab]").forEach(b => b.onclick = () => { tTab = b.dataset.tab; openTask(id); });
+    const tabButtons = [...$$("#t-view .tabs > [role=tab][data-tab]")];
+    tabButtons.forEach((b,index) => {
+      b.onclick = () => { tTab = b.dataset.tab; openTask(id); };
+      b.onkeydown = event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const last = tabButtons.length - 1;
+        const next = {ArrowLeft:index ? index-1 : last,ArrowRight:index===last ? 0 : index+1,Home:0,End:last}[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        tabButtons[next].focus();
+        tabButtons[next].click();
+      };
+    });
     $$("#t-view [data-a]").forEach(b => b.onclick = async () => {
       if (b.dataset.a === "task_delete" && !await ask("Удалить задачу вместе с её папкой?")) return;
       if (b.dataset.a === "task_discard" && !await ask("Отклонить изменения? Рабочая копия будет удалена.")) return;

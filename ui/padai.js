@@ -39,7 +39,7 @@
   menu.id = "aim"; menu.setAttribute("role", "menu"); menu.hidden = true;
   const card = document.createElement("div");
   card.id = "aip"; card.hidden = true; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "ИИ-правка");
-  card.innerHTML = `<div class="aih"><span class="ait"></span><span class="ais"></span><button class="aix" title="Закрыть (Esc)" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  card.innerHTML = `<div class="aih"><span class="ait"></span><span class="ais"></span><button class="aix" title="Закрыть панель правок помощника и вернуться к заметке (Esc)" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="aib" tabindex="0"></div><div class="aia"></div>`;
   document.body.appendChild(menu); document.body.appendChild(card);
   menu.addEventListener("mousedown", (e) => { if (!e.target.closest("input")) e.preventDefault(); });

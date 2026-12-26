@@ -1,0 +1,188 @@
+/* Shared controls for desktop, site monitoring and the Android WebView.
+   The palette follows the surface, including local exceptions on a mixed page. */
+:root, [data-ui-surface="dark"] {
+  --ui-link:#ffdf63; --ui-link-hover:#fff2ad;
+  --ui-text:#f2f6fc; --ui-muted:#c1cedc; --ui-line:#77899e; --ui-panel:#1c2633;
+  --ui-accent:#74e2ce; --ui-on-accent:#092d2b; --ui-selected:#1d3b3d;
+  --ui-focus:#98d5ff;
+  --ui-info:#abd6ff; --ui-info-bg:#183653;
+  --ui-success:#88edac; --ui-success-bg:#133c29;
+  --ui-notice:#ffe27c; --ui-notice-bg:#473812;
+  --ui-warning:#ffbb83; --ui-warning-bg:#522a10;
+  --ui-error:#ffadb5; --ui-error-bg:#51212e;
+  --ui-neutral:#cbd6e3; --ui-neutral-bg:#2a3848;
+  --ui-edit:#d4beff; --ui-edit-bg:#382c55;
+}
+:root.st-light, :root[data-tone="light"], body.light,
+html[data-ui=sites] body:not(.theme-dark), [data-ui-surface="light"], .cl-meet {
+  --ui-link:#004fc4; --ui-link-hover:#00358e;
+  --ui-text:#192435; --ui-muted:#405269; --ui-line:#6c7f92; --ui-panel:#fff;
+  --ui-accent:#006659; --ui-on-accent:#fff; --ui-selected:#d2f3ed;
+  --ui-focus:#005cc5;
+  --ui-info:#074d9d; --ui-info-bg:#e5f1ff;
+  --ui-success:#126338; --ui-success-bg:#dcf7e6;
+  --ui-notice:#674900; --ui-notice-bg:#fff0af;
+  --ui-warning:#8a3600; --ui-warning-bg:#ffead6;
+  --ui-error:#a01530; --ui-error-bg:#ffe4e8;
+  --ui-neutral:#384d68; --ui-neutral-bg:#e9eff6;
+  --ui-edit:#5d319e; --ui-edit-bg:#f0e9ff;
+}
+/* Local vector masks inherit the actual foreground, including hover and focus. */
+:root {
+  --icon-view:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%2012Q12%20-3%2022%2012Q12%2027%202%2012Z%20M15%2012A3%203%200%201%201%209%2012A3%203%200%201%201%2015%2012Z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-edit:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2016L17%203Q18%202%2019%203L21%205Q22%206%2021%207L8%2020L3%2021Z%20M14%206L18%2010%20M12%2021H21%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-create:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%204V20%20M4%2012H20%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-delete:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206H21%20M9%206V3H15V6%20M5%206L6%2021H18L19%206%20M10%2010V17%20M14%2010V17%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-success:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2012L9%2017L20%206%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-notice:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203A9%209%200%201%201%2012%2021A9%209%200%201%201%2012%203Z%20M12%207V13%20M12%2016.8V17%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-warning:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203L22%2020H2Z%20M12%209V13%20M12%2016.5V17%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-error:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203A9%209%200%201%201%2012%2021A9%209%200%201%201%2012%203Z%20M9%209L15%2015%20M9%2015L15%209%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-progress:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%205A10%2010%200%201%201%203%2012%20M12%206V12L16%2014%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-pause:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M8%205V19%20M16%205V19%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  --icon-stop:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%205H19V19H5Z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+}
+
+/* A text link always has an underline, even when surrounded by coloured text. */
+html body :is(a[href]:not(.btn,.dw-pic,[role=button]),[role=link],.sn-link,.linkb,.ui-link,button[data-ext]) {
+  color:var(--ui-link) !important;
+  text-decoration:underline !important;
+  text-underline-offset:.19em;
+  text-decoration-thickness:1px;
+  overflow-wrap:anywhere;
+}
+html body :is(a[href]:not(.btn,.dw-pic,[role=button]),[role=link],.sn-link,.linkb,.ui-link,button[data-ext]):hover {
+  color:var(--ui-link-hover) !important;
+  text-decoration-thickness:2px !important;
+}
+html body :is(button,a[href],[role=tab],[role=link],summary,[tabindex="0"]):focus-visible {
+  outline:2px solid var(--ui-focus) !important;outline-offset:2px;
+}
+
+/* Keep native dimensions of compact, icon-only and destructive-confirmation buttons. */
+html body :is(.dw-dialog .dw-button,button.btn,button[data-ui-kind]):not(#p-brain *) {
+  border-radius:7px; font-weight:650;
+}
+html body .dw-dialog {
+  --dw-bg:var(--ui-panel);--dw-text:var(--ui-text);--dw-muted:var(--ui-muted);
+  --dw-accent:var(--ui-accent);--dw-line:var(--ui-line);
+}
+html body :is(.dw-dialog .dw-primary,.btn.primary,.btn.p,[data-ui=sites] button.primary,#go):not(.danger,:disabled,#p-brain *,[data-ui-kind]) {
+  background:var(--ui-accent);color:var(--ui-on-accent);border-color:transparent;
+}
+button[data-ui-kind=view] {--action-ink:var(--ui-info);--action-fill:var(--ui-info-bg);--action-icon:var(--icon-view)}
+button[data-ui-kind=edit] {--action-ink:var(--ui-edit);--action-fill:var(--ui-edit-bg);--action-icon:var(--icon-edit)}
+button[data-ui-kind=create] {--action-ink:var(--ui-on-accent);--action-fill:var(--ui-accent);--action-icon:var(--icon-create)}
+button[data-ui-kind=delete],.dw-primary.danger {--action-ink:var(--ui-error);--action-fill:var(--ui-error-bg);--action-icon:var(--icon-delete)}
+html body :is(button[data-ui-kind],.dw-primary.danger):not(:disabled) {
+  color:var(--action-ink) !important;background:var(--action-fill) !important;
+  border-color:color-mix(in srgb,var(--action-ink) 50%,var(--action-fill)) !important;
+  text-shadow:none;box-shadow:none;
+}
+html body button[data-ui-kind]:not(:has(svg,img),[data-ui-icon=custom])::before {
+  content:"";display:inline-block;width:16px;height:16px;flex:none;
+  vertical-align:-.2em;margin-inline-end:5px;background:currentColor;
+  -webkit-mask:var(--action-icon) center/contain no-repeat;
+  mask:var(--action-icon) center/contain no-repeat;
+}
+html body button[data-ui-glyph] {font-size:0 !important}
+html body button[data-ui-kind][data-ui-glyph]::before {margin:0;vertical-align:middle}
+html body button[data-ui-kind] svg {color:inherit}
+html body button[data-ui-kind]:disabled {
+  color:var(--ui-muted) !important;background:var(--ui-neutral-bg) !important;
+  opacity:1 !important;border-style:dashed;cursor:not-allowed;
+}
+html body button[data-ui-kind]:not(:disabled):hover {
+  box-shadow:inset 0 0 0 1.5px currentColor !important;filter:none !important;
+}
+html body button[data-ui-kind]:not(:disabled):active {box-shadow:inset 0 0 0 2px currentColor !important}
+
+/* Tab-like control groups keep their original keyboard and layout contracts. */
+html body :is(.tabs,.stabs,.mn-tabs,.side-tabs,[role=tablist],#p-tasks>.actions:has(#tasks-work-tab),[data-ui=sites] nav) > button:not(.model-role-tab),
+html[data-window=pad] .tab {
+  --tab-ink:var(--ui-muted);--tab-fill:var(--ui-panel);--tab-mark:transparent;
+  background:var(--tab-fill) !important;color:var(--tab-ink) !important;
+  border-radius:7px !important;box-shadow:inset 0 -3px var(--tab-mark) !important;
+  font-weight:650;text-shadow:none;
+}
+html body :is(.tabs,.stabs,.mn-tabs,.side-tabs,[role=tablist],#p-tasks>.actions:has(#tasks-work-tab),[data-ui=sites] nav) > button:not(.model-role-tab):hover,
+html[data-window=pad] .tab:hover {--tab-fill:var(--ui-selected);--tab-ink:var(--ui-accent)}
+html body :is(.tabs,.stabs,.mn-tabs,.side-tabs,[role=tablist],#p-tasks>.actions:has(#tasks-work-tab),[data-ui=sites] nav) > button:not(.model-role-tab):is(.on,.cur,.selected,.active,[aria-selected=true],[aria-pressed=true],[aria-current=page]),
+html[data-window=pad] .tab.on {
+  --tab-fill:var(--ui-selected);--tab-ink:var(--ui-accent);--tab-mark:var(--ui-accent);
+  border-color:var(--ui-accent);font-weight:750;
+}
+
+/* States are conveyed by a shape, a label and a colour. */
+:is([data-ui-state=success],.badge.done,.badge.UP,.dws.ok,.res.ok, #rd-body .steps li.done) {
+  --state-ink:var(--ui-success);--state-fill:var(--ui-success-bg);--state-icon:var(--icon-success)
+}
+:is([data-ui-state=running],.badge.running,.dws.run, #rd-body .steps li.run:not([data-ui-state=attention])) {
+  --state-ink:var(--ui-info);--state-fill:var(--ui-info-bg);--state-icon:var(--icon-progress)
+}
+:is([data-ui-state=notice],.badge.paused,.badge.sleeping,.badge.PAUSED,.res.notice) {
+  --state-ink:var(--ui-notice);--state-fill:var(--ui-notice-bg);--state-icon:var(--icon-pause)
+}
+:is([data-ui-state=attention],.badge.waiting,.badge.CONFIG_ERROR,.dws.attention,.res.attention) {
+  --state-ink:var(--ui-notice);--state-fill:var(--ui-notice-bg);--state-icon:var(--icon-notice)
+}
+:is([data-ui-state=warning],.badge.PENDING,.dws.warn,.res.warn, #rd-body .steps li.declined, #rd-body .steps li.warn, #rd-body .steps li.warning) {
+  --state-ink:var(--ui-warning);--state-fill:var(--ui-warning-bg);--state-icon:var(--icon-warning)
+}
+:is([data-ui-state=error],.badge.failed,.badge.DOWN,.dws.bad,.res.bad, #rd-body .steps li.error) {
+  --state-ink:var(--ui-error);--state-fill:var(--ui-error-bg);--state-icon:var(--icon-error)
+}
+:is([data-ui-state=stopped],.badge.stopped,.badge.UNKNOWN) {
+  --state-ink:var(--ui-neutral);--state-fill:var(--ui-neutral-bg);--state-icon:var(--icon-stop)
+}
+html body :is(.badge,.dws,[data-ui-badge]):not(#p-brain *,.badge:empty,.dws:empty) {
+  background:var(--state-fill,var(--ui-neutral-bg)) !important;
+  color:var(--state-ink,var(--ui-neutral)) !important;
+  font-style:normal;font-weight:700;border-radius:6px;line-height:1.45;
+  padding:3px 7px;max-width:100%;overflow-wrap:anywhere;white-space:normal;
+}
+html body .res:is(.ok,.bad,.warn,.notice,.attention):not(#p-brain *) {color:var(--state-ink,var(--ui-text))}
+html body :is(.badge,.dws,[data-ui-badge]):not(#p-brain *):before,
+html body #rd-body .steps li::before, #t-view .pi[data-ui-state] > i {
+  content:"";display:inline-block;width:16px;height:16px;
+  vertical-align:-.22em;flex:none;margin-right:4px;
+  color:var(--state-ink,var(--ui-neutral));background:currentColor;border:0;border-radius:0;
+  -webkit-mask:var(--state-icon,var(--icon-notice)) center/contain no-repeat;
+  mask:var(--state-icon,var(--icon-notice)) center/contain no-repeat;
+  animation:none;
+}
+#studio-workspace #t-view .badge::before {margin:0;width:16px;height:16px;background:currentColor;border-radius:0}
+#studio-workspace #t-view .pi[data-ui-state] > i {
+  color:var(--state-ink);width:19px;height:19px;margin:1px 0 0;background:currentColor;border:none;border-radius:0;
+  animation:none;
+}
+#studio-workspace #t-view .pi[data-ui-state] > i::after {display:none}
+#studio-workspace #t-view .pchk .pi.now {background:var(--state-fill);color:var(--state-ink);border-radius:6px}
+#studio-workspace #t-view .pchk .pi.now span {color:inherit}
+#studio-workspace #t-view .tq > b {color:var(--ui-notice);background:var(--ui-notice-bg);display:inline-block;padding:3px 7px;border-radius:6px}
+#studio-workspace #t-view .tq > b::before {content:"!";display:inline-block;border:1.5px solid currentColor;width:1em;text-align:center;line-height:1;border-radius:50%;margin-right:5px}
+#studio-workspace #t-box :is(.tbar,.tprog .bar) b {background:var(--ui-success)}
+#studio-workspace #t-box :is(.tbar,.tprog .bar) {background:var(--ui-neutral-bg)}
+#studio-workspace #t-view .pnow {background:var(--ui-info-bg);color:var(--ui-info)}
+html body #rd-body .steps li {padding-left:24px}
+html body #rd-body .steps li::before {left:0;top:2px;background:currentColor;animation:none}
+html body #rd-body .steps li::after {left:7px;top:21px;background:var(--ui-line)}
+html body #rd-body .steps li .st {color:var(--state-ink,var(--ui-text))}
+html body #rd-body .steps li .se, html body #card #act.bad {color:var(--ui-error)}
+html body #rd-body h4 {color:var(--ui-muted)}
+html body #card #task[data-ui-state] {border-left:3px solid var(--state-ink)}
+html body #card #task[data-ui-state] .tl {color:var(--state-ink)}
+html body #card #task .tp b {background:var(--ui-success)}
+html[data-ui=sites] body {
+  --accent:var(--ui-accent);--ok:var(--ui-success);--bad:var(--ui-error);
+  --focus:var(--ui-focus);--bg:var(--ui-panel);--surface:var(--ui-panel);
+}
+html[data-ui=sites] body:not(.theme-dark){--bg:#fff}
+html[data-ui=sites] body.theme-dark {--bg:#151c25}
+html[data-ui=sites] body button.primary:not([data-ui-kind]) {background:var(--ui-accent);color:var(--ui-on-accent)}
+html[data-ui=mobile] body .btn.p:not(.danger,[data-ui-kind]) {background:var(--ui-accent);color:var(--ui-on-accent)}
+@media (forced-colors:active) {
+  html body button[data-ui-kind]::before,html body :is(.badge,.dws)::before,#t-view .pi[data-ui-state] > i {
+    forced-color-adjust:none;background:ButtonText
+  }
+  html body [role=tab][aria-selected=true] {border-bottom:3px solid Highlight}
+}

@@ -4,13 +4,14 @@
      personas.js и radio.js создаёт сборка (tools/build_apk.sh), entities.js (облики) и skins.css/skins.js/skins (темы) она копирует из ui/assets —
      в этой папке их нет. Они должны грузиться раньше app.js: он читает window.DEWIAR_PERSONAS, RADIO_LIST, AIHelpEntity.
      id элементов — договорённость с app.js и app.css. -->
-<html lang="ru">
+<html lang="ru" data-ui="mobile">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>ai_help</title>
 <link rel="stylesheet" href="skins.css">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="controls.css"><script defer src="controls.js"></script>
 </head>
 <body>
 <script>/* тема — до первой отрисовки (app.js запоминает её в look_body): без вспышки тёмного фона у светлых тем */

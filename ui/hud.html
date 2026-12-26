@@ -814,7 +814,7 @@ body.mini #assistant-topbar{display:none}
     <button class="btn" id="b-tasks" hidden title="Задачи — ход выполнения" aria-label="Открыть задачи"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 12h8M8 16h5"/></svg><span id="b-tasks-count" hidden aria-hidden="true"></span></button>
     <button class="btn" id="b-notes" title="Заметки: все записи, поиск, фото и файлы"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/></svg><span id="b-notes-dot" hidden aria-hidden="true"></span></button>
     <button class="btn" id="b-cal" title="Календарь: дела, деньги, напоминания" aria-label="Открыть календарь"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/></svg><span id="b-cal-count" hidden aria-hidden="true"></span></button>
-    <button class="btn" data-open-canvas title="Холст и схемы" aria-label="Холст и схемы"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m6 16 4-4 4 3 4-7"/></svg></button>
+    <button class="btn" data-open-canvas title="Открыть холст для рисунков, изображений и схем" aria-label="Холст и схемы"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m6 16 4-4 4 3 4-7"/></svg></button>
     <!-- Чат расположен в нижней панели рядом с другими разделами. -->
     <button class="btn" id="b-chat" title="Сообщения (Чат) — вся переписка: голосом и текстом" aria-label="Открыть сообщения"><svg viewBox="0 0 24 24"><path d="M6.5 4h8a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5H10l-3.5 3v-3A2.5 2.5 0 0 1 4 11.5v-5A2.5 2.5 0 0 1 6.5 4z"/><path d="M17 9.5h.5A2.5 2.5 0 0 1 20 12v4.5a2.5 2.5 0 0 1-2 2.45V21l-3-2.5h-2.5a2.5 2.5 0 0 1-2.4-1.8"/></svg></button>
     <button class="btn" id="b-set" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -2441,6 +2441,7 @@ function renderTask_() {
     .sort((a, b) => doneAt[b.id] - doneAt[a.id])[0];
   el.classList.toggle("on", !!(t || fresh));
   el.classList.toggle("done", !t && !!fresh);
+  el.dataset.uiState = !t && fresh ? 'success' : t?.status === 'waiting' ? 'attention' : 'running';
   if (!t && fresh) return renderDone(el, fresh);
   if (!t) return;
   const pr = t.progress && t.progress[1] ? t.progress[0] / t.progress[1] : 0;
@@ -3367,7 +3368,7 @@ function moreBtn() {
 }
 function renderReader() {
   const box = $("rd-body"), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
-  const st = TL.steps.map(x => `<li class="${x.status}"><div class="st">${escR(x.title)}${x.status === "run" ? "…" : x.status === "declined" ? " — отменено" : ""}</div>`
+  const st = TL.steps.map(x => `<li class="${["run","done","declined","error","warn","warning"].includes(x.status) ? x.status : "unknown"}" data-ui-state="${x.name==='_confirm' && x.status==='run' ? 'attention' : x.status==='declined' ? 'warning' : ''}"><div class="st">${escR(x.title)}${x.status === "run" ? "…" : x.status === "declined" ? " — отменено" : ""}</div>`
     + (x.detail ? `<div class="sd">${escR(x.detail)}</div>` : "") + (x.error ? `<div class="se">${escR(x.error)}</div>` : "")
     + (x.result ? `<details><summary>что получил</summary><pre><button class="cp">Копировать</button><code>${escR(x.result)}</code></pre></details>` : "") + `</li>`).join("");
   box.innerHTML = (TL.you ? `<div class="q">${escR(TL.you)}</div>` : "") + (st ? `<h4>Ход работы</h4><ul class="steps">${st}</ul>` : "")
@@ -3475,5 +3476,6 @@ document.addEventListener('media-task-started', e => { tasks[e.detail.id] = e.de
 <script src="assets/canvas-attention.js"></script>
 <script src="assets/mail-attention.js"></script>
 <link rel="stylesheet" href="assets/dispatcher.css">
+<link rel="stylesheet" href="assets/controls.css"><script defer src="assets/controls.js"></script>
 </body>
 </html>
