@@ -699,8 +699,8 @@
   }
 
   // At widget size the radar grid becomes subpixel. Keep the voice ring and
-  // use a solid speech silhouette and one spark that responds to voice level.
-  function assistantMark({ctx, r, lv}) {
+  // use a speech silhouette and one spark that responds to voice level.
+  function assistantMark({ctx, r, lv}, outline) {
     ctx.save();
     ctx.scale(r / 12, r / 12);
     ctx.globalCompositeOperation = "source-over";
@@ -715,8 +715,15 @@
     ctx.bezierCurveTo(-10,6,-11,3,-11,-1);
     ctx.bezierCurveTo(-11,-6,-9,-9,-4,-9);
     ctx.closePath();
-    ctx.fillStyle = "#92ebdb";
-    ctx.fill();
+    if (outline) {
+      ctx.lineWidth = 1.15;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#48847f";
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#92ebdb";
+      ctx.fill();
+    }
     ctx.translate(0,-1);
     const scale = 1 + .12 * Math.min(lv, 1);
     ctx.scale(scale,scale);
@@ -726,14 +733,14 @@
       ctx.quadraticCurveTo(1,-1,6.5,0);
       ctx.rotate(Math.PI/2);
     }
-    ctx.fillStyle = "#102736";
+    ctx.fillStyle = outline ? "#175956" : "#102736";
     ctx.fill();
     ctx.restore();
   }
 
   function tactical(g, e) {                      // Кодер: гексагональный радар
     const { ctx, r, c, t, lv, k } = g;
-    if (e.assistantMark) return assistantMark(g);
+    if (e.assistantMark) return assistantMark(g, e.assistantMark === "outline");
     const hex = (R, rot = 0) => {
       ctx.beginPath();
       for (let i = 0; i <= 6; i++) { const a = rot + i * TAU / 6; ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * R, Math.sin(a) * R); }
@@ -1252,7 +1259,7 @@
       this.ring = opts.ring !== false;
       this.live = opts.live || "";
       this.plate = opts.plate !== false;
-      this.assistantMark = !!opts.assistantMark;
+      this.assistantMark = null;
       this.still = !!opts.still;          // в покое — один кадр, без анимации (много обликов на одной странице студии)
       this.tone = opts.tone || "color";   // "mono" — сдержанно: белый край портрета и белые лучи вместо цвета персонажа
       this.fx = opts.fx || "wave";        // голос: "wave" — волна по кругу, "bars" — лучи вокруг портрета, "pulse" — расходящиеся круги
@@ -1364,7 +1371,8 @@
       // Непрозрачный тёмный диск. Всё свечение рисуется ПО НЕМУ, а не по прозрачному окну:
       // иначе на рабочем столе с аппаратным ускорением свечение «пересвечивается» пятнами.
       // сдержанный портрет — без диска-подложки: портрет «на стекле», как в окне вокруг
-      const plate = this.plate && this.style !== "aura" && !((this.tone === "mono" || this.tone === "ink" || this.tone === "neu") && this.style === "photo"), ringOn = this.ring && this.style !== "aura";
+      const outlined = this.style === "tactical" && this.assistantMark === "outline";
+      const plate = this.plate && !outlined && this.style !== "aura" && !((this.tone === "mono" || this.tone === "ink" || this.tone === "neu") && this.style === "photo"), ringOn = this.ring && this.style !== "aura";
       this._dt = dt;
       if (plate) {
         const pg = ctx.createRadialGradient(0, -PR * 0.25, PR * 0.1, 0, 0, PR);

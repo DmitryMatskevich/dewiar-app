@@ -76,13 +76,25 @@ def check_widget(page):
       const c=$('cv'),x=c.getContext('2d');
       return c.width>10 && x.getImageData(c.width/2,c.height/2,1,1).data[3]>230;
     }""")
-    assert page.evaluate("entity.plate && entity.assistantMark")
+    # The light mark leaves the background visible around the spark.
+    page.wait_for_function("""()=>{
+      const c=$('cv'),x=c.getContext('2d');
+      const pixels=x.getImageData(0,0,c.width,c.height).data;
+      const painted=pixels.filter((v,i)=>i%4===3 && v>150).length;
+      const center=x.getImageData(c.width/2,c.height/2,1,1).data;
+      return center[0]===23 && center[1]===89 && painted>c.width*c.height*.05 && painted<c.width*c.height*.25;
+    }""")
     assert page.locator('#a-att,#a-send').evaluate_all("ns=>ns.map(n=>getComputedStyle(n).backgroundColor)")==[WHITE,WHITE]
     shot(page,'assistant-light')
     switch.click()
     expect(switch).to_have_attribute('aria-pressed','true')
     assert page.evaluate('saved')==[{'ui':{'skin':'brand'}}]
     assert page.locator('#b-theme .sun').is_visible()
+    page.wait_for_function("""()=>{
+      const c=$('cv'),x=c.getContext('2d');
+      const mint=x.getImageData(c.width*.72,c.height*.48,1,1).data;
+      return mint[0]===146 && mint[1]===235 && mint[2]===219;
+    }""")
     page.mouse.move(1,1)
     shot(page,'assistant-dark')
     switch.press('Enter')

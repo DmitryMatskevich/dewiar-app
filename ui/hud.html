@@ -856,7 +856,7 @@ const hudAccess = AIHelpHudAccess.create({api: () => window.api?.(), notify: tex
 // карточка сама непрозрачная — диск-подложка не нужен; портрет сдержанный (белый край), голос — лучами (ui.voice_fx)
 // voiceLevels: ядро шлёт уровень своего голоса, пока звук играет, — рот и лучи «говорят» только под звук, а не всё время
 // «speaking» (голос с сервера приходит через несколько секунд после начала ответа)
-const entity = new AIHelpEntity($("cv"), { style: "nexus", color: "#8A9BFF", plate: false, assistantMark: true, tone: "mono", fx: "bars", voiceLevels: true, lookGain: 0.5 });
+const entity = new AIHelpEntity($("cv"), { style: "nexus", color: "#8A9BFF", plate: false, tone: "mono", fx: "bars", voiceLevels: true, lookGain: 0.5 });
 const VOICE_FX = ["bars", "pulse", "wave"];
 let orbShown = null;
 function setOrbVisible(on, persist = false) {
@@ -897,6 +897,7 @@ function applyHudSkin(id) {
   const help = "Включить " + (sk.light ? "тёмную" : "светлую") + " тему для виджета и Студии. Повторное нажатие вернёт предыдущую тему.";
   if (theme.dataset.tip) theme.dataset.tip = help;
   else theme.title = help;
+  entity.assistantMark = sk.light ? "outline" : "filled";
   const tone = sk.tone || "mono";
   if (entity.tone !== tone || entity.plate !== !!sk.light) {
     entity.tone = tone;
