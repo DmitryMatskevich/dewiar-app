@@ -38,7 +38,7 @@ const ctx = vm.createContext({ $, console, audioMode: 'voice', atts: [],
 vm.runInContext(src.slice(src.indexOf('let dictating ='), src.indexOf('let turnUntil =')), ctx);
 const recording = () => vm.runInContext('dictating', ctx);
 vm.runInContext(src.slice(src.indexOf('let dictationSession ='), src.indexOf('async function showMicMenu(')), ctx);
-vm.runInContext(src.slice(src.indexOf('function sendAsk()'), src.indexOf('/* Поле растёт')), ctx);
+vm.runInContext(src.slice(src.indexOf('let sendAskBusy ='), src.indexOf('/* Поле растёт')), ctx);
 (async () => {
   $('askin').value = 'Мой черновик.';
   await $('a-mic').onclick();
@@ -51,18 +51,24 @@ vm.runInContext(src.slice(src.indexOf('function sendAsk()'), src.indexOf('/* П�
   assert.equal(sent.length, 0);
   assert.equal($('askin').value, 'Мой черновик. Первая часть. Вторая часть.');
   await $('a-mic').onclick();
-  assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1))), ['dictation_cancel']);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1))), ['dictation_finish', { submit: false, keep_draft: true }]);
+  assert.equal($('a-mic').disabled, true);
+  handlers.dictation({ state: 'finishing' });
+  handlers.dictation({ state: 'done', submit: false });
+  assert.equal($('askin').value, 'Мой черновик. Первая часть. Вторая часть.');
   assert.equal(recording(), false);
   assert.equal(sent.length, 0);
   // Send while recording waits for final STT; draft and attachments are preserved.
   handlers.dictation({ state: 'recording' });
   ctx.atts = [{ kind: 'image', name: 'Фото', url: 'image:test' }];
-  vm.runInContext('sendAsk()', ctx);
+  await vm.runInContext('sendAsk()', ctx);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1))), ['dictation_finish', { submit: true }]);
   assert.equal(sent.length, 0);
   handlers.dictation({ state: 'finishing' });
   assert.equal($('a-mic').disabled, false);
   handlers.dictation({ state: 'partial', text: 'Последние слова.' });
   handlers.dictation({ state: 'done', submit: true });
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(sent.length, 1);
   assert.equal(sent[0][1].text, 'Мой черновик. Первая часть. Вторая часть. Последние слова.');
   assert.equal(sent[0][1].images[0], 'image:test');
