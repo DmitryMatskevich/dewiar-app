@@ -1290,7 +1290,8 @@
       if (this._loop) this._wake();             // после смены облика — дорисовать (фото и лица грузятся не сразу)
       if (live !== undefined) { this.live = live || ""; this._live = null; }   // живое лицо (слои из папки live)
       if (style) this.style = STYLES[style] ? style : "nexus";
-      if (color) this.color = rgb(color);
+      // The launcher can draw before the first persona arrives from the core.
+      if (color || !this.color) this.color = rgb(color || "#48847F");
       if (image !== undefined) {
         this.img = null;
         if (image) { this.img = new Image(); this.img.src = image; }

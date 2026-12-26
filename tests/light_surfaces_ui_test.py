@@ -21,6 +21,11 @@ def open_page(page, name):
 
 
 def check_studio_mark(page):
+    # The first frame is rendered before any profile supplies a colour.
+    page.wait_for_function("""()=>{
+      const c=document.querySelector('#brand');
+      return c.width>0 && c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>200;
+    }""")
     page.evaluate("""()=>{
       loadGallery=async()=>{};
       personas=[{id:'coder',name:'Кодер',style:'tactical',color:'#3DF5C8'}];
