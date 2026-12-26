@@ -14,12 +14,12 @@ log = logging.getLogger("dewiar.meeting")
 WIN = os.name == "nt"
 
 # Записывают звук, но это не созвон: регуляторы громкости, индикаторы уровня, эхоподавление, сами звуковые службы,
-# а также сам Dewiar и любые программы на Python (его вспомогательные процессы)
+# а также сам ai_help и любые программы на Python (его вспомогательные процессы)
 IGNORE = re.compile(r"pavucontrol|volume control|gnome-shell|gnome-control-center|settings|cinnamon|plasma|kmix|"
                     r"pipewire|wireplumber|pulseaudio|easyeffects|pulseeffects|speech-dispatcher|dewiar|python|"
                     r"echo-cancel|loopback|xdg-desktop-portal|peak|parec|pacat|arecord", re.I)
 # Запись видео и звука — тоже не созвон (отзыв 17.10: «включил OBS для записи видео, и Лира стала глухой и беззвучной» —
-# OBS пишет с микрофона, Dewiar решал «созвон» и слушал только по кнопке). Программы записи экрана и звука.
+# OBS пишет с микрофона, ai_help решал «созвон» и слушал только по кнопке). Программы записи экрана и звука.
 RECORDERS = re.compile(r"^obs(?:64|32)?(?:\.exe)?$|obs-studio|obsproject|simplescreenrecorder|kazam|vokoscreen|kooha|"
                        r"gpu-screen-recorder|screen ?recorder|screencast|audacity|bandicam|camtasia|sharex|"
                        r"nvidia share|nvcontainer|xbox ?game ?bar|gamebar", re.I)
@@ -115,7 +115,7 @@ def _windows():
                 if WIN_IGNORE.search(app):
                     continue
                 # Яндекс Браузер с «Слушай, Алиса» держит микрофон всё время — это не созвон (пакет 22.10, №170: «в трее
-                # не слышит меня»: Dewiar считал это созвоном часами). Держит дольше LONG_HOLD — фон, а не звонок
+                # не слышит меня»: ai_help считал это созвоном часами). Держит дольше LONG_HOLD — фон, а не звонок
                 age = time.time() - (start / 1e7 - 11644473600)              # FILETIME → секунды Unix
                 if BACKGROUND_MIC.search(app) and age > LONG_HOLD:
                     if app not in _told:

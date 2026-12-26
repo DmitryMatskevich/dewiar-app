@@ -1,4 +1,4 @@
-"""Android с ключом Dewiar: «Проверить» проходит, а разговор — «upstream returned HTTP 400».
+"""Android с ключом ai_help: «Проверить» проходит, а разговор — «upstream returned HTTP 400».
 Сервер моделей за облаком отклоняет запрос с функциями полем tools. Проверяет, что телефон, как компьютер, повторяет
 запрос с описанием функций в тексте: ответ приходит, вызовы <tool_call> распознаются, история вызовов — обычными
 репликами."""
@@ -41,7 +41,7 @@ with sync_playwright() as p:
         const r2 = await llmStream(msgs, tools, null);
         return { r1, r2, seen, mode: S.llm.tools_prompt };
     }""", [sse('<tool_call>\n{"name": "get_time", "arguments": {}}\n</tool_call>'), sse("Сейчас 14:41.")])
-    # Ошибка внутри потока (HTTP 200, строка error) — так отказ приходит через облако на телефоне с ключом Dewiar
+    # Ошибка внутри потока (HTTP 200, строка error) — так отказ приходит через облако на телефоне с ключом ai_help
     R["instream"] = pg.evaluate("""async (textSse) => {
         delete S.llm.tools_prompt; const seen = [];
         window.http = async (m, u, o) => {

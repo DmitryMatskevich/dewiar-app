@@ -1,4 +1,4 @@
-"""Экзамен способностей Dewiar: настоящее ядро, настоящая модель, сценарии из data/exam/scenarios.json.
+"""Экзамен способностей ai_help: настоящее ядро, настоящая модель, сценарии из data/exam/scenarios.json.
 
 Зачем: от версии к версии видеть, что помощник умеет и где слабее, — не по ощущениям, а по одним и тем же задачам:
 восприятие (чек и стикер на фото), память (через новый разговор), многошаговые (если дождь — зонт; дни до Нового
@@ -6,7 +6,7 @@
 фоновые задачи и код (починить ошибку по тестам, добавить функцию — со скрытыми проверками).
 
 Как идёт: ядро запускается в режиме сервера (без микрофона и звука) в своих временных папках, с моделью, которую
-экзаменуем (--key — ключ Dewiar, или --llm — любой OpenAI-совместимый профиль JSON). Каждый сценарий — с чистого
+экзаменуем (--key — ключ ai_help, или --llm — любой OpenAI-совместимый профиль JSON). Каждый сценарий — с чистого
 листа («начнём новый разговор»), фразы уходят командой say, ответ — событие answer. Проверки: слова и числа в ответе
 (expect), состояние программы (state: напоминание, расход, задача) и судья — та же или другая модель (--judge) по
 описанию хорошего ответа, 0–10. Сдан — проверки прошли и судья ≥ 6. Код — task_create с проектом, потом тесты в
@@ -14,7 +14,7 @@
 
 Обычный запуск — из кабинета: «Экзамен» → «Начать экзамен». Его ведёт исполнитель задач на сервере сайта
 (cloudrunner.ExamJob): сам ставит себе окружение, запускает этот файл с моделью облака (профиль — в DEWIAR_EXAM_LLM,
-доверенность служебного ключа «Экзамен Dewiar»), шлёт ход и итог в кабинет. Ничего вводить на сервере не нужно.
+доверенность служебного ключа «Экзамен ai_help»), шлёт ход и итог в кабинет. Ничего вводить на сервере не нужно.
 
 Вручную (для разработчика): exam-ГГГГММДД-ЧЧММ.json и .md в --out; --upload — в кабинет (cloud.php ?p=/exam, тем же
 ключом). Долгие сценарии (задачи, код) — только с --long.
@@ -347,7 +347,7 @@ class Hidden(unittest.TestCase):
 
     def test_latin_digits(self):
         # «й» в транслите пишут по-разному (y, j, i) — любой из привычных вариантов верен
-        self.assertIn(slugify("Dewiar 2 — лучший"), {"dewiar-2-luchshiy", "dewiar-2-luchshij", "dewiar-2-luchshii"})
+        self.assertIn(slugify("ai_help 2 — лучший"), {"dewiar-2-luchshiy", "dewiar-2-luchshij", "dewiar-2-luchshii"})
 
 
 if __name__ == "__main__":
@@ -482,7 +482,7 @@ def run_tests(folder, extra=None):
 # ---------- ядро ----------
 
 class Core:
-    """Ядро Dewiar в режиме сервера во временных папках; команды и события — по WebSocket, как у студии."""
+    """Ядро ai_help в режиме сервера во временных папках; команды и события — по WebSocket, как у студии."""
 
     def __init__(self, profile, tmp, log=print, lean=False):
         self.profile, self.tmp, self.log, self.lean = profile, Path(tmp), log, bool(lean)
@@ -747,7 +747,7 @@ async def check_state(core, state, t_start):
         amt = float(state["money"]["amount"])
         hit = [r for r in rows if abs(abs(float(r.get("amount") or 0)) - amt) < 0.01]
         out.append({"name": f"расход {amt:g} записан", "ok": bool(hit), "detail": json.dumps(rows[-3:], ensure_ascii=False)[:300]})
-    if "note" in state:                                   # заметка правда в папке Dewiar (а не «сохранила» на словах)
+    if "note" in state:                                   # заметка правда в папке ai_help (а не «сохранила» на словах)
         want = [w.lower() for w in state["note"].get("all", [])]
         tree = await core.call("ws_tree") or {}
         files = []
@@ -826,7 +826,7 @@ def tools_of(events):
                         "ok": e.get("status") == "done"})
         elif e.get("type") == "window" and e.get("do") == "play":      # быстрая команда без модели — игра открылась в окне
             out.append({"name": "open_game", "args": json.dumps({"game": e.get("game") or ""}, ensure_ascii=False),
-                        "result": "игра открыта в окне Dewiar (лист «Досуг»)", "error": "", "ok": True})
+                        "result": "игра открыта в окне ai_help (лист «Досуг»)", "error": "", "ok": True})
     return out[:20]
 
 
@@ -1090,7 +1090,7 @@ def summary(results):
 
 def markdown(rep):
     s = rep["summary"]
-    lines = [f"# Экзамен Dewiar {rep['version']} — {rep['started'][:16].replace('T', ' ')}", "",
+    lines = [f"# Экзамен ai_help {rep['version']} — {rep['started'][:16].replace('T', ' ')}", "",
              f"Модель: **{rep['model']}**. Сдано **{s['passed']} из {s['total']}**"
              + (f", средняя оценка судьи {s['avg_score']}" if s.get("avg_score") is not None else "") + f", {round(rep['duration_s'] / 60)} мин.", ""]
     for g, v in s["by_group"].items():
@@ -1126,7 +1126,7 @@ async def run_exam(profile, judge_prof=None, only=None, long=False, log=print, k
     tmp = Path(keep) if keep else Path(tempfile.mkdtemp(prefix="dewiar-exam-"))
     core = Core(profile, tmp / "core", log, lean=lean)
     started = dt.datetime.now()
-    log(f"Экзамен Dewiar {VERSION}: {len(scs)} сценариев, модель {profile.get('title') or profile.get('model')}")
+    log(f"Экзамен ai_help {VERSION}: {len(scs)} сценариев, модель {profile.get('title') or profile.get('model')}")
     results = []
     core.start()
     try:
@@ -1166,8 +1166,8 @@ def upload(rep, url, key):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Экзамен способностей Dewiar (см. начало файла)")
-    ap.add_argument("--key", help="ключ Dewiar (dw-…): экзаменуем модель облака Dewiar")
+    ap = argparse.ArgumentParser(description="Экзамен способностей ai_help (см. начало файла)")
+    ap.add_argument("--key", help="ключ ai_help (dw-…): экзаменуем модель облака ai_help")
     ap.add_argument("--url", default="", help="адрес облака (по умолчанию dewiar.pro)")
     ap.add_argument("--model", default="", help="модель облака (по умолчанию первая доступная ключу)")
     ap.add_argument("--llm", help="профиль модели JSON: {kind, base_url, model, api_key}")
@@ -1190,7 +1190,7 @@ def main():
         key = norm_key(a.key)
         models = (fetch(a.url, key, "/models").get("data") or [])
         m = next((x for x in models if x["id"] == a.model), models[0] if models else {"id": a.model or "chat"})
-        prof = {"name": "Dewiar Облако", "kind": "openai", "base_url": api_base(a.url), "api_key": key, "model": m["id"],
+        prof = {"name": "ai_help Облако", "kind": "openai", "base_url": api_base(a.url), "api_key": key, "model": m["id"],
                 "cloud": True, "title": m.get("title") or m["id"]}
     else:
         ap.error("нужен --key или --llm")

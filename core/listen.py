@@ -134,8 +134,8 @@ def kaldi_path(model_dir: Path) -> Path:
     """Путь к модели Vosk, который Kaldi откроет. В Windows он открывает файлы «узкими» путями: папка с русскими
     буквами (C:\\Users\\Виталий\\AppData\\…) для него не существует — «Failed to create a model», и слух не поднимался
     вовсе: ни имя, ни кнопка микрофона (отчёты №120–125, 19.10: «глухой», «по пробелу тоже не слышит»).
-    Путь не ASCII — короткое имя 8.3; его нет — копия модели (45 МБ, один раз) в ASCII-папку: %ProgramData%\\Dewiar,
-    %PUBLIC%\\Dewiar или C:\\DewiarData. DEWIAR_KALDI_NT=1 и DEWIAR_KALDI_BASE — для проверок не в Windows."""
+    Путь не ASCII — короткое имя 8.3; его нет — копия модели (45 МБ, один раз) в ASCII-папку: %ProgramData%\\ai_help,
+    %PUBLIC%\\ai_help или C:\\DewiarData. DEWIAR_KALDI_NT=1 и DEWIAR_KALDI_BASE — для проверок не в Windows."""
     s = str(model_dir)
     nt = os.name == "nt" or os.environ.get("DEWIAR_KALDI_NT") == "1"
     if not nt or s.isascii():
@@ -148,7 +148,7 @@ def kaldi_path(model_dir: Path) -> Path:
     for base in bases:
         if not base or not str(base).isascii():
             continue
-        dst = Path(base) / "Dewiar" / "models" / model_dir.name
+        dst = Path(base) / "ai_help" / "models" / model_dir.name
         try:
             if not (dst / ".complete").exists():
                 tmp = dst.with_name(dst.name + ".copy")

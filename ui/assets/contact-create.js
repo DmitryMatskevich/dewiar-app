@@ -12,7 +12,7 @@
   function open(draft = {}, opts = {}) {
     if (!window.DewiarDialogs || !window.ask || !window.core?.call) throw Error('Функции создания контакта пока недоступны.');
     const content = document.createElement('div');
-    const note = document.createElement('p'); note.textContent = opts.source || 'Проверьте данные. Dewiar сохранит карточку только после вашего подтверждения.'; content.append(note);
+    const note = document.createElement('p'); note.textContent = opts.source || 'Проверьте данные. ai_help сохранит карточку только после вашего подтверждения.'; content.append(note);
     const grid = document.createElement('div'); grid.className = 'row';
     for (const [label, key] of [['Фамилия','family_name'],['Имя','given_name'],['Отчество','middle_name'],['Компания','organization'],['Должность','title']]) grid.append(input(label, key, draft[key]));
     grid.append(input('Телефоны: подпись | номер, по одному в строке', 'phones', rows(draft.phones).map((v,i)=>`${draft.phone_labels?.[i]?draft.phone_labels[i]+' | ':''}${v}`), true));
@@ -27,7 +27,7 @@
     grid.append(input('Facebook', 'facebook', draft.facebook));grid.append(input('ВКонтакте', 'vk', draft.vk));grid.append(input('Комментарий', 'note', draft.note, true)); content.append(grid);
     const destinations = document.createElement('div'); destinations.className = 'row';
     const localLabel = document.createElement('p'); localLabel.className = 'hint';
-    localLabel.textContent = 'Новая карточка будет сохранена в адресной книге Dewiar.';
+    localLabel.textContent = 'Новая карточка будет сохранена в адресной книге ai_help.';
     const macLabel = document.createElement('label'); macLabel.className = 'f';
     const mac = document.createElement('input'); mac.type = 'checkbox'; mac.checked = !!window.api?.()?.contacts_permission;
     macLabel.append(mac, document.createTextNode(' Сохранить в Контактах macOS'));
@@ -45,12 +45,12 @@
       if (get('birthday')) { const [year,month,day] = get('birthday').split('-').map(Number); contact.birthday = {year,month,day}; }
       if (!contact.given_name && !contact.family_name && !contact.organization) { view.status.textContent = 'Укажите имя, фамилию или организацию.'; return; }
       const toMac = mac.checked;
-      if (!await window.ask(`Создать контакт «${[contact.family_name,contact.given_name,contact.middle_name].filter(Boolean).join(' ') || contact.organization}» ${toMac ? 'в Dewiar и Контактах macOS' : 'в Контактах Dewiar'}?\n${[...contact.phones,...contact.emails,...contact.websites].filter(Boolean).join('\n')}${contact.note&&toMac?'\nКомментарий останется только в Dewiar.':''}`, {title:'Подтвердите создание контакта', ok:'Создать'})) return;
+      if (!await window.ask(`Создать контакт «${[contact.family_name,contact.given_name,contact.middle_name].filter(Boolean).join(' ') || contact.organization}» ${toMac ? 'в ai_help и Контактах macOS' : 'в Контактах ai_help'}?\n${[...contact.phones,...contact.emails,...contact.websites].filter(Boolean).join('\n')}${contact.note&&toMac?'\nКомментарий останется только в ai_help.':''}`, {title:'Подтвердите создание контакта', ok:'Создать'})) return;
       createButton.disabled = true;
       try {
         const result = await core.call('contacts_create', {contact, to_mac:toMac, request_id:globalThis.crypto?.randomUUID?.() || `contact_${Date.now()}_${Math.random().toString(36).slice(2)}`, confirmed:true});
         view.close(true);
-        await window.messagePopup?.(result.already_exists ? 'Такая карточка уже есть в Dewiar; дубликат не создавался.' : result.saved_mac ? `Контакт сохранён в Dewiar и Контактах macOS.${contact.note?' Комментарий хранится только в Dewiar.':''}` : 'Контакт сохранён в Dewiar.', {title:'Контакт создан'});
+        await window.messagePopup?.(result.already_exists ? 'Такая карточка уже есть в ai_help; дубликат не создавался.' : result.saved_mac ? `Контакт сохранён в ai_help и Контактах macOS.${contact.note?' Комментарий хранится только в ai_help.':''}` : 'Контакт сохранён в ai_help.', {title:'Контакт создан'});
       } catch (error) { view.status.textContent = error.message || String(error); createButton.disabled = false; }
     };
     view.show(); return view.promise;

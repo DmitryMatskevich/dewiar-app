@@ -194,7 +194,7 @@ _SOURCE_EXTENSION_RULES = {
     },
 }
 
-# Dewiar's own backup is intentionally source-only.  Runtime data, media,
+# ai_help's own backup is intentionally source-only.  Runtime data, media,
 # documentation, virtual environments and generated bundles are not part of
 # the recoverable code baseline.  Lock/config files are kept because they are
 # required to recreate dependencies and packaging.
@@ -220,8 +220,8 @@ for key, (dirname, title, aliases, include, exclude, required, note) in _SOURCE_
         PROJECT_BACKUPS[key]['exclude_extensions_by_prefix'] = _SOURCE_EXTENSION_RULES[key]
 
 PROJECT_BACKUPS['dewiar'] = {
-    'title': 'Dewiar',
-    'root': Path.home() / 'Documents/dewiar/app',
+    'title': 'ai_help',
+    'root': Path.home() / 'Documents/ai_help',
     'aliases': ('dewiar', 'девиар', 'девиар app', 'проект dewiar'),
     'mode': 'code_archive',
     'source_dir': 'dewiar',
@@ -236,7 +236,7 @@ PROJECT_BACKUPS['dewiar'] = {
                 '**/.cache', '**/.playwright-mcp', '**/.cursor', '**/.claude', '**/.codex',
                 '**/node_modules', '**/build', '**/dist', '**/work', '**/coverage',
                 '**/artifacts', '**/tmp', '**/logs'),
-    'required': ('core/main.py', 'ui/studio/dewiar.js', 'packaging/macos.spec',
+    'required': ('core/main.py', 'ui/studio/ai_help.js', 'packaging/macos.spec',
                  'tools/rebuild_mac_app.command'),
     'scope_note': 'Сохраняются только исходный код, тесты, скрипты сборки и файлы зависимостей. '
                   'Рабочие данные, модели, медиа, кэши, окружения, собранные приложения и архивы исключены.',
@@ -244,7 +244,7 @@ PROJECT_BACKUPS['dewiar'] = {
 }
 
 PROJECT_BACKUPS['dewiar']['include_notes'] = {
-    'core': 'Основное Python-ядро Dewiar.',
+    'core': 'Основное Python-ядро ai_help.',
     'ui': 'Исходный интерфейс приложения.',
     'tools': 'Скрипты сборки, проверки и разработки.',
     'tests': 'Исходный код автоматических проверок проекта.',
@@ -352,7 +352,7 @@ def _default_exclude_note(pattern):
 
 
 def _dewiar_code_file(path):
-    """Return true for source/config files needed to rebuild Dewiar."""
+    """Return true for source/config files needed to rebuild ai_help."""
     name = path.name
     if name in _DEWIAR_CODE_FILENAMES:
         return True
@@ -684,7 +684,7 @@ def _inventory(root, profile, preset):
 
 def _retire_backup(path, project_name):
     """Move an old archive pair out of the active folder without losing recovery options."""
-    trash = Path.home() / '.Trash' / 'Dewiar-backups-retired' / project_name
+    trash = Path.home() / '.Trash' / 'ai_help-backups-retired' / project_name
     try:
         trash.mkdir(parents=True, exist_ok=True)
         target = trash / path.name

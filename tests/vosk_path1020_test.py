@@ -88,22 +88,22 @@ if not (ROOT / "data" / f"{VOSK}.zip").exists():         # открытая ко
     print("\nИТОГ:", "всё прошло" if not fails else f"провалов {len(fails)}")
     sys.exit(1 if fails else 0)
 base = tmp / "core1"
-state = base / "Пользователи" / "Виталий" / "AppData" / "Dewiar"
+state = base / "Пользователи" / "Виталий" / "AppData" / "ai_help"
 (state / "models").mkdir(parents=True)
 shutil.copy(ROOT / "data" / f"{VOSK}.zip", state / "models" / f"{VOSK}.zip")
 os.environ["DEWIAR_KALDI_BASE"] = str(base / "ascii")
 log = run_core(state, {})
-copy = base / "ascii" / "Dewiar" / "models" / VOSK
+copy = base / "ascii" / "ai_help" / "models" / VOSK
 ok("слух готов" in log and (copy / ".complete").exists() and "Kaldi его не откроет" in log and "не загрузилась" not in log,
    f"ядро: модель имён — из ASCII-копии, слух готов: {[l for l in log.splitlines() if 'слух' in l or 'Kaldi' in l or 'Vosk' in l][:4]}")
 ok("Имена (мгновенно): лира" in log, "имена слышны (модель имён загружена)")
 
 # испорченная копия, которую не починить: слух всё равно поднимается — без модели имён, кнопка работает
 base = tmp / "core2"
-state = base / "Пользователи" / "Виталий" / "AppData" / "Dewiar"
+state = base / "Пользователи" / "Виталий" / "AppData" / "ai_help"
 (state / "models").mkdir(parents=True)
 shutil.copy(ROOT / "data" / f"{VOSK}.zip", state / "models" / f"{VOSK}.zip")
-bad = base / "ascii" / "Dewiar" / "models" / VOSK
+bad = base / "ascii" / "ai_help" / "models" / VOSK
 bad.mkdir(parents=True); (bad / ".complete").write_text("ok")          # «готово», а внутри пусто — Kaldi не откроет
 os.environ["DEWIAR_KALDI_BASE"] = str(base / "ascii")
 log = run_core(state, {})

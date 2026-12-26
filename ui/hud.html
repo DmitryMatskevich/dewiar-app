@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Dewiar</title>
+<title>ai_help</title>
 <link href="assets/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="assets/skins.css">
 <style>
   /* Виджет — матово-чёрная карточка; в ней живёт персонаж. Окно непрозрачное, скругление даёт форма окна,
      тень рисует система. Режим «значок» — отдельное круглое окно с той же страницей (?mode=mini).
-     С ядром страница говорит сама (core из assets/dewiar.js), окнами управляет ui/app.py (api() — класс Api:
+     С ядром страница говорит сама (core из assets/ai_help.js), окнами управляет ui/app.py (api() — класс Api:
      положение, режим, трей, студия, окно напоминания). Сторож загрузки в app.py (page_guard) ищет #card, #orb
      и window.core — без них виджет сочтут незагрузившимся и спрячут. */
   :root { --persona: #8A9BFF; --ink: #F4F4F6; --muted: rgba(255,255,255,.62);
@@ -760,7 +760,7 @@ body.mini #assistant-topbar{display:none}
         <div id="a-text-menu-popup" role="menu" aria-label="Обработка текста" hidden><button type="button" role="menuitem" id="a-clean-text">Обработка текста <small>Убрать паразиты, склеить фразы, исправить опечатки</small></button><button type="button" role="menuitem" id="a-translate-text">Перевести <small>Русский ↔ английский</small></button><button type="button" role="menuitem" id="a-layout" disabled>Кириллица ↔ латиница</button></div>
         <span id="ask-feedback" role="status" aria-live="polite"></span>
       </div>
-      <div id="att-menu" role="menu" aria-label="Добавить вложение"><h4>Добавить</h4><button id="att-files" type="button" title="Выбрать файлы для следующего сообщения. Проверьте вложения перед отправкой: их содержимое может получить выбранная модель.">Файлы</button><button id="att-folder" type="button" title="Выбрать папку для следующего сообщения. Проверьте её содержимое перед отправкой; рабочая папка Dewiar этим действием не меняется.">Папку</button></div>
+      <div id="att-menu" role="menu" aria-label="Добавить вложение"><h4>Добавить</h4><button id="att-files" type="button" title="Выбрать файлы для следующего сообщения. Проверьте вложения перед отправкой: их содержимое может получить выбранная модель.">Файлы</button><button id="att-folder" type="button" title="Выбрать папку для следующего сообщения. Проверьте её содержимое перед отправкой; рабочая папка ai_help этим действием не меняется.">Папку</button></div>
       <div id="mic-menu" role="menu" aria-label="Микрофоны"><h4>Микрофон</h4><div id="mic-list"></div></div>
       <input type="file" id="a-file" multiple hidden>
       <input type="file" id="a-folder" webkitdirectory directory multiple hidden>
@@ -825,7 +825,7 @@ body.mini #assistant-topbar{display:none}
 
 <script src="assets/entities.js"></script>
 <script src="assets/skins.js"></script>
-<script src="assets/dewiar.js"></script>
+<script src="assets/ai_help.js"></script>
 <script src="assets/calendar-badge.js"></script>
 <script src="assets/hud-access.js"></script>
 <script src="assets/dialog.js"></script>
@@ -1010,7 +1010,7 @@ function setState(s) {
   }
   if (LABEL[s]) { say.textContent = LABEL[s]; say.title = ""; }
   else if (radioNow && (s === "idle" || s === "muted")) { say.innerHTML = ""; const b = document.createElement("b"); b.textContent = "♪ " + radioNow; say.appendChild(b); say.title = "Играет радио. «Пауза», «дальше», «выключи музыку»"; }
-  else { say.innerHTML = ""; say.title = ""; const b = document.createElement("b"); b.textContent = current ? current.name : "Dewiar"; say.appendChild(b); }
+  else { say.innerHTML = ""; say.title = ""; const b = document.createElement("b"); b.textContent = current ? current.name : "ai_help"; say.appendChild(b); }
 }
 function setRadio(r) {
   radioNow = r && r.playing ? (r.station || "Радио") : "";
@@ -1021,7 +1021,7 @@ core.on("radio", setRadio);
 core.on("social_section_open", () => {
   const a = api();
   if (a?.open_settings) a.open_settings("social");
-  else toast("Раздел «Соцсети» доступен в Студии Dewiar.", 4000);
+  else toast("Раздел «Соцсети» доступен в Студии ai_help.", 4000);
 });
 core.on("social_post_open", e => {
   const a = api();
@@ -1039,7 +1039,7 @@ core.on("social_voice_open", async e => {
       toast('Не расслышала название соцсети. Повторите, например: «Лира, открой соцсеть Threads».', 7000);
       return;
     }
-    if (!a?.open_social_sites) throw new Error("Открытие соцсетей доступно в приложении Dewiar.");
+    if (!a?.open_social_sites) throw new Error("Открытие соцсетей доступно в приложении ai_help.");
     // Голосовые названия принадлежат сохранённым адресам (закладкам), а не только
     // привязкам публикации. Поэтому ищем destinations напрямую: закладка должна
     // открываться и до настройки аккаунта/назначения для публикации.
@@ -1468,8 +1468,8 @@ setInterval(() => {
     const sec = Math.round((Date.now() - offlineSince) / 1000);
     const starting = Date.now() - pageAt < 150000 || Date.now() - restarting < 120000;
     if (sec <= 6) return health("");
-    if (starting || sec < 90) return health("Dewiar запускается — секунду", false, false, true);
-    return health("Dewiar долго не запускается. Можно перезапустить — настройки и разговор сохранятся.", false, true);
+    if (starting || sec < 90) return health("ai_help запускается — секунду", false, false, true);
+    return health("ai_help долго не запускается. Можно перезапустить — настройки и разговор сохранятся.", false, true);
   }
   offlineSince = 0;
   const now = Date.now();
@@ -1604,7 +1604,7 @@ card.addEventListener("pointercancel", () => { if (hold && hold.by === "mouse") 
 $("y").onclick = () => core.call("confirm_answer", { ok: true }).catch(showErr);
 $("n").onclick = () => core.call("confirm_answer", { ok: false }).catch(showErr);
 async function enableMacVoice() {
-  if (!voiceSwitchAvailable()) throw Error("Откройте приложение Dewiar для включения микрофона");
+  if (!voiceSwitchAvailable()) throw Error("Откройте приложение ai_help для включения микрофона");
   let status = await window.pywebview.api.microphone_permission();
   if (status.state === 'not_determined' && !status.requested)status = await window.pywebview.api.request_microphone_access();
   $("ask-feedback").textContent = "Ожидаю разрешение macOS на микрофон…";
@@ -1620,10 +1620,10 @@ async function enableMacVoice() {
       ? ` Выбран встроенный микрофон MacBook${/pro/i.test(selectedMic) ? " Pro" : ""}; если крышка закрыта, откройте её либо выберите другой микрофон стрелкой рядом с кнопкой записи.`
       : " Вы можете выбрать другой микрофон стрелкой рядом с кнопкой записи.";
     const access = status.retry_blocked
-      ? "Запрос macOS уже использован. Откройте «Системные настройки → Конфиденциальность и безопасность → Микрофон» и включите Dewiar. После этого нажмите микрофон ещё раз."
+      ? "Запрос macOS уже использован. Откройте «Системные настройки → Конфиденциальность и безопасность → Микрофон» и включите ai_help. После этого нажмите микрофон ещё раз."
       : ["denied", "restricted"].includes(status.state)
-        ? "macOS запретила приложению Dewiar доступ ко всем микрофонам. Включите Dewiar в «Системные настройки → Конфиденциальность и безопасность → Микрофон», затем повторите попытку."
-        : "Разрешите приложению Dewiar доступ к микрофону в настройках macOS, затем повторите попытку.";
+        ? "macOS запретила приложению ai_help доступ ко всем микрофонам. Включите ai_help в «Системные настройки → Конфиденциальность и безопасность → Микрофон», затем повторите попытку."
+        : "Разрешите приложению ai_help доступ к микрофону в настройках macOS, затем повторите попытку.";
     throw Error(`Не удалось включить${device}.${detail} ${access}`);
   }
   await core.call("audio_enable");
@@ -1937,7 +1937,7 @@ async function showMicMenu() {
       const missing = selectedMic;
       missingNotice = /macbook/i.test(missing)
         ? `Встроенный микрофон «${missing}» сейчас недоступен. Если крышка MacBook закрыта, выберите внешний микрофон или откройте крышку. Сохранённый выбор не изменён.`
-        : `Устройство «${missing}» временно не отображается в Dewiar. Сохранённый выбор не изменён: выберите доступный микрофон ниже или снова откройте список после переподключения устройства.`;
+        : `Устройство «${missing}» временно не отображается в ai_help. Сохранённый выбор не изменён: выберите доступный микрофон ниже или снова откройте список после переподключения устройства.`;
     }
     const add = (name, value) => { const b = document.createElement("button"); b.type = "button"; b.className = value === selectedMic ? "cur" : ""; b.textContent = name; b.title = name === "Системный по умолчанию" ? "Использовать микрофон, выбранный в macOS" : "Выбрать «" + name + "»"; b.onclick = async () => { try { await core.call("settings_save", { patch: { audio: { input: value } } }); selectedMic = value; menu.classList.remove("on"); } catch (e) { showErr(e); } }; list.appendChild(b); };
     if (missingNotice) { const note = document.createElement("div"); note.style.cssText = "padding:8px;color:var(--muted);font-size:11px"; note.textContent = missingNotice; list.appendChild(note); }
@@ -1983,11 +1983,11 @@ document.addEventListener("mousedown", e => {
 window.addEventListener('blur',()=>{drag=null;card.classList.remove('dragging');});
 $("b-mic").onclick = guard($("b-mic"), async () => {const actual=await core.call("audio_state");if(actual?.audio_mode)updateAudioMode(actual.audio_mode);return audioMode === "text" ? enableMacVoice().catch(showErr) : core.call("mute", { on: !muted }).then(m => { muted = m; $("b-mic").classList.toggle("on", m); $("b-mic").title = m ? "Включить микрофон" : "Выключить микрофон"; }).catch(showErr);}, () => audioMode === 'text' ? 'Ожидаю разрешение macOS на микрофон или подключение голосового ввода…' : 'Переключаю микрофон…');
 $("b-set").onclick = () => { const a = api(); if (a) a.open_settings(); };
-/* Dewiar Облако: заряд на исходе — мягкая строка в виджете (нажать — студия, «Модели») */
+/* ai_help Облако: заряд на исходе — мягкая строка в виджете (нажать — студия, «Модели») */
 core.on("cloud", c => {
   const el = $("cloudlow"), show = c && c.connected && c.active && (c.low || c.empty || c.frozen);
   el.className = show ? "on" + (c.empty || c.frozen ? " empty" : "") : "";
-  el.textContent = !show ? "" : c.frozen ? (c.site ? "Доступ к ИИ на сайте приостановлен" : "Ключ Dewiar приостановлен")
+  el.textContent = !show ? "" : c.frozen ? (c.site ? "Доступ к ИИ на сайте приостановлен" : "Ключ ai_help приостановлен")
     : c.empty ? (c.site ? "ИИ-баланс на dewiar.pro закончился — пополните" : "ИИ-баланс закончился — пополните")
     : `ИИ-баланс: ${c.site ? (c.balance_text || c.balance + " тал.") : c.percent + "%"} — скоро пополнить`;
 });
@@ -1997,7 +1997,7 @@ let annHidden = 0;
 function annSet(it) {
   const el = $("annb"); if (!it || it.id <= annHidden) { el.className = ""; return; }
   el.dataset.id = it.id; el.className = "on" + (it.level === "warn" ? " warn" : "");
-  $("annb-t").textContent = (it.level === "warn" ? "⚠️ " : "📣 ") + (it.title || it.text || "Новость Dewiar");
+  $("annb-t").textContent = (it.level === "warn" ? "⚠️ " : "📣 ") + (it.title || it.text || "Новость ai_help");
 }
 core.on("ann", e => annSet(e.item));
 core.on("hello", () => setTimeout(() => core.call("ann").then(r => annSet((r.items || []).find(i => i.id > (r.seen || 0)))).catch(() => {}), 1500));
@@ -2348,7 +2348,7 @@ async function showNativeTaskResult(t) {
           addButton("✎", "Открыть визуальный HTML-редактор в отдельном окне", async () => {
             try {
               const native = api();
-              if (!native?.open_html_editor) throw new Error("Визуальный HTML-редактор доступен в приложении Dewiar");
+              if (!native?.open_html_editor) throw new Error("Визуальный HTML-редактор доступен в приложении ai_help");
               await native.open_html_editor(t.id, output.path);
               status.textContent = "HTML открыт в отдельном окне редактора. Исходный результат сохранён без изменений.";
             } catch (error) { status.textContent = error.message || String(error); }

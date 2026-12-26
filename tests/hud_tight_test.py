@@ -22,7 +22,7 @@ def ok(c, m):
 from playwright.sync_api import sync_playwright  # noqa: E402
 tmp = Path(tempfile.mkdtemp()) / "ui"
 shutil.copytree(SRC / "ui", tmp)
-(tmp / "assets/dewiar.js").write_text("""
+(tmp / "assets/ai_help.js").write_text("""
 window.api = () => null;
 window.core = { _on: {}, on(k, f) { (this._on[k] = this._on[k] || []).push(f); return this; }, async call() { return {}; } };
 """, encoding="utf-8")

@@ -8,13 +8,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Dewiar</title>
+<title>ai_help</title>
 <link rel="stylesheet" href="skins.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <script>/* тема — до первой отрисовки (app.js запоминает её в look_body): без вспышки тёмного фона у светлых тем */
-try { var lb = (window.Dewiar && Dewiar.pref("look_body")) || localStorage.getItem("p_look_body") || "neusky light neu"; lb = String(lb).split(" ");
+try { var lb = (window.ai_help && ai_help.pref("look_body")) || localStorage.getItem("p_look_body") || "neusky light neu"; lb = String(lb).split(" ");
   document.body.classList.add("skin-" + lb[0].replace(/[^\w-]/g, "")); if (lb.indexOf("light") > 0) document.body.classList.add("light"); if (lb.indexOf("neu") > 0) document.body.classList.add("neu"); } catch (e) { }</script>
 <div id="scene"></div>
 

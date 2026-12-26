@@ -49,7 +49,7 @@ class MacBookControls:
         if not isinstance(enabled, bool):
             raise ValueError("Укажите, показывать ли скрытые файлы")
         if not self.supported:
-            raise RuntimeError("Настройки MacBook доступны только в приложении Dewiar для macOS")
+            raise RuntimeError("Настройки MacBook доступны только в приложении ai_help для macOS")
         previous = self._finder_hidden_files()
         if previous == enabled:
             return self.state()
@@ -81,7 +81,7 @@ class MacBookControls:
         if not isinstance(enabled, bool) or not isinstance(keep_display_awake, bool):
             raise ValueError("Проверьте настройки режима сна MacBook")
         if not self.supported:
-            raise RuntimeError("Настройки MacBook доступны только в приложении Dewiar для macOS")
+            raise RuntimeError("Настройки MacBook доступны только в приложении ai_help для macOS")
         with self._lock:
             old_enabled = bool(self._sleep_process and self._sleep_process.poll() is None)
             old_display = self._keep_display_awake

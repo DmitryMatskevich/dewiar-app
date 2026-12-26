@@ -14,7 +14,7 @@
     byId('mic').textContent = mic.pending ? 'Ожидается ваш ответ в системном окне…' : mic.granted ? 'Доступ к микрофону разрешён.' : 'Микрофон не разрешён. Нажмите «Разрешить микрофон» или откройте настройки macOS.';
     byId('mic-allow').disabled = !supported || pending || !!mic.granted || !!mic.retry_blocked;
     byId('mic-allow').hidden = !!mic.granted;
-    byId('screen').textContent = screen.error ? 'Не удалось проверить экран: ' + screen.error : screen.pending ? 'Ожидается системный запрос записи экрана…' : screen.granted ? 'Доступ к записи экрана разрешён.' : 'Доступ к экрану не подтверждён. Разрешите его в macOS; после изменения может понадобиться перезапуск Dewiar.';
+    byId('screen').textContent = screen.error ? 'Не удалось проверить экран: ' + screen.error : screen.pending ? 'Ожидается системный запрос записи экрана…' : screen.granted ? 'Доступ к записи экрана разрешён.' : 'Доступ к экрану не подтверждён. Разрешите его в macOS; после изменения может понадобиться перезапуск ai_help.';
     byId('screen-allow').disabled = !supported || pending || !!screen.granted;
     byId('screen-allow').hidden = !!screen.granted;
     byId('screen-allow').textContent = screen.requested && !screen.granted ? 'Открыть настройки экрана' : 'Разрешить запись экрана';

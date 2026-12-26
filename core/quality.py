@@ -359,7 +359,7 @@ def diagram_missing(ask, answer, called=()):
     if not DIAGRAM_ASK.search(ask or "") or "```mermaid" in (answer or "").lower() or set(called or ()) & DRAWN_TOOLS:
         return ""
     return ("ПРОВЕРКА: тебя попросили нарисовать схему, а в ответе её нет. Нарисуй её прямо сейчас в ответе кодом Mermaid — "
-            "блоком ```mermaid … ``` (flowchart LR или TD, подписи узлов по-русски в кавычках), — Dewiar покажет её картинкой. "
+            "блоком ```mermaid … ``` (flowchart LR или TD, подписи узлов по-русски в кавычках), — ai_help покажет её картинкой. "
             "Перед блоком одна короткая фраза, без повторения сказанного; словами процесс больше не пересказывай.")
 
 

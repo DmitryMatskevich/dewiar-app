@@ -122,7 +122,7 @@ def _sd_refresh_after_stream_close():
 def refresh_devices(restart_event=None, timeout=4.0):
     """Refresh CoreAudio's PortAudio snapshot without terminating an active capture stream.
 
-    macOS caches CoreAudio devices when PortAudio initializes. When Dewiar is already
+    macOS caches CoreAudio devices when PortAudio initializes. When ai_help is already
     listening, ask its audio loop to close the stream, refresh the snapshot, then reopen it.
     """
     if not MAC:
@@ -277,7 +277,7 @@ class EchoCancel:
                     self.active = True
                     return True
                 args = (f"aec_method=webrtc source_name={AEC_SOURCE} sink_name={AEC_SINK} "
-                        "source_properties=device.description=Dewiar-mic sink_properties=device.description=Dewiar-voice")
+                        "source_properties=device.description=ai_help-mic sink_properties=device.description=ai_help-voice")
                 if source_master:
                     args += f" source_master={source_master}"
                 if sink_master:
@@ -302,8 +302,8 @@ class EchoCancel:
             return True
         args = ["pactl", "load-module", "module-echo-cancel", "aec_method=webrtc",
                 f"source_name={AEC_SOURCE}", f"sink_name={AEC_SINK}",
-                "source_properties=device.description=Dewiar-микрофон",
-                "sink_properties=device.description=Dewiar-голос"]
+                "source_properties=device.description=ai_help-микрофон",
+                "sink_properties=device.description=ai_help-голос"]
         if source_master:
             args.append(f"source_master={source_master}")
         if sink_master:
@@ -358,7 +358,7 @@ class Capture:
         backend = _backend()
         if backend == "libpulse":
             try:
-                self.pa = pulse.SimpleStream(RATE, True, device=self.device, name="Dewiar: слушаю", latency_ms=30)
+                self.pa = pulse.SimpleStream(RATE, True, device=self.device, name="ai_help: слушаю", latency_ms=30)
                 return self.device or "микрофон по умолчанию"
             except (OSError, pulse.PulseError) as e:
                 log.warning("libpulse: микрофон не открылся (%s), пробую запасные способы", e)
@@ -366,7 +366,7 @@ class Capture:
                     raise
         if backend in ("libpulse", "cli") and shutil.which("parec"):
             cmd = ["parec", "--raw", "--format=s16le", f"--rate={RATE}", "--channels=1",
-                   "--latency-msec=30", "--client-name=Dewiar"]
+                   "--latency-msec=30", "--client-name=ai_help"]
             if self.device:
                 cmd.append(f"--device={self.device}")
             self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
@@ -466,7 +466,7 @@ class Capture:
 
 
 def audio_tap_path():
-    """Путь к native-хелперу dewiar-audio-tap (Core Audio Process Tap) или "" если его нет.
+    """Путь к native-хелперу ai_help-audio-tap (Core Audio Process Tap) или "" если его нет.
 
     Порядок: DEWIAR_AUDIO_TAP → внутри собранного .app → native/macos/bin в исходниках.
     """
@@ -476,8 +476,8 @@ def audio_tap_path():
         candidates.append(Path(os.environ["DEWIAR_AUDIO_TAP"]))
     if getattr(sys, "frozen", False):
         base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-        candidates += [base / "native" / "dewiar-audio-tap", Path(sys.executable).parent / "dewiar-audio-tap"]
-    candidates.append(Path(__file__).resolve().parent.parent / "native" / "macos" / "bin" / "dewiar-audio-tap")
+        candidates += [base / "native" / "ai_help-audio-tap", Path(sys.executable).parent / "ai_help-audio-tap"]
+    candidates.append(Path(__file__).resolve().parent.parent / "native" / "macos" / "bin" / "ai_help-audio-tap")
     for p in candidates:
         if p.is_file() and os.access(p, os.X_OK):
             return str(p)
@@ -516,11 +516,11 @@ def list_audio_apps(timeout=5):
 
 
 class TapCapture:
-    """Звук приложений macOS через dewiar-audio-tap: те же кадры, что у Capture (512 сэмплов 16 кГц int16).
+    """Звук приложений macOS через ai_help-audio-tap: те же кадры, что у Capture (512 сэмплов 16 кГц int16).
 
     Хелпер отдаёт поток строго по часам (тишина — нулями), сам пересоздаёт tap при смене
     наушников/колонок и процессов звонка и пишет состояние JSON-строками в stderr.
-    target: "all" — весь звук системы, кроме Dewiar; иначе bundle id через запятую.
+    target: "all" — весь звук системы, кроме ai_help; иначе bundle id через запятую.
     """
 
     def __init__(self, target="all", exe=None, exclude_pids=None):
@@ -578,7 +578,7 @@ class TapCapture:
 
     def open(self):
         if not self.exe:
-            raise RuntimeError("нет хелпера dewiar-audio-tap — соберите его: tools/build_audio_tap.sh")
+            raise RuntimeError("нет хелпера ai_help-audio-tap — соберите его: tools/build_audio_tap.sh")
         cmd = [self.exe, "--capture", self.target]
         for pid in self.exclude_pids:
             cmd += ["--exclude-pid", str(pid)]
@@ -598,7 +598,7 @@ class TapCapture:
                 code = proc.poll()
                 self.close()
                 raise RuntimeError(self.error or f"хелпер записи звука не запустился (код {code})")
-        what = "звук системы (кроме Dewiar)" if self.target == "all" else "звук приложения " + self.target
+        what = "звук системы (кроме ai_help)" if self.target == "all" else "звук приложения " + self.target
         return what + " через Core Audio"
 
     def read(self) -> bytes:
@@ -733,7 +733,7 @@ class LoopbackCapture:
         try:
             import soundcard as sc
         except Exception as e:  # noqa: BLE001
-            raise RuntimeError("для звука компьютера нужна библиотека soundcard — обновите Dewiar") from e
+            raise RuntimeError("для звука компьютера нужна библиотека soundcard — обновите ai_help") from e
         spk = sc.default_speaker()
         mic = sc.get_microphone(id=str(spk.name), include_loopback=True)
         self._ctx = mic.recorder(samplerate=RATE, channels=1, blocksize=FRAME)
@@ -808,7 +808,7 @@ class Player:
                     log.warning("libpulse: вывод звука не открылся (%s), пробую запасные способы", e)
             if backend in ("libpulse", "cli") and shutil.which("pacat"):
                 cmd = ["pacat", "--playback", "--raw", "--format=s16le", f"--rate={rate}", "--channels=1",
-                       "--latency-msec=80", "--client-name=Dewiar"]
+                       "--latency-msec=80", "--client-name=ai_help"]
                 if self.device:
                     cmd.append(f"--device={self.device}")
                 self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -924,7 +924,7 @@ class _PulseOut:
     def __init__(self, rate, device):
         # Буфер сервера (2×200 мс) больше, чем Player пишет наперёд (0.25 с), — запись никогда не
         # блокируется, поэтому «стоп» из другого потока не ждёт; незвучавший хвост сбрасывается при закрытии.
-        self.s = pulse.SimpleStream(rate, False, device=device, name="Dewiar: голос", latency_ms=200)
+        self.s = pulse.SimpleStream(rate, False, device=device, name="ai_help: голос", latency_ms=200)
         self.lock = threading.Lock()
 
     def write(self, data):
@@ -973,7 +973,7 @@ def _room(x, rate, seconds=1.4, decay=0.5, wet=0.24):
 
 
 def signature_tone(rate=22050):
-    """«Фирменный» звонок Dewiar — тот же мотив, что на телефоне (android/res/raw/alarm_signature.ogg):
+    """«Фирменный» звонок ai_help — тот же мотив, что на телефоне (android/res/raw/alarm_signature.ogg):
     вверх на квинту, мягко вниз на терцию, искра; затем ответ выше."""
     hz = {"G5": 783.99, "D6": 1174.66, "B5": 987.77, "D7": 2349.32, "G6": 1567.98}
     out = np.zeros(int(rate * 3.4), dtype=np.float32)

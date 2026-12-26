@@ -153,7 +153,7 @@ def fetch_webpage(url: str, dest: str | Path, *, cancel=None) -> Path:
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), no_redirect())
     for _ in range(4):
         if cancel is not None and cancel.is_set(): raise ConversionError("Загрузка страницы отменена")
-        request = urllib.request.Request(current, headers={"User-Agent": "Dewiar/1.0 (local document conversion)", "Accept": "text/html,application/xhtml+xml"})
+        request = urllib.request.Request(current, headers={"User-Agent": "ai_help/1.0 (local document conversion)", "Accept": "text/html,application/xhtml+xml"})
         try:
             response = opener.open(request, timeout=20)
         except urllib.error.HTTPError as exc:
@@ -807,7 +807,7 @@ def _html_docx_blocks(src: Path, blocks: list[tuple[str, object]], cancel=None):
                     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), type("NoRedirect", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda self, req, fp, code, msg, headers, newurl: None})())
                     for _ in range(4):
                         try:
-                            response = opener.open(urllib.request.Request(current, headers={"User-Agent":"Dewiar/1.0 (document conversion)","Accept":"image/png,image/jpeg,image/webp,image/gif"}), timeout=12)
+                            response = opener.open(urllib.request.Request(current, headers={"User-Agent":"ai_help/1.0 (document conversion)","Accept":"image/png,image/jpeg,image/webp,image/gif"}), timeout=12)
                         except urllib.error.HTTPError as exc:
                             if exc.code in {301,302,303,307,308} and exc.headers.get("Location"):
                                 current = _validate_public_web_url(urllib.parse.urljoin(current, exc.headers["Location"])); continue

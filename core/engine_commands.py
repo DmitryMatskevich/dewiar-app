@@ -1,4 +1,4 @@
-"""Движок Dewiar: команды из интерфейса (студия, виджет, телефон).
+"""Движок ai_help: команды из интерфейса (студия, виджет, телефон).
 Примесь класса Engine (core/engine.py): методы смешиваются в него, self — это Engine.
 command(cmd, a) — единый разбор: bridge.py вызывает его по WebSocket в пуле потоков (одновременно может идти
 несколько команд); ответ уходит окну как данные, ValueError — как текст ошибки для человека. Имена команд
@@ -135,14 +135,14 @@ class CommandsMixin:
             speaker.start()
             msg = "Создание снимка отменено."
             try:
-                question = ('Сделать снимок окна приложения «' + request['application'] + '» и распознать текст локально?' if request['source'] == 'application' else 'Сделать снимок экрана без окон Dewiar и распознать текст локально?')
+                question = ('Сделать снимок окна приложения «' + request['application'] + '» и распознать текст локально?' if request['source'] == 'application' else 'Сделать снимок экрана без окон ai_help и распознать текст локально?')
                 if confirm and not self._confirm(turn, question, sentences):
                     return
                 if turn.cancel.is_set():
                     return
                 # Recheck policy after a confirmation dialog or a settings change.
                 if not self.toolbox.policy("save_screenshot")[0]:
-                    msg = "Снимок не сделан: доступ к экрану отключён в Dewiar."
+                    msg = "Снимок не сделан: доступ к экрану отключён в ai_help."
                 else:
                     self.emit("tool", name="save_screenshot", title="Скриншот", status="run")
                     msg = t_save_screenshot(request, {"workspace": self.workspace, "engine": self,
@@ -286,7 +286,7 @@ class CommandsMixin:
             if (self.s.get("features") or {}).get("games") is False:
                 self._say_quick("Игры сейчас выключены. Включить — в студии, раздел «Возможности» → «Досуг».", text)
             elif not ui:
-                self._say_quick("Игры открываются в окне Dewiar, а его сейчас нет на экране. Скажите «покажись» — и снова «давай поиграем».", text)
+                self._say_quick("Игры открываются в окне ai_help, а его сейчас нет на экране. Скажите «покажись» — и снова «давай поиграем».", text)
             else:
                 game = play_game(text)
                 names = {"snake": "Змейку", "racer": "Гонку", "bricks": "Кирпичики", "plane": "Небесного пилота", "bip": "Бипа",
@@ -302,15 +302,15 @@ class CommandsMixin:
             else:
                 self._say_quick("Открываю.", text, then=self._ui_launch)
         else:
-            where = "значок Dewiar в меню «Пуск»" if os.name == "nt" else "Dewiar в меню приложений"
-            log.info("⏻ «%s» — выхожу из Dewiar", redact(text))
+            where = "значок ai_help в меню «Пуск»" if os.name == "nt" else "ai_help в меню приложений"
+            log.info("⏻ «%s» — выхожу из ai_help", redact(text))
             self._say_quick(f"Отключаюсь. Включить снова — {where}.", text, then=self._voice_quit)
         return True
 
     def _voice_quit(self):
         """«Отключись» сказано: интерфейс получает «window: quit» и завершает всё сам. Интерфейса нет или он не
         справился за 4 с — ядро завершается само (служба systemd с Restart=on-failure после обычного выхода не
-        поднимается; при следующем входе в систему или запуске Dewiar из меню — снова работает)."""
+        поднимается; при следующем входе в систему или запуске ai_help из меню — снова работает)."""
         self.emit("window", do="quit")
         if self.on_quit:
             threading.Timer(0.3 if not self.bridge.clients else 4.0, self.on_quit).start()
@@ -329,7 +329,7 @@ class CommandsMixin:
         threading.Thread(target=self._ui_launch, daemon=True).start()
 
     def _ui_launch(self):
-        """Открыть интерфейс (виджет) отдельным процессом -> True, если запущен. Linux: пускач /opt/dewiar/dewiar
+        """Открыть интерфейс (виджет) отдельным процессом -> True, если запущен. Linux: пускач /opt/ai_help/ai_help
         (он же донастроит службу), из исходников — ui/app.py. Служба systemd --user может не знать DISPLAY —
         тогда берём его из окружения пользовательского systemd (GNOME передаёт его туда при входе).
         Windows: интерфейс сам запускает ядро и следит за ним — отсюда не открываем."""
@@ -350,7 +350,7 @@ class CommandsMixin:
         if not (env.get("DISPLAY") or env.get("WAYLAND_DISPLAY")):
             log.info("Окно не открыть: нет экрана (DISPLAY)")
             return False
-        launcher = root / "dewiar"
+        launcher = root / "ai_help"
         cmd = ["/bin/sh", str(launcher)] if launcher.is_file() else [sys.executable, str(root / "ui" / "app.py")]
         env.pop("DEWIAR_BOX", None)                  # окна сами уйдут в свою коробку с потолком памяти (ui/app.py)
         try:
@@ -917,10 +917,10 @@ class CommandsMixin:
                 if cmd == "mail_test":
                     return self.mail.test()
                 if cmd == "mail_send_test":
-                    return self.mail.send("", "Dewiar: проверка почты",
-                                          "Здравствуйте!\n\nЭто проверочное письмо от голосового ассистента Dewiar. "
+                    return self.mail.send("", "ai_help: проверка почты",
+                                          "Здравствуйте!\n\nЭто проверочное письмо от голосового ассистента ai_help. "
                                           "Почта подключена: теперь можно сказать «пришли мне это на почту» или "
-                                          "«что нового в почте?».\n\n— Dewiar")
+                                          "«что нового в почте?».\n\n— ai_help")
                 if cmd == "mail_forget":
                     r = self.mail.forget()
                     self.emit("tools", tools=self.toolbox.catalog())
@@ -1013,13 +1013,13 @@ class CommandsMixin:
                 return ob.public()
             except ObsidianError as e:
                 raise ValueError(str(e)) from e
-        if cmd == "rag_scope":                   # базы сайта Dewiar: свои папки и публичная библиотека
+        if cmd == "rag_scope":                   # базы сайта ai_help: свои папки и публичная библиотека
             from account import AccountError
             try:
                 return self.account.scope(force=bool(a.get("force")))
             except AccountError as e:
                 raise ValueError(str(e)) from e
-        if cmd.startswith("server_"):            # «Серверы»: SSH-профили, ключ Dewiar, проверка входа
+        if cmd.startswith("server_"):            # «Серверы»: SSH-профили, ключ ai_help, проверка входа
             from servers import ServerError
             sv = self.servers
             try:
@@ -1042,7 +1042,7 @@ class CommandsMixin:
             if cmd in ("server_add", "server_remove"):
                 self.emit("tools", tools=self.toolbox.catalog())
             return sv.public()
-        if cmd.startswith("max_"):               # MAX: бот Dewiar (через сайт) или свой бот организации
+        if cmd.startswith("max_"):               # MAX: бот ai_help (через сайт) или свой бот организации
             from telegram import TelegramError
             from maxbot import SHARED_URL as MAX_URL
             mx = self.max
@@ -1083,7 +1083,7 @@ class CommandsMixin:
             try:
                 if cmd == "tg_connect":
                     r = tg.connect(a.get("token", ""), a.get("api", ""))
-                elif cmd == "tg_connect_shared":            # общий бот Dewiar — через аккаунт сайта
+                elif cmd == "tg_connect_shared":            # общий бот ai_help — через аккаунт сайта
                     # без аккаунта — по ключу этого компьютера; адреса пробуем по очереди: из настроек, с сайта
                     # аккаунта, общий dewiar.pro
                     from telegram import SHARED_URL
@@ -1182,7 +1182,7 @@ class CommandsMixin:
                         self.telegram.forget()
                         self.emit("telegram", **self.telegram.public())
                     r = self.account.logout()
-                elif cmd == "account_stt":                # «Распознавание на сервере Dewiar» — вкл/выкл
+                elif cmd == "account_stt":                # «Распознавание на сервере ai_help» — вкл/выкл
                     if a.get("on"):
                         url = self.account.service_url("stt")
                         if not url:
@@ -1195,7 +1195,7 @@ class CommandsMixin:
                     self.apply_engines()
                     self.emit("settings", settings=self.s.snapshot())
                     r = self.account.status()
-                elif cmd == "account_tts":                # «Голос с сервера Dewiar» — вкл/выкл
+                elif cmd == "account_tts":                # «Голос с сервера ai_help» — вкл/выкл
                     if a.get("on"):
                         url = self.account.service_url("tts")
                         if not url:
@@ -1398,10 +1398,10 @@ class CommandsMixin:
                            window_id=a.get('window_id'), draft_id=a.get('draft_id', ''), region=a.get('region'))
         if cmd == 'screenshot_sources':
             from screenshot_messages import sources
-            if not self.toolbox.policy('save_screenshot')[0]:raise ValueError('Снимок экрана отключён в настройках Dewiar')
+            if not self.toolbox.policy('save_screenshot')[0]:raise ValueError('Снимок экрана отключён в настройках ai_help')
             return sources()
         if cmd == 'screenshot_window_preview':
-            if not self.toolbox.policy('save_screenshot')[0]:raise ValueError('Снимок экрана отключён в настройках Dewiar')
+            if not self.toolbox.policy('save_screenshot')[0]:raise ValueError('Снимок экрана отключён в настройках ai_help')
             from screenshot_messages import window_preview
             return window_preview(a.get('window_id'), full_size=a.get('full_size') is True)
         if cmd == 'screenshot_window_action':
@@ -1684,7 +1684,7 @@ class CommandsMixin:
                         self.s.update({"stt": {"engine": self._stt_local()}})
                         r = self.s.get("stt")
                     self.apply_engines()
-                elif cmd == "cloud_tts":                  # «Голос Dewiar» — тот же, что на телефоне
+                elif cmd == "cloud_tts":                  # «Голос ai_help» — тот же, что на телефоне
                     r = self.cloud.set_tts(bool(a.get("on")), self._tts_local())
                     self.apply_engines()
                 else:
@@ -1769,7 +1769,7 @@ class CommandsMixin:
             from cloud import CloudError, fetch
             token, _, base = self.credentials()
             if not token:
-                raise ValueError("сначала подключите Dewiar: вход аккаунтом dewiar.pro или ключ")
+                raise ValueError("сначала подключите ai_help: вход аккаунтом dewiar.pro или ключ")
             try:
                 if cmd == "ref_info":
                     return fetch(base, token, "/ref")
@@ -1784,7 +1784,7 @@ class CommandsMixin:
                 return r
             except CloudError as e:
                 raise ValueError(str(e)) from e
-        if cmd in ("join_send", "join_check", "join_forget", "pair_new"):   # Dewiar по заявке и перенос кодом
+        if cmd in ("join_send", "join_check", "join_forget", "pair_new"):   # ai_help по заявке и перенос кодом
             from cloud import CloudError
             try:
                 if cmd == "join_send":
@@ -1801,18 +1801,18 @@ class CommandsMixin:
             from cloud import CloudError
             try:
                 if cmd == "cloud_connect" and (a.get("use") or not (a.get("key") or "").strip()):
-                    return self._cloud_use()             # «Отвечать моделями Dewiar»: своим ключом или по аккаунту
+                    return self._cloud_use()             # «Отвечать моделями ai_help»: своим ключом или по аккаунту
                 if cmd == "cloud_connect":
                     key = (a.get("key") or "").strip()
                     if re.fullmatch(r"\d[\d\s-]{4,8}\d", key):          # 6 цифр — код с другого устройства
                         return self.pair_claim(key, a.get("url", ""))
                     r = self.cloud.connect(key, a.get("url", ""))
-                    return self._cloud_connected(r, "ключ Dewiar")      # студия сразу видит новый профиль
+                    return self._cloud_connected(r, "ключ ai_help")      # студия сразу видит новый профиль
                 if cmd == "cloud_forget":
                     own_key = not self.s.get("cloud", "account")
                     was_active = self.s.get("llm", "active") == "dewiar-cloud"
                     r = self.cloud.forget()
-                    if own_key and self.account.logged_in():   # убрали свой ключ, а вход аккаунтом есть — модели Dewiar по аккаунту
+                    if own_key and self.account.logged_in():   # убрали свой ключ, а вход аккаунтом есть — модели ai_help по аккаунту
                         self._account_cloud(force_active=was_active, quiet=True)
                         r = self.cloud.status()
                     if self.s.get("stt", "engine") == "remote" and self.s.get("stt", "remote", "cloud"):
@@ -1835,7 +1835,7 @@ class CommandsMixin:
             if a.get("fresh"):                         # раздел «Голос» открыт — что умеет облако сейчас (озвучку могли включить)
                 self._cloud_caps()
             return self.device_status()
-        if cmd in ("av_status", "av_exclude", "av_copy"):     # Windows: антивирус и исключения для Dewiar
+        if cmd in ("av_status", "av_exclude", "av_copy"):     # Windows: антивирус и исключения для ai_help
             import winav
             root = Path(__file__).resolve().parent.parent
             if cmd == "av_status":
@@ -2000,7 +2000,7 @@ class CommandsMixin:
         if cmd == "ws_set_path":
             path = (a.get("path") or "").strip()
             if not path:
-                raise ValueError("Выберите папку рабочей папки Dewiar")
+                raise ValueError("Выберите папку рабочей папки ai_help")
             candidate = Path(os.path.expanduser(path)).resolve()
             if not candidate.is_dir():
                 raise ValueError(f"Папка не найдена: {candidate}")
@@ -2056,7 +2056,7 @@ class CommandsMixin:
             ids = resolve_projects(a.get('projects'), configured_projects(self.s))
             tool = 'backup_project' if len(ids) == 1 else 'backup_projects'
             if not self.toolbox.policy(tool)[0]:
-                raise ValueError('Резервирование проектов отключено в настройках Dewiar.')
+                raise ValueError('Резервирование проектов отключено в настройках ai_help.')
             task = self.tasks.create_project_backup(ids[0]) if len(ids) == 1 else self.tasks.create_project_backups(ids)
             return {'id': task.id, 'title': task.title}
         if cmd == 'link_action':
@@ -2455,7 +2455,7 @@ class CommandsMixin:
             from tts import EN_VOICES
             allowed = set(PIPER_VOICES) | set(EN_VOICES.values())
             if voice_id not in allowed:
-                raise ValueError('Такого голоса нет в списке Dewiar')
+                raise ValueError('Такого голоса нет в списке ai_help')
             import tempfile, wave
             self.piper.mirror = self._mirror('piper')
             self.piper.ensure(voice_id, on_progress=lambda f: self._dl('voice', f))
@@ -2628,7 +2628,7 @@ class CommandsMixin:
                 out["home"] = {"token": self.home.data.get("token", "")}
             raw = json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
             return {"url": "dewiar://import?c=" + base64.urlsafe_b64encode(raw).decode().rstrip("="),
-                    "apk": (self.s.get("updates", "url") or "https://dewiar.pro/dwrapp/latest.json").rsplit("/", 1)[0] + "/Dewiar.apk",
+                    "apk": (self.s.get("updates", "url") or "https://dewiar.pro/dwrapp/latest.json").rsplit("/", 1)[0] + "/ai_help.apk",
                     "brain": keep.get("name") or keep.get("base_url", ""), "local_note": local_note, "lan": was_local or bool(re.match(r"https?://(192\.168|10\.|172\.(1[6-9]|2\d|3[01])|localhost|127\.)", keep.get("base_url", "")))}
         if cmd == "config_export":
             return provision.export_settings(self.s.snapshot(), bool(a.get("secrets")),

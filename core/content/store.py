@@ -44,7 +44,7 @@ class ContentStore:
         with self.db() as c:
             version = c.execute('PRAGMA user_version').fetchone()[0]
             if version > SCHEMA_VERSION:
-                raise ValueError('База контента создана новой версией Dewiar')
+                raise ValueError('База контента создана новой версией ai_help')
             c.execute('PRAGMA journal_mode=WAL')
             # Table replacement must disable FK enforcement before BEGIN;
             # foreign_key_check below validates the entire transaction instead.
@@ -53,7 +53,7 @@ class ContentStore:
             c.execute('BEGIN IMMEDIATE')
             version = c.execute('PRAGMA user_version').fetchone()[0]
             if version > SCHEMA_VERSION:
-                raise ValueError('База контента создана новой версией Dewiar')
+                raise ValueError('База контента создана новой версией ai_help')
             if 0 < version < SCHEMA_VERSION:
                 from .campaign_sources import backup_before_migration
                 backup_before_migration(self, version, SCHEMA_VERSION)

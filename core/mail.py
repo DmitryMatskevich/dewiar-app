@@ -2,7 +2,7 @@
 
 Любой ящик по SMTP/IMAP: Яндекс, Mail.ru, Gmail, Outlook, Rambler, iCloud или свой сервер (серверы подставляются
 по домену адреса — guess()). Для больших почт нужен «пароль приложения» (обычный пароль они сторонним программам
-не дают) — студия подсказывает, где его взять. Настройки — в ~/.config/dewiar/mail.json (0600); пароль в студию
+не дают) — студия подсказывает, где его взять. Настройки — в ~/.config/ai_help/mail.json (0600); пароль в студию
 не отдаётся (public()). Чтение не помечает письма прочитанными (папка открывается только для чтения, BODY.PEEK).
 """
 
@@ -44,7 +44,7 @@ def _keychain_set(account, secret):
         return ""
     try:
         return keychain.write(account, secret, KEYCHAIN_SERVICE,
-                              label=f"Dewiar — почта {str(account).split('#', 1)[0]}")
+                              label=f"ai_help — почта {str(account).split('#', 1)[0]}")
     except keychain.KeychainError as e:
         raise MailError(str(e)) from e
 
@@ -57,7 +57,7 @@ def _keychain_delete(account):
 # Что сказать пользователю, если пароль из Связки ключей не получен (состояния — mail_keychain).
 CREDENTIAL_MESSAGES = {
     keychain.MISSING: "пароль ящика не сохранён — введите пароль приложения в Студия → Почта",
-    keychain.NEEDS_ACCESS: "нет доступа к паролю в Связке ключей (Dewiar обновился) — введите пароль заново "
+    keychain.NEEDS_ACCESS: "нет доступа к паролю в Связке ключей (ai_help обновился) — введите пароль заново "
                            "или нажмите «Разрешить доступ» в Студия → Почта",
     keychain.LOCKED: "Связка ключей заблокирована — разблокируйте её и повторите",
     keychain.UNAVAILABLE: "Связка ключей macOS недоступна",
@@ -76,7 +76,7 @@ PRESETS = {
     "yahoo": ("smtp.mail.yahoo.com", 465, "ssl", "imap.mail.yahoo.com", 993, ""),
     # RU-CENTER/NIC.RU: the same host serves the webmail UI and mail protocols.
     # SSL/TLS ports are the defaults; plaintext/STARTTLS alternatives are not
-    # used by Dewiar's current mail transport.
+    # used by ai_help's current mail transport.
     "nic": ("mail.nic.ru", 465, "ssl", "mail.nic.ru", 993, "", "https://www.mail.nic.ru/i"),
 }
 PROVIDER_NAMES = {"yandex": "Яндекс", "mailru": "Mail.ru", "gmail": "Gmail", "outlook": "Outlook",
@@ -504,9 +504,9 @@ class Mail:
                 raise MailError(f"неверный адрес: {x}")
         msg = EmailMessage()
         me = self.data["address"]
-        msg["From"] = email.utils.formataddr((self.data.get("name") or "Dewiar", me))
+        msg["From"] = email.utils.formataddr((self.data.get("name") or "ai_help", me))
         msg["To"] = ", ".join(to)
-        msg["Subject"] = (subject or "Сообщение от Dewiar").strip()[:200]
+        msg["Subject"] = (subject or "Сообщение от ai_help").strip()[:200]
         msg["Date"] = email.utils.formatdate(localtime=True)
         msg["Message-ID"] = (f"<{message_id}@{me.split('@')[-1]}>" if re.fullmatch(r'[a-f0-9]{32}',message_id)
                              else email.utils.make_msgid(domain=me.split("@")[-1]))

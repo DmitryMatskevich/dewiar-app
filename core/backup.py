@@ -2,7 +2,7 @@
 часть STATE_DIR (напоминания, знания, отпечатки голоса) и рабочая папка (заметки, дневник, «Обо мне», финансы,
 результаты задач). Модели и голоса не входят — они скачаются заново.
 
-Файл «Dewiar — копия ГГГГ-ММ-ДД ЧЧ-ММ.dwbak»: строка HEAD, описание (JSON в одну строку) и zip — открытый или
+Файл «ai_help — копия ГГГГ-ММ-ДД ЧЧ-ММ.dwbak»: строка HEAD, описание (JSON в одну строку) и zip — открытый или
 зашифрованный паролем (crypt.seal_pw). Без пароля в копию не попадают сейф, ключи серверов (ssh/) и никакие ключи,
 токены и пароли из JSON-настроек (scrub) — открыто их хранить нельзя; при восстановлении остаются те, что уже есть
 на компьютере (keep_secrets). С паролем попадает всё, кроме CONFIG_SKIP (ключ сейфа и токен — привязаны к компьютеру).
@@ -36,9 +36,9 @@ HEAD = b"DEWIAR-BACKUP 1\n"            # 1 — версия формата фа�
 EXT = ".dwbak"                       # старые копии (до 0.45.2) — только читаем
 EXT_DWR = ".dwr"                     # закрытый слепок
 EXTS = (".dwr", ".dwbak", ".zip")
-README = """Слепок знаний Dewiar — открытый формат ({time}, Dewiar {version})
+README = """Слепок знаний ai_help — открытый формат ({time}, ai_help {version})
 
-Это обычный zip-архив. Его можно открыть любой программой, даже если Dewiar больше нет.
+Это обычный zip-архив. Его можно открыть любой программой, даже если ai_help больше нет.
 
   workspace/   — заметки (Markdown, .md: их читают Obsidian, Typora, любой текстовый редактор), дневник, файлы
   config/      — платежи (payments.json), персонажи (personas/), календарь, настройки — в формате JSON
@@ -51,7 +51,7 @@ README = """Слепок знаний Dewiar — открытый формат (
 Каталог статей и видео сохранён в SQLite. Медиа крупнее 100 МиБ не входят в общий слепок;
 опись пропущенных файлов — Контент/content-backup.json. Для полного архива сохранённых видеорезультатов
 откройте «Статьи и новости» → «Резервная копия статей и видео». Внешние оригиналы храните отдельно.
-Восстановить: Dewiar → «Главная» → «Слепок знаний» → «Восстановить…» и выберите этот файл.
+Восстановить: ai_help → «Главная» → «Слепок знаний» → «Восстановить…» и выберите этот файл.
 """
 STATE_FILES = ["reminders.json", "reminders-log.json", "knowledge.json", "radio.json"]
 STATE_DIRS = ["voiceprints", "email_archive"]
@@ -122,7 +122,7 @@ def documents_dir():
 
 
 def default_dir():
-    return documents_dir() / "Dewiar — копии"
+    return documents_dir() / "ai_help — копии"
 
 
 def _walk(root, skip_dirs=()):
@@ -267,7 +267,7 @@ class Backup:
     @staticmethod
     def _name(folder, auto, label, ext, tail=""):
         stamp = datetime.now().strftime("%Y-%m-%d %H-%M")
-        name = f"Dewiar — {'авто' if auto else label or 'слепок'} {stamp}{tail}{ext}"
+        name = f"ai_help — {'авто' if auto else label or 'слепок'} {stamp}{tail}{ext}"
         out, k = folder / name, 2
         while out.exists():
             out = folder / name.replace(ext, f" ({k}){ext}")
@@ -280,7 +280,7 @@ class Backup:
         и сейфа). Автокопии сверх четырёх последних удаляются. -> describe() нового файла."""
         folder = Path(folder) if folder else default_dir()
         folder.mkdir(parents=True, exist_ok=True)
-        man = {"app": "Dewiar", "version": self.version, "time": datetime.now().isoformat(timespec="seconds"),
+        man = {"app": "ai_help", "version": self.version, "time": datetime.now().isoformat(timespec="seconds"),
                "host": self.host, "os": "windows" if os.name == "nt" else "macos" if MAC else "linux", "auto": bool(auto), "label": label}
         if fmt == "zip":
             out = self._name(folder, auto, label, ".zip", " (открытый)")
@@ -316,7 +316,7 @@ class Backup:
 
     def _prune(self, folder, keep=4):
         """Удаляет старые автокопии, оставляя keep последних; копии, сделанные вручную, не трогает."""
-        autos = sorted((p for e in EXTS for p in Path(folder).glob(f"Dewiar — авто *{e}")), key=lambda p: p.stat().st_mtime, reverse=True)
+        autos = sorted((p for e in EXTS for p in Path(folder).glob(f"ai_help — авто *{e}")), key=lambda p: p.stat().st_mtime, reverse=True)
         for p in autos[keep:]:
             try:
                 p.unlink()
@@ -336,12 +336,12 @@ class Backup:
                     with zipfile.ZipFile(p) as z:
                         man = json.loads(z.read("manifest.json").decode("utf-8"))
                 except (KeyError, zipfile.BadZipFile, ValueError) as e:
-                    raise BackupError("это не слепок Dewiar (в архиве нет manifest.json)") from e
-                if not isinstance(man, dict) or man.get("app") != "Dewiar":
-                    raise BackupError("это не слепок Dewiar")
+                    raise BackupError("это не слепок ai_help (в архиве нет manifest.json)") from e
+                if not isinstance(man, dict) or man.get("app") not in ("ai_help", "Dewiar"):
+                    raise BackupError("это не слепок ai_help")
                 return dict(man, format="zip"), None
             if first != HEAD:
-                raise BackupError("это не резервная копия Dewiar")
+                raise BackupError("это не резервная копия ai_help")
             man = json.loads(f.readline().decode("utf-8"))
             off = f.tell()
         return man, off
@@ -509,7 +509,7 @@ class Backup:
             got['files']+=content_result['files']
             if target!=self.ws:
                 note=self.ws/('Восстановление контента '+target.name[-8:]+'.md')
-                self._put(note,('Каталог из слепка восстановлен в отдельную рабочую папку:\n\n'+str(target)+'\n\nВыберите её в настройках рабочей папки Dewiar. Текущий каталог не изменён.\n\n'+content_result['message']+'\nМедиафайлов вне архива: '+str(content_result['omitted_media'])+'\n').encode('utf-8'))
+                self._put(note,('Каталог из слепка восстановлен в отдельную рабочую папку:\n\n'+str(target)+'\n\nВыберите её в настройках рабочей папки ai_help. Текущий каталог не изменён.\n\n'+content_result['message']+'\nМедиафайлов вне архива: '+str(content_result['omitted_media'])+'\n').encode('utf-8'))
                 content_result['report_path']=str(note)
         vault_n = 0
         for info in z.infolist():
@@ -603,7 +603,7 @@ class Backup:
         hp = ((here.get("llm") or {}).get("profiles") or {}).get("dewiar-cloud")
         llm = s.setdefault("llm", {})
         if key and hp and "dewiar-cloud" not in (llm.get("profiles") or {}) and str(hp.get("api_key") or "") == key:
-            llm.setdefault("profiles", {})["dewiar-cloud"] = hp     # модели Dewiar этого компьютера — к его ключу
+            llm.setdefault("profiles", {})["dewiar-cloud"] = hp     # модели ai_help этого компьютера — к его ключу
             if not llm.get("active"):
                 llm["active"] = "dewiar-cloud"
             ch = True

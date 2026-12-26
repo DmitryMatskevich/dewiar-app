@@ -29,7 +29,7 @@ MAX_COPY = 400 * 1024 * 1024        # проект без git крупнее н�
 # мусор от запусков (кэши, байткод) в изменения не попадает: исключается из git add
 JUNK = ["__pycache__", "*.pyc", ".pytest_cache", ".mypy_cache", "node_modules", ".ruff_cache", ".coverage"]
 GIT_ADD = ["add", "-A", "--", "."] + [f":(exclude,glob)**/{j}" for j in JUNK] + [f":(exclude,glob)**/{j}/**" for j in JUNK]
-GIT_ENV = {"GIT_AUTHOR_NAME": "Dewiar", "GIT_AUTHOR_EMAIL": "dewiar@localhost", "GIT_COMMITTER_NAME": "Dewiar",
+GIT_ENV = {"GIT_AUTHOR_NAME": "ai_help", "GIT_AUTHOR_EMAIL": "dewiar@localhost", "GIT_COMMITTER_NAME": "ai_help",
            "GIT_COMMITTER_EMAIL": "dewiar@localhost"}
 
 
@@ -57,7 +57,7 @@ def _file_stamp(path):
 
 def _git(cwd, *args, check=True, input_=None):
     """Запустить git в cwd -> stdout строкой. input_ байтами — для двоичных патчей. check: при ошибке CodeError.
-    Автор коммитов — Dewiar (GIT_ENV), чтобы не зависеть от настроек git пользователя; 0x08000000 — CREATE_NO_WINDOW
+    Автор коммитов — ai_help (GIT_ENV), чтобы не зависеть от настроек git пользователя; 0x08000000 — CREATE_NO_WINDOW
     (Windows: без мелькающего окна консоли)."""
     txt = input_ is None or isinstance(input_, str)
     r = subprocess.run(["git", "-C", str(cwd)] + list(args), capture_output=True, text=txt,

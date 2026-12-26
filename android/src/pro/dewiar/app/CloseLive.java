@@ -19,7 +19,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** «Близкие» на связи, когда приложение свёрнуто или экран погас (отзыв 11.10: сообщения и звонки не доходили, пока
- *  приложение закрыто). Служба переднего плана с тихим значком «Dewiar на связи» держит к облаку длинный запрос
+ *  приложение закрыто). Служба переднего плана с тихим значком «ai_help на связи» держит к облаку длинный запрос
  *  (cloud.php ?p=/close/wait: ответ приходит сразу, как в ящике появилось новое, иначе через ~20 с — и снова):
  *  пришло сообщение — уведомление «💌 Анна: новое сообщение»; звонят (kind «ring» — открытый признак звонка, само
  *  предложение звонка зашифровано) — уведомление звонка на весь экран со звонком телефона и кнопками «Ответить» /
@@ -56,7 +56,7 @@ public class CloseLive extends Service {
         Notification.Builder b = Compat.builder(this, CH_LIVE);
         PendingIntent open = PendingIntent.getActivity(this, 6, new Intent(this, MainActivity.class).setAction("pro.dewiar.CLOSE"),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("Dewiar на связи").setContentText("Сообщения и звонки близких дойдут, даже когда приложение закрыто")
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("ai_help на связи").setContentText("Сообщения и звонки близких дойдут, даже когда приложение закрыто")
                 .setOngoing(true).setContentIntent(open);
         try { startForeground(NOTE, b.build()); } catch (Throwable e) { stopSelf(); return START_NOT_STICKY; }
         if (loop == null || !loop.isAlive()) {
@@ -129,7 +129,7 @@ public class CloseLive extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String title = nw.optString("title"), text = nw.optString("text");
         Notification.Builder b = Compat.builder(this, Compat.CH_INFO);
-        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(("warn".equals(nw.optString("level")) ? "⚠️ " : "📣 ") + (title.isEmpty() ? "Dewiar" : title))
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(("warn".equals(nw.optString("level")) ? "⚠️ " : "📣 ") + (title.isEmpty() ? "ai_help" : title))
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(pi);
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NEWS_NOTE, b.build());
     }
@@ -142,7 +142,7 @@ public class CloseLive extends Service {
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(("close:" + name).hashCode(), b.build());
     }
 
-    /** Звонок: на весь экран (на заблокированном тоже), звонок телефона, «Ответить» — открыть Dewiar и сразу ответить. */
+    /** Звонок: на весь экран (на заблокированном тоже), звонок телефона, «Ответить» — открыть ai_help и сразу ответить. */
     private void ring(String name, String pid, boolean video) {
         Intent answer = new Intent(this, MainActivity.class).setAction("pro.dewiar.CLOSE_CALL").putExtra("pid", pid).putExtra("answer", true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -151,7 +151,7 @@ public class CloseLive extends Service {
         PendingIntent pa = PendingIntent.getActivity(this, 8, answer, fl), ps = PendingIntent.getActivity(this, 9, show, fl);
         PendingIntent pd = PendingIntent.getService(this, 10, new Intent(this, CloseLive.class).setAction(ACT_DECLINE), fl);
         Notification.Builder b = Compat.builder(this, CH_CALL);
-        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("📞 " + name).setContentText(video ? "видеозвонок через Dewiar" : "звонит через Dewiar")
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("📞 " + name).setContentText(video ? "видеозвонок через ai_help" : "звонит через ai_help")
                 .setCategory(Notification.CATEGORY_CALL).setPriority(Notification.PRIORITY_MAX).setAutoCancel(true)
                 .setContentIntent(ps).setFullScreenIntent(ps, true)
                 .addAction(new Notification.Action.Builder(R.drawable.ic_stat, "Ответить", pa).build())
@@ -167,7 +167,7 @@ public class CloseLive extends Service {
         ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).cancel(RING_NOTE);
     }
 
-    /** Каналы: «Dewiar на связи» — тихий, без значка в строке; «Звонки близких» — важный, со звонком телефона. */
+    /** Каналы: «ai_help на связи» — тихий, без значка в строке; «Звонки близких» — важный, со звонком телефона. */
     static void channels(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         try {
@@ -175,7 +175,7 @@ public class CloseLive extends Service {
             Class<?> chc = Class.forName("android.app.NotificationChannel");
             Constructor<?> k = chc.getConstructor(String.class, CharSequence.class, int.class);
             java.lang.reflect.Method create = NotificationManager.class.getMethod("createNotificationChannel", chc);
-            Object live = k.newInstance(CH_LIVE, "Dewiar на связи", 1 /* IMPORTANCE_MIN */);
+            Object live = k.newInstance(CH_LIVE, "ai_help на связи", 1 /* IMPORTANCE_MIN */);
             chc.getMethod("setShowBadge", boolean.class).invoke(live, false);
             create.invoke(nm, live);
             if (NotificationManager.class.getMethod("getNotificationChannel", String.class).invoke(nm, CH_CALL) == null) {

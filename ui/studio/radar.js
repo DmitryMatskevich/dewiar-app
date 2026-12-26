@@ -66,7 +66,7 @@ function nearRender() {
       <p class="hint nr-note">${me ? `Центр — ваш телефон · место ${rdAgo(me.ts) === "сейчас" ? "обновлено сейчас" : "обновлено " + rdAgo(me.ts)}` : "Центр — ваш телефон: откройте на нём «Близкие» → «Рядом»"}</p></div>
     <div class="nr-right">${card}
       ${rest.length ? `<h3>Ещё не на радаре</h3><div class="nr-rest">${rest.map(p => `<span><i class="cl-ava" style="--c:${clColor(p.pid)}">${clEsc((p.name || "?")[0].toUpperCase())}</i>${clEsc(p.name)}</span>`).join("")}</div><p class="hint">Позвать на радар и показать себя — на телефоне.</p>` : ""}
-      <p class="hint nr-priv">Места шифруются на телефонах — сервер Dewiar их не видит. Видно только расстояние и сторону, пока близкий сам разрешил.</p></div></div>`;
+      <p class="hint nr-priv">Места шифруются на телефонах — сервер ai_help их не видит. Видно только расстояние и сторону, пока близкий сам разрешил.</p></div></div>`;
   $$("#nr-radar .rad-p").forEach(b => b.onclick = () => { RD.sel = b.dataset.pid; nearRender(); });
   if ($("#nr-wave")) $("#nr-wave").onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
     try { await core.call("close_wave", { pid: RD.sel }); rdFly(RD.sel); toast(`Помахали: ${rdFirst(sel.p.name)} увидит и услышит 👋`); } catch (x) { toast(x.message, 4000); }

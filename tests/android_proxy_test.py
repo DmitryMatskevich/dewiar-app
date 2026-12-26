@@ -1,4 +1,4 @@
-"""Телефон: прокси для серверов Dewiar. Java-часть (NetProxy — без зависимостей от Android) — на обычной JDK против
+"""Телефон: прокси для серверов ai_help. Java-часть (NetProxy — без зависимостей от Android) — на обычной JDK против
 того же стенда, что и компьютер: свой «dewiar.pro» по HTTPS, SOCKS5 с логином, HTTP-прокси (CONNECT).
 Интерфейс (app.js) — в Chromium: разбор адреса, скрытый пароль, нерабочий прокси не сохраняется, адреса своего сайта."""
 import os, shutil, subprocess, sys, tempfile
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     R["save_bad"] = pg.evaluate(f"""async () => {{ const res = document.createElement("div"); const r = await saveProxy("{SOCKS}", res, null);
         return [r, res.textContent, S.net.proxy, window._proxy.spec]; }}""")
     R["save_off"] = pg.evaluate("""async () => { const res = document.createElement("div"); S.net.proxy = "socks5://a:b@1.2.3.4:1080"; const r = await saveProxy("", res, null);
-        return [r, res.textContent, S.net.proxy, window._proxy.spec, JSON.parse(Dewiar.pref("settings")).net.proxy]; }""")
+        return [r, res.textContent, S.net.proxy, window._proxy.spec, JSON.parse(ai_help.pref("settings")).net.proxy]; }""")
     R["keep"] = pg.evaluate("""async () => { S.net.proxy = "socks5://a:b@1.2.3.4:1080"; const res = document.createElement("div");
         await saveProxy("socks5://a:•••@1.2.3.4:1080", res, null); return S.net.proxy; }""")
     R["hosts"] = pg.evaluate("""() => { S.account.server = "https://my.site.test"; S.net.proxy = "socks5://1.2.3.4:1080"; applyProxy(); return window._proxy; }""")

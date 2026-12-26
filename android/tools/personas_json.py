@@ -1,4 +1,4 @@
-"""Персонажи из настольного Dewiar → personas.js для телефона: та же команда, те же характеры и облики.
+"""Персонажи из настольного ai_help → personas.js для телефона: та же команда, те же характеры и облики.
 
 Источник — core/personas.py (BUILTIN, VOICE_RULES) и core/gender.py (женские формы глаголов, правило рода для модели),
 аватары — data/avatars/<id>.webp|png|jpg (встраиваются как data:-адреса). Печатает JavaScript в stdout:

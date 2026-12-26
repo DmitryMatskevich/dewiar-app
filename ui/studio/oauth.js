@@ -17,7 +17,7 @@
     <button class="btn" id="ho-cancel" hidden>Отменить вход</button><button class="btn" id="ho-verify" hidden>Проверить подключение</button>
     <button class="btn" id="ho-disconnect" hidden>Отключить локально</button></div>
     <p id="ho-identity" hidden>Название задано вами. Личность владельца аккаунта этим соединением ещё не подтверждена.</p>
-    <p id="ho-revoke" hidden>Локальное отключение удаляет доступ из Dewiar. Оно не отзывает разрешение у Higgsfield; его можно убрать в настройках самого сервиса.</p>
+    <p id="ho-revoke" hidden>Локальное отключение удаляет доступ из ai_help. Оно не отзывает разрешение у Higgsfield; его можно убрать в настройках самого сервиса.</p>
     <details><summary>Последние события подключения</summary><ul id="ho-history"></ul></details>`;
   root.append(panel);
   const $=id=>document.getElementById('ho-'+id);
@@ -88,7 +88,7 @@
   async function act(fn){if(busy)return;busy=true;locks();try{await fn();}catch(e){message(e.message,true);}finally{busy=false;locks();}}
   $('label').oninput=()=>{dirty=true;request=null;locks();};
   $('check').onclick=()=>act(async()=>{try{paintRuntime(await core.call('content_oauth_check_runtime',{}));message('Модуль входа готов.');}finally{await runtimeRefresh();}});
-  $('install').onclick=()=>act(async()=>{paintRuntime(await core.call('content_oauth_install_runtime',{}));message('Устанавливается отдельный модуль. Модели и настройки Dewiar сохраняются.');});
+  $('install').onclick=()=>act(async()=>{paintRuntime(await core.call('content_oauth_install_runtime',{}));message('Устанавливается отдельный модуль. Модели и настройки ai_help сохраняются.');});
   $('install-cancel').onclick=()=>act(async()=>{paintRuntime(await core.call('content_oauth_cancel_install',{}));message('Установка остановлена.');});
   $('new').onclick=()=>act(async()=>{if(!await discard())return;sequence++;paint(null,true);$('select').value='';message('Введите название нового подключения.');});
   $('reload').onclick=()=>act(async()=>{if(!await discard())return;sequence++;await load();message('Подключения загружены.');});
@@ -100,7 +100,7 @@
     paint(await core.call('content_oauth_start',{id:row.id,expected_revision:row.revision,operation,request_key:crypto.randomUUID()}));message(operation==='authorize'?'Дождитесь ссылки и завершите вход в отдельной вкладке.':'Проверяется сохранённый доступ.');await list();
   });
   $('cancel').onclick=()=>act(async()=>{paint(await core.call('content_oauth_cancel',{id:row.id,intent_id:row.intent_id}));await list();message('Операция отменена.');});
-  $('disconnect').onclick=()=>act(async()=>{paint(await core.call('content_oauth_disconnect',{id:row.id,expected_revision:row.revision}));await list();message('Доступ отключён в Dewiar. Разрешение в Higgsfield не отозвано.');});
+  $('disconnect').onclick=()=>act(async()=>{paint(await core.call('content_oauth_disconnect',{id:row.id,expected_revision:row.revision}));await list();message('Доступ отключён в ai_help. Разрешение в Higgsfield не отозвано.');});
   panel.addEventListener('toggle',()=>{if(panel.open)act(async()=>{if(!dirty)await load();else {await runtimeRefresh();if(row)await poll();}});else {clearTimeout(timer);clearTimeout(runtimeTimer);}});
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 })();

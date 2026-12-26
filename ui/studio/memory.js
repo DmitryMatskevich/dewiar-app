@@ -1,4 +1,4 @@
-/* Студия Dewiar, раздел «Память»: карта памяти (граф), список заметок и редактор, поиск по записям.
+/* Студия ai_help, раздел «Память»: карта памяти (граф), список заметок и редактор, поиск по записям.
    Команды ядра: memory_graph (узлы и связи со статистикой), ws_tree/ws_read/ws_write/ws_rename/ws_new_note/ws_delete/ws_open
    (заметки в папке ассистента), recall (поиск по тексту). Пока раздел открыт, core.js обновляет граф раз в 30 с
    (mTimer, loadMemory(true)). Здесь же объявлены LS (хранилище настроек окна), plural и MN_TEXT — ими пользуются и другие файлы.
@@ -51,12 +51,12 @@ function renderRam(data) {
   const ownBox = $("#m-ram-own");
   if (ownBox) {
     ownBox.hidden = false;
-    ownBox.innerHTML = `<div class="mram-own-card"><b>Dewiar — ядро</b><strong>${ownCore.toFixed(2)} ГБ</strong><small>Речь, модели и текущий персонаж работают здесь.</small></div>`
-      + `<div class="mram-own-card"><b>Dewiar — окно</b><strong>${ownUi.toFixed(2)} ГБ</strong><small>Интерфейс приложения и WebKit на Mac.</small></div>`
-      + `<div class="mram-own-card"><b>Dewiar всего</b><strong>${ownTotal.toFixed(2)} ГБ</strong><small>Персонаж не отдельный процесс и входит в память ядра.</small></div>`;
+    ownBox.innerHTML = `<div class="mram-own-card"><b>ai_help — ядро</b><strong>${ownCore.toFixed(2)} ГБ</strong><small>Речь, модели и текущий персонаж работают здесь.</small></div>`
+      + `<div class="mram-own-card"><b>ai_help — окно</b><strong>${ownUi.toFixed(2)} ГБ</strong><small>Интерфейс приложения и WebKit на Mac.</small></div>`
+      + `<div class="mram-own-card"><b>ai_help всего</b><strong>${ownTotal.toFixed(2)} ГБ</strong><small>Персонаж не отдельный процесс и входит в память ядра.</small></div>`;
   }
   const entry = $("#m-ram-entry-summary");
-  if (entry) entry.textContent = total ? `Занято ${used.toFixed(1)} ГБ из ${total.toFixed(1)} · Dewiar ${ownTotal.toFixed(2)} ГБ · нажмите для управления` : "ОЗУ компьютера, Dewiar и приложения — открыть подробности";
+  if (entry) entry.textContent = total ? `Занято ${used.toFixed(1)} ГБ из ${total.toFixed(1)} · ai_help ${ownTotal.toFixed(2)} ГБ · нажмите для управления` : "ОЗУ компьютера, ai_help и приложения — открыть подробности";
   const list = $("#m-ram-list"); list.replaceChildren();
   const items = sortRamItems(data?.items || data?.processes || []); paintRamSort();
   if (!items.length) { list.innerHTML = '<div class="mram-empty">Крупных пользовательских приложений не найдено.</div>'; return; }
@@ -64,8 +64,8 @@ function renderRam(data) {
     const row = document.createElement("label"); row.className = "mram-item";
     const check = document.createElement("input"); check.type = "checkbox"; check.dataset.pid = item.pid; check.dataset.self = item.self ? "1" : ""; check.setAttribute("aria-label", `Выбрать ${item.name || "приложение"}`);
     const info = document.createElement("span"), name = document.createElement("b"), command = document.createElement("small"), size = document.createElement("strong");
-    name.textContent = item.self ? "Dewiar — текущее окно и ядро" : (item.name || "Приложение");
-    command.textContent = item.self ? "Закрытие завершит Dewiar и текущего персонажа" : (item.app_path ? `Приложение · ${item.app_path}` : (item.command || `PID ${item.pid}`));
+    name.textContent = item.self ? "ai_help — текущее окно и ядро" : (item.name || "Приложение");
+    command.textContent = item.self ? "Закрытие завершит ai_help и текущего персонажа" : (item.app_path ? `Приложение · ${item.app_path}` : (item.command || `PID ${item.pid}`));
     size.textContent = `ОЗУ ${Number(item.rss_gib || 0).toFixed(2)} ГБ`;
     info.append(name, command); row.append(check, info, size); list.append(row);
   });
@@ -80,7 +80,7 @@ async function mRamClose() {
   const selected = $$("#m-ram-list input[type=checkbox]:checked"), pids = selected.map(x => +x.dataset.pid);
   if (!pids.length) { $("#m-ram-result").textContent = "Сначала отметьте приложение."; return; }
   const own = selected.some(x => x.dataset.self === "1");
-  const question = own ? "Закрыть Dewiar и текущего персонажа? Окно и ядро завершатся; несохранённые данные в других выбранных приложениях могут потеряться." : `Закрыть выбранные приложения (${pids.length})? Несохранённые данные могут потеряться.`;
+  const question = own ? "Закрыть ai_help и текущего персонажа? Окно и ядро завершатся; несохранённые данные в других выбранных приложениях могут потеряться." : `Закрыть выбранные приложения (${pids.length})? Несохранённые данные могут потеряться.`;
   if (!await ask(question, { ok: "Закрыть", danger: true })) return;
   const button = $("#m-ram-close"); button.disabled = true;
   try {

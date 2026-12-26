@@ -1,5 +1,5 @@
 """Телефон: чужой код и чужие ссылки не управляют приложением.
-— Мини-программы модели и HTML задач — в отдельном окне без моста Dewiar (мост виден во всех фреймах WebView).
+— Мини-программы модели и HTML задач — в отдельном окне без моста ai_help (мост виден во всех фреймах WebView).
 — Отладка WebView — только в отладочной сборке.
 — Текст, которым поделилось другое приложение, попадает в поле ввода, а не исполняется сразу.
 — Звонок закончился, пока ждали камеру, — микрофон и камера гасятся.
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     pg.route("https://**", lambda r: r.abort())
     pg.goto((www / "index.html").as_uri()); pg.wait_for_timeout(900)
     r = pg.evaluate("""() => { const seen = []; D.mock = false; D.viewHtml = (t, h) => { seen.push([t, h.length]); return true; };
-      let saved = 0; openHtmlView('Калькулятор', '<script>Dewiar.pref("settings")</script>', () => saved++);
+      let saved = 0; openHtmlView('Калькулятор', '<script>ai_help.pref("settings")</script>', () => saved++);
       const iframe = !!document.querySelector('#appview iframe');
       N.ev({ type: 'htmlview', save: true }); N.ev({ type: 'htmlview', save: true });
       D.mock = true; return [seen, iframe, saved]; }""")

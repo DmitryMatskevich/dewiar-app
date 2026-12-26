@@ -1,4 +1,4 @@
-"""Пути и настройки. Настройки — один JSON: CONFIG_DIR/settings.json (Linux ~/.config/dewiar, Windows %APPDATA%\\Dewiar);
+"""Пути и настройки. Настройки — один JSON: CONFIG_DIR/settings.json (Linux ~/.config/ai_help, Windows %APPDATA%\\ai_help);
 модели, голоса и прочие данные — STATE_DIR. Оба пути можно переопределить DEWIAR_CONFIG_DIR / DEWIAR_STATE_DIR.
 
 Файл пишет только ядро (окно настроек присылает изменения через WebSocket), поэтому гонок нет. Ключи API лежат там же,
@@ -30,13 +30,13 @@ if not WIN and not os.path.isabs(os.environ.get("HOME") or "/"):
         os.environ["HOME"] = pwd.getpwuid(os.getuid()).pw_dir
     except (ImportError, KeyError, OSError):
         pass
-if WIN:     # Windows: настройки — %APPDATA%\Dewiar, модели и голоса — %LOCALAPPDATA%\Dewiar
-    _cfg = Path(os.environ.get("APPDATA") or Path.home() / "AppData/Roaming") / "Dewiar"
-    _state = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "Dewiar"
-elif MAC:
-    _cfg, _state = data_paths()
-else:
-    _cfg, _state = Path.home() / ".config/dewiar", Path.home() / ".local/share/dewiar"
+# Accept old launch scripts while giving ai_help its own environment namespace.
+# Populate only in this process. No changes to the shell or saved preferences.
+for _key, _value in tuple(os.environ.items()):
+    if _key.startswith("AI_HELP_"):
+        os.environ["DEWIAR_" + _key[len("AI_HELP_"):]] = _value
+
+_cfg, _state = data_paths()
 
 
 def _os_name():
@@ -66,7 +66,7 @@ VOICES_DIR = STATE_DIR / "voices"
 PERSONAS_DIR = CONFIG_DIR / "personas"
 SETTINGS_PATH = CONFIG_DIR / "settings.json"
 TOKEN_PATH = CONFIG_DIR / "token"
-WS_PORT = int(os.environ.get("DEWIAR_PORT", "8765"))
+WS_PORT = int(os.environ.get("DEWIAR_PORT", "18765"))
 
 # Готовые профили «мозга». Все, кроме Anthropic, говорят на OpenAI-совместимом API.
 LLM_PRESETS = {
@@ -153,8 +153,8 @@ DEFAULTS = {
         "think_auto": True,         # сложная просьба (стих, расчёт, анализ, план, код) — модель думает перед ответом (llm.wants_think)
         "tools_modes": {},          # «адрес|модель» → native | prompt | none: как модель вызывает инструменты (проверяется само)
         "history_reset_seconds": 28800,   # новый разговор — после 8 часов тишины; длинный сворачивается в содержание (conversation.py)
-        "fallback": "",             # запасной мозг, если облако Dewiar не ответило или заряд кончился (id профиля)
-        "auto_from": "",            # id своей модели, которая не отвечала: пока думают модели Dewiar; ответит — вернёмся к ней
+        "fallback": "",             # запасной мозг, если облако ai_help не ответило или заряд кончился (id профиля)
+        "auto_from": "",            # id своей модели, которая не отвечала: пока думают модели ai_help; ответит — вернёмся к ней
     },
     "stt": {
         "engine": "gigaam",         # gigaam | remote | vosk
@@ -260,7 +260,7 @@ DEFAULTS = {
     "privacy": {"local_only": False, "dewiar_services": False, "prev_llm": "", "files": "all", "mic": "name"},
     # «Возможности» (24.10, владелец: «много всего появилось — люди пугаются; сделать опциональное включение части
     # функций»): необязательное прячется из меню, пока его не включат. У новых — «Встречи», «Рядом» (радар) и «Суфлёр»
-    # выключены, «Досуг» (игры) включён; у тех, кто уже пользуется Dewiar, всё остаётся как было (Settings.load).
+    # выключены, «Досуг» (игры) включён; у тех, кто уже пользуется ai_help, всё остаётся как было (Settings.load).
     "features": {"meet": False, "near": False, "prompter": False, "games": True},
     "voice_commands": {},  # встроенные команды и названия; пользовательские списки заменяют стандартные
     "macbook": {"show_hidden_files": False, "keep_awake": False, "keep_display_awake": False},  # Finder + caffeinate
@@ -269,25 +269,25 @@ DEFAULTS = {
     "plugins": {"on": {}},              # установленные плагины (core/plugins.py): id -> {at, values, jobs}
     "mcp": {"servers": {}},             # имя -> {type: stdio|http, command, args, env, url, headers, enabled, trust}
     "eyes": {"camera": "/dev/video0"},
-    "workspace": {"path": ""},          # папка ассистента; пусто = ~/Dewiar
+    "workspace": {"path": ""},          # папка ассистента; пусто = ~/ai_help
     "money": {"currency": ""},          # валюта по умолчанию для «купил … за 8 рублей»; пусто — по часовому поясу
     "close": {"name": "", "speak": True},  # «Близкие» (close.py): как подписываться для близких (пусто — имя пользователя), читать ли вслух
-    "sync": {"enabled": True, "e2e": False},   # e2e — шифровать на устройстве (core/synckey.py)      # телефон ↔ компьютер через облако Dewiar: напоминания, заметки, расходы, память
+    "sync": {"enabled": True, "e2e": False},   # e2e — шифровать на устройстве (core/synckey.py)      # телефон ↔ компьютер через облако ai_help: напоминания, заметки, расходы, память
     "knowledge": {"folders": []},       # свои папки для поиска по документам (кроме «Знаний»), core/knowledge.py
     "obsidian": {"vault": "",           # хранилище Obsidian; пусто = не подключено
                  "folder": "Dewiar",    # папка в хранилище, куда ассистент кладёт заметки, дневник, «Обо мне»
                  "search": True,        # искать ответы во всём хранилище
-                 "sync_all": False},    # всё хранилище (тексты .md) — одинаковое на всех компьютерах через облако Dewiar
+                 "sync_all": False},    # всё хранилище (тексты .md) — одинаковое на всех компьютерах через облако ai_help
     "calendars": {"items": [], "remind_minutes": 10},   # календари по ссылке iCal (Google, Яндекс…), напомнить за N минут
     "cloud": {"key": "", "url": "", "account": False, "stt_ok": False, "tts_ok": False,
-              "join": {}},      # заявка на Dewiar из программы: {id, secret, url} — ждём ключ (engine_brain._join_loop)   # ключ Dewiar Облака (dw-…): модели сервера Dewiar с зарядом в талерах
-    "net": {"proxy": "", "dewiar": False, "web_via": True,   # прокси для серверов Dewiar, если провайдер блокирует dewiar.pro: свой (socks5://… или http://…) или «Использовать прокси Dewiar»
+              "join": {}},      # заявка на ai_help из программы: {id, secret, url} — ждём ключ (engine_brain._join_loop)   # ключ ai_help Облака (dw-…): модели сервера ai_help с зарядом в талерах
+    "net": {"proxy": "", "dewiar": False, "web_via": True,   # прокси для серверов ai_help, если провайдер блокирует dewiar.pro: свой (socks5://… или http://…) или «Использовать прокси ai_help»
             "dewiar_secret": "", "dewiar_at": 0,                # прокси, выданный dewiar.pro, и когда получен (обновляется раз в 6 часов, engine_brain.py)
             "browser_pages": True,                              # сайт с защитой от ботов — через настоящий браузер (browserpage.py)
             "lan": {}},         # дома — напрямую: {"public", "base", "id"} — папка сайта по имени и в домашней сети (engine_brain._lan_fetch)
     "music": {"service": "yandex"},    # поиск и запуск песен — в Яндекс Музыке; радио обрабатывается отдельно
     "smarthome": {"client_id": ""},     # ID приложения Яндекс OAuth (iot:view, iot:control) для кнопки «Получить ключ»
-    "backup": {"dir": "", "auto": True},  # резервные копии: папка (пусто — «Документы/Dewiar — копии»), раз в неделю сама
+    "backup": {"dir": "", "auto": True},  # резервные копии: папка (пусто — «Документы/ai_help — копии»), раз в неделю сама
     "updates": {"url": "", "auto_check": True},       # пусто = https://dewiar.pro/dwrapp/latest.json
     "tasks": {"llm": "", "max_steps": 80, "cycles": 15, "auto_run": False,   # модель задач (пусто = активная); шагов за круг и кругов подряд; команды без вопроса
               "self_check": True, "learn": True},              # самопроверка итога и уроки из прошлых задач (quality.py)
@@ -435,7 +435,7 @@ class Settings:
 
 
 def migrate_from_cortex():
-    """Cortex (прежнее имя программы) → Dewiar: копируем настройки и персонажей (без токена), переносим скачанные
+    """Cortex (прежнее имя программы) → ai_help: копируем настройки и персонажей (без токена), переносим скачанные
     модели, чтобы не качать заново ~300 МБ; главный помощник становится активным. Только на Linux-путях и только
     при первом запуске — когда CONFIG_DIR ещё нет. -> True, если перенесли."""
     if os.environ.get("DEWIAR_CONFIG_DIR") or CONFIG_DIR.exists():

@@ -1,5 +1,5 @@
 """Ubuntu: настоящее окно (ui/app.py на pywebview + GTK, виртуальный экран Xvfb) минуту работает и не перезапускается.
-0.28.3/0.28.4: окно каждые ~20 с перезапускалось с «Dewiar обновлён» (watch_version читал из version.py не ту строку).
+0.28.3/0.28.4: окно каждые ~20 с перезапускалось с «ai_help обновлён» (watch_version читал из version.py не ту строку).
 DEWIAR_ROOT — проверить установленный или распакованный пакет. Нужен python3 с gi и webview (DEWIAR_UI_PY)."""
 import os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path

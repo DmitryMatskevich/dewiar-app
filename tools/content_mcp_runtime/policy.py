@@ -131,7 +131,7 @@ def rpc_result(response, ident):
 async def discover(client, policy):
     headers = {'Accept': 'application/json, text/event-stream', 'Content-Type': 'application/json'}
     payload = {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {
-        'protocolVersion': PROTOCOL, 'capabilities': {}, 'clientInfo': {'name': 'Dewiar-content', 'version': '1'}}}
+        'protocolVersion': PROTOCOL, 'capabilities': {}, 'clientInfo': {'name': 'ai_help-content', 'version': '1'}}}
     response = await client.post(RESOURCE, headers=headers, json=payload)
     if response.status_code == 401:
         challenge = response.headers.get('www-authenticate', '')

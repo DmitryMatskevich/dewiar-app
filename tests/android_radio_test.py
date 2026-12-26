@@ -78,7 +78,7 @@ try:
         def say(t, wait=900):
             pg.evaluate("t => ask(t)", t)
             pg.wait_for_timeout(wait)
-            return pg.evaluate("""() => ({ bot: document.querySelector('#bot').textContent, st: radio.state(), log: Dewiar._radio.log.slice(),
+            return pg.evaluate("""() => ({ bot: document.querySelector('#bot').textContent, st: radio.state(), log: ai_help._radio.log.slice(),
                 chip: !document.querySelector('#radiobox').hidden, chipName: document.querySelector('#rchip b').textContent,
                 paused: document.querySelector('#rchip').classList.contains('paused') })""")
 
@@ -116,9 +116,9 @@ try:
         r = say("включи фонарик")
         ok(len(r["log"]) == n0 and "Фонарик" in r["bot"], "«включи фонарик» — фонарик, радио не трогаем")
         pg.evaluate("setState('listening')")
-        duck_on = pg.evaluate("Dewiar._radio.duck")
+        duck_on = pg.evaluate("ai_help._radio.duck")
         pg.evaluate("setState('idle')")
-        ok(duck_on is True and pg.evaluate("Dewiar._radio.duck") is False, "пока слушаю и отвечаю — радио тише, потом громкость возвращается")
+        ok(duck_on is True and pg.evaluate("ai_help._radio.duck") is False, "пока слушаю и отвечаю — радио тише, потом громкость возвращается")
         # «включи лёгкую музыку» — спокойная станция без модели; «следующая станция» — каждый раз новая, не по кругу
         r = say("включи легкую музыку")
         ok(r["st"]["state"] == "playing" and any(t in next(x["tags"] for x in radio["stations"] if x["name"] == r["st"]["name"]) for t in ("релакс", "спокойно", "поп")),
@@ -131,7 +131,7 @@ try:
         r = say("включи станцию тихая волна", 1800)
         ok(r["st"]["state"] == "playing" and r["st"]["name"] != "Тихая волна" and "play Тихая волна" in r["log"],
            f"станция «заиграла», но молчит — сама включается другая: {r['st']} {r['log'][-6:]}")
-        pg.evaluate("Dewiar._focusLoss()"); pg.wait_for_timeout(150)
+        pg.evaluate("ai_help._focusLoss()"); pg.wait_for_timeout(150)
         paused_focus = pg.evaluate("radio.state().state")
         pg.evaluate("setState('listening')"); pg.evaluate("setState('idle')"); pg.wait_for_timeout(150)
         ok(paused_focus == "paused" and pg.evaluate("radio.state().state") == "playing",
@@ -172,7 +172,7 @@ try:
         r2 = pg.evaluate("radio.play('живая волна')")
         pg.wait_for_timeout(16500)                                       # прежняя дождалась своего таймаута
         first = pg.evaluate("window._race")
-        log = pg.evaluate("Dewiar._radio.log.slice(-6)")
+        log = pg.evaluate("ai_help._radio.log.slice(-6)")
         ok(r2.get("ok") and first.get("superseded") and pg.evaluate("radio.state()")["name"] == "Живая волна" and pg.evaluate("radio.state().state") == "playing"
            and log[-1] == "play Живая волна", f"новая команда отменяет прежнюю: играет «Живая волна», прежний перебор не перебил её и не выключил ({log})")
         say("выключи радио"); pg.wait_for_timeout(300)

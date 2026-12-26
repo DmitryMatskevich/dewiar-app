@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 input, select, textarea { font: inherit; color: var(--ink); -webkit-user-select: text; user-select: text; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* фон — фирменный, как на сайте Dewiar и в облаке; поверх — лёгкое свечение цвета персонажа вокруг облика (--pcg) */
+/* фон — фирменный, как на сайте ai_help и в облаке; поверх — лёгкое свечение цвета персонажа вокруг облика (--pcg) */
 #scene { position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: radial-gradient(70% 40% at 50% 28%, var(--pcg, rgba(193,235,255,.08)), transparent 70%),
               radial-gradient(130% 90% at 15% 95%, rgba(120,119,198,.26) 0%, transparent 60%),
@@ -205,7 +205,7 @@ body.radio-on #state.idle { display: none; }      /* в покое вместо 
 .btn.p { background: var(--brand); color: #fff; box-shadow: 0 8px 22px -12px rgba(118,75,162,.9); }
 .btn.w { width: 100%; white-space: normal; line-height: 1.3; }   /* длинная надпись — в две строки, а не за край кнопки */
 .btn.ghost { background: none; box-shadow: inset 0 0 0 1px var(--frost-hi); color: var(--muted); }
-/* «Dewiar уже есть на компьютере?» над заявкой (№216): тот же ключ кодом, а не второй */
+/* «ai_help уже есть на компьютере?» над заявкой (№216): тот же ключ кодом, а не второй */
 .card.have { background: linear-gradient(var(--frost), var(--frost)), var(--frost); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
 .row2 .btn { min-width: 0; white-space: normal; line-height: 1.25; }
 .btn:disabled { opacity: .5; }
@@ -260,7 +260,7 @@ body.radio-on #state.idle { display: none; }      /* в покое вместо 
 #cl-top { -webkit-user-select: text; user-select: text; } #cl-top a { color: var(--accent, #A5B4FC); overflow-wrap: anywhere; }   /* как пополнить — копируют реквизиты */
 .crash { white-space: pre-wrap; font: 11px/1.4 monospace; max-height: 30vh; overflow: auto; background: var(--field); padding: 10px; border-radius: 12px; -webkit-user-select: text; user-select: text; }
 
-/* Dewiar Облако: полоса заряда */
+/* ai_help Облако: полоса заряда */
 .cloudc .cl-pct { font: 600 24px/1 "Unbounded", sans-serif; }
 .cl-bar { height: 10px; border-radius: 10px; background: rgba(255,255,255,.08); overflow: hidden; margin: 12px 0 8px; }
 .cl-bar i { display: block; height: 100%; width: 0; border-radius: 10px; background: linear-gradient(90deg, #667eea, #a78bfa 55%, #4BE3A1);

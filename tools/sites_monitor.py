@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manage the independent local monitor. Never starts the Dewiar Engine."""
+"""Manage the independent local monitor. Never starts the ai_help Engine."""
 import argparse
 import json
 import os

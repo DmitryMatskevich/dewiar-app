@@ -25,7 +25,7 @@ class Service:
                 'installing':self.installation is not None,
                 'can_install':runtime_install.available() and self.runner is mcp_helper.call,'install_state':self.install_state,'install_error':self.install_error,
                 'test_only':self.runner is not mcp_helper.call,
-                'message':'Отдельный модуль MCP проверен.' if present and self.runtime_checked else ('Модуль найден. Проверьте его перед входом.' if present else 'Модуль подключения не установлен. Для установки нужен Python 3.12; модели Dewiar сохраняются.')}
+                'message':'Отдельный модуль MCP проверен.' if present and self.runtime_checked else ('Модуль найден. Проверьте его перед входом.' if present else 'Модуль подключения не установлен. Для установки нужен Python 3.12; модели ai_help сохраняются.')}
 
     def check_runtime(self):
         if self.installation:raise ValueError('Дождитесь завершения установки')

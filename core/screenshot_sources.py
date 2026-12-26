@@ -15,7 +15,7 @@ def visible_windows():
     from Quartz import CGPreflightScreenCaptureAccess, CGWindowListCopyWindowInfo, kCGWindowListOptionOnScreenOnly, kCGNullWindowID
     from AppKit import NSWorkspace
     if not CGPreflightScreenCaptureAccess():
-        raise PermissionError('Разрешите Dewiar запись экрана в настройках macOS → Конфиденциальность и безопасность → Запись экрана.')
+        raise PermissionError('Разрешите ai_help запись экрана в настройках macOS → Конфиденциальность и безопасность → Запись экрана.')
     apps = {int(app.processIdentifier()): {'id': str(app.bundleIdentifier() or ''), 'regular': app.activationPolicy() == 0}
             for app in NSWorkspace.sharedWorkspace().runningApplications() if not app.isTerminated()}
     import json
@@ -33,7 +33,7 @@ def visible_windows():
         owner = str(item.get('kCGWindowOwnerName') or '')
         title = str(item.get('kCGWindowName') or '')
         pid = int(item.get('kCGWindowOwnerPID') or 0); app = apps.get(pid, {})
-        if app.get('id') == 'pro.dewiar.macos' or (ui_pid and pid == ui_pid) or owner.casefold() == 'dewiar' or title.casefold().startswith('dewiar —'):continue
+        if app.get('id') == 'pro.ai-help.macos' or (ui_pid and pid == ui_pid) or owner.casefold() == 'dewiar' or title.casefold().startswith('dewiar —'):continue
         bounds = item.get('kCGWindowBounds') or {}
         rect = tuple(float(bounds.get(k, 0)) for k in ('X','Y','Width','Height'))
         if rect[2] < 2 or rect[3] < 2:continue

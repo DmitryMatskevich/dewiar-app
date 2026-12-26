@@ -9,8 +9,8 @@ tmp = Path(tempfile.mkdtemp())
 ok = lambda c, m: print(("✅ " if c else "❌ ") + m)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
 from tts import cyr_only  # noqa: E402
-ok(cyr_only("Dewiar — это GPT-4o!") == "девиар — это гпт-4о!" or "девиар" in cyr_only("Dewiar — это GPT-4o!").lower(),
-   f"латиница для Vosk TTS — русскими буквами: «{cyr_only('Dewiar — это GPT-4o!')}»")
+ok(cyr_only("ai_help — это GPT-4o!") == "девиар — это гпт-4о!" or "девиар" in cyr_only("ai_help — это GPT-4o!").lower(),
+   f"латиница для Vosk TTS — русскими буквами: «{cyr_only('ai_help — это GPT-4o!')}»")
 import websockets  # noqa: E402
 PORT, LLM_PORT = 8809, 8139
 (tmp / "cfg").mkdir()

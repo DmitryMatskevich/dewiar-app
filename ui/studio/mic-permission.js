@@ -7,18 +7,18 @@
   const labels = {
     not_determined: "Доступ ещё не запрашивался. Нажмите «Разрешить доступ» и подтвердите запрос macOS.",
     authorized: "Доступ к микрофону разрешён в macOS.",
-    denied: "Доступ запрещён. В настройках macOS откройте «Конфиденциальность и безопасность» → «Микрофон» и включите Dewiar.",
+    denied: "Доступ запрещён. В настройках macOS откройте «Конфиденциальность и безопасность» → «Микрофон» и включите ai_help.",
     restricted: "Доступ ограничен системой. Проверьте ограничения устройства или обратитесь к администратору.",
     unknown: "Не удалось определить разрешение. Проверьте доступ в настройках macOS."
   };
   function render(value) {
     if (value.request_supported === false) {
       clearTimeout(timer);
-      status.textContent = "Версия из исходников: разрешение macOS относится к Python или приложению запуска. Чтобы выдать доступ Dewiar, откройте Dewiar.app.";
+      status.textContent = "Версия из исходников: разрешение macOS относится к Python или приложению запуска. Чтобы выдать доступ ai_help, откройте ai_help.app.";
       request.hidden = true;
       return;
     }
-    status.textContent = value.pending ? "Ожидаю ваш ответ в системном запросе macOS…" : value.retry_blocked ? "Запрос уже отправлен, но macOS не подтвердила доступ. Повторно окно не открываю. Проверьте Dewiar в настройках микрофона и нажмите «Проверить»." : labels[value.state] || labels.unknown;
+    status.textContent = value.pending ? "Ожидаю ваш ответ в системном запросе macOS…" : value.retry_blocked ? "Запрос уже отправлен, но macOS не подтвердила доступ. Повторно окно не открываю. Проверьте ai_help в настройках микрофона и нажмите «Проверить»." : labels[value.state] || labels.unknown;
     request.hidden = value.state !== "not_determined" || !!value.retry_blocked;
     request.disabled = !!value.pending;
     clearTimeout(timer);

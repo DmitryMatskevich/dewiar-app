@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     ui=Path(folder)/'ui'; shutil.copytree(ROOT/'ui', ui)
-    (ui/'assets/dewiar.js').write_text('''
+    (ui/'assets/ai_help.js').write_text('''
 window.calls=[];window.openedAccess=0;window.api=()=>({open_accessibility_settings:async()=>{openedAccess++}});
 window.core={connected:true,_on:{},on(k,f){(this._on[k]??=[]).push(f);return this},
  async call(cmd,a){calls.push([cmd,a]);if(cmd==='background_dictation_edit')return {active:true,session:a.session,revision:a.revision+1,text:a.text};if(cmd==='dictation_copy_text')return window.pendingPaste||window.pasteResult||{copied:true,inserted:false};return {active:false}},

@@ -19,7 +19,7 @@ from pathlib import Path
 
 log = logging.getLogger("dewiar.smarthome")
 API = os.environ.get("DEWIAR_YANDEX_IOT") or "https://api.iot.yandex.net/v1.0"
-# приложение «Dewiar» на oauth.yandex.ru (доступы iot:view и iot:control, адрес возврата verification_code): общее для всех —
+# приложение «ai_help» на oauth.yandex.ru (доступы iot:view и iot:control, адрес возврата verification_code): общее для всех —
 # человеку остаётся «Получить ключ» → «Разрешить» → вставить ключ. ClientID не секрет (он и так в адресе входа);
 # своё приложение — настройка smarthome.client_id или DEWIAR_YANDEX_CLIENT_ID.
 CLIENT_ID = os.environ.get("DEWIAR_YANDEX_CLIENT_ID") or "bd46169129964deea1f608cf45f7122a"

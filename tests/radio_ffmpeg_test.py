@@ -1,5 +1,5 @@
 """Радио, когда системный ffmpeg сломан (например, после сбоя обновления падает SIGSEGV на каждой станции:
-«ffmpeg -11», все станции молчат). Dewiar сам проверяет ffmpeg и берёт встроенный (imageio-ffmpeg); упавший на деле
+«ffmpeg -11», все станции молчат). ai_help сам проверяет ffmpeg и берёт встроенный (imageio-ffmpeg); упавший на деле
 ffmpeg помечается и больше не используется; если молчат все станции — проверка говорит, где поломка."""
 import http.server, os, shutil, socket, subprocess, sys, tempfile, threading, time
 from pathlib import Path
@@ -38,7 +38,7 @@ from radio import Radio, diagnose  # noqa: E402
 
 ok(shutil.which("ffmpeg") == str(fake / "ffmpeg"), "в системе «сломанный» ffmpeg (падает сразу)")
 ok(not eyes.ffmpeg_works(str(fake / "ffmpeg")) and eyes.ffmpeg_works(bundled), "проверка ffmpeg отличает сломанный от рабочего")
-ok(eyes.ffmpeg_path() == bundled, "Dewiar сам взял встроенный ffmpeg")
+ok(eyes.ffmpeg_path() == bundled, "ai_help сам взял встроенный ffmpeg")
 
 # ffmpeg упал на деле → помечаем и дальше берём другой
 eyes._FF.clear()

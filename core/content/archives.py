@@ -75,7 +75,7 @@ def archive_create(store, destination, ident, cancel, update):
     checkpoint(cancel)
     destination = local_path(str(destination), True)
     temporary = destination / ('.dewiar-content-' + ident + '.partial')
-    final = destination / ('Dewiar-content-' + ident + '.zip')
+    final = destination / ('ai_help-content-' + ident + '.zip')
     with sn.snapshot(store.path, cancel=cancel) as (database, report):
         inventory = report['media']
         if len(inventory) > MAX_FILES:
@@ -124,7 +124,7 @@ def archive_restore(path, destination, ident, cancel, update):
     checkpoint(cancel)
     path = local_path(str(path)); destination = local_path(str(destination), True)
     temporary = destination / ('.dewiar-restore-' + ident)
-    final = destination / ('Dewiar-restored-' + ident)
+    final = destination / ('ai_help-restored-' + ident)
     if final.exists():
         raise ValueError('Папка результата уже существует')
     # This exclusively owned temporary tree is the only tree cleanup may remove.
@@ -143,7 +143,7 @@ def archive_restore(path, destination, ident, cancel, update):
                        or stat.S_ISLNK(e.external_attr >> 16) for e in entries):
                     raise ValueError('Архив содержит неподдерживаемые или ссылочные записи')
                 if sn.MANIFEST not in names or sn.DATABASE not in names:
-                    raise ValueError('Нужен полный архив контента Dewiar')
+                    raise ValueError('Нужен полный архив контента ai_help')
                 if archive.getinfo(sn.MANIFEST).file_size > 8 * CHUNK:
                     raise ValueError('Опись архива слишком большая')
                 report = json.loads(archive.read(sn.MANIFEST))
@@ -323,7 +323,7 @@ class Service:
                 self.active[1].set()
                 return {**row, 'state': 'cancel_requested'}
             if row['state'] in ACTIVE:
-                raise ValueError('Операция выполняется в другом экземпляре Dewiar')
+                raise ValueError('Операция выполняется в другом экземпляре ai_help')
             return row
 
     def close(self):

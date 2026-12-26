@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory(prefix='dewiar-voice-output-') as folder:
  (cfg/'settings.json').write_text(json.dumps({'tts':{'engine':'espeak','text_only':False},'privacy':{'local_only':True,'mic':'button'},'sync':{'enabled':False},'obsidian':{'vault':''},'welcome':{'on':False},'night':{'on':False},'diary':{'night':False},'audio':{'sounds':False},'report':{'auto':False,'pulse':False}}))
  env=dict(os.environ,DEWIAR_CONFIG_DIR=str(cfg),DEWIAR_STATE_DIR=str(t/'state'),DEWIAR_WORKSPACE_DIR=str(t/'workspace'),DEWIAR_PORT=str(port),DEWIAR_PROVISION=str(t/'no.json'))
  with (t/'core.log').open('w') as log:
-  p=subprocess.Popen([str(root/'dist/Dewiar.app/Contents/MacOS/Dewiar'),'--core','--wav',str(wav)],env=env,stdout=log,stderr=log)
+  p=subprocess.Popen([str(root/'dist/ai_help.app/Contents/MacOS/ai_help'),'--core','--wav',str(wav)],env=env,stdout=log,stderr=log)
   try:
    deadline=time.monotonic()+20
    while not (cfg/'token').exists() and time.monotonic()<deadline:time.sleep(.1)

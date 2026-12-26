@@ -70,7 +70,7 @@ def http_probe(url, marker='', test=False):
         try:
             # A response with Connection: close can release conn.sock in getresponse().
             cert = sock.getpeercert() if u.scheme == 'https' else {}
-            conn.request('GET', (u.path or '/') + ('?' + u.query if u.query else ''), headers={'User-Agent': 'Dewiar-SiteCheck/1.0', 'Accept-Encoding': 'identity', 'Connection': 'close'})
+            conn.request('GET', (u.path or '/') + ('?' + u.query if u.query else ''), headers={'User-Agent': 'ai_help-SiteCheck/1.0', 'Accept-Encoding': 'identity', 'Connection': 'close'})
             resp = conn.getresponse()
             if resp.status in (301, 302, 303, 307, 308):
                 target = urljoin(url, resp.getheader('Location', ''))
@@ -112,7 +112,7 @@ def http_status_probe(url, test=False):
     conn.sock = sock
     try:
         path = (u.path or '/') + ('?' + u.query if u.query else '')
-        conn.request('HEAD', path, headers={'User-Agent':'Dewiar-SiteCheck/1.0','Connection':'close'})
+        conn.request('HEAD', path, headers={'User-Agent':'ai_help-SiteCheck/1.0','Connection':'close'})
         response = conn.getresponse()
         detail = {'http_code':response.status, 'ip':ip}
         if response.status >= 500:

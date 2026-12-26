@@ -120,7 +120,7 @@ def _vision(data, languages=("ru-RU", "en-US"), strict=False, details=False):
 
 
 def tessdata_dir(languages="rus+eng"):
-    """Use Dewiar's own RU/EN assets, never a hardcoded old project directory."""
+    """Use ai_help's own RU/EN assets, never a hardcoded old project directory."""
     from settings import MODELS_DIR, DATA_DIR
     candidates = [os.environ.get("DEWIAR_TESSDATA_DIR"), MODELS_DIR / "ocr/tessdata", DATA_DIR / "ocr/tessdata"]
     for path in candidates:
@@ -141,7 +141,7 @@ def _tesseract(data, languages="rus+eng", strict=False, psm=6, details=False):
             src.write_bytes(data)
             models = tessdata_dir(languages)
             command = [exe, str(src), "stdout"] + (["--tessdata-dir", models] if models else [])
-            # Dewiar bundles traineddata, but not Tesseract's configs/tsv file.
+            # ai_help bundles traineddata, but not Tesseract's configs/tsv file.
             # Select the renderer explicitly so missing config files can't silently
             # turn a coordinate request into plain text with exit code zero.
             r = subprocess.run(command + ["-l", languages, "--psm", str(psm)] + (["-c", "tessedit_create_tsv=1"] if details else []),

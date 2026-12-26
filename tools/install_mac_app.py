@@ -1,6 +1,6 @@
 """Install a verified build at one stable path, retaining the previous bundle.
 
-Does not edit TCC, request permissions or change user data. Quit Dewiar first.
+Does not edit TCC, request permissions or change user data. Quit ai_help first.
 """
 import argparse
 import plistlib
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE_ID = "pro.dewiar.macos"
+BUNDLE_ID = "pro.ai-help.macos"
 LSREGISTER = Path("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
 sys.path.insert(0, str(ROOT / "tools"))
 from mac_build_identity import validate_manifest  # noqa: E402
@@ -29,7 +29,7 @@ def validate_bundle(bundle, *, expected_fingerprint=None):
     with (bundle / "Contents/Info.plist").open("rb") as stream:
         info = plistlib.load(stream)
     if info.get("CFBundleIdentifier") != BUNDLE_ID:
-        raise ValueError("Установка отменена: это не сборка Dewiar")
+        raise ValueError("Установка отменена: это не сборка ai_help")
     signature = signing(bundle)
     if expected_fingerprint is not None:
         validate_manifest(bundle, ROOT, expected_fingerprint)
@@ -47,8 +47,8 @@ def requirement(signature):
 
 def install(source, target, *, expected_fingerprint=None):
     source, target = Path(source).resolve(), Path(target).absolute()
-    if target.name != "Dewiar.app" or target.is_symlink():
-        raise ValueError("Нужен обычный путь установки с именем Dewiar.app")
+    if target.name != "ai_help.app" or target.is_symlink():
+        raise ValueError("Нужен обычный путь установки с именем ai_help.app")
     if source == target or source in target.parents or target in source.parents:
         raise ValueError("Сборка и установленное приложение должны быть отдельными папками")
     new_signature = validate_bundle(source, expected_fingerprint=expected_fingerprint)
@@ -61,12 +61,12 @@ def install(source, target, *, expected_fingerprint=None):
             new_requirement = requirement(new_signature)
             if old_requirement != new_requirement:
                 if "cdhash H" not in old_requirement:
-                    raise ValueError("Изменилась постоянная подпись Dewiar: установка отменена")
-                print("ВНИМАНИЕ: изменилась ad-hoc подпись. macOS может потребовать заново добавить Dewiar в разрешения записи экрана.")
+                    raise ValueError("Изменилась постоянная подпись ai_help: установка отменена")
+                print("ВНИМАНИЕ: изменилась ad-hoc подпись. macOS может потребовать заново добавить ai_help в разрешения записи экрана.")
     target.parent.mkdir(parents=True, exist_ok=True)
     # Same filesystem: the final replacement is a rename, never a merge of files.
-    stage_root = Path(tempfile.mkdtemp(prefix=".dewiar-install-", dir=target.parent))
-    staged, backup = stage_root / "Dewiar.app", stage_root / "previous.zip"
+    stage_root = Path(tempfile.mkdtemp(prefix=".ai_help-install-", dir=target.parent))
+    staged, backup = stage_root / "ai_help.app", stage_root / "previous.zip"
     old_contents = stage_root / "previous-contents"
     installed = False
     try:
@@ -109,11 +109,11 @@ def install(source, target, *, expected_fingerprint=None):
 
 
 def unregister_legacy_launchers(source, target):
-    """Remove stale Dewiar paths from LaunchServices without deleting files.
+    """Remove stale ai_help paths from LaunchServices without deleting files.
 
-    macOS can otherwise resolve ``open -a Dewiar`` to an older .app left in a
+    macOS can otherwise resolve ``open -a ai_help`` to an older .app left in a
     worktree or a previous experiment.  The canonical copy remains registered
-    at ``/Applications/Dewiar.app``; old bundles are only unregistered.
+    at ``/Applications/ai_help.app``; old bundles are only unregistered.
     """
     if not LSREGISTER.is_file():
         return
@@ -124,12 +124,12 @@ def unregister_legacy_launchers(source, target):
         if not search_root.exists():
             continue
         try:
-            candidates.update(path.resolve() for path in search_root.rglob("Dewiar.app"))
+            candidates.update(path.resolve() for path in search_root.rglob("ai_help.app"))
         except OSError:
             continue
     # Pre-zip installers left runnable previous.app copies in hidden rollback
     # directories. They have the same identifier and may capture Finder opens.
-    for previous in Path("/Applications").glob(".dewiar-install-*/previous.app"):
+    for previous in Path("/Applications").glob(".ai_help-install-*/previous.app"):
         if previous.is_symlink() or previous.parent.is_symlink():
             continue
         try:
@@ -150,12 +150,12 @@ def unregister_legacy_launchers(source, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT / "dist/Dewiar.app")
-    parser.add_argument("--target", type=Path, default=Path("/Applications/Dewiar.app"))
+    parser.add_argument("--source", type=Path, default=ROOT / "dist/ai_help.app")
+    parser.add_argument("--target", type=Path, default=Path("/Applications/ai_help.app"))
     args = parser.parse_args()
     # Refuse replacement of either a running source or installed build, including
     # orphaned --core processes left after closing the GUI.
-    binaries = [str(p.resolve() / "Contents/MacOS/Dewiar") for p in (args.source, args.target)]
+    binaries = [str(p.resolve() / "Contents/MacOS/ai_help") for p in (args.source, args.target)]
     import fcntl
     sys.path.insert(0, str(ROOT / 'core'))
     from settings import STATE_DIR
@@ -166,13 +166,13 @@ def main():
         try:
             fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            parser.error('Dewiar запущен; завершите приложение перед установкой')
+            parser.error('ai_help запущен; завершите приложение перед установкой')
         processes = subprocess.check_output(["/bin/ps", "-axo", "command="], text=True)
         if any(line == exe or line.startswith(exe + " ") for line in processes.splitlines() for exe in binaries):
-            parser.error("Сначала завершите Dewiar и его процессы ядра; запущенную сборку заменять нельзя")
-    from mac_build_identity import source_fingerprint
-    expected_fingerprint = source_fingerprint(ROOT)
-    install(args.source, args.target, expected_fingerprint=expected_fingerprint)
+            parser.error("Сначала завершите ai_help и его процессы ядра; запущенную сборку заменять нельзя")
+        from mac_build_identity import source_fingerprint
+        expected_fingerprint = source_fingerprint(ROOT)
+        install(args.source, args.target, expected_fingerprint=expected_fingerprint)
     unregister_legacy_launchers(args.source, args.target)
     print(f"LaunchServices: оставлена только копия {args.target}")
 

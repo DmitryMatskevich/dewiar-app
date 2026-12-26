@@ -129,7 +129,7 @@
           auto_frames: true, auto_interval: Number(get("prompter.frame_interval") || 1),
           frame_quality: Number(get("prompter.frame_quality") || 85), frame_video: !!get("prompter.frame_video"),
           them: true, me: false, place: "online" } });
-      out.className = "res ok"; out.textContent = end ? "Запись запланирована. Ядро остановит её в указанное время." : "Запись запланирована без ограничения по времени — остановите её из верхнего меню Dewiar."; loadSchedules();
+      out.className = "res ok"; out.textContent = end ? "Запись запланирована. Ядро остановит её в указанное время." : "Запись запланирована без ограничения по времени — остановите её из верхнего меню ai_help."; loadSchedules();
     } catch (e) { out.className = "res bad"; out.textContent = e.message; }
   });
   const oldRefresh = window.refreshStatic;

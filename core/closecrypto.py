@@ -133,7 +133,7 @@ def encrypt_for(payload: dict, priv: bytes, my_dev: str, targets: dict) -> dict:
 
 def decrypt_from(env: dict, priv: bytes, my_dev: str, sender_pub: bytes) -> dict:
     if int(env.get("v") or 0) != VERSION:
-        raise CloseCryptoError("сообщение новой версии — обновите Dewiar")
+        raise CloseCryptoError("сообщение новой версии — обновите ai_help")
     w = (env.get("k") or {}).get(my_dev)
     if not w:
         raise CloseCryptoError("сообщение не для этого устройства")

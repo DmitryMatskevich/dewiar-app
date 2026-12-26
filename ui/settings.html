@@ -1,16 +1,16 @@
 <!doctype html>
-<!-- Студия Dewiar (окно настроек): только разметка. Оформление — studio/studio.css, код — studio/*.js; скрипты
+<!-- Студия ai_help (окно настроек): только разметка. Оформление — studio/studio.css, код — studio/*.js; скрипты
      подключаются внизу по порядку и делят одну глобальную область ($, core, toast… объявлены раньше, чем используются).
      Раздел — <section id="p-ИМЯ">, кнопка меню — data-p="ИМЯ" (studio/core.js), «Помощь» — ключ ИМЯ в assets/help.js / assets/help-current.js.
      Поле с data-k="раздел.ключ" само показывает и сохраняет настройку ядра (bindFields/refreshStatic в studio/brain.js).
      Код находит элементы по id: id должны быть уникальны на всей странице, переименовывая — ищите в studio/*.js.
-     Адрес открывает ui/app.py: ?token=…&port=… — для связи с ядром (assets/dewiar.js), &frame=1 — своя рамка окна
+     Адрес открывает ui/app.py: ?token=…&port=… — для связи с ядром (assets/ai_help.js), &frame=1 — своя рамка окна
      на Linux (скрипт сразу за рамкой), #раздел — какой раздел открыть. -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dewiar — студия</title>
+<title>ai_help — студия</title>
 <link href="assets/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="studio/studio.css">
 <link rel="stylesheet" href="assets/skins.css">
@@ -25,7 +25,7 @@
 <body id="studio-workspace">
 <script>
 if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
-  document.title = "ТЕСТ — Контакты Dewiar";
+  document.title = "ТЕСТ — Контакты ai_help";
   const badge = document.createElement("div");
   badge.textContent = "ТЕСТ — отдельные данные";
   badge.setAttribute("role", "status");
@@ -35,14 +35,14 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 </script>
 <div id="upd"><div class="box">
   <div class="logo"><img src="assets/logo-white.png" alt=""><i></i></div>
-  <small id="upd-ver">Dewiar</small>
+  <small id="upd-ver">ai_help</small>
   <h2 id="upd-t">Устанавливаю…</h2>
   <div id="upd-bar"><b></b></div>
   <p id="upd-line"></p>
   <ol><li>Пароль</li><li>Установка</li><li>Перезапуск</li></ol>
   <button class="btn" id="upd-x" style="display:none">Закрыть</button>
 </div></div>
-<div id="tbar"><img class="lg" src="assets/logo-white.png" alt=""><div class="tt"><b>Dewiar</b>студия</div>
+<div id="tbar"><img class="lg" src="assets/logo-white.png" alt=""><div class="tt"><b>ai_help</b>студия</div>
   <div class="wb">
     <button id="wb-min" title="Свернуть"><svg viewBox="0 0 14 14"><path d="M2.5 7h9"/></svg></button>
     <button id="wb-max" title="Развернуть"><svg viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="9" rx="1.5"/></svg></button>
@@ -75,8 +75,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Разделы
 </button>
 <nav id="studio-nav" aria-label="Разделы Студии">
-  <div class="brand agent-sleeping" id="agent-toggle" role="button" tabindex="0" aria-pressed="false" title="Загрузить помощника и показать его окно"><canvas id="brand" aria-hidden="true"></canvas><span class="studio-identity"><strong>Dewiar</strong><b id="bname">Помощник</b></span></div>
-  <button class="cchip" id="nav-cloud" style="display:none" title="ИИ-баланс: на сколько хватит моделей Dewiar. Нажмите — подробности и пополнение"><span>ИИ-баланс</span><em></em><i><b></b></i></button>
+  <div class="brand agent-sleeping" id="agent-toggle" role="button" tabindex="0" aria-pressed="false" title="Загрузить помощника и показать его окно"><canvas id="brand" aria-hidden="true"></canvas><span class="studio-identity"><strong>ai_help</strong><b id="bname">Помощник</b></span></div>
+  <button class="cchip" id="nav-cloud" style="display:none" title="ИИ-баланс: на сколько хватит моделей ai_help. Нажмите — подробности и пополнение"><span>ИИ-баланс</span><em></em><i><b></b></i></button>
   <label class="section-filter">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
     <input id="section-search" type="search" aria-label="Найти раздел" placeholder="Найти раздел">
@@ -85,7 +85,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
   <button data-p="chat" class="cur" aria-current="page" title="Переписка с ассистентом">Чат</button>
   <button data-p="tasks">Задачи</button>
   <button data-p="mail" title="Входящие письма, ответы всем и настройки важности">Почта</button>
-  <button data-p="home" title="Сегодня и все приложения Dewiar">Главная</button>
+  <button data-p="home" title="Сегодня и все приложения ai_help">Главная</button>
   <div class="ng">Каждый день</div>
   <button data-p="social">Соцсети</button>
   <button data-p="contacts">Контакты</button>
@@ -243,7 +243,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
   </section>
   <section id="p-ref" class="wide">
     <h1>Рефералы</h1>
-    <p class="lead">Друзья, которых вы позвали в Dewiar. Каждый засчитанный — звезда в вашем созвездии и талеры на счёт.
+    <p class="lead">Друзья, которых вы позвали в ai_help. Каждый засчитанный — звезда в вашем созвездии и талеры на счёт.
       С приглашёнными можно переписываться и созваниваться — позовите их в «Близкие».</p>
     <div class="rf-box">
       <div class="rf-sky" id="rf-net"><div class="rf-wait">Загружаю созвездие…</div></div>
@@ -292,7 +292,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
   <section id="p-close" class="wide">
     <h1>Близкие</h1>
     <p class="lead">Переписка между помощниками. Скажите «Лира, напиши маме, что я задержусь» — у мамы её помощница покажет
-      сообщение и прочитает вслух. Сообщения и файлы шифруются на устройствах: сервер Dewiar их прочитать не может.</p>
+      сообщение и прочитает вслух. Сообщения и файлы шифруются на устройствах: сервер ai_help их прочитать не может.</p>
     <div class="cl-tabs" id="cl-tabs" role="tablist"><button data-t="chat" class="on" role="tab" aria-selected="true">Переписка</button><button data-t="near" role="tab" aria-selected="false">Рядом</button><button data-t="meet" role="tab" aria-selected="false">Встречи</button></div>
     <div class="cl-near" id="cl-near" hidden></div>
     <div class="cl-meet" id="cl-meet" hidden></div>
@@ -328,11 +328,11 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
           <div class="cl-qr" id="cl-qr"></div>
           <div class="cl-inv-t">
             <h3>Пригласить в «Близкие»</h3>
-            <p class="hint">Пусть близкий наведёт камеру телефона на код или откроет ссылку — и нажмёт «Открыть приглашение в Dewiar».
+            <p class="hint">Пусть близкий наведёт камеру телефона на код или откроет ссылку — и нажмёт «Открыть приглашение в ai_help».
               Ссылка действует 7 дней, по ней может прийти несколько человек.</p>
             <div class="dw-path" id="cl-inv-link"></div>
             <div class="actions" style="margin:6px 0 0"><button class="btn primary" id="cl-inv-copy">Скопировать ссылку</button><button class="btn" id="cl-inv-new">Новая ссылка</button><span style="flex:1"></span><button class="btn" id="cl-inv-x">Закрыть</button></div>
-            <p class="hint" style="margin:8px 0 0">Печать Dewiar читают сам Dewiar и Google Lens. Камера не узнаёт? <a href="#" id="cl-inv-qr">Показать обычный QR</a></p>
+            <p class="hint" style="margin:8px 0 0">Печать ai_help читают сам ai_help и Google Lens. Камера не узнаёт? <a href="#" id="cl-inv-qr">Показать обычный QR</a></p>
           </div>
         </div>
         <div class="cl-chat" id="cl-chat">
@@ -381,7 +381,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="jpre" id="j-pre"></div>
     <h2>Будильник</h2>
     <div class="row">
-      <label class="f">Звонок<span style="display:flex;gap:8px"><select data-k="reminders.sound" id="r-sound"><option value="signature">Струна — фирменный Dewiar</option><option value="chasha">Чаша</option><option value="kolodec">Колодец</option><option value="hor">Хор</option><option value="glubina">Глубина</option><option value="motif">Прежний мотив Dewiar</option><option value="bells">Колокольчики</option><option value="soft">Мягкий</option><option value="classic">Классический будильник</option></select><button class="btn" id="r-listen">Послушать</button></span></label>
+      <label class="f">Звонок<span style="display:flex;gap:8px"><select data-k="reminders.sound" id="r-sound"><option value="signature">Струна — фирменный ai_help</option><option value="chasha">Чаша</option><option value="kolodec">Колодец</option><option value="hor">Хор</option><option value="glubina">Глубина</option><option value="motif">Прежний мотив ai_help</option><option value="bells">Колокольчики</option><option value="soft">Мягкий</option><option value="classic">Классический будильник</option></select><button class="btn" id="r-listen">Послушать</button></span></label>
       <label class="f">Звенит, пока не ответите<select data-k="reminders.ring_minutes"><option value="1">1 минуту</option><option value="2">2 минуты</option><option value="5">5 минут</option><option value="10">10 минут</option></select></label>
     </div>
     <div class="switch"><div>Окно по центру экрана<span>Большая карточка поверх всех окон с кнопками «Готово» и «Отложить». Выключено — только звонок, голос и уведомление.</span></div><label class="tg"><input type="checkbox" data-k="reminders.window"><i></i></label></div>
@@ -391,7 +391,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 
   <section id="p-prompter">
     <h1>Встречи</h1>
-    <p class="lead">Запись встреч, аудио и экрана. Dewiar слушает собеседника и вас — онлайн (звук компьютера) или вживую
+    <p class="lead">Запись встреч, аудио и экрана. ai_help слушает собеседника и вас — онлайн (звук компьютера) или вживую
       (один микрофон, вас узнаёт по голосу), — а когда собеседник спрашивает или возражает, показывает короткую подсказку: что
       ответить, цифры из ваших материалов, встречный вопрос. Замешкались с ответом — выделит, с чего начать. Голосом в это
       время ассистент не отвечает и на имя не откликается.</p>
@@ -465,14 +465,14 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <div id="pr-screen-access" hidden style="margin-top:10px">
         <p class="hint" id="pr-screen-access-status" role="status"></p>
         <div class="actions"><button class="btn small" id="pr-screen-allow">Разрешить запись экрана</button><button class="btn small" id="pr-screen-settings">Открыть настройки macOS</button></div>
-        <p class="hint">В macOS нужен верхний список «Запись экрана и системного звука». Если Dewiar отсутствует, добавьте через «+» файл /Applications/Dewiar.app. Доступ «Только запись системного звука» не разрешает снимки. После изменения полностью завершите Dewiar и откройте снова.</p>
+        <p class="hint">В macOS нужен верхний список «Запись экрана и системного звука». Если ai_help отсутствует, добавьте через «+» файл /Applications/ai_help.app. Доступ «Только запись системного звука» не разрешает снимки. После изменения полностью завершите ai_help и откройте снова.</p>
       </div>
       <div class="switch" style="margin-top:8px"><div>Первый снимок при начале записи<span>Включено по умолчанию: фиксирует экран до первой реплики. Можно отключить.</span></div><label class="tg"><input type="checkbox" data-k="prompter.auto_first_frame"><i></i></label></div>
     </div>
     <div class="prof on" style="padding:16px 18px;margin-bottom:18px" id="pr-schedule-settings">
       <h3 style="font-size:15px;margin-bottom:6px">Фоновая запись по времени</h3>
-      <p class="hint">Dewiar запустит запись без открытого окна и остановит её в указанное время. Разрешения микрофона, звука и экрана должны быть выданы заранее.</p>
-      <div class="row"><label class="f">Название<input type="text" id="pr-s-title" placeholder="Планёрка команды"></label><label class="f">Начать<input type="datetime-local" id="pr-s-start"></label><label class="f">Закончить (необязательно)<input type="datetime-local" id="pr-s-end" title="Оставьте пустым, чтобы остановить запись вручную из верхнего меню Dewiar"></label></div>
+      <p class="hint">ai_help запустит запись без открытого окна и остановит её в указанное время. Разрешения микрофона, звука и экрана должны быть выданы заранее.</p>
+      <div class="row"><label class="f">Название<input type="text" id="pr-s-title" placeholder="Планёрка команды"></label><label class="f">Начать<input type="datetime-local" id="pr-s-start"></label><label class="f">Закончить (необязательно)<input type="datetime-local" id="pr-s-end" title="Оставьте пустым, чтобы остановить запись вручную из верхнего меню ai_help"></label></div>
       <div class="switch" style="margin-top:8px"><div>Согласие участников<span>Подтверждаю, что участники предупреждены о записи.</span></div><label class="tg"><input type="checkbox" id="pr-s-consent" checked><i></i></label></div>
       <div class="actions" style="margin-top:10px"><button class="btn primary" id="pr-s-add">Запланировать</button><span class="res" id="pr-s-result"></span></div>
       <div id="pr-s-list" class="hint" style="margin-top:10px">Загрузка расписания…</div>
@@ -542,11 +542,11 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <h3 id="projects-title"></h3>
         <div class="row">
           <label class="f">Название проекта<input name="title" required maxlength="100"></label>
-          <label class="f">Названия и голосовые варианты<textarea name="aliases" rows="3" placeholder="По одному варианту в строке"></textarea><span class="hint">Например: dcnt.ru, DCNT, сайт DCNT, дсмастер. После слов «бэкап», «резерв» и «создай копию» Dewiar выберет проект по любому из этих вариантов.</span></label>
+          <label class="f">Названия и голосовые варианты<textarea name="aliases" rows="3" placeholder="По одному варианту в строке"></textarea><span class="hint">Например: dcnt.ru, DCNT, сайт DCNT, дсмастер. После слов «бэкап», «резерв» и «создай копию» ai_help выберет проект по любому из этих вариантов.</span></label>
         </div>
         <label class="f">Описание резервирования<textarea name="description" rows="3" placeholder="Что сохраняется, что восстанавливается и какие данные хранятся отдельно"></textarea><span class="hint">Опишите назначение копии и важные ограничения. Это описание попадёт в опись ZIP и останется рядом с результатом задачи.</span></label>
         <div class="row">
-          <div class="f" style="max-width:260px"><span>Автоматическое резервирование</span><label class="tg"><input type="checkbox" name="schedule_enabled"><i></i></label><span class="hint">После включения Dewiar сам создаёт задачу этого проекта по расписанию.</span></div>
+          <div class="f" style="max-width:260px"><span>Автоматическое резервирование</span><label class="tg"><input type="checkbox" name="schedule_enabled"><i></i></label><span class="hint">После включения ai_help сам создаёт задачу этого проекта по расписанию.</span></div>
           <label class="f" style="max-width:260px">Интервал, часов<input name="schedule_hours" type="number" min="0.25" max="8760" step="0.25"><span class="hint">Например, 24 — раз в сутки; 168 — раз в неделю. Первый запуск — через этот интервал.</span></label>
         </div>
         <label class="f">Папка проекта<input name="root" required placeholder="~/Documents/проект"></label>
@@ -561,7 +561,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <label class="f">Папка для ZIP и описи<input name="output_dir" required><span class="hint">Пакетная обработка хранит в этой папке текущую и предыдущую проверенную копию; более старые пары перемещаются обратимо в служебную корзину.</span></label>
         <h4>Куда отправлять копии</h4>
         <div id="projects-destinations"></div>
-        <p class="hint">При наличии токена Dewiar загружает и проверяет ZIP через API. Если токена нет, задача откроет папку в веб-интерфейсе Яндекс.Диска или Google Диска и покажет, какие ZIP и опись нужно загрузить вручную; такой результат остаётся неподтверждённым до ручной проверки.</p>
+        <p class="hint">При наличии токена ai_help загружает и проверяет ZIP через API. Если токена нет, задача откроет папку в веб-интерфейсе Яндекс.Диска или Google Диска и покажет, какие ZIP и опись нужно загрузить вручную; такой результат остаётся неподтверждённым до ручной проверки.</p>
         <div class="actions"><button type="button" class="btn" id="projects-dest-add">Добавить назначение</button></div>
         <div class="actions">
           <button type="submit" class="btn primary" id="projects-save">Сохранить</button>
@@ -606,7 +606,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
             <div class="ml-toolbar-actions">
               <input id="ml-query" type="search" aria-label="Поиск писем по отправителю или теме" placeholder="Поиск">
               <button class="btn" id="ml-refresh">Проверить сейчас</button>
-              <button class="btn" id="ml-unlock" type="button" title="Разрешить Dewiar читать сохранённый пароль выбранного ящика из Связки ключей">Разрешить доступ к Связке ключей</button>
+              <button class="btn" id="ml-unlock" type="button" title="Разрешить ai_help читать сохранённый пароль выбранного ящика из Связки ключей">Разрешить доступ к Связке ключей</button>
             </div>
           </header>
           <p class="hint ml-sync-state" id="ml-sync-state" role="status" aria-live="polite"></p>
@@ -654,7 +654,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
               <details class="ml-server-settings"><summary>Дополнительные параметры сервера</summary>
                 <div class="row" style="margin-top:10px">
                   <label class="f">Провайдер почты<select id="ml-provider"><option value="">Автоопределение по адресу</option><option value="yandex">Яндекс</option><option value="mailru">Mail.ru</option><option value="gmail">Gmail</option><option value="outlook">Outlook</option><option value="rambler">Rambler</option><option value="icloud">iCloud</option><option value="yahoo">Yahoo</option><option value="nic">NIC.RU / RU-CENTER</option></select></label>
-                  <label class="f">Имя отправителя<input type="text" id="ml-name" placeholder="Dewiar"></label>
+                  <label class="f">Имя отправителя<input type="text" id="ml-name" placeholder="ai_help"></label>
                   <label class="f">Логин (если не совпадает с адресом)<input type="text" id="ml-login" autocomplete="username"></label>
                   <label class="f">SMTP — отправка<input type="text" id="ml-smtp"></label>
                   <label class="f">Порт и защита<span style="display:flex;gap:6px"><input type="number" id="ml-sport" style="width:90px"><select id="ml-sec"><option value="ssl">SSL</option><option value="starttls">STARTTLS</option></select></span></label>
@@ -700,12 +700,12 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <span class="fcurrent-label">Настроено на папку</span>
         <code class="fpath" id="f-root">Загружаю…</code>
       </div>
-      <button class="btn primary" id="f-change" title="Выбрать другую рабочую папку Dewiar через системное окно macOS. Старая папка останется на месте.">Изменить папку</button>
-      <button class="btn" id="f-open-md" title="Открыть выбранный файл Markdown в редакторе Dewiar Studio. Исходный файл останется на месте.">Открыть Markdown…</button>
+      <button class="btn primary" id="f-change" title="Выбрать другую рабочую папку ai_help через системное окно macOS. Старая папка останется на месте.">Изменить папку</button>
+      <button class="btn" id="f-open-md" title="Открыть выбранный файл Markdown в редакторе ai_help Studio. Исходный файл останется на месте.">Открыть Markdown…</button>
       <button class="btn" id="f-open" title="Открыть текущую рабочую папку в Finder.">Открыть в файлах</button>
       <button class="btn" id="f-reload" title="Обновить дерево файлов и сведения о текущей папке.">Обновить</button>
     </div>
-    <p class="hint" id="f-folder-note">Рабочая папка — это источник файлов Dewiar. «Изменить папку» открывает системный выбор каталога macOS. Старая папка не удаляется и остаётся на месте; новая папка становится текущей, её «Знания» переиндексируются в фоне, а дополнительные папки «Знаний» остаются подключёнными отдельно.</p>
+    <p class="hint" id="f-folder-note">Рабочая папка — это источник файлов ai_help. «Изменить папку» открывает системный выбор каталога macOS. Старая папка не удаляется и остаётся на месте; новая папка становится текущей, её «Знания» переиндексируются в фоне, а дополнительные папки «Знаний» остаются подключёнными отдельно.</p>
     <div class="fsync" id="f-sync"></div>
     <div class="fbox">
       <div class="ftree" id="f-tree"></div>
@@ -719,9 +719,9 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <p class="lead">Всё, что ассистент знает и делал с вами, — одной живой картой: факты о вас, заметки, дневник, документы, задачи и навыки. Связи появляются сами: ссылки [[между заметками]], #теги, люди и места, которые встречаются в разных записях.</p>
     <div class="mstats" id="m-stats"></div>
     <button class="m-ram-entry prof on" id="m-ram-open" type="button"
-            title="Оперативная память: показать общий объём занятой и свободной ОЗУ, отдельно память Dewiar и текущего персонажа, а также выбрать приложения для штатного закрытия">
+            title="Оперативная память: показать общий объём занятой и свободной ОЗУ, отдельно память ai_help и текущего персонажа, а также выбрать приложения для штатного закрытия">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4"/></svg>
-      <span><b>Оперативная память</b><small id="m-ram-entry-summary">ОЗУ компьютера, Dewiar и приложения — открыть подробности</small></span>
+      <span><b>Оперативная память</b><small id="m-ram-entry-summary">ОЗУ компьютера, ai_help и приложения — открыть подробности</small></span>
       <i aria-hidden="true">›</i>
     </button>
     <div class="mgrow"><svg id="m-growth" viewBox="0 0 600 46" preserveAspectRatio="none"></svg><span id="m-growth-t"></span></div>
@@ -792,7 +792,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="row" style="margin-bottom:6px"><label class="f">Как вас зовут<input type="text" placeholder="необязательно" data-k="user_name"></label></div>
     <!-- следы экзамена способностей (core/examtrace.py): похожее на его проверочные фразы — человек отмечает и убирает сам -->
     <div id="me-exam" class="xtrace" hidden>
-      <b>Похоже, сюда попали записи экзамена Dewiar</b>
+      <b>Похоже, сюда попали записи экзамена ai_help</b>
       <p>Это проверочные фразы экзамена способностей — писали их не вы. Отметьте, что убрать; остальное останется как есть.</p>
       <div id="me-exam-list"></div>
       <div class="actions" style="margin:12px 0 0"><button class="btn primary" id="me-exam-go">Убрать отмеченное</button><button class="btn" id="me-exam-keep">Оставить</button></div>
@@ -837,7 +837,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 
   <section id="p-dw" class="wide">
     <h1>Dewiar.pro</h1>
-    <p id="dw-disabled" class="lead" hidden>Сервисы Dewiar отключены: облако, объявления, телеметрия и проверка обновлений. Модели Ollama, Codex и Claude настраиваются в разделе «Модели».</p>
+    <p id="dw-disabled" class="lead" hidden>Сервисы ai_help отключены: облако, объявления, телеметрия и проверка обновлений. Модели Ollama, Codex и Claude настраиваются в разделе «Модели».</p>
     <p class="lead">Подключите Dewiar.pro — модели, Знания и голоса включатся сами. Метка в углу карточки: зелёная — работает,
       жёлтая — стоит взглянуть, красная — не работает. «Проверить всё» — проверит каждую.</p>
     <div class="dw-weak" id="dw-weak" style="display:none"></div>
@@ -846,8 +846,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <div class="dwc hero" id="dwc-acc">
         <div class="dh"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><h3>Аккаунт dewiar.pro</h3><span class="dws" id="dws-acc">—</span></div>
         <div id="dw-acc-out">
-          <p class="hint">Подключили — и всё настроится само: модели Dewiar с зарядом в талерах, Знания (ваши документы и публичная библиотека), распознавание речи на сервере для слабых компьютеров. Пароль не сохраняется.</p>
-          <ol class="dw-steps"><li>Аккаунта нет — он и не нужен: <a href="#" data-free>«Подключить бесплатно»</a> — без регистрации, на счёте сразу подарок.</li><li>Логин и пароль — только если команда Dewiar сама создала вам аккаунт (например, для организации). Регистрации на сайте нет, и ничего на почту не приходит — если вы не получали логин от нас, вход не нужен.</li></ol>
+          <p class="hint">Подключили — и всё настроится само: модели ai_help с зарядом в талерах, Знания (ваши документы и публичная библиотека), распознавание речи на сервере для слабых компьютеров. Пароль не сохраняется.</p>
+          <ol class="dw-steps"><li>Аккаунта нет — он и не нужен: <a href="#" data-free>«Подключить бесплатно»</a> — без регистрации, на счёте сразу подарок.</li><li>Логин и пароль — только если команда ai_help сама создала вам аккаунт (например, для организации). Регистрации на сайте нет, и ничего на почту не приходит — если вы не получали логин от нас, вход не нужен.</li></ol>
           <div class="actions" style="margin:0;flex-wrap:wrap">
             <input type="text" id="dw-login" placeholder="логин" autocomplete="username" style="flex:1;min-width:130px">
             <input type="password" id="dw-pass" placeholder="пароль" autocomplete="current-password" style="flex:1;min-width:130px">
@@ -863,29 +863,29 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <p class="res" id="dw-acc-res" style="margin-top:6px"></p>
       </div>
       <div class="dwc" id="dwc-cloud">
-        <div class="dh"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/></svg><h3>Модели Dewiar</h3><span class="dws" id="dws-cloud">—</span></div>
+        <div class="dh"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/></svg><h3>Модели ai_help</h3><span class="dws" id="dws-cloud">—</span></div>
         <div id="dw-cloud-on" style="display:none">
           <div style="display:flex;align-items:baseline;gap:12px"><span class="dw-big" id="dw-pct">—</span><span class="hint" id="dw-turns" style="margin:0"></span></div>
           <div class="dw-bar"><i id="dw-fill" style="width:0"></i></div>
           <p class="hint" id="dw-cloud-who" style="margin:4px 0 10px"></p>
-          <div class="actions" style="margin:0"><button class="btn primary" id="dw-cloud-use" style="display:none">Отвечать моделями Dewiar</button><span style="flex:1"></span><button class="btn" id="dw-topup">Пополнить</button></div>
+          <div class="actions" style="margin:0"><button class="btn primary" id="dw-cloud-use" style="display:none">Отвечать моделями ai_help</button><span style="flex:1"></span><button class="btn" id="dw-topup">Пополнить</button></div>
         </div>
-        <div id="dw-cloud-off"><p class="hint">Модели на сервере Dewiar: думать может слабый компьютер, заряд — в талерах. Подключатся сами после входа в аккаунт.</p>
-          <div class="actions" id="dw-cloud-acc" style="margin:0 0 8px;display:none"><button class="btn primary" id="dw-cloud-go">Подключить модели Dewiar</button></div>
+        <div id="dw-cloud-off"><p class="hint">Модели на сервере ai_help: думать может слабый компьютер, заряд — в талерах. Подключатся сами после входа в аккаунт.</p>
+          <div class="actions" id="dw-cloud-acc" style="margin:0 0 8px;display:none"><button class="btn primary" id="dw-cloud-go">Подключить модели ai_help</button></div>
           <details><summary class="hint" style="cursor:pointer">Есть код из 6 цифр с другого устройства или ключ dw-…</summary>
             <div class="actions" style="margin:8px 0 0"><input type="text" id="dw-key" placeholder="123 456 или dw-xxxxxx-xxxxxx-…" style="flex:1;min-width:220px"><button class="btn" id="dw-key-go">Подключить</button></div></details></div>
         <p class="res" id="dw-cloud-res" style="margin-top:6px"></p>
       </div>
       <div class="dwc" id="dwc-speech">
         <div class="dh"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><h3>Слух и голос</h3><span class="dws" id="dws-speech">—</span></div>
-        <p class="hint">Распознавать речь и озвучивать ответы может сервер Dewiar — компьютеру почти ничего не нужно. Пропала связь — ассистент сам вернётся к своему.</p>
+        <p class="hint">Распознавать речь и озвучивать ответы может сервер ai_help — компьютеру почти ничего не нужно. Пропала связь — ассистент сам вернётся к своему.</p>
         <div class="switch"><div>Распознавать речь на сервере<span id="dw-stt-why">Быстро и точно даже на слабом компьютере; немного расходует заряд.</span></div><label class="tg"><input type="checkbox" id="dw-stt"><i></i></label></div>
-        <div class="switch" id="dw-tts-row"><div>Голос Dewiar<span>Ассистент говорит живым голосом с сервера. Это тот же пункт «Голос Dewiar», что в разделе <a href="#" id="dw-tts-sec">«Голос»</a>, — включайте здесь или там.</span></div><label class="tg"><input type="checkbox" id="dw-tts"><i></i></label></div>
+        <div class="switch" id="dw-tts-row"><div>Голос ai_help<span>Ассистент говорит живым голосом с сервера. Это тот же пункт «Голос ai_help», что в разделе <a href="#" id="dw-tts-sec">«Голос»</a>, — включайте здесь или там.</span></div><label class="tg"><input type="checkbox" id="dw-tts"><i></i></label></div>
         <p class="res" id="dw-speech-res"></p>
       </div>
       <div class="dwc" id="dwc-sync">
         <div class="dh"><svg viewBox="0 0 24 24"><path d="M20 7h-9.5a5.5 5.5 0 0 0 0 11H14"/><path d="m17 4 3 3-3 3"/><path d="M4 17h9.5"/><path d="m7 20-3-3 3-3"/></svg><h3>Синхронизация</h3><span class="dws" id="dws-sync">—</span></div>
-        <p class="hint">Телефон и компьютеры — одно и то же: напоминания и будильники, заметки и списки, расходы, память «Обо мне». Через сервер Dewiar, по вашему аккаунту или ключу — на всех устройствах тот же вход.</p>
+        <p class="hint">Телефон и компьютеры — одно и то же: напоминания и будильники, заметки и списки, расходы, память «Обо мне». Через сервер ai_help, по вашему аккаунту или ключу — на всех устройствах тот же вход.</p>
         <div class="switch"><div>Синхронизировать<span id="dw-sync-via">—</span></div><label class="tg"><input type="checkbox" id="dw-sync-on"><i></i></label></div>
         <div class="switch"><div>Шифровать на устройстве<span id="dw-e2e-why">Заметки, дела, деньги и память уходят в облако уже зашифрованными — ключ знают только ваши устройства, сервер dewiar.pro их не прочитает. Включите на одном — остальные получат ключ сами.</span></div><label class="tg"><input type="checkbox" id="dw-e2e"><i></i></label></div>
         <div class="actions" style="margin:0"><span class="hint" id="dw-sync-st" style="flex:1;margin:0"></span><button class="btn" id="dw-sync-now">Синхронизировать сейчас</button></div>
@@ -899,7 +899,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       </div>
       <div class="dwc" id="dwc-chat">
         <div class="dh"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><h3>Мессенджеры</h3><span class="dws" id="dws-chat">—</span></div>
-        <p class="hint">Пишите ассистенту из телефона: текстом, голосовыми, фото. Боты Dewiar — без своего бота и настроек.</p>
+        <p class="hint">Пишите ассистенту из телефона: текстом, голосовыми, фото. Боты ai_help — без своего бота и настроек.</p>
         <div class="switch"><div>Telegram<span id="dw-tg">не подключён</span></div><button class="btn" id="dw-tg-go">Подключить</button></div>
         <div class="switch"><div>MAX<span id="dw-mx">не подключён</span></div><button class="btn" id="dw-mx-go">Подключить</button></div>
       </div>
@@ -907,12 +907,12 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <div class="dh"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h3>Телефон</h3><span class="dws run">Android</span></div>
         <div style="display:flex;gap:16px;align-items:center">
           <div class="dw-qr" id="dw-qr"></div>
-          <ol class="dw-steps" style="margin:0 0 0 18px"><li>Наведите камеру телефона на код — скачается Dewiar.</li><li>В приложении: Настройки → «Модели» → «Аккаунт dewiar.pro» — тот же логин.</li><li>Всё: модели, Знания и заряд — общие.</li></ol>
+          <ol class="dw-steps" style="margin:0 0 0 18px"><li>Наведите камеру телефона на код — скачается ai_help.</li><li>В приложении: Настройки → «Модели» → «Аккаунт dewiar.pro» — тот же логин.</li><li>Всё: модели, Знания и заряд — общие.</li></ol>
         </div>
       </div>
       <div class="dwc" id="dwc-ref">
         <div class="dh"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M18 8v6M15 11h6"/></svg><h3>Рефералы</h3><span class="dws" id="dws-ref">—</span></div>
-        <p class="hint" id="dw-ref-text">Поделитесь Dewiar — подарки талерами и вам, и другу.</p>
+        <p class="hint" id="dw-ref-text">Поделитесь ai_help — подарки талерами и вам, и другу.</p>
         <div class="actions" style="margin:0"><button class="btn primary" id="dw-ref-open">Открыть «Рефералы»</button></div>
       </div>
     </div>
@@ -923,7 +923,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <div class="dwc" id="dwc-pc">
           <div class="dh"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Этот компьютер</h3><span class="dws" id="dws-pc">—</span></div>
           <div class="dw-kv" id="dw-pc-kv"></div>
-          <div class="switch"><div>Лёгкий режим<span>Для слабых компьютеров: распознавание — сервер Dewiar или лёгкая модель, голос — лёгкий Piper.</span></div><label class="tg"><input type="checkbox" id="dw-light"><i></i></label></div>
+          <div class="switch"><div>Лёгкий режим<span>Для слабых компьютеров: распознавание — сервер ai_help или лёгкая модель, голос — лёгкий Piper.</span></div><label class="tg"><input type="checkbox" id="dw-light"><i></i></label></div>
           <div class="switch"><div>Предупреждать, когда не хватает памяти<span>Открыто много других программ и компьютер ушёл в подкачку — подскажу, кто занимает память и что закрыть.</span></div><label class="tg"><input type="checkbox" data-k="device.mem_warn"><i></i></label></div>
           <p class="hint" id="dw-pc-adv" style="margin-top:8px"></p>
         </div>
@@ -937,18 +937,18 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         </div>
         <div class="dwc" id="dwc-net">
           <div class="dh"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg><h3>Сеть</h3><span class="dws" id="dws-net">—</span></div>
-          <p class="hint">Провайдер блокирует dewiar.pro? Укажите прокси — через него пойдут только запросы к Dewiar (вход, модели, Знания, речь, обновления), остальное — напрямую.</p>
+          <p class="hint">Провайдер блокирует dewiar.pro? Укажите прокси — через него пойдут только запросы к ai_help (вход, модели, Знания, речь, обновления), остальное — напрямую.</p>
           <div class="actions" style="margin:0;flex-wrap:wrap"><input type="text" id="dw-px" placeholder="socks5://адрес:порт или http://адрес:порт" spellcheck="false" style="flex:1;min-width:200px"><button class="btn primary" id="dw-px-save" style="flex:none;white-space:nowrap">Сохранить</button></div>
-          <div class="switch" style="border:0;padding:10px 0 0"><div>Использовать прокси Dewiar<span>Свой прокси не нужен: его выдаёт dewiar.pro тем, кто вошёл аккаунтом или подключил ключ. Только для серверов Dewiar — Telegram и остальной интернет идут напрямую. Свой прокси, если указан, главнее.</span></div>
+          <div class="switch" style="border:0;padding:10px 0 0"><div>Использовать прокси ai_help<span>Свой прокси не нужен: его выдаёт dewiar.pro тем, кто вошёл аккаунтом или подключил ключ. Только для серверов ai_help — Telegram и остальной интернет идут напрямую. Свой прокси, если указан, главнее.</span></div>
             <label class="tg"><input type="checkbox" id="dw-px-dw"><i></i></label></div>
-          <div class="switch" style="border:0;padding:10px 0 0"><div>Поиск и страницы через сервер Dewiar<span>Если провайдер режет поисковик или сайт, ассистент ищет и читает через сервер Dewiar (нужен вход или ключ). Выключите — тогда только напрямую.</span></div>
+          <div class="switch" style="border:0;padding:10px 0 0"><div>Поиск и страницы через сервер ai_help<span>Если провайдер режет поисковик или сайт, ассистент ищет и читает через сервер ai_help (нужен вход или ключ). Выключите — тогда только напрямую.</span></div>
             <label class="tg"><input type="checkbox" id="dw-web"><i></i></label></div>
           <p class="res" id="dw-net-res"></p>
         </div>
         <div class="dwc" id="dwc-upd">
           <div class="dh"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg><h3>Обновления</h3><span class="dws" id="dws-upd">—</span></div>
           <p class="hint" id="dw-upd-text"></p>
-          <div class="actions" style="margin:0;flex-wrap:wrap"><button class="btn" id="dw-upd-go">Проверить</button><button class="btn primary" id="dw-upd-open" style="display:none">Обновить…</button><button class="btn primary" id="dw-upd-source" style="display:none">Обновить Dewiar и перезапустить</button></div>
+          <div class="actions" style="margin:0;flex-wrap:wrap"><button class="btn" id="dw-upd-go">Проверить</button><button class="btn primary" id="dw-upd-open" style="display:none">Обновить…</button><button class="btn primary" id="dw-upd-source" style="display:none">Обновить ai_help и перезапустить</button></div>
           <p class="hint" id="dw-upd-source-hint" style="display:none">Исходниковый режим: приложение само выполнит безопасный fast-forward из текущей ветки и перезапустится. Незакоммиченные изменения остановят обновление.</p>
         </div>
       </div>
@@ -957,7 +957,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 
   <section id="p-contacts" class="wide">
     <h1>Контакты</h1>
-    <p class="lead">Контакты macOS и локальные копии Dewiar. Импортируйте все доступные карточки или только выбранные. Записи не добавляются в контекст модели автоматически.</p>
+    <p class="lead">Контакты macOS и локальные копии ai_help. Импортируйте все доступные карточки или только выбранные. Записи не добавляются в контекст модели автоматически.</p>
     <div class="ct-permission"><h2>Доступ к Контактам macOS</h2><p id="ct-permission" class="hint" role="status">Проверка доступа доступна по кнопке.</p>
       <div class="actions"><button id="ct-permit" class="btn">Разрешить доступ к Контактам</button><button id="ct-native-settings" class="btn">Настройки macOS</button><button id="ct-permission-refresh" class="btn">Проверить доступ</button><button id="ct-read" class="btn primary" disabled>Прочитать доступные контакты</button></div>
       <p class="hint">Импортируются имя, организация и должность, рабочие и домашние телефоны и адреса почты, сайты, соцсети, комментарий и дата рождения. Фотографии не читаются. При ограниченном доступе видны только разрешённые macOS карточки.</p>
@@ -967,10 +967,10 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div id="ct-preview" hidden><h2>Выбор для импорта</h2><p id="ct-source-total" class="hint"></p><input id="ct-source-search" type="search" aria-label="Найти карточки macOS" placeholder="Имя, телефон, почта…">
       <div class="actions"><button id="ct-select-all" class="btn">Выбрать все доступные</button><button id="ct-select-none" class="btn">Снять выбор</button></div>
       <div id="ct-source-list" class="ct-list"></div><button id="ct-more" class="btn" hidden>Показать ещё</button>
-      <label class="f"><span><input id="ct-update" type="checkbox"> Обновлять существующие локальные копии из macOS</span><span class="hint">По умолчанию ранее сохранённые копии не перезаписываются. Отсутствие карточки в системном списке не удаляет её из Dewiar.</span></label>
+      <label class="f"><span><input id="ct-update" type="checkbox"> Обновлять существующие локальные копии из macOS</span><span class="hint">По умолчанию ранее сохранённые копии не перезаписываются. Отсутствие карточки в системном списке не удаляет её из ai_help.</span></label>
       <button id="ct-import" class="btn primary" disabled>Импортировать выбранные (0)</button>
     </div>
-    <h2>Карточки Dewiar</h2><p id="ct-count" class="hint"></p>
+    <h2>Карточки ai_help</h2><p id="ct-count" class="hint"></p>
     <div class="ct-book">
       <aside class="ct-book-sidebar">
         <div class="ct-book-tools"><input id="ct-local-search" type="search" placeholder="Поиск контактов" aria-label="Найти локальный контакт"><button id="ct-new" class="btn primary">＋ Новый контакт</button><label class="btn">Импорт vCard<input id="ct-vcf-file" type="file" accept=".vcf,text/vcard" hidden></label></div>
@@ -986,7 +986,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <label class="f">Сайты, по одному адресу в строке<textarea data-ct="websites"></textarea></label>
       <label class="f">Telegram (имя пользователя или ссылка)<input data-ct="telegram" placeholder="@username или t.me/username"></label><label class="f">WhatsApp (телефон)<input data-ct="whatsapp" placeholder="+7 900 123-45-67"></label>
       <label class="f">Facebook (ссылка или имя пользователя)<input data-ct="facebook"></label><label class="f">ВКонтакте (ссылка или имя пользователя)<input data-ct="vk"></label>
-      <label class="f">Комментарий<textarea data-ct="note" maxlength="20000"></textarea><span class="hint">Комментарий сохраняется в Dewiar. Поле Notes системной карточки macOS требует отдельного разрешения Apple и здесь не читается и не изменяется.</span></label>
+      <label class="f">Комментарий<textarea data-ct="note" maxlength="20000"></textarea><span class="hint">Комментарий сохраняется в ai_help. Поле Notes системной карточки macOS требует отдельного разрешения Apple и здесь не читается и не изменяется.</span></label>
     </div><label class="f"><span><input id="ct-to-mac" type="checkbox" checked> <span id="ct-destination-label">Сохранить также в Контактах macOS</span></span><span class="hint" id="ct-destination-hint">По умолчанию новая карточка создаётся в обоих приложениях. Системная адресная книга может синхронизировать её через ваши учётные записи.</span></label>
       <div class="actions"><button class="btn primary" type="submit">Проверить и создать</button><button id="ct-form-cancel" class="btn" type="button">Отмена</button></div>
     </form></dialog>
@@ -1001,9 +1001,9 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     </div>
     <!-- прежний вход аккаунтом: один вход — в «Dewiar.pro»; блок остаётся скрытым, links.js по-прежнему его заполняет -->
     <div class="prof on" id="acc-box" style="display:none">
-      <h3 style="font-size:15px;margin-bottom:6px">Аккаунт Dewiar</h3>
+      <h3 style="font-size:15px;margin-bottom:6px">Аккаунт ai_help</h3>
       <div id="acc-out">
-        <p class="hint" style="margin-bottom:12px">Войдите логином и паролем от dewiar.pro — и всё настроится само: ассистент ответит по вашим Знаниям (документы, папки, публичная библиотека), а если своей модели нет — подключит модели Dewiar с зарядом в талерах. Пароль не сохраняется.</p>
+        <p class="hint" style="margin-bottom:12px">Войдите логином и паролем от dewiar.pro — и всё настроится само: ассистент ответит по вашим Знаниям (документы, папки, публичная библиотека), а если своей модели нет — подключит модели ai_help с зарядом в талерах. Пароль не сохраняется.</p>
         <div class="actions" style="margin:0;flex-wrap:wrap">
           <input type="text" id="acc-login" placeholder="логин" autocomplete="username" style="flex:1;min-width:160px">
           <input type="password" id="acc-pass" placeholder="пароль" autocomplete="current-password" style="flex:1;min-width:160px">
@@ -1027,16 +1027,16 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     </div>
     <div class="prof on" id="tg-box" style="padding:16px 18px;margin-bottom:22px">
       <h3 style="font-size:15px;margin-bottom:6px">Telegram — ассистент в телефоне</h3>
-      <p class="hint" style="margin-bottom:12px">Пишите ассистенту из Telegram — текстом, голосовыми, фото и документами, — он ответит как дома и помнит весь разговор. Туда же придут итоги задач, напоминания и вопросы «выполнить?» с кнопками. Аккаунт и настройки не нужны: одна кнопка — и бот Dewiar ваш.</p>
+      <p class="hint" style="margin-bottom:12px">Пишите ассистенту из Telegram — текстом, голосовыми, фото и документами, — он ответит как дома и помнит весь разговор. Туда же придут итоги задач, напоминания и вопросы «выполнить?» с кнопками. Аккаунт и настройки не нужны: одна кнопка — и бот ai_help ваш.</p>
       <div id="tg-setup">
         <div id="tg-shared" class="tg-shared" style="display:none">
-          <div><b>Бот Dewiar</b><span>Нажмите «Подключить Telegram», затем «Открыть Telegram» и в нём «Запустить» — всё, бот ваш.</span></div>
+          <div><b>Бот ai_help</b><span>Нажмите «Подключить Telegram», затем «Открыть Telegram» и в нём «Запустить» — всё, бот ваш.</span></div>
           <button class="btn primary" id="tg-shared-go">Подключить Telegram</button>
         </div>
-        <div id="tg-shared-info" class="tg-shared" style="display:none"><div><b>Бот Dewiar</b><span id="tg-shared-why"></span></div></div>
+        <div id="tg-shared-info" class="tg-shared" style="display:none"><div><b>Бот ai_help</b><span id="tg-shared-why"></span></div></div>
         <details id="tg-own"><summary class="hint" style="cursor:pointer;margin-bottom:10px" id="tg-own-sum">Свой бот (создаётся у @BotFather)</summary>
         <ol class="tg-steps">
-          <li>Откройте <a href="https://t.me/BotFather" target="_blank">@BotFather</a> в Telegram, отправьте <kbd>/newbot</kbd> и придумайте боту имя (например, «Мой Dewiar»).</li>
+          <li>Откройте <a href="https://t.me/BotFather" target="_blank">@BotFather</a> в Telegram, отправьте <kbd>/newbot</kbd> и придумайте боту имя (например, «Мой ai_help»).</li>
           <li>BotFather пришлёт токен вида <kbd>123456789:AAH…</kbd> — скопируйте и вставьте сюда.</li>
         </ol>
         <div class="actions" style="margin:0;flex-wrap:wrap">
@@ -1063,7 +1063,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <div class="actions" style="margin:0 0 10px"><span class="res ok" id="tg-state"></span></div>
         <div class="switch"><div>Присылать в Telegram важное<span>Итоги задач (с файлом отчёта), напоминания, вопросы задач и уведомления.</span></div><label class="tg"><input type="checkbox" id="tg-notify"><i></i></label></div>
         <div class="switch"><div>На голосовые — отвечать и голосом<span>Ответ придёт текстом и голосовым сообщением, голосом текущего персонажа.</span></div><label class="tg"><input type="checkbox" id="tg-vreply"><i></i></label></div>
-        <div class="switch" id="tg-off-row"><div>Отвечать, когда компьютер выключен<span id="tg-off-why">Бот Dewiar сам отвечает с сервера: вопросы, заметки, список покупок, напоминания. Включится компьютер — всё окажется и на нём.</span></div><label class="tg"><input type="checkbox" id="tg-offline"><i></i></label></div>
+        <div class="switch" id="tg-off-row"><div>Отвечать, когда компьютер выключен<span id="tg-off-why">Бот ai_help сам отвечает с сервера: вопросы, заметки, список покупок, напоминания. Включится компьютер — всё окажется и на нём.</span></div><label class="tg"><input type="checkbox" id="tg-offline"><i></i></label></div>
         <div class="switch"><div>Озвучивать дома ответы на сообщения из Telegram<span>Выключено — дома тихо, ответ приходит только в Telegram.</span></div><label class="tg"><input type="checkbox" id="tg-voice"><i></i></label></div>
         <div class="actions" style="margin:10px 0 0">
           <span style="flex:1"></span>
@@ -1072,7 +1072,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       </div>
       <p class="res" id="tg-res" style="margin-top:6px"></p>
       <details id="tg-px-box" style="margin-top:10px"><summary class="hint" style="cursor:pointer">Telegram заблокирован? Прокси <span id="tg-px-on" style="color:rgba(255,255,255,.75)"></span></summary>
-        <p class="hint" style="margin:8px 0 10px">Бот Dewiar работает через сайт dewiar.pro — обычно прокси ему не нужен. Свой бот ходит в Telegram напрямую: если Telegram у провайдера закрыт, укажите SOCKS5- или HTTP-прокси
+        <p class="hint" style="margin:8px 0 10px">Бот ai_help работает через сайт dewiar.pro — обычно прокси ему не нужен. Свой бот ходит в Telegram напрямую: если Telegram у провайдера закрыт, укажите SOCKS5- или HTTP-прокси
           (<kbd>socks5://логин:пароль@адрес:1080</kbd>, ссылка <kbd>t.me/socks?…</kbd> тоже подойдёт). MTProto-прокси (с secret) работают только в самом приложении Telegram — ассистенту нужен SOCKS5/HTTP или VPN. Пусто — без прокси.</p>
         <div class="actions" style="margin:0;flex-wrap:wrap">
           <input type="text" id="tg-proxy" placeholder="socks5://адрес:порт" autocomplete="off" style="flex:1;min-width:240px">
@@ -1085,7 +1085,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <p class="hint" style="margin-bottom:12px">То же, что Telegram, но в MAX: пишите текстом и голосовыми, присылайте фото и документы, получайте итоги задач, напоминания и вопросы «выполнить?» с кнопками. Работает и там, где Telegram закрыт.</p>
       <div id="mx-setup">
         <div class="tg-shared">
-          <div><b>Бот Dewiar в MAX</b><span>Нажмите «Подключить MAX», затем «Открыть MAX» и в нём «Начать» — бот ваш. Свой бот не нужен.</span></div>
+          <div><b>Бот ai_help в MAX</b><span>Нажмите «Подключить MAX», затем «Открыть MAX» и в нём «Начать» — бот ваш. Свой бот не нужен.</span></div>
           <button class="btn primary" id="mx-shared-go">Подключить MAX</button>
         </div>
         <details><summary class="hint" style="cursor:pointer;margin-bottom:10px">Дополнительно: свой бот организации</summary>
@@ -1119,18 +1119,18 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <p class="res" id="mx-res" style="margin-top:6px"></p>
     </div>
     <div class="prof on" id="ph-box" style="padding:16px 18px;margin-bottom:22px">
-      <h3 style="font-size:15px;margin-bottom:6px">Dewiar на телефоне (Android)</h3>
+      <h3 style="font-size:15px;margin-bottom:6px">ai_help на телефоне (Android)</h3>
       <p class="hint" style="margin-bottom:12px">Тот же ассистент в кармане: разговор голосом, напоминания и будильники, звонки, умный дом.
         Наведите камеру телефона на первый код — скачается приложение. Потом на второй — оно возьмёт настройки этого компьютера.</p>
       <div class="ph-qrs">
-        <div class="ph-q"><div id="ph-qr1" class="qr"></div><b>1. Установить</b><span>скачать Dewiar.apk</span></div>
+        <div class="ph-q"><div id="ph-qr1" class="qr"></div><b>1. Установить</b><span>скачать ai_help.apk</span></div>
         <div class="ph-q"><div id="ph-qr2" class="qr ph-hide"><button class="btn" id="ph-show">Показать код</button></div><b>2. Перенести настройки</b><span>мозг, слух, голос, умный дом</span></div>
       </div>
       <p class="hint" id="ph-note" style="margin-top:10px"></p>
     </div>
     <div class="prof on" id="ob-box" style="padding:16px 18px;margin-bottom:22px">
       <h3 style="font-size:15px;margin-bottom:6px">Obsidian — ваши заметки и знания</h3>
-      <p class="hint" style="margin-bottom:12px">Ассистент кладёт свои заметки, списки, дневник и «Обо мне» в папку <b>Dewiar</b> вашего хранилища —
+      <p class="hint" style="margin-bottom:12px">Ассистент кладёт свои заметки, списки, дневник и «Обо мне» в папку <b>ai_help</b> вашего хранилища —
         правьте их в Obsidian, он увидит сразу. И ищет ответы во всех ваших заметках: «что у меня записано про отпуск?». Ваши заметки он не меняет.</p>
       <div id="ob-setup">
         <div class="actions" style="margin:0;flex-wrap:wrap">
@@ -1141,8 +1141,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       </div>
       <div id="ob-on" style="display:none">
         <div class="actions" style="margin:0 0 10px"><span class="res ok" id="ob-state"></span></div>
-        <div class="switch"><div>Искать ответы во всём хранилище<span>Выключено — ассистент видит только свою папку Dewiar.</span></div><label class="tg"><input type="checkbox" id="ob-search"><i></i></label></div>
-        <div class="switch"><div>Всё хранилище — одинаковое на всех компьютерах<span>Работа и дом: заметки Obsidian (тексты .md) синхронизируются через облако Dewiar — где правили позже, та версия и остаётся; правили в двух местах сразу — рядом сохранится копия «(конфликт…)», удалённое уходит в корзину Obsidian. Включите на каждом компьютере (нужен тот же вход или ключ Dewiar). Картинки и вложения пока не переносятся. Папка DEWIAR синхронизируется всегда.</span></div><label class="tg"><input type="checkbox" id="ob-all"><i></i></label></div>
+        <div class="switch"><div>Искать ответы во всём хранилище<span>Выключено — ассистент видит только свою папку ai_help.</span></div><label class="tg"><input type="checkbox" id="ob-search"><i></i></label></div>
+        <div class="switch"><div>Всё хранилище — одинаковое на всех компьютерах<span>Работа и дом: заметки Obsidian (тексты .md) синхронизируются через облако ai_help — где правили позже, та версия и остаётся; правили в двух местах сразу — рядом сохранится копия «(конфликт…)», удалённое уходит в корзину Obsidian. Включите на каждом компьютере (нужен тот же вход или ключ ai_help). Картинки и вложения пока не переносятся. Папка DEWIAR синхронизируется всегда.</span></div><label class="tg"><input type="checkbox" id="ob-all"><i></i></label></div>
         <div class="actions" style="margin:10px 0 0">
           <span style="flex:1"></span>
           <button class="btn" id="ob-open">Открыть в Obsidian</button><button class="btn" id="ob-sync">Синхронизировать</button><button class="btn" id="ob-off">Отключить</button>
@@ -1156,7 +1156,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         «включи свет в спальне», «весь свет на 30 процентов», «сделай свет теплее», «кондиционер на 22», «запусти сценарий Спокойной ночи».</p>
       <div id="sh-setup">
         <ol class="shsteps">
-          <li><div><b>Разрешите Dewiar ваш умный дом</b><span>Яндекс попросит войти — тем же аккаунтом, что в «Доме с Алисой», — и нажать «Разрешить».</span></div>
+          <li><div><b>Разрешите ai_help ваш умный дом</b><span>Яндекс попросит войти — тем же аккаунтом, что в «Доме с Алисой», — и нажать «Разрешить».</span></div>
             <a class="btn primary" id="sh-auth" target="_blank" style="text-decoration:none">Получить ключ</a></li>
           <li><div><b>Вставьте ключ, который покажет Яндекс</b><span>Длинная строка, начинается с <code>y0_</code>. Скопируйте её целиком.</span></div></li>
         </ol>
@@ -1165,10 +1165,10 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
           <button class="btn primary" id="sh-go">Подключить</button>
         </div>
         <details id="sh-own" style="margin-top:10px"><summary class="hint" style="cursor:pointer">Своё приложение Яндекса — необязательно</summary>
-          <p class="hint" style="margin:8px 0 4px">Нужно, только если кнопка «Получить ключ» не открывается или хочется своё приложение вместо общего Dewiar:</p>
+          <p class="hint" style="margin:8px 0 4px">Нужно, только если кнопка «Получить ключ» не открывается или хочется своё приложение вместо общего ai_help:</p>
           <ol class="steps" style="margin-top:4px">
             <li>Откройте <a href="https://oauth.yandex.ru/client/new/" target="_blank">oauth.yandex.ru/client/new</a> → «Для доступа к API или отладки».</li>
-            <li>Название — «Dewiar»; доступы: «Умный дом» — <b>просмотр (iot:view)</b> и <b>управление (iot:control)</b>.</li>
+            <li>Название — «ai_help»; доступы: «Умный дом» — <b>просмотр (iot:view)</b> и <b>управление (iot:control)</b>.</li>
             <li>Redirect URI — <code>https://oauth.yandex.ru/verification_code</code>. Создайте, скопируйте <b>ClientID</b> (32 знака) сюда — и снова «Получить ключ».</li>
           </ol>
           <div class="actions" style="margin:4px 0 0"><input type="text" id="sh-cid" placeholder="ClientID приложения (необязательно)" style="flex:1;min-width:220px" spellcheck="false"></div>
@@ -1179,9 +1179,9 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <div class="actions" style="margin:0"><span class="res ok" id="sh-state" style="flex:1"></span>
           <button class="btn" id="sh-refresh">Обновить</button><button class="btn" id="sh-phone">На телефон</button><button class="btn" id="sh-off">Отключить</button></div>
         <p class="hint" style="margin:8px 0 0">На ваших связанных устройствах (тот же аккаунт или «Добавить устройство») умный дом подключится сам — ключ уходит
-          зашифрованным, сервер Dewiar его не видит. «На телефон» — для телефона, который с этим компьютером не связан.</p>
+          зашифрованным, сервер ai_help его не видит. «На телефон» — для телефона, который с этим компьютером не связан.</p>
         <div id="sh-qrbox" style="display:none;margin-top:12px"><div class="actions" style="align-items:center;gap:16px;flex-wrap:wrap"><div class="cl-qr" id="sh-qr"></div>
-          <p class="hint" style="flex:1;min-width:220px;margin:0">Откройте Dewiar на телефоне и скажите «отсканируй код» (или «Близкие» → «Сканировать») — телефон спросит
+          <p class="hint" style="flex:1;min-width:220px;margin:0">Откройте ai_help на телефоне и скажите «отсканируй код» (или «Близкие» → «Сканировать») — телефон спросит
           и подключит этот же умный дом. Мозг и голос телефона не меняются. В коде — ключ от вашего дома: не показывайте его чужим.</p></div></div>
       </div>
       <p class="res" id="sh-res" style="margin-top:6px"></p>
@@ -1207,7 +1207,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <input type="number" min="0" max="120" data-k="calendars.remind_minutes" style="width:80px;text-align:center"><span class="hint">мин (0 — не напоминать)</span></div>
       <p class="res" id="cs-res" style="margin-top:6px"></p>
     </div>
-    <p class="lead">Самый быстрый способ настроить всё сразу: введите адрес сервера Dewiar — модель, распознавание речи, голос и навыки подключатся сами. Перед применением вы увидите, что изменится.</p>
+    <p class="lead">Самый быстрый способ настроить всё сразу: введите адрес сервера ai_help — модель, распознавание речи, голос и навыки подключатся сами. Перед применением вы увидите, что изменится.</p>
     <div class="actions" style="margin:0">
       <input type="text" id="c-addr" placeholder="например: dewiar.ru или 192.168.1.10:8090" style="flex:1;min-width:260px">
       <button class="btn primary" id="c-go">Подключить</button>
@@ -1252,7 +1252,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <div class="model-prices-table"><table><thead><tr><th>Модель</th><th>Вход / 1 млн</th><th>Ответ / 1 млн</th><th>Кеш / 1 млн</th><th>За запрос, ≈</th></tr></thead><tbody id="model-prices-rows"></tbody></table></div>
       <p class="hint">Расчёт без кеша, поиска и других платных инструментов, комиссий и налогов. Условные тарифы учитывают длину входа и текущее время UTC по каталогу; исключения и акции проверяйте у провайдера. Токены рассуждений также могут оплачиваться как выход. Это оценка, а не проверка баланса.</p>
       <div id="model-prices-sources" class="actions"></div>
-      <details open><summary>Рекомендации для режимов Dewiar</summary>
+      <details open><summary>Рекомендации для режимов ai_help</summary>
         <p class="hint">Начальные варианты для сравнения на ваших задачах. Стоимость не определяет качество; эти рекомендации не переключают модели автоматически.</p>
         <dl class="model-prices-guide">
           <dt>Общение · быстрый ответ</dt><dd>Начните с GPT-6 Luna или Claude Haiku 5.5. Ling Flash и DeepSeek Flash — варианты для сравнения цены и качества русского языка. Короткие ответы, минимум рассуждений.</dd>
@@ -1285,7 +1285,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         </div>
       </div>
       <label><input type="checkbox" data-k="llm.auto_select"> Автовыбор модели по приоритету и расписанию</label>
-      <p class="hint">1 — наивысший приоритет, 9 — самый низкий. Внутри выбранной вкладки сначала берётся доступная модель с наивысшим приоритетом. Часы — по времени Mac; 20:00–24:00 означает до полуночи. Если модель не ответила до начала выдачи, Dewiar пробует следующую в этой же очереди.</p>
+      <p class="hint">1 — наивысший приоритет, 9 — самый низкий. Внутри выбранной вкладки сначала берётся доступная модель с наивысшим приоритетом. Часы — по времени Mac; 20:00–24:00 означает до полуночи. Если модель не ответила до начала выдачи, ai_help пробует следующую в этой же очереди.</p>
       <div class="actions"><button class="btn small" id="model-limits-refresh">Обновить лимиты и доступность</button><span id="model-routing-status" class="hint" role="status"></span></div>
       <div class="model-routing-table"><table><thead><tr><th>Модель</th><th>Приоритет</th><th>Часы</th><th>Автовыбор</th><th>Баланс и лимиты</th><th></th></tr></thead><tbody id="model-routing-rows"></tbody></table></div>
     </div>
@@ -1293,13 +1293,13 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <h2>Модели по подписке</h2>
       <p class="hint">Codex и Claude Code через официальный вход. История запроса отправляется в OpenAI или Anthropic и расходует лимит вашего плана. API-ключ не нужен. В режиме «только локально» подключение заблокировано.</p>
       <div id="subscription-cards"></div>
-      <p class="hint">Codex использует отдельный вход Dewiar. Claude Code использует ваш вход в CLI. Встроенные инструменты CLI отключены; действия выполняются через обычные разрешения Dewiar. Для изображений Художник может отдельно вызвать встроенный инструмент генерации Codex.</p>
+      <p class="hint">Codex использует отдельный вход ai_help. Claude Code использует ваш вход в CLI. Встроенные инструменты CLI отключены; действия выполняются через обычные разрешения ai_help. Для изображений Художник может отдельно вызвать встроенный инструмент генерации Codex.</p>
     </div>
     <div class="cloudc" id="cloud-card" style="display:none">
-      <div class="cc-h"><div><b>ИИ-баланс · модели Dewiar</b><span id="cc-sub"></span></div><div class="cc-pct" id="cc-pct"></div></div>
+      <div class="cc-h"><div><b>ИИ-баланс · модели ai_help</b><span id="cc-sub"></span></div><div class="cc-pct" id="cc-pct"></div></div>
       <div class="cc-bar"><i id="cc-fill"></i></div>
       <div class="cc-f"><span id="cc-turns"></span><span class="cc-act"><button class="btn small primary" id="cc-top">Пополнить</button>
-        <button class="btn small" id="cc-use">Отвечать моделями Dewiar</button><button class="btn small" id="cc-ref">Обновить</button><button class="btn small" id="cc-pair" title="Код из 6 цифр — тот же ключ на другом компьютере или телефоне">Добавить устройство</button><button class="btn small danger" id="cc-off">Убрать ключ</button></span></div>
+        <button class="btn small" id="cc-use">Отвечать моделями ai_help</button><button class="btn small" id="cc-ref">Обновить</button><button class="btn small" id="cc-pair" title="Код из 6 цифр — тот же ключ на другом компьютере или телефоне">Добавить устройство</button><button class="btn small danger" id="cc-off">Убрать ключ</button></span></div>
       <p class="res" id="cc-pair-res" style="margin:6px 0 0"></p>
       <div class="cc-pay" id="cc-pay" style="display:none">
         <p class="hint" id="cc-topup" style="margin:0 0 10px;white-space:pre-line;line-height:1.55"></p>
@@ -1316,12 +1316,12 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <div class="cc-opts">
         <label class="f" id="cc-model-w" style="display:none">Модель облака<select id="cc-model"></select></label>
         <label class="f">Если облако не отвечает или заряд кончился<select id="cc-fb"></select></label>
-        <div class="switch" id="cc-stt-w" style="display:none;border:0;padding:4px 0 0"><div>Распознавать речь в облаке<span>Для слабого компьютера: голос в текст превращает сервер Dewiar (немного расходует заряд).</span></div>
+        <div class="switch" id="cc-stt-w" style="display:none;border:0;padding:4px 0 0"><div>Распознавать речь в облаке<span>Для слабого компьютера: голос в текст превращает сервер ai_help (немного расходует заряд).</span></div>
           <label class="tg"><input type="checkbox" id="cc-stt"><i></i></label></div>
       </div>
     </div>
     <div class="wz" id="wz">
-      <button class="wtile easy" data-w="dwkey"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b>Подключить бесплатно</b><span>Проще всего: модели Dewiar без регистрации — или аккаунт dewiar.pro, ключ, код с телефона</span></button>
+      <button class="wtile easy" data-w="dwkey"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b>Подключить бесплатно</b><span>Проще всего: модели ai_help без регистрации — или аккаунт dewiar.pro, ключ, код с телефона</span></button>
       <button class="wtile" data-w="local"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><b>На этом компьютере</b><span>Ollama или LM Studio — бесплатно и без интернета</span></button>
       <button class="wtile" data-w="server"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 6.5h.01M8 17.5h.01"/></svg><b>Сервер компании или дома</b><span>vLLM, Ollama, llama.cpp на другом компьютере — нужен только адрес</span></button>
       <button class="wtile" data-w="cloud"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/></svg><b>Ключ любимого сервиса</b><span>OpenAI, Claude, OpenRouter, DeepSeek или любой сервис по адресу — своим ключом</span></button>
@@ -1329,8 +1329,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     </div>
 
     <div class="wpanel" id="w-dwkey">
-      <h3>Модели Dewiar</h3>
-      <div class="dk-have" id="dk-have"><b>Dewiar уже есть на телефоне или другом компьютере?</b>
+      <h3>Модели ai_help</h3>
+      <div class="dk-have" id="dk-have"><b>ai_help уже есть на телефоне или другом компьютере?</b>
         <span>Не отправляйте новую заявку — введите код с того устройства: тогда память, заметки, блокнот и счёт будут общими. Код там: «Модели» → «Добавить устройство».</span>
         <button class="btn small" id="dk-have-go">Ввести код</button></div>
       <div class="dk-join" id="dk-join" style="margin-bottom:14px">
@@ -1350,7 +1350,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <label class="f" style="flex:1;min-width:260px">Ключ dw-… или код с другого устройства<input type="text" id="dk-key" placeholder="dw-xxxxxx-xxxxxx-xxxxxx-xxxxxx или 6 цифр" autocomplete="off" spellcheck="false"></label>
         <button class="btn primary" id="dk-go">Подключить</button>
       </div>
-      <p class="hint" style="margin-top:8px">Подойдёт и слабому компьютеру: думает сервер Dewiar, а здесь — только голос и руки.
+      <p class="hint" style="margin-top:8px">Подойдёт и слабому компьютеру: думает сервер ai_help, а здесь — только голос и руки.
         Сколько осталось заряда, видно здесь и внизу меню слева.</p>
       <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Другой адрес облака</summary>
         <label class="f" style="margin-top:8px;max-width:520px">Адрес<input type="url" id="dk-url" placeholder="https://dewiar.pro/dwrapp/cloud.php"></label></details>
@@ -1394,8 +1394,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <p class="res" id="strata-api-result" role="status"></p>
         <hr><p class="hint" id="strata-status" role="status">Проверяю движок Strata…</p>
         <div class="row"><label class="f" style="flex:1">Установленный пакет<select id="strata-package"></select></label><label class="f">Контекст, токенов<input id="strata-context" type="number" value="4096" min="1024" max="32768" step="1024"></label></div>
-        <div class="actions"><button class="btn" id="strata-start">Запустить без окна Strata</button><button class="btn" id="strata-use-owned" disabled>Использовать движок Dewiar</button><button class="btn" id="strata-stop" disabled>Остановить движок Dewiar</button><button class="btn small" id="strata-refresh">Обновить</button></div>
-        <p class="hint">Запуск только по кнопке, на 127.0.0.1, с отдельным ключом. При нехватке памяти Dewiar покажет приложения, которые можно закрыть вручную; сам он ничего не закрывает. При закрытии Dewiar останавливается только его движок. Этот режим — текст, без зрения и MTP.</p>
+        <div class="actions"><button class="btn" id="strata-start">Запустить без окна Strata</button><button class="btn" id="strata-use-owned" disabled>Использовать движок ai_help</button><button class="btn" id="strata-stop" disabled>Остановить движок ai_help</button><button class="btn small" id="strata-refresh">Обновить</button></div>
+        <p class="hint">Запуск только по кнопке, на 127.0.0.1, с отдельным ключом. При нехватке памяти ai_help покажет приложения, которые можно закрыть вручную; сам он ничего не закрывает. При закрытии ai_help останавливается только его движок. Этот режим — текст, без зрения и MTP.</p>
       </div>
       </details>
       <details id="lc-how"><summary class="hint" style="cursor:pointer">Установка и запуск Ollama / LM Studio — инструкция</summary>
@@ -1442,7 +1442,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <h1>Слух</h1>
     <p class="lead">Как ассистент узнаёт своё имя и превращает вашу речь в текст.</p>
     <div class="prof on" id="srv-stt" style="padding:16px 18px;margin-bottom:22px;display:none">
-      <h3 style="font-size:15px;margin-bottom:6px">Распознавание на сервере Dewiar</h3>
+      <h3 style="font-size:15px;margin-bottom:6px">Распознавание на сервере ai_help</h3>
       <p class="hint" style="margin-bottom:12px">GigaAM на видеокарте сервера: фраза превращается в текст за доли секунды, даже на слабом компьютере. Нет связи с сервером — распознаёт этот компьютер, как обычно.</p>
       <div class="actions" style="margin:0"><button class="btn primary" id="srv-stt-go">Включить</button><span class="res" id="srv-stt-res"></span></div>
     </div>
@@ -1465,13 +1465,13 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <p class="hint" style="margin-bottom:8px">Каждая фраза вокруг — и нашёл ли я в ней имя. Если зовёте, а я молчу, — загляните сюда.</p>
     <div id="hear" style="font-size:13.5px;background:rgba(255,255,255,.05);border-radius:14px;padding:6px 12px;min-height:44px;max-height:230px;overflow:auto;margin-bottom:22px"><p class="hint" id="hear-empty" style="padding:8px 0">Пока тихо. Скажите что-нибудь.</p></div>
     <h2>Распознавание фраз</h2>
-    <label class="opt" data-eng="dewiar" id="srv-stt-opt" style="display:none"><input type="radio" name="stt"><div><b>Сервер Dewiar</b><span>Быстро и точно даже на слабом компьютере, немного расходует заряд. Настраивать ничего не нужно — работает по вашему аккаунту dewiar.pro или ключу Dewiar. Пропала связь — ассистент сам перейдёт на распознавание этого компьютера.</span></div></label>
+    <label class="opt" data-eng="dewiar" id="srv-stt-opt" style="display:none"><input type="radio" name="stt"><div><b>Сервер ai_help</b><span>Быстро и точно даже на слабом компьютере, немного расходует заряд. Настраивать ничего не нужно — работает по вашему аккаунту dewiar.pro или ключу ai_help. Пропала связь — ассистент сам перейдёт на распознавание этого компьютера.</span></div></label>
     <label class="opt" data-eng="gigaam"><input type="radio" name="stt"><div><b>GigaAM v3 на этом компьютере</b><span>Лучшее качество для русского, работает на процессоре, без интернета. Скачивается один раз, около 250 МБ.</span></div></label>
     <div class="sub" data-for="gigaam"><label class="f">Вариант модели<select data-k="stt.gigaam_model">
       <option value="gigaam-v3-e2e-rnnt">v3 e2e RNNT — с пунктуацией, точнее</option>
       <option value="gigaam-v3-e2e-ctc">v3 e2e CTC — с пунктуацией, быстрее</option>
       <option value="gigaam-v3-rnnt">v3 RNNT — без пунктуации</option></select></label></div>
-    <label class="opt" data-eng="remote"><input type="radio" name="stt"><div><b>Свой сервер распознавания</b><span>Для тех, у кого свой сервер: любой OpenAI-совместимый <kbd>/v1/audio/transcriptions</kbd> — например, GigaAM из комплекта Dewiar Server. Адрес и ключ вписываете сами.</span></div></label>
+    <label class="opt" data-eng="remote"><input type="radio" name="stt"><div><b>Свой сервер распознавания</b><span>Для тех, у кого свой сервер: любой OpenAI-совместимый <kbd>/v1/audio/transcriptions</kbd> — например, GigaAM из комплекта ai_help Server. Адрес и ключ вписываете сами.</span></div></label>
     <div class="sub row" data-for="remote">
       <label class="f">Адрес<input type="url" placeholder="http://server:8090/v1" data-k="stt.remote.base_url"></label>
       <label class="f">Ключ, если нужен<input type="password" data-k="stt.remote.api_key"></label>
@@ -1488,13 +1488,13 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
   <section id="p-voice">
     <h1>Голос</h1>
     <p class="lead">Чем ассистент говорит. Голос у каждого персонажа свой — выбирается в карточке персонажа.</p>
-    <label class="opt" data-tts="dewiar" id="srv-tts" style="display:none"><input type="radio" name="tts"><div><b>Голос Dewiar — живые голоса с сервера</b><span>Тот же голос, что на телефоне: у каждого персонажа свой, Лира звучит одинаково везде. Компьютер не нагружается. Нет связи с сервером — ассистент сам перейдёт на свой голос.</span><span class="res" id="srv-tts-res"></span></div></label>
+    <label class="opt" data-tts="dewiar" id="srv-tts" style="display:none"><input type="radio" name="tts"><div><b>Голос ai_help — живые голоса с сервера</b><span>Тот же голос, что на телефоне: у каждого персонажа свой, Лира звучит одинаково везде. Компьютер не нагружается. Нет связи с сервером — ассистент сам перейдёт на свой голос.</span><span class="res" id="srv-tts-res"></span></div></label>
     <label class="opt" data-tts="vosk"><input type="radio" name="tts"><div><b>Vosk TTS — русские голоса (рекомендуем)</b><span>Нейросетевой синтез от создателей Vosk: чистое русское произношение и ударения, несколько мужских и женских голосов, без интернета. Скачивается один раз; пока скачивается — говорит Piper.</span></div></label>
     <div class="sub" data-for="vosk">
       <div id="vk-list" class="hint">Загружаю голоса…</div>
     </div>
     <label class="opt" data-tts="piper"><input type="radio" name="tts"><div><b>Piper на этом компьютере</b><span>Быстрый нейросетевой синтез без интернета. Четыре русских голоса, каждый скачивается при первом использовании (~60 МБ).</span></div></label>
-    <label class="opt" data-tts="remote"><input type="radio" name="tts"><div><b>Свой сервер синтеза</b><span>Для тех, у кого свой сервер голоса с адресом <kbd>/v1/audio/speech</kbd> (как у OpenAI). Голос Dewiar выбирать не здесь — он первым в списке. Если сервер недоступен — ассистент сам перейдёт на Piper.</span></div></label>
+    <label class="opt" data-tts="remote"><input type="radio" name="tts"><div><b>Свой сервер синтеза</b><span>Для тех, у кого свой сервер голоса с адресом <kbd>/v1/audio/speech</kbd> (как у OpenAI). Голос ai_help выбирать не здесь — он первым в списке. Если сервер недоступен — ассистент сам перейдёт на Piper.</span></div></label>
     <div class="sub" data-for="remote">
       <div class="row">
         <label class="f">Адрес<input type="url" placeholder="http://server:8091/v1" data-k="tts.remote.base_url"></label>
@@ -1551,7 +1551,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <div class="actions"><button id="mac-app-settings" class="btn">Открыть Универсальный доступ</button><button id="mac-app-refresh" class="btn ghost">Проверить доступ</button></div>
     </div>
     <h2 style="margin-top:6px">Музыка</h2>
-    <p class="hint">Поиск и запуск песен открываются в Яндекс Музыке. Радио Dewiar доступно отдельно. Кнопки уже открытого плеера — голосом: «играй», «пауза», «следующий трек», «предыдущий трек».</p>
+    <p class="hint">Поиск и запуск песен открываются в Яндекс Музыке. Радио ai_help доступно отдельно. Кнопки уже открытого плеера — голосом: «играй», «пауза», «следующий трек», «предыдущий трек».</p>
     <h2>Умения</h2>
     <div id="toollist"></div>
     <h2>Поиск в интернете</h2>
@@ -1571,7 +1571,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     </div>
     <div class="card">
       <h2>Режим сна</h2>
-      <div class="switch"><div>Не переводить MacBook в режим сна<span>Пока включено, macOS не будет усыплять компьютер. Dewiar завершит этот режим при выходе.</span></div><label class="tg"><input id="macbook-keep-awake" type="checkbox"><i></i></label></div>
+      <div class="switch"><div>Не переводить MacBook в режим сна<span>Пока включено, macOS не будет усыплять компьютер. ai_help завершит этот режим при выходе.</span></div><label class="tg"><input id="macbook-keep-awake" type="checkbox"><i></i></label></div>
       <div class="switch"><div>Не выключать экран<span>Действует, пока включён режим выше. Если выключено, экран может погаснуть, а MacBook продолжит работать.</span></div><label class="tg"><input id="macbook-keep-display" type="checkbox"><i></i></label></div>
       <p id="macbook-sleep-status" class="hint" role="status" aria-live="polite"></p>
     </div>
@@ -1654,13 +1654,13 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <h2>Когда помощница говорит</h2>
     <div class="lk-grid" id="lk-fx"></div>
     <div class="switch"><div>Портрет смотрит на курсор<span>Курсор над виджетом — персонаж переводит на него взгляд, лицо чуть смещается. По умолчанию выключено. На телефоне — по наклону, там свой переключатель.</span></div><label class="tg"><input type="checkbox" data-k="ui.cursor_look"><i></i></label></div>
-    <div class="switch" id="lk-smooth"><div>Прозрачное окно виджета<span>Гладкие скруглённые края виджета (Linux с композитором). Если виджет мигает, а его фон и кнопки пропадают, — выключите и перезапустите Dewiar. С видеокартой NVIDIA окно и так сплошное: там прозрачное мигало.</span></div><label class="tg"><input type="checkbox" data-k="ui.hud_smooth"><i></i></label></div>
+    <div class="switch" id="lk-smooth"><div>Прозрачное окно виджета<span>Гладкие скруглённые края виджета (Linux с композитором). Если виджет мигает, а его фон и кнопки пропадают, — выключите и перезапустите ai_help. С видеокартой NVIDIA окно и так сплошное: там прозрачное мигало.</span></div><label class="tg"><input type="checkbox" data-k="ui.hud_smooth"><i></i></label></div>
     <p class="hint">На телефоне тема и анимация выбираются отдельно: «Настройки» → «Ещё» → «Оформление».</p>
   </section>
 
   <section id="p-features">
     <h1>Возможности</h1>
-    <p class="lead">Dewiar умеет много. Включите только то, чем пользуетесь, — остальное не будет попадаться на глаза.
+    <p class="lead">ai_help умеет много. Включите только то, чем пользуетесь, — остальное не будет попадаться на глаза.
       Выключенное ничего не теряет: включите — и всё на месте. Разговор, заметки, напоминания и блокнот есть всегда.</p>
     <div class="switch"><div>Досуг — милые игры<span>Двадцать две игры на пару минут: сказки «Огонёк», «Хутор Одуванчик» и «Кто боится темноты», «Каляка» — дорисуй мостик ручкой, «Колючая почта», «Выше облаков» — прыжки до луны, «Найди пару» на память, «Пять в ряд» против Лиры, головоломки (Тетрис, Конфетки, Слияние, Судоку, Пятнашки), слова (Кроссворд, «Пять букв»), рисованные Крестики-нолики и Реверси против Лиры, аркады. Кнопка с джойстиком у виджета, в блокноте или фраза «Лира, давай поиграем». Управление — клавиатурой, мышью или геймпадом.</span></div><label class="tg"><input type="checkbox" data-k="features.games"><i></i></label></div>
     <div class="switch"><div>Рядом<span>«Близкие» → «Рядом»: на карте видно, кто из близких где, если они сами делятся местом.</span></div><label class="tg"><input type="checkbox" data-k="features.near"><i></i></label></div>
@@ -1682,7 +1682,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <p class="hint" style="margin:10px 0 0">Системное разрешение даёт приложению доступ к устройству. Текущая сборка работает в текстовом режиме; голосовой ввод пока не включён.</p>
     </div>
     <div class="prof on" id="wf-box" style="display:none;padding:14px 16px;margin-bottom:16px">
-      <b>Окно виджета выключено</b><p class="hint" style="margin:4px 0 10px">Оно дважды не загрузилось на этом компьютере, поэтому Dewiar работает без него: слушает голос, студия открывается из значка в трее. Обновили Windows или Microsoft Edge WebView2? Попробуйте снова.</p>
+      <b>Окно виджета выключено</b><p class="hint" style="margin:4px 0 10px">Оно дважды не загрузилось на этом компьютере, поэтому ai_help работает без него: слушает голос, студия открывается из значка в трее. Обновили Windows или Microsoft Edge WebView2? Попробуйте снова.</p>
       <button class="btn small" id="wf-on">Включить окно виджета снова</button>
     </div>
     <div class="row">
@@ -1741,18 +1741,18 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <label class="f">Пользователь<input type="text" id="sv-user" placeholder="root или admin" autocomplete="off"></label>
         <label class="f">Порт SSH<input type="number" id="ssh-port" value="22" min="1" max="65535"></label>
       </div>
-      <label class="f" style="margin-top:10px">Пароль — один раз, чтобы поставить ключ Dewiar (нигде не сохраняется)<input type="password" id="sv-pass" autocomplete="new-password" placeholder="пусто — если ключ уже стоит на сервере"></label>
+      <label class="f" style="margin-top:10px">Пароль — один раз, чтобы поставить ключ ai_help (нигде не сохраняется)<input type="password" id="sv-pass" autocomplete="new-password" placeholder="пусто — если ключ уже стоит на сервере"></label>
       <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Дополнительно: другие названия, свой ключ</summary>
         <div class="row" style="margin-top:10px">
           <label class="f">Ещё называть (через запятую)<input type="text" id="sv-alias" placeholder="сервер сайта, прод, vps"></label>
-          <label class="f">Свой файл ключа (вместо ключа Dewiar)<input type="text" id="sv-keyfile" placeholder="~/.ssh/id_ed25519"></label>
+          <label class="f">Свой файл ключа (вместо ключа ai_help)<input type="text" id="sv-keyfile" placeholder="~/.ssh/id_ed25519"></label>
         </div>
       </details>
       <div class="actions"><button class="btn primary" id="sv-add">Добавить и проверить</button></div>
       <p class="res" id="ssh-res"></p>
     </div>
-    <h2>Ключ Dewiar</h2>
-    <p class="hint" style="margin:-4px 0 10px">Dewiar входит на серверы по своему ключу (создаётся на этом компьютере, в копию без пароля не попадает). Вход по паролю на сервере выключен? Допишите строку ниже в <kbd>~/.ssh/authorized_keys</kbd> на сервере — или выполните команду в терминале этого компьютера (пароль спросит сам терминал), затем «Добавить» с пустым паролем.</p>
+    <h2>Ключ ai_help</h2>
+    <p class="hint" style="margin:-4px 0 10px">ai_help входит на серверы по своему ключу (создаётся на этом компьютере, в копию без пароля не попадает). Вход по паролю на сервере выключен? Допишите строку ниже в <kbd>~/.ssh/authorized_keys</kbd> на сервере — или выполните команду в терминале этого компьютера (пароль спросит сам терминал), затем «Добавить» с пустым паролем.</p>
     <div class="sv-key" id="sv-key">ключ появится после первого сервера</div>
     <div class="actions" style="flex-wrap:wrap"><button class="btn" id="sv-key-copy">Скопировать ключ</button><button class="btn" id="sv-cmd-copy">Скопировать команду для терминала</button><button class="btn" id="sv-key-make">Создать ключ</button></div>
   </section>
@@ -1793,24 +1793,24 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="prof on" id="mac-access" hidden style="padding:10px 18px 18px;margin-bottom:20px">
       <h2>Доступы macOS</h2>
       <div id="mac-access-setup" hidden><p>Подготовка к работе: разрешите нужные функции кнопками ниже и подтвердите системные запросы macOS. Можно настроить доступы позже в этом разделе.</p><button class="btn" id="mac-access-later" title="Закрыть подсказку подготовки. Разрешения не запрашиваются, раздел остаётся доступным.">Настрою позже</button></div>
-      <p class="hint" id="mac-access-source" hidden>Запущена версия из исходников. Системное разрешение может относиться к Python или Терминалу. Чтобы выдать доступ самому Dewiar, откройте Dewiar.app.</p>
+      <p class="hint" id="mac-access-source" hidden>Запущена версия из исходников. Системное разрешение может относиться к Python или Терминалу. Чтобы выдать доступ самому ai_help, откройте ai_help.app.</p>
       <h3>Микрофон</h3><p class="hint" id="mac-access-mic" role="status" aria-live="polite">Проверяю…</p>
       <div class="actions"><button class="btn primary" id="mac-access-mic-allow" title="Запросить системное разрешение микрофона. Это не включает запись или прослушивание.">Разрешить микрофон</button><button class="btn" id="mac-access-mic-settings" title="Открыть macOS → Конфиденциальность и безопасность → Микрофон.">Настройки микрофона</button></div>
       <h3>Запись экрана</h3><p class="hint" id="mac-access-screen" role="status" aria-live="polite">Проверяю…</p>
-      <div class="actions"><button class="btn primary" id="mac-access-screen-allow" title="Запросить разрешение для снимков и записи встреч. Захват экрана при этом не начинается. Если запрос уже рассмотрен, откроется нужный раздел macOS.">Разрешить запись экрана</button><button class="btn" id="mac-access-screen-settings" title="Открыть macOS → Конфиденциальность и безопасность → Запись экрана. После изменения macOS может потребовать перезапуск Dewiar.">Настройки записи экрана</button></div>
-      <p class="hint" id="mac-access-screen-recovery" hidden>Если системное окно Allow не появилось, откройте настройки экрана. В верхнем списке «Запись экрана и системного звука» добавьте через «+» /Applications/Dewiar.app и включите доступ. Если Dewiar уже включён, но доступ не подтверждается после обновления, удалите старую запись и добавьте установленную копию заново. Затем полностью завершите Dewiar и откройте снова.</p>
+      <div class="actions"><button class="btn primary" id="mac-access-screen-allow" title="Запросить разрешение для снимков и записи встреч. Захват экрана при этом не начинается. Если запрос уже рассмотрен, откроется нужный раздел macOS.">Разрешить запись экрана</button><button class="btn" id="mac-access-screen-settings" title="Открыть macOS → Конфиденциальность и безопасность → Запись экрана. После изменения macOS может потребовать перезапуск ai_help.">Настройки записи экрана</button></div>
+      <p class="hint" id="mac-access-screen-recovery" hidden>Если системное окно Allow не появилось, откройте настройки экрана. В верхнем списке «Запись экрана и системного звука» добавьте через «+» /Applications/ai_help.app и включите доступ. Если ai_help уже включён, но доступ не подтверждается после обновления, удалите старую запись и добавьте установленную копию заново. Затем полностью завершите ai_help и откройте снова.</p>
       <label class="check" style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="mac-access-screen-startup">Запрашивать доступ к экрану при запуске новой сборки</label>
-      <h3>Документы и файлы</h3><p class="hint">Доступ выдаётся отдельно к папкам. Кнопка проверки обращается к выбранной папке из ядра Dewiar; macOS при необходимости покажет Allow / «Разрешить». Проверка не читает документы и не меняет рабочую папку.</p>
+      <h3>Документы и файлы</h3><p class="hint">Доступ выдаётся отдельно к папкам. Кнопка проверки обращается к выбранной папке из ядра ai_help; macOS при необходимости покажет Allow / «Разрешить». Проверка не читает документы и не меняет рабочую папку.</p>
       <div id="mac-access-files" role="status" aria-live="polite"></div>
       <p class="hint">Для папок показан результат последней проверки. После изменения разрешения в macOS нажмите кнопку нужной папки ещё раз.</p>
-      <div class="actions"><button class="btn primary" data-mac-folder="workspace" title="Проверить чтение текущей рабочей папки и при необходимости вызвать запрос macOS. Файлы не изменяются.">Разрешить рабочую папку</button><button class="btn" data-mac-folder="documents" title="Обратиться к папке «Документы», чтобы macOS могла запросить разрешение. Содержимое документов не читается.">Разрешить Документы</button><button class="btn" data-mac-folder="selected" title="Открыть системный выбор папки и проверить доступ. Рабочая папка и индекс знаний не изменяются.">Выбрать другую папку</button><button class="btn" id="mac-access-files-settings" title="Открыть macOS → Конфиденциальность и безопасность → Файлы и папки. Отсутствие Dewiar в списке само по себе не доказывает запрет: сначала обратитесь к нужной папке.">Настройки файлов и папок</button></div>
+      <div class="actions"><button class="btn primary" data-mac-folder="workspace" title="Проверить чтение текущей рабочей папки и при необходимости вызвать запрос macOS. Файлы не изменяются.">Разрешить рабочую папку</button><button class="btn" data-mac-folder="documents" title="Обратиться к папке «Документы», чтобы macOS могла запросить разрешение. Содержимое документов не читается.">Разрешить Документы</button><button class="btn" data-mac-folder="selected" title="Открыть системный выбор папки и проверить доступ. Рабочая папка и индекс знаний не изменяются.">Выбрать другую папку</button><button class="btn" id="mac-access-files-settings" title="Открыть macOS → Конфиденциальность и безопасность → Файлы и папки. Отсутствие ai_help в списке само по себе не доказывает запрет: сначала обратитесь к нужной папке.">Настройки файлов и папок</button></div>
       <div class="actions"><button class="btn" data-mac-folder="desktop" title="Проверить доступ к Рабочему столу; macOS при необходимости покажет запрос разрешения.">Разрешить Рабочий стол</button><button class="btn" data-mac-folder="downloads" title="Проверить доступ к Загрузкам; macOS при необходимости покажет запрос разрешения.">Разрешить Загрузки</button></div>
       <label class="check" style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="mac-access-files-startup">Запрашивать доступ к Документам и рабочей папке при запуске новой сборки</label>
-      <p class="hint">Dewiar проверит эти папки после запроса доступа к экрану. Подтвердите Allow / «Разрешить», если macOS покажет запрос. При отказе откроются настройки «Файлы и папки». Можно вернуться сюда и повторить проверку.</p>
+      <p class="hint">ai_help проверит эти папки после запроса доступа к экрану. Подтвердите Allow / «Разрешить», если macOS покажет запрос. При отказе откроются настройки «Файлы и папки». Можно вернуться сюда и повторить проверку.</p>
       <p class="hint" id="mac-access-result" role="status" aria-live="polite"></p>
       <div class="actions"><button class="btn" id="mac-access-refresh" title="Повторно проверить разрешения экрана и микрофона. Для файлов показывает последний результат; повторная проверка папки запускается только её кнопкой.">Проверить доступы</button></div>
       <h3>Другие разрешения macOS</h3>
-      <p class="hint">Кнопки открывают соответствующий раздел «Конфиденциальность и безопасность». Включайте доступ только если он нужен функции Dewiar; macOS может попросить перезапустить приложение.</p>
+      <p class="hint">Кнопки открывают соответствующий раздел «Конфиденциальность и безопасность». Включайте доступ только если он нужен функции ai_help; macOS может попросить перезапустить приложение.</p>
       <div class="actions mac-access-extra">
         <button class="btn" data-mac-privacy="accessibility" title="Открыть Универсальный доступ — разрешение на управление интерфейсом и устройством.">Управление устройством</button>
         <button class="btn" data-mac-privacy="full-disk" title="Открыть Полный доступ к диску. Даёт приложению широкий доступ к данным на Mac.">Полный доступ к диску</button>
@@ -1818,10 +1818,10 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <button class="btn" data-mac-privacy="app-management" title="Открыть Управление приложениями — возможность обновлять или удалять другие приложения.">Управление приложениями</button>
         <button class="btn" data-mac-privacy="mail" title="Открыть разрешение macOS для доступа приложения к Mail.">Доступ к Почте</button>
       </div>
-      <div class="actions"><button class="btn" id="mac-access-keychain" title="Открыть приложение «Связка ключей» для просмотра сертификатов и ключей. Это не выдаёт Dewiar доступ к ним.">Сертификаты и ключи</button></div>
-      <p class="hint">Dewiar не запрашивает общий доступ к паролям веб-браузеров. Просмотр сертификатов в «Связке ключей» не выдаёт приложению разрешений.</p>
+      <div class="actions"><button class="btn" id="mac-access-keychain" title="Открыть приложение «Связка ключей» для просмотра сертификатов и ключей. Это не выдаёт ai_help доступ к ним.">Сертификаты и ключи</button></div>
+      <p class="hint">ai_help не запрашивает общий доступ к паролям веб-браузеров. Просмотр сертификатов в «Связке ключей» не выдаёт приложению разрешений.</p>
       <label class="check" style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="mac-access-startup" title="При каждом запуске открывать страницу подготовки доступов. Автоматический запрос записи экрана настраивается отдельным переключателем выше.">Показывать настройку доступов при каждом запуске</label>
-      <p class="hint">При включённом запросе доступа к экрану Dewiar обращается к macOS один раз для новой сборки, если доступ ещё не выдан. Сам запрос не начинает запись. Повторный запуск после отказа не вызывает новое системное окно.</p>
+      <p class="hint">При включённом запросе доступа к экрану ai_help обращается к macOS один раз для новой сборки, если доступ ещё не выдан. Сам запрос не начинает запись. Повторный запуск после отказа не вызывает новое системное окно.</p>
     </div>
     <div class="prof on sfstop" id="sf-stop">
       <label class="tg sfbig"><input type="checkbox" id="sf-lo" aria-describedby="sf-lo-hint"><i></i></label>
@@ -1860,7 +1860,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       <h3 style="font-size:15px;margin-bottom:6px">Резервная копия</h3>
       <p class="hint" style="margin-bottom:8px">Быстрее — на «Главной», кнопка «Слепок знаний»: закрытый или открытый слепок одним нажатием и бережное восстановление «Добавить недостающее».</p>
       <p class="hint" style="margin-bottom:12px">Одним файлом всё, что ассистент знает и умеет: персонажи, заметки, дневник, деньги, календарь, напоминания, навыки,
-        настройки. Модели и голоса не входят — скачаются заново. Перенести на другой компьютер: сделайте копию, поставьте там Dewiar и нажмите «Восстановить».</p>
+        настройки. Модели и голоса не входят — скачаются заново. Перенести на другой компьютер: сделайте копию, поставьте там ai_help и нажмите «Восстановить».</p>
       <div class="actions" style="margin:0;flex-wrap:wrap">
         <input type="password" id="bk-pass" placeholder="пароль копии — необязательно" style="flex:1;min-width:220px" autocomplete="new-password">
         <button class="btn primary" id="bk-make">Сделать копию</button>
@@ -1925,7 +1925,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
   </dialog>
   <dialog class="nwdlg mram-dlg" id="m-ram-dlg" aria-labelledby="m-ram-title">
     <h2 id="m-ram-title">Оперативная память</h2>
-    <p class="nwsub">Только физическая ОЗУ, не место на диске. Dewiar и текущий персонаж показаны отдельно от других приложений; персонаж работает внутри ядра и не создаёт отдельный процесс.</p>
+    <p class="nwsub">Только физическая ОЗУ, не место на диске. ai_help и текущий персонаж показаны отдельно от других приложений; персонаж работает внутри ядра и не создаёт отдельный процесс.</p>
     <div class="mram-own" id="m-ram-own" hidden></div>
     <p class="mram-summary" id="m-ram-summary" role="status" aria-live="polite">Проверяю оперативную память…</p>
     <div class="mram-sort" role="group" aria-label="Сортировка приложений по памяти">
@@ -1935,8 +1935,8 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="mram-list" id="m-ram-list"><p class="hint">Загружаю список приложений…</p></div>
     <p class="res" id="m-ram-result" role="status" aria-live="polite"></p>
     <div class="actions mram-dialog-actions">
-      <button class="btn" id="m-ram-refresh" title="Заново измерить свободную и занятую ОЗУ, Dewiar и список приложений">Обновить сведения</button>
-      <button class="btn danger" id="m-ram-close" title="После подтверждения штатно закрыть выбранные приложения; Dewiar завершит своё окно и ядро">Закрыть выбранные</button>
+      <button class="btn" id="m-ram-refresh" title="Заново измерить свободную и занятую ОЗУ, ai_help и список приложений">Обновить сведения</button>
+      <button class="btn danger" id="m-ram-close" title="После подтверждения штатно закрыть выбранные приложения; ai_help завершит своё окно и ядро">Закрыть выбранные</button>
       <button class="btn primary" id="m-ram-done" title="Закрыть окно оперативной памяти без завершения выбранных приложений">Готово</button>
     </div>
   </dialog>
@@ -1952,7 +1952,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="actions macbook-apps-dialog-actions"><button class="btn primary" id="macbook-apps-done" type="button">Готово</button></div>
   </dialog>
   <section id="p-about">
-    <h1 id="ab-title">Dewiar</h1>
+    <h1 id="ab-title">ai_help</h1>
     <p class="lead">Ядро работает в фоне, виджет и эта студия подключаются к нему.</p>
     <div class="prof on" style="padding:16px 18px;margin-bottom:18px">
       <h3 style="font-size:15px;margin-bottom:6px">Проверка</h3>
@@ -1963,7 +1963,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <div class="prof on bug" id="bug" style="padding:16px 18px;margin-bottom:18px">
       <h3 style="font-size:15px;margin-bottom:6px">Сообщить о проблеме</h3>
       <p class="hint" style="margin-bottom:12px">Что-то не так — напишите пару слов. Разработчик увидит ваши слова, снимок экрана и журнал работы
-        (без ключей и паролей), ответит прямо сюда, а когда исправит — Dewiar скажет вам. Ещё быстрее — кнопка с жучком в виджете
+        (без ключей и паролей), ответит прямо сюда, а когда исправит — ai_help скажет вам. Ещё быстрее — кнопка с жучком в виджете
         (снимет экран в момент проблемы) или голосом: «сообщи об ошибке: …».</p>
       <div class="repoffer" id="rep-offer" hidden><b>Был сбой.</b> <span id="rep-offer-t"></span> Отправлять разработчику отчёт о таких сбоях самому?
         <span class="row"><button class="btn small primary" id="rep-yes">Да, отправлять</button><button class="btn small" id="rep-no">Не надо</button></span></div>
@@ -2017,16 +2017,16 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 
 <div id="wlc"><div class="box">
   <canvas id="wlc-ent"></canvas>
-  <h2>Добро пожаловать в Dewiar</h2>
+  <h2>Добро пожаловать в ai_help</h2>
   <p class="sub">Три шага — и ассистент готов. Любой можно пропустить и вернуться позже: кнопка «Первые шаги» внизу меню.</p>
-  <div class="wst" data-s="1"><i>1</i><div><b>Модели — кто будет думать</b><span data-t>Ключ Dewiar, свой сервер, программа на компьютере или облако по ключу.</span></div><button class="btn primary" data-go="brain">Выбрать</button></div>
+  <div class="wst" data-s="1"><i>1</i><div><b>Модели — кто будет думать</b><span data-t>Ключ ai_help, свой сервер, программа на компьютере или облако по ключу.</span></div><button class="btn primary" data-go="brain">Выбрать</button></div>
   <div class="wst" data-s="2"><i>2</i><div><b>Микрофон и имя</b><span data-t id="wlc-s2">Скажите: «Лира, привет». Не откликается — научите имени.</span></div><button class="btn" data-go="ears">Научить имени</button></div>
   <div class="wst" data-s="3"><i>3</i><div><b>Telegram — ассистент в телефоне</b><span data-t>Одна кнопка — и пишите ему откуда угодно. Можно позже.</span></div><button class="btn" data-go="connect">Подключить</button></div>
   <div class="tries" id="wlc-tries"><p class="th"><b>Попробуйте сказать</b> — голосом или нажмите на фразу</p><div class="tlist" id="wlc-tlist"></div></div>
-  <details class="free" id="wlc-free"><summary>Что здесь бесплатно?</summary><p>Программа — целиком. Думать ей помогает «мозг»: облако Dewiar по входу (расход считается в ИИ-талерах, на старте они уже есть), ваш компьютер с Ollama или LM Studio — бесплатно, но нужна видеокарта, — или сервис по своему ключу: тогда платите сервису.</p></details>
+  <details class="free" id="wlc-free"><summary>Что здесь бесплатно?</summary><p>Программа — целиком. Думать ей помогает «мозг»: облако ai_help по входу (расход считается в ИИ-талерах, на старте они уже есть), ваш компьютер с Ollama или LM Studio — бесплатно, но нужна видеокарта, — или сервис по своему ключу: тогда платите сервису.</p></details>
   <div class="actions" style="margin:18px 0 0;justify-content:flex-end"><button class="btn" id="wlc-intro" style="margin-right:auto" title="Персонаж сам расскажет о себе голосом, проверит микрофон и покажет кнопки">👋 Познакомиться</button><button class="btn" id="wlc-later">Позже</button><button class="btn primary" id="wlc-done">Готово</button></div>
 </div></div>
-<dialog id="help" hidden aria-label="Помощь по интерфейсу Dewiar">
+<dialog id="help" hidden aria-label="Помощь по интерфейсу ai_help">
   <div id="help-content">
   <label class="help-search-label">Поиск по справке<input type="search" id="help-search" placeholder="Микрофон, приоритет, архив…" autocomplete="off"></label>
   <div class="help-navigation"><button type="button" class="dw-button" id="help-current">Текущий раздел</button><button type="button" class="dw-button" id="help-all">Все темы</button></div>
@@ -2047,7 +2047,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <label class="f">Характер<textarea id="e-char" placeholder="Кто это, как говорит, на «ты» или на «вы»…"></textarea></label>
   </div>
   <h2>Знания</h2>
-  <p class="hint" style="margin:-4px 0 10px">Базы с сайта Dewiar, по которым персонаж отвечает: ваши папки и разделы публичной библиотеки. Перед каждым ответом он ищет в них нужное и опирается на найденное — с цитатами и источниками, а картинки из книги показывает в виджете.</p>
+  <p class="hint" style="margin:-4px 0 10px">Базы с сайта ai_help, по которым персонаж отвечает: ваши папки и разделы публичной библиотеки. Перед каждым ответом он ищет в них нужное и опирается на найденное — с цитатами и источниками, а картинки из книги показывает в виджете.</p>
   <div id="e-kb"></div>
   <h2>Облик</h2>
   <div class="styles" id="e-styles"></div>
@@ -2106,7 +2106,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 <script src="assets/vendor/zxing.min.js"></script>
 <script src="assets/codes.js"></script>
 <script src="assets/refnet.js"></script>
-<script src="assets/dewiar.js"></script>
+<script src="assets/ai_help.js"></script>
 <script src="assets/calendar-badge.js"></script>
 <script src="assets/dialog.js"></script>
 <script src="assets/contact-create.js"></script>
@@ -2154,7 +2154,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 <script src="studio/subscriptions.js"></script>
 <script src="studio/connect.js"></script>
 <script src="studio/plugins.js"></script>
-<script src="studio/dewiar.js"></script>
+<script src="studio/ai_help.js"></script>
 <script src="studio/look.js"></script>
 <script src="studio/home.js"></script>
 <script src="studio/close.js"></script>
@@ -2193,6 +2193,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 <script src="assets/canvas-launch.js"></script>
 <script src="assets/canvas-attention.js"></script>
 <link rel="stylesheet" href="studio/workspace.css">
+<link rel="stylesheet" href="studio/tasks-visibility.css">
 <script src="studio/workspace.js"></script>
 </body>
 </html>

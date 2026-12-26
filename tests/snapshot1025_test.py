@@ -59,7 +59,7 @@ with zipfile.ZipFile(io.BytesIO(B.unseal_pw(raw[raw.index(b"\n", len(B.HEAD)) + 
 lst = [x["format"] for x in bk.list(out)]
 ok(sorted(lst) == ["dwr", "zip"], f"в списке — оба слепка: {lst}")
 # старая копия .dwbak
-old = out / "Dewiar — копия 2026-10-01 10-00.dwbak"; shutil.copy(d["path"], old)
+old = out / "ai_help — копия 2026-10-01 10-00.dwbak"; shutil.copy(d["path"], old)
 ok(any(x["name"] == old.name for x in bk.list(out)) and bk.open(old, "слепок-пароль")[0]["encrypted"], "старые копии .dwbak видны и открываются")
 # чужой zip
 fz = out / "чужой.zip"
@@ -68,7 +68,7 @@ with zipfile.ZipFile(fz, "w") as zz:
 try:
     bk.describe(fz); ok(False, "чужой zip")
 except B.BackupError as e:
-    ok("не слепок" in str(e), f"чужой zip — «это не слепок Dewiar»: {e}")
+    ok("не слепок" in str(e), f"чужой zip — «это не слепок ai_help»: {e}")
 # изменения после слепка
 (ws / "Заметки" / "Дача.md").unlink()
 (ws / "Заметки" / "Ремонт.md").write_text("# Ремонт\nобои и плитка — новое", encoding="utf-8")

@@ -11,7 +11,7 @@ log = logging.getLogger("dewiar.callpage")
 UI = Path(__file__).resolve().parent.parent / "ui"
 FILES = {"/call.html": (UI / "call.html", "text/html; charset=utf-8"),
          "/assets/call.js": (UI / "assets" / "call.js", "text/javascript; charset=utf-8"),
-         "/assets/dewiar.js": (UI / "assets" / "dewiar.js", "text/javascript; charset=utf-8"),
+         "/assets/ai_help.js": (UI / "assets" / "ai_help.js", "text/javascript; charset=utf-8"),
          "/assets/logo-white.png": (UI / "assets" / "logo-white.png", "image/png")}
 _srv = None
 _lock = threading.Lock()

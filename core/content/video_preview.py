@@ -38,7 +38,7 @@ def open_preview(store, ident, track=None):
         token = secrets.token_urlsafe(32); cookie_name = 'dewiar_video_' + token[:12]
         mime = {'.mp4':'video/mp4', '.mov':'video/quicktime', '.webm':'video/webm', '.mkv':'video/x-matroska'}[path.suffix]
         page = ('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-                '<title>Просмотр файла — Dewiar</title><style>body{background:#14212c;color:#e8f1f7;font:16px/1.5 system-ui;margin:0}header{padding:15px 22px;background:#5b4206}main{max-width:1100px;margin:24px auto;padding:0 20px}video{display:block;width:100%;max-height:70vh;background:#000}code{overflow-wrap:anywhere}p{color:#b8cbd9}</style>'
+                '<title>Просмотр файла — ai_help</title><style>body{background:#14212c;color:#e8f1f7;font:16px/1.5 system-ui;margin:0}header{padding:15px 22px;background:#5b4206}main{max-width:1100px;margin:24px auto;padding:0 20px}video{display:block;width:100%;max-height:70vh;background:#000}code{overflow-wrap:anywhere}p{color:#b8cbd9}</style>'
                 '<header>ПРОСМОТР — файл не опубликован. Решение редактора смотрите в карточке видео.</header><main><h1>Результат монтажа</h1>'
                 '<video controls preload="metadata" playsinline src="/media">'+track_markup+'</video>'
                 '<p><a href="/download" download style="color:#9bd5ff">Скачать проверенный видеофайл</a></p>'

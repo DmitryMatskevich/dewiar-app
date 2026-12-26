@@ -15,7 +15,7 @@ import java.io.FileInputStream;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Мост WebView → телефон: всё, что интерфейс может попросить, — window.Dewiar.<метод>(…) в app.js (там же заглушка
+/** Мост WebView → телефон: всё, что интерфейс может попросить, — window.ai_help.<метод>(…) в app.js (там же заглушка
  *  с теми же именами для проверки в браузере — новый метод добавляй в обе стороны). Методы зовутся из потока JavaBridge,
  *  не из главного: что трогает экран — через runOnUiThread. Короткое отвечает сразу строкой (JSON — строкой, "" — нет),
  *  долгое (сеть, слух, голос, радио) — позже событиями window.N.ev({type, …}) через MainActivity.event. */
@@ -47,13 +47,13 @@ public final class Bridge {
     @JavascriptInterface public String updateInstall() { return Update.install(a); }
     @JavascriptInterface public boolean updateCanInstall() { return Update.canInstall(a); }
     @JavascriptInterface public boolean updateReady() { return Update.apk(a).isFile(); }
-    /** «Загрузки» системы — убрать старые Dewiar-….apk, скачанные раньше браузером. */
+    /** «Загрузки» системы — убрать старые ai_help-….apk, скачанные раньше браузером. */
     @JavascriptInterface public boolean openDownloads() {
         try { a.startActivity(new Intent("android.intent.action.VIEW_DOWNLOADS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; }
         catch (Exception e) { return false; }
     }
 
-    // ---------- «освободи место» (18.10): системное «Хранилище», размер Dewiar и свой кэш ----------
+    // ---------- «освободи место» (18.10): системное «Хранилище», размер ai_help и свой кэш ----------
     private static long du(File f) {
         if (f == null || !f.exists()) return 0;
         if (f.isFile()) return f.length();
@@ -61,7 +61,7 @@ public final class Bridge {
         if (l != null) for (File x : l) n += du(x);
         return n;
     }
-    /** Сколько занимает Dewiar: {cache, data} в байтах (кэш — голоса, страницы, скачанное обновление; данные — заметки,
+    /** Сколько занимает ai_help: {cache, data} в байтах (кэш — голоса, страницы, скачанное обновление; данные — заметки,
      *  настройки, журнал). */
     @JavascriptInterface public String appSize() {
         try {
@@ -162,7 +162,7 @@ public final class Bridge {
         CloseLive.apply(a);
     }
 
-    /** Не усыпляет ли система Dewiar в фоне (экономия батареи). До Android 6 — не усыпляет. */
+    /** Не усыпляет ли система ai_help в фоне (экономия батареи). До Android 6 — не усыпляет. */
     @JavascriptInterface public boolean batteryOk() {
         if (Build.VERSION.SDK_INT < 23) return true;
         try {
@@ -171,7 +171,7 @@ public final class Bridge {
         } catch (Throwable e) { return true; }
     }
 
-    /** Попросить систему не усыплять Dewiar: окно Android «Разрешить работу в фоне?». Не вышло — настройки батареи. */
+    /** Попросить систему не усыплять ai_help: окно Android «Разрешить работу в фоне?». Не вышло — настройки батареи. */
     @JavascriptInterface public void askBattery() {
         a.runOnUiThread(new Runnable() { @Override public void run() {
             try {
@@ -247,7 +247,7 @@ public final class Bridge {
         a.runOnUiThread(new Runnable() { @Override public void run() {
             try {
                 android.content.ClipboardManager cm = (android.content.ClipboardManager) a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("Dewiar", text));
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("ai_help", text));
                 ok[0] = true;
             } catch (Throwable e) { ok[0] = false; }
             done.countDown();
@@ -311,8 +311,8 @@ public final class Bridge {
 
     /** "on" — служба подключена; "pending" — включена в настройках, Android её ещё подключает; "" — выключена. */
     /** "on" — руки работают; "pending" — включены в настройках, подключаются; "" — выключены; "none" — в этой сборке их нет
-     *  (основной Dewiar.apk без службы специальных возможностей: такие приложения Android при установке не с магазина
-     *  блокирует или пугает предупреждением; руки — в Dewiar-hands.apk, см. android/tools/build_apk.sh). */
+     *  (основной ai_help.apk без службы специальных возможностей: такие приложения Android при установке не с магазина
+     *  блокирует или пугает предупреждением; руки — в ai_help-hands.apk, см. android/tools/build_apk.sh). */
     @JavascriptInterface public String handsState() {
         try {
             a.getPackageManager().getServiceInfo(new android.content.ComponentName(a, Hands.class), 0);
@@ -332,7 +332,7 @@ public final class Bridge {
 
     @JavascriptInterface public String handsNav(String what) { return Hands.nav(what); }
 
-    /** Вернуть Dewiar на экран (после работы в другом приложении). */
+    /** Вернуть ai_help на экран (после работы в другом приложении). */
     @JavascriptInterface public void toFront() {
         try {
             a.startActivity(new Intent(a, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
@@ -376,7 +376,7 @@ public final class Bridge {
 
     @JavascriptInterface public void abort(String id) { Net.abort(id); }
 
-    /** Прокси для серверов Dewiar — на случай, если провайдер блокирует dewiar.pro (NetProxy.java). "" — принят,
+    /** Прокси для серверов ai_help — на случай, если провайдер блокирует dewiar.pro (NetProxy.java). "" — принят,
      *  иначе текст ошибки для человека. */
     @JavascriptInterface public String setProxy(String spec, String hostsCsv) {
         try { NetProxy.set(spec, hostsCsv); return ""; } catch (Throwable e) { return String.valueOf(e.getMessage()); }
@@ -552,7 +552,7 @@ public final class Bridge {
         } catch (Exception e) { return false; }
     }
 
-    /** Сохранить сделанное ассистентом (страница, мини-программа) в «Загрузки/Dewiar» — его видно в «Файлах» телефона.
+    /** Сохранить сделанное ассистентом (страница, мини-программа) в «Загрузки/ai_help» — его видно в «Файлах» телефона.
      *  Android 10+: через MediaStore без разрешений; старее — в папку приложения на карте памяти (Android/data/…/Download).
      *  -> путь для показа человеку или "" при ошибке. */
     /** Показать чужой HTML (сделанное моделью, файлы задач) в отдельном окне без моста — см. HtmlView. */
@@ -649,7 +649,7 @@ public final class Bridge {
         return out[0];
     }
 
-    /** Двоичный файл (base64) — в «Загрузки/Dewiar»: файлы результатов задач (PDF, PPTX, картинки). -> путь или "". */
+    /** Двоичный файл (base64) — в «Загрузки/ai_help»: файлы результатов задач (PDF, PPTX, картинки). -> путь или "". */
     @JavascriptInterface public String saveDownloadB64(String name, String mime, String b64) {
         try {
             return saveBytes(name, mime, android.util.Base64.decode(b64, android.util.Base64.DEFAULT));
@@ -663,20 +663,20 @@ public final class Bridge {
                 android.content.ContentValues v = new android.content.ContentValues();
                 v.put("_display_name", n);
                 v.put("mime_type", mime);
-                v.put("relative_path", "Download/Dewiar");
+                v.put("relative_path", "Download/ai_help");
                 android.net.Uri u = a.getContentResolver().insert(android.net.Uri.parse("content://media/external/downloads"), v);
                 if (u == null) return "";
                 java.io.OutputStream o = a.getContentResolver().openOutputStream(u);
                 o.write(b);
                 o.close();
-                return "Загрузки/Dewiar/" + n;
+                return "Загрузки/ai_help/" + n;
             }
-            File d = new File(a.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), "Dewiar");
+            File d = new File(a.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), "ai_help");
             d.mkdirs();
             java.io.FileOutputStream o = new java.io.FileOutputStream(new File(d, n));
             o.write(b);
             o.close();
-            return "Android/data/" + a.getPackageName() + "/files/Download/Dewiar/" + n;
+            return "Android/data/" + a.getPackageName() + "/files/Download/ai_help/" + n;
         } catch (Exception e) { return ""; }
     }
 

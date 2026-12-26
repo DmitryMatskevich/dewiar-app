@@ -20,7 +20,7 @@ import java.io.FileInputStream;
 import java.io.ByteArrayOutputStream;
 
 /** Окно для чужого HTML: мини-программы, которые написала модель («Сделанное»), и страницы-результаты задач.
- *  Свой WebView БЕЗ моста Dewiar: addJavascriptInterface попадает во все фреймы страницы, в том числе в iframe sandbox,
+ *  Свой WebView БЕЗ моста ai_help: addJavascriptInterface попадает во все фреймы страницы, в том числе в iframe sandbox,
  *  поэтому показывать такой код в главном окне нельзя — он дотянулся бы до настроек, ключей и телефона.
  *  Здесь: нет моста, нет доступа к файлам, ссылки уходят во внешний браузер. HTML приходит файлом в кэше (Bridge.viewHtml),
  *  «В «Загрузки»» закрывает окно с ответом save — сохраняет уже приложение (MainActivity → событие htmlview). */

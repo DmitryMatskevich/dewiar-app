@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=Dewiar
+Name=ai_help
 GenericName=Голосовой ассистент
 Comment=Голосовой ИИ-ассистент с персонажами
-Exec=/usr/bin/dewiar %U
+Exec=/usr/bin/ai_help %U
 MimeType=application/x-dewiar;x-scheme-handler/dewiar;
-Icon=dewiar
+Icon=ai_help
 Terminal=false
 Categories=Utility;AudioVideo;
 Keywords=assistant;voice;ai;ассистент;голос;
 StartupNotify=false
-StartupWMClass=Dewiar
+StartupWMClass=ai_help

@@ -176,7 +176,7 @@ class App:
                 raise ValueError('Неизвестный канал')
             uid = uuid.uuid4().hex
             with self.store.db() as c:
-                c.execute('INSERT INTO outbox(id,dedupe,channel,body,state,due,target) VALUES (?,?,?,?,?,?,?)', (uid, 'test:'+uid, channel, 'Dewiar · Проверка канала уведомлений. Это не авария.', 'pending', minute(), json.dumps(self.store.settings())))
+                c.execute('INSERT INTO outbox(id,dedupe,channel,body,state,due,target) VALUES (?,?,?,?,?,?,?)', (uid, 'test:'+uid, channel, 'ai_help · Проверка канала уведомлений. Это не авария.', 'pending', minute(), json.dumps(self.store.settings())))
             return {'id': uid}
         raise ValueError('Неизвестная операция')
 
@@ -242,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
         u = urlsplit(self.path)
         if u.path.startswith('/api/'):
             if not self.authorized():
-                return self.reply(401, {'error':'Откройте раздел из Dewiar или локального ярлыка'})
+                return self.reply(401, {'error':'Откройте раздел из ai_help или локального ярлыка'})
             try:
                 self.reply(200, self.server.app.get(u.path, parse_qs(u.query)))
             except (ValueError, TypeError) as e:

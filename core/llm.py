@@ -134,7 +134,7 @@ def _humanize(e, base_url, model=""):
         if host and not re.match(r"^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)|\.local$", host):
             # облачный сервис (пакет 20.10, №140: «openrouter.ai — сервер запущен?» — человеку непонятно, что делать)
             return (f"не могу подключиться к {host} — нет интернета или сайт недоступен из вашей сети (провайдер бывает, что "
-                    "блокирует). Помогут прокси («Подключение» → «Прокси») или облако Dewiar («Модели» → «Dewiar Облако»)")
+                    "блокирует). Помогут прокси («Подключение» → «Прокси») или облако ai_help («Модели» → «ai_help Облако»)")
         try:
             hint = connect_hint(base_url)
         except Exception:  # noqa: BLE001 — подсказка не главное: без неё — как раньше
@@ -149,7 +149,7 @@ def _humanize(e, base_url, model=""):
             body = e.response.text[:200]
         except Exception:  # noqa: BLE001
             pass
-        try:                                          # облако Dewiar и др. объясняют сами: «заряд закончился…»
+        try:                                          # облако ai_help и др. объясняют сами: «заряд закончился…»
             j = e.response.json()
             j = j[0] if isinstance(j, list) and j else j   # Gemini отдаёт ошибку списком: [{"error": …}]
             msg = ((j or {}).get("error") or {}).get("message", "") if isinstance(j, dict) else ""
@@ -158,12 +158,12 @@ def _humanize(e, base_url, model=""):
         if LOCATION_RX.search(body + " " + msg):
             return ("Gemini недоступен из вашей страны — Google не пускает к API отсюда. Включите VPN или прокси "
                     "(«Подключение» → «Прокси»), подключите Gemini через OpenRouter или выберите другой сервис")
-        if NO_MONEY_RX.search(body + " " + msg) and "Dewiar" not in msg:
+        if NO_MONEY_RX.search(body + " " + msg) and "ai_help" not in msg:
             zai = "z.ai" in str(base_url or "")
             return ("на ключе нет оплаченного пакета или закончились деньги — пополните баланс у сервиса"
                     + (". Подписка GLM Coding Plan работает по своему адресу (…/api/coding/paas/v4), и по правилам Z.ai — "
                        "только в программах для кода" if zai else ""))
-        if msg and (code in (402, 429) or "Dewiar" in msg or "dw-" in msg):
+        if msg and (code in (402, 429) or "ai_help" in msg or "dw-" in msg):
             return msg.rstrip(".")
         if code == 402:
             return "на ключе закончились средства — пополните баланс"
@@ -1304,7 +1304,7 @@ def _stream_events_single(p, system, messages, cancel=None, tools=None, _retry=0
                     "messages": [{"role": "system", "content": system}] + hist,
                     "max_tokens": max_tokens, "temperature": float(p.get("temperature", 0.7))}
             if p.get('local_backend')=='strata':
-                body['strata_mcp']=False  # Dewiar owns the tool loop; Strata must not execute its own MCP tools.
+                body['strata_mcp']=False  # ai_help owns the tool loop; Strata must not execute its own MCP tools.
             # №226 (24.10): OpenAI напрямую, GPT-5 и o-модели — ошибка 400: им нужен max_completion_tokens, а temperature
             # они не принимают (только 1). Через OpenRouter работало — там поле переводят сами.
             if p.get("_mct") or (re.search(r"api\.openai\.com", base) and re.match(r"(?:gpt-5|o\d)", str(model).lower())):
@@ -1470,7 +1470,7 @@ def _stream_events_single(p, system, messages, cancel=None, tools=None, _retry=0
         # 1) история вызовов — текстом; 2) и сами функции — текстом; 3) короче: начало и последние шаги.
         rejected = not locals().get("got_text") and p.get("kind") != "anthropic" and _REJECT.search(str(e))
         # Сначала — без chat_template_kwargs: облако Ollama за шлюзом отклоняет незнакомое поле, а функции полем tools
-        # принимает. Раньше сразу переходили на функции текстом — хуже для всех на облаке Dewiar (пакеты 21–22.10:
+        # принимает. Раньше сразу переходили на функции текстом — хуже для всех на облаке ai_help (пакеты 21–22.10:
         # «Проверка инструментов (native): upstream returned HTTP 400» в каждом журнале).
         if rejected and "chat_template_kwargs" in (locals().get("body") or {}) and base not in _no_kw:
             log.info("Сервер %s отклонил запрос (%s) — повторяю без chat_template_kwargs", base, e)

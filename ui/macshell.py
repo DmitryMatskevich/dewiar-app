@@ -70,7 +70,7 @@ def start_owned_core(app, token, text_only, port):
 
 
 def source_checkout_update(root, timeout=120):
-    """Safely update a Dewiar checkout and return a small, UI-safe result.
+    """Safely update a ai_help checkout and return a small, UI-safe result.
 
     This is intentionally an allow-listed operation: the UI never accepts a shell
     command or a script path.  A dirty checkout is left untouched because an
@@ -78,7 +78,7 @@ def source_checkout_update(root, timeout=120):
     """
     root = Path(root).resolve()
     if not (root / ".git").exists() or not (root / "tools" / "run_macos.sh").is_file():
-        return {"ok": False, "reason": "not_source", "error": "исходная папка Dewiar не найдена"}
+        return {"ok": False, "reason": "not_source", "error": "исходная папка ai_help не найдена"}
 
     def run(args, limit=timeout):
         env = os.environ.copy()
@@ -130,7 +130,7 @@ def _core_request(token, cmd, args=None, timeout=3):
             while True:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise TimeoutError('Ядро Dewiar не ответило вовремя')
+                    raise TimeoutError('Ядро ai_help не ответило вовремя')
                 message = json.loads(ws.recv(timeout=remaining))
                 # This connection also receives levels/status/chat events. Only
                 # a matching reply is the result of the permission probe.
@@ -141,7 +141,7 @@ def _core_request(token, cmd, args=None, timeout=3):
         ws.send(json.dumps({"id": 1, "cmd": cmd, "args": dict(args or {})}))
         reply = receive('reply', 1)
         if reply.get("error") or reply.get('ok') is False:
-            raise RuntimeError(str(reply.get('error') or 'Ядро Dewiar отклонило запрос'))
+            raise RuntimeError(str(reply.get('error') or 'Ядро ai_help отклонило запрос'))
         return reply.get("data")
 
 
@@ -149,7 +149,7 @@ def install_meeting_status(api):
     """Install a small native status-bar controller for meetings running in background.
 
     This is deliberately kept outside pywebview: the prompter window may be hidden or
-    closed while the core continues recording.  The item remains visible as Dewiar and
+    closed while the core continues recording.  The item remains visible as ai_help and
     changes to a recording timer while a meeting is active.
     """
     try:
@@ -230,7 +230,7 @@ def install_meeting_status(api):
                 self.item.button().setToolTip_(f"Идёт запись: {title}. Нажмите для управления.")
                 self.header.setTitle_(f"Записывается: {title}")
             elif on:
-                self.item.button().setTitle_("Dewiar")
+                self.item.button().setTitle_("ai_help")
                 self.item.button().setToolTip_(f"Режим встречи работает: {title}")
                 self.header.setTitle_(f"Режим встречи работает: {title}")
             elif next_item and next_item.get("state") == "error":
@@ -240,7 +240,7 @@ def install_meeting_status(api):
                 self.header.setTitle_(f"⚠ Запись не началась: {next_item.get('title', 'Встреча')}")
             elif next_item and next_item.get("state") == "starting":
                 self.item.button().setTitle_("Запуск записи…")
-                self.item.button().setToolTip_("Dewiar запускает запланированную запись")
+                self.item.button().setToolTip_("ai_help запускает запланированную запись")
                 self.header.setTitle_(f"Запуск записи: {next_item.get('title', 'Встреча')}")
             elif next_item:
                 ts = float(next_item.get("start_at") or 0)
@@ -251,8 +251,8 @@ def install_meeting_status(api):
                 self.item.button().setToolTip_(f"{next_item.get('title', 'Встреча')} начнётся в {when}{suffix}")
                 self.header.setTitle_(f"Следующая запись: {next_item.get('title', 'Встреча')} · {when}")
             else:
-                self.item.button().setTitle_("Dewiar")
-                self.item.button().setToolTip_("Открыть Dewiar")
+                self.item.button().setTitle_("ai_help")
+                self.item.button().setToolTip_("Открыть ai_help")
                 self.header.setTitle_("Запись встречи не активна")
             active = bool(on)
             self.pause_item.setEnabled_(active)
@@ -286,7 +286,7 @@ def install_meeting_status(api):
     meetings_item = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_("Открыть настройки встреч…", "meetings:", "")
     meetings_item.setTarget_(target); menu.addItem_(meetings_item)
     menu.addItem_(NSMenuItem.separatorItem())
-    update_title = "Обновить и перезапустить Dewiar" if not getattr(sys, "frozen", False) else "Проверить обновления Dewiar"
+    update_title = "Обновить и перезапустить ai_help" if not getattr(sys, "frozen", False) else "Проверить обновления ai_help"
     update_item = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(update_title, "update:", "")
     update_item.setTarget_(target); menu.addItem_(update_item)
     target.item, target.header, target.pause_item, target.stop_item, target.meetings_item, target.audio_item = item, header, pause_item, stop_item, meetings_item, audio_item
@@ -308,10 +308,10 @@ def access_setup_on_start(path):
 
 
 def make_macos_menu(api):
-    """Return pywebview's persistent native menu for every Dewiar window."""
+    """Return pywebview's persistent native menu for every ai_help window."""
     from webview.menu import Menu, MenuAction, MenuSeparator
 
-    update_title = "Обновить и перезапустить Dewiar" if not getattr(sys, "frozen", False) else "Проверить обновления Dewiar"
+    update_title = "Обновить и перезапустить ai_help" if not getattr(sys, "frozen", False) else "Проверить обновления ai_help"
     actions = [
         MenuSeparator(),
         MenuAction("Показать агента", lambda: api.from_tray()),
@@ -323,7 +323,7 @@ def make_macos_menu(api):
     # ``__app__`` inserts actions into the standard macOS application menu;
     # the explicit top-level menu remains easy to find even if macOS localizes
     # the app-name menu title.
-    return [Menu("__app__", actions), Menu("Агент Dewiar", actions[1:])]
+    return [Menu("__app__", actions), Menu("Агент ai_help", actions[1:])]
 
 
 def make_api(app):
@@ -434,7 +434,7 @@ def make_api(app):
             with self._mic_permission_lock:
                 status = self.microphone_permission()
                 if not status["request_supported"]:
-                    return status  # A source launch could grant access to Python/Terminal rather than Dewiar.
+                    return status  # A source launch could grant access to Python/Terminal rather than ai_help.
                 if status["state"] != "not_determined" or status["pending"] or status['requested']:
                     return status
                 self._mic_permission_requested=True
@@ -502,7 +502,7 @@ def make_api(app):
             return True
 
         def screen_capture_permission(self):
-            """Return the Screen Recording status for this running Dewiar process."""
+            """Return the Screen Recording status for this running ai_help process."""
             try:
                 from Quartz import CGPreflightScreenCaptureAccess
                 granted = bool(CGPreflightScreenCaptureAccess())
@@ -726,7 +726,7 @@ def make_api(app):
             width = ui.get("hud_w") or app.CARD_DEFAULT[0]
             height = ui.get("hud_h") or app.CARD_DEFAULT[1]
             window = webview.create_window(
-                "ТЕСТ — отдельные данные" if os.environ.get("DEWIAR_TEST_MODE") == "contacts" else "Dewiar",
+                "ТЕСТ — отдельные данные" if os.environ.get("DEWIAR_TEST_MODE") == "contacts" else "ai_help",
                 self._url("hud.html", "&mode=card"), width=round(width * zoom), height=round(height * zoom),
                 min_size=HUD_MIN_SIZE, js_api=self, on_top=True,
                 background_color="#0b0b0e", menu=getattr(self, "_mac_menu_spec", []),
@@ -975,7 +975,7 @@ def make_api(app):
                 return
             w, h = self._studio_size()
             test_mode = os.environ.get("DEWIAR_TEST_MODE") == "contacts"
-            self._studio = webview.create_window("ТЕСТ — Контакты Dewiar" if test_mode else "Dewiar — Студия", self._url("settings.html", query),
+            self._studio = webview.create_window("ТЕСТ — Контакты ai_help" if test_mode else "ai_help — Студия", self._url("settings.html", query),
                                                  width=w, height=h, min_size=(640, 460), js_api=self,
                                                  background_color="#0b0b0e", menu=self._mac_menu_spec)
             self._studio.events.closed += self._mac_studio_closed
@@ -1017,7 +1017,7 @@ def make_api(app):
 
         def _source_notice(self, text, error=False):
             """Show a transient status in the agent window and keep a terminal log."""
-            print(f"Dewiar update: {text}", file=sys.stderr, flush=True)
+            print(f"ai_help update: {text}", file=sys.stderr, flush=True)
             code = "(window.showCap && (showCap(null, " + json.dumps(str(text), ensure_ascii=False) + ", " + ("true" if error else "false") + "), window.hideCapLater && hideCapLater(9000)))"
             self._js(code)
 
@@ -1045,7 +1045,7 @@ def make_api(app):
                 return dict(current)
             root = Path(app.ROOT).resolve()
             self._source_update = {"running": True, "stage": "checking", "root": str(root), "started": time.time()}
-            self._source_notice("Проверяю исходники Dewiar…")
+            self._source_notice("Проверяю исходники ai_help…")
 
             def work():
                 result = source_checkout_update(root)
@@ -1059,12 +1059,12 @@ def make_api(app):
                     return
                 self._source_update = {"running": False, "stage": "ready", **result}
                 if not result.get("changed"):
-                    self._source_notice("Уже установлена последняя версия Dewiar (" + result.get("version", "") + ").")
+                    self._source_notice("Уже установлена последняя версия ai_help (" + result.get("version", "") + ").")
                     return
                 self._source_update = {"running": True, "stage": "restarting", **result}
-                self._source_notice("Dewiar обновлён. Перезапускаю приложение…")
+                self._source_notice("ai_help обновлён. Перезапускаю приложение…")
                 time.sleep(0.6)
-                self.restart("Dewiar обновлён из GitHub.")
+                self.restart("ai_help обновлён из GitHub.")
 
             threading.Thread(target=work, name="dewiar-source-update", daemon=True).start()
             return {"ok": True, "started": True, "source": True}
@@ -1087,7 +1087,7 @@ def make_api(app):
                 old.destroy()
             self._alarm_id = rid
             query = dict(payload, rep=payload.get("repeat_text", ""), late="1" if payload.get("late") else "")
-            window = webview.create_window("Dewiar — Напоминание", self._url("alarm.html", "&" + urlencode(query)),
+            window = webview.create_window("ai_help — Напоминание", self._url("alarm.html", "&" + urlencode(query)),
                                                 width=420, height=400, on_top=True, js_api=self,
                                                 background_color="#0b0b0e", menu=self._mac_menu_spec)
             self._alarm = window
@@ -1179,7 +1179,7 @@ def main_mac(args, extra, app):
     try:
         fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        raise RuntimeError("Dewiar уже запущен: завершите предыдущий экземпляр")
+        raise RuntimeError("ai_help уже запущен: завершите предыдущий экземпляр")
     process = None
     stream = None
     token = ensure_token()
@@ -1194,7 +1194,7 @@ def main_mac(args, extra, app):
             WS_PORT = free_core_port()
             settings.WS_PORT = app.WS_PORT = WS_PORT
     os.environ["DEWIAR_MAC_DESKTOP"] = "1"
-    os.environ["DEWIAR_PORT"] = str(WS_PORT)
+    os.environ["AI_HELP_PORT"] = os.environ["DEWIAR_PORT"] = str(WS_PORT)
     core_start_lock = threading.Lock()
 
     def ensure_owned_core():

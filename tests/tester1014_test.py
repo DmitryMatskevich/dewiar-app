@@ -1,6 +1,6 @@
 """Тестировщик на Windows, 14.10:
 1. «Нажал „Обновить“ — программа не перезапустилась сама, пришлось запускать». Установщик запускает новую версию
-   сам (NSIS LaunchApp), а на случай, если не вышло, — сторож PowerShell: ждёт конца установщика, 10 с, и если Dewiar
+   сам (NSIS LaunchApp), а на случай, если не вышло, — сторож PowerShell: ждёт конца установщика, 10 с, и если ai_help
    из папки установки не запущен — запускает (пробелы, кириллица и апостроф в пути не мешают).
 2. «Цветной кружок у выбора персонажа читается как „в сети / не в сети“». Вместо кружка — контурный силуэт героини
    (длинные волосы) или героя (короткая стрижка) в стиле остальных значков; лицо в 20 px было «пятном» (14.10)."""
@@ -31,9 +31,9 @@ sc = A.relaunch_script(4242)
 ok(sc.isascii() and "tasklist" not in sc and 'if exist "%DW_FLAG%" goto wait' in sc and "if %N% GEQ 200 goto done" in sc
    and "ping -n 11 127.0.0.1" in sc, "ждёт конца установщика (метка, не список процессов; не дольше ~10 мин) и ещё 10 с")
 ok('set /p P0=<"%DW_PID%"' in sc and 'set /p P=<"%DW_PID%"' in sc and 'if defined P if not "%P%"=="%P0%" goto end' in sc,
-   "запускает, только если Dewiar так и не поднялся (номер в ui.pid не сменился)")
-nsi = (ROOT / "packaging/windows/dewiar.nsi").read_text(encoding="utf-8")
-ok(nsi.count('Delete "$LOCALAPPDATA\\Dewiar\\update.run"') == 2 and "Function .onInstFailed" in nsi, "установщик убирает метку в конце и при сбое")
+   "запускает, только если ai_help так и не поднялся (номер в ui.pid не сменился)")
+nsi = (ROOT / "packaging/windows/ai_help.nsi").read_text(encoding="utf-8")
+ok(nsi.count('Delete "$LOCALAPPDATA\\ai_help\\update.run"') == 2 and "Function .onInstFailed" in nsi, "установщик убирает метку в конце и при сбое")
 ok('start "" "%DW_EXE%" -X utf8 "%DW_APP%"' in sc and 'del "%~f0"' in sc, "пути — переменными окружения (кириллица не мешает), сценарий удаляет себя")
 src = (ROOT / "ui/app.py").read_text(encoding="utf-8")
 ok("relaunch_after(inst.pid," in src and '["cmd.exe", "/d", "/c", str(f)]' in src and "EncodedCommand" not in src.split("def relaunch_after")[1][:900],

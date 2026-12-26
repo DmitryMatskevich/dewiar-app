@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Настройка Dewiar для текущего пользователя (без root): служба ядра systemd --user.
+"""Настройка ai_help для текущего пользователя (без root): служба ядра systemd --user.
 Идемпотентна, при обновлении версии переписывает юнит и перезапускает ядро.
 У службы — потолок памяти и скромная доля процессора (core/memcap.py): что бы ни случилось с ядром, рабочий стол
-не замрёт — система притормозит или перезапустит только Dewiar."""
+не замрёт — система притормозит или перезапустит только ai_help."""
 import subprocess
 import sys
 from pathlib import Path
 
 VERSION = "0.45.3"
-APP = Path("/opt/dewiar")
+APP = Path("/opt/ai_help")
 HOME = Path.home()
 UNIT_DIR = HOME / ".config/systemd/user"
-UNIT = UNIT_DIR / "dewiar-core.service"
-MARK = HOME / ".local/share/dewiar/.setup-version"
+UNIT = UNIT_DIR / "ai_help-core.service"
+MARK = HOME / ".local/share/ai_help/.setup-version"
 
 
 def limits():
@@ -26,7 +26,7 @@ def limits():
 
 
 UNIT_TEXT = f"""[Unit]
-Description=Dewiar — ядро голосового ассистента
+Description=ai_help — ядро голосового ассистента
 After=pipewire.service pipewire-pulse.service pulseaudio.service
 StartLimitIntervalSec=120
 StartLimitBurst=6
@@ -67,11 +67,11 @@ def main():
         if old.exists():
             old.unlink()
         sh("systemctl", "--user", "daemon-reload")
-        sh("systemctl", "--user", "enable", "dewiar-core.service")
-        sh("systemctl", "--user", "restart", "dewiar-core.service")
+        sh("systemctl", "--user", "enable", "ai_help-core.service")
+        sh("systemctl", "--user", "restart", "ai_help-core.service")
         MARK.write_text(VERSION)
     else:
-        sh("systemctl", "--user", "start", "dewiar-core.service")
+        sh("systemctl", "--user", "start", "ai_help-core.service")
 
 
 if __name__ == "__main__":

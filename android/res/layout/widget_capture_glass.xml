@@ -16,7 +16,7 @@
         android:layout_height="46dp"
         android:scaleType="fitCenter"
         android:src="@drawable/w_brain"
-        android:contentDescription="Dewiar слушает"/>
+        android:contentDescription="ai_help слушает"/>
     <LinearLayout
         android:layout_width="0dp"
         android:layout_weight="1"

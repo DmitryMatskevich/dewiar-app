@@ -14,7 +14,7 @@ window.DewiarHudAccess = {
         button.dataset.access = unavailable ? 'unavailable' : 'available';
         const pending = isScreen ? screen?.pending : files?.pending;
         button.title = unavailable ? (pending ? 'Ожидается разрешение macOS…' : isScreen
-          ? 'Нет доступа к записи экрана. Нажмите, чтобы разрешить доступ Dewiar в macOS.'
+          ? 'Нет доступа к записи экрана. Нажмите, чтобы разрешить доступ ai_help в macOS.'
           : 'Нет подтверждённого доступа к Документам и рабочей папке. Нажмите, чтобы разрешить доступ к файлам.') : titles.get(id);
         button.setAttribute('aria-label', button.title);
         if (isScreen && !unavailable) button.setAttribute('aria-haspopup', 'dialog');
@@ -76,7 +76,7 @@ window.DewiarHudAccess = {
         await waitForFiles();
         if (fileGranted()) { notify(''); return true; }
         const problem = ['documents', 'workspace'].map(key => files?.folders?.[key]).find(value => value?.state !== 'authorized');
-        notify(problem?.error || 'Разрешите Dewiar доступ к Документам и рабочей папке, затем нажмите кнопку ещё раз.');
+        notify(problem?.error || 'Разрешите ai_help доступ к Документам и рабочей папке, затем нажмите кнопку ещё раз.');
         return false;
       } finally { fileAction = false; }
     }

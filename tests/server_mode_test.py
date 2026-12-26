@@ -1,5 +1,5 @@
 """Ядро в режиме сервера (main.py --server): без микрофона и звука, но задачи, ответы текстом и уведомления работают —
-так Dewiar на своём сервере круглосуточно берёт задачи с телефона (packaging/dewiar-server.service)."""
+так ai_help на своём сервере круглосуточно берёт задачи с телефона (packaging/ai_help-server.service)."""
 import asyncio, http.server, json, os, re, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 ROOT = Path(os.environ.get("DEWIAR_ROOT") or Path(__file__).resolve().parent.parent)

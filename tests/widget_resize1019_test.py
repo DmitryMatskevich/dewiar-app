@@ -43,7 +43,7 @@ ok('transparent=TRANSPARENT[0]' in src and '"&tw=1" if TRANSPARENT[0]' in src an
 
 # страница: тянем за угол
 ui = tmp / "ui"; shutil.copytree(ROOT / "ui", ui)
-(ui / "assets/dewiar.js").write_text("""
+(ui / "assets/ai_help.js").write_text("""
 window.api = () => window._api;
 window.core = { _on: {}, saved: [], on(k, f) { (this._on[k] = this._on[k] || []).push(f); return this; },
   async call(c, a) { if (c === "settings_save") this.saved.push(a.patch); return {}; } };

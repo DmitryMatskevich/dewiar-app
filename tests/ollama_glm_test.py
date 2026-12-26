@@ -83,7 +83,7 @@ tmp = Path(tempfile.mkdtemp()); (tmp / "cfg").mkdir()
 dry = tmp / "launched.jsonl"
 (tmp / "cfg/settings.json").write_text(json.dumps({
     "persona": "eva", "ui": {"welcome": "done"},
-    "llm": {"active": "home", "profiles": {"home": {"name": "Dewiar Server", "kind": "ollama", "base_url": f"http://127.0.0.1:{LLM}/v1",
+    "llm": {"active": "home", "profiles": {"home": {"name": "ai_help Server", "kind": "ollama", "base_url": f"http://127.0.0.1:{LLM}/v1",
                                                     "model": "chat", "disable_thinking": True}},
             "tools_modes": {f"http://127.0.0.1:{LLM}/v1|chat": "none"}},          # запомненный ошибочный итог проверки: «не умеет»
     "stt": {"engine": "vosk"}, "tts": {"engine": "espeak"},

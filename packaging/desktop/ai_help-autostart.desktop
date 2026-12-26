@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Dewiar
+Name=ai_help
 Comment=Голосовой ассистент — виджет на рабочем столе
-Exec=/usr/bin/dewiar --autostart
-Icon=dewiar
+Exec=/usr/bin/ai_help --autostart
+Icon=ai_help
 Terminal=false
 X-GNOME-Autostart-enabled=true
 X-GNOME-Autostart-Delay=3

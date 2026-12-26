@@ -1,7 +1,7 @@
 """MAX: писать ассистенту из мессенджера MAX и получать от него итоги, напоминания и вопросы — как в Telegram.
 
 Два способа, как и у Telegram:
-  • бот Dewiar (общий) — через сайт: dewiar.pro/dwrapp/max.php раскладывает сообщения по компьютерам (ключ dev:…),
+  • бот ai_help (общий) — через сайт: dewiar.pro/dwrapp/max.php раскладывает сообщения по компьютерам (ключ dev:…),
     человек нажимает ссылку max.ru/<бот>?start=<код> — и бот его. Создавать своего бота не нужно (в MAX ботов
     могут создавать только ИП и организации);
   • свой бот — токен из кабинета MAX для партнёров (business.max.ru → Чат-боты → Интеграция → токен).
@@ -26,7 +26,7 @@ PATH = CONFIG_DIR / "max.json"
 DEFAULT_API = "https://platform-api2.max.ru"
 SHARED_URL = "https://dewiar.pro/dwrapp/max.php"
 LIMIT = 4000
-HELP = ("Я — ваш ассистент Dewiar. Пишите или присылайте голосовые — отвечу как дома. Можно прислать фото или документ "
+HELP = ("Я — ваш ассистент ai_help. Пишите или присылайте голосовые — отвечу как дома. Можно прислать фото или документ "
         "с вопросом.\n\n/stop — остановить ответ\n/status — что я сейчас делаю\n/help — эта подсказка")
 UPLOAD_KIND = {"sendPhoto": ("image", "photo"), "sendDocument": ("file", "document"), "sendVoice": ("audio", "voice"),
                "sendAudio": ("audio", "audio")}
@@ -96,7 +96,7 @@ class Max(Telegram):
         return (os.environ.get("DEWIAR_MAX_API") or self.data.get("api") or DEFAULT_API).rstrip("/")
 
     def _php(self):
-        """Бот Dewiar в MAX — только dwrapp/max.php: метод в ?m=, без долгого ожидания."""
+        """Бот ai_help в MAX — только dwrapp/max.php: метод в ?m=, без долгого ожидания."""
         return self.shared()
 
     def _hdr(self):
@@ -114,7 +114,7 @@ class Max(Telegram):
     # ---------- запросы ----------
 
     def _max(self, method, path, params=None, body=None, files=None, timeout=20):
-        """Запрос к MAX (свой бот: path — путь API) или к сайту (бот Dewiar: path — метод в ?m=…) -> ответ.
+        """Запрос к MAX (свой бот: path — путь API) или к сайту (бот ai_help: path — метод в ?m=…) -> ответ.
         Сайт оборачивает ответ в {ok, result} — отдаём result; у MAX ответ без обёртки."""
         if self.shared():
             url, params = self._api(), dict(params or {}, m=path)
@@ -139,7 +139,7 @@ class Max(Telegram):
 
     def _e401(self):
         if self.shared():
-            return "бот Dewiar в MAX на сайте не принял ключ — обновите dwrapp/max.php на сайте"
+            return "бот ai_help в MAX на сайте не принял ключ — обновите dwrapp/max.php на сайте"
         return "токен бота MAX не подходит (его перевыпустили в кабинете MAX?)"
 
     def _call(self, method, timeout=20, files=None, **params):

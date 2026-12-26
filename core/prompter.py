@@ -20,7 +20,7 @@
     шпаргалки, если вопрос на неё похож.
   • Шпаргалка (вероятные вопросы и ответы) готовится в фоне сразу после старта, если есть цель или материалы.
   • Стоп → итог встречи (договорились, кто что делает, открытые вопросы) — в окно и файлом в «Встречи/».
-По умолчанию звук не сохраняется. В онлайн-встрече можно явно включить запись системного звука без захвата микрофона Dewiar;
+По умолчанию звук не сохраняется. В онлайн-встрече можно явно включить запись системного звука без захвата микрофона ai_help;
 после остановки запись транскрибируется целиком и превращается в протокол в «Встречи/».
 Событие окну одно — «prompter» {kind: state | line | hint | sheet | summary | open | note, …}."""
 import math
@@ -460,12 +460,12 @@ class Prompter:
                     if (item.get("state") == "scheduled"
                             and (item.get("preflight") or {}).get("state") != "checking"
                             and start <= now):
-                        # Mac спал или Dewiar был закрыт: не начинать запись
+                        # Mac спал или ai_help был закрыт: не начинать запись
                         # через несколько часов после назначенного времени.
                         end = float(item.get("end_at") or 0)
                         if (end and now >= end) or (not end and now - start > self.SCHEDULE_GRACE_S):
                             item["state"] = "missed"
-                            item["error"] = "встреча пропущена: в назначенное время Dewiar не работал или Mac спал"
+                            item["error"] = "встреча пропущена: в назначенное время ai_help не работал или Mac спал"
                             missed.append(dict(item))
                             continue
                         item["state"] = "starting"
@@ -626,8 +626,8 @@ class Prompter:
                 return self._preflight_result("error", checks, f"модель записи «{model}» не скачана — скачайте её в настройках «Встречи»")
         else:
             checks.append({"name": "модель расшифровки", "ok": True,
-                           "detail": "будет использована активная модель Dewiar"})
-        message = "Проверка пройдена; Dewiar запустит запись в назначенное время"
+                           "detail": "будет использована активная модель ai_help"})
+        message = "Проверка пройдена; ai_help запустит запись в назначенное время"
         if screen_unavailable:
             message += ". Запись экрана недоступна — звук и расшифровка продолжатся без кадров"
         return self._preflight_result("ok", checks, message)
@@ -1240,7 +1240,7 @@ class Prompter:
     def _silence_hint(self):
         """Что делать, если на дорожке собеседника тишина — зависит от способа записи."""
         if self._system_kind == "tap":
-            return ("приложение звонка не воспроизводит звук, либо Dewiar не разрешена «Запись системного звука» "
+            return ("приложение звонка не воспроизводит звук, либо ai_help не разрешена «Запись системного звука» "
                     "(Конфиденциальность и безопасность → Запись экрана и системного звука)")
         return ("в «Системных настройках → Звук → Выход» выберите Multi-Output Device с BlackHole "
                 "(или источник в Loopback), иначе собеседник не запишется")
@@ -1265,7 +1265,7 @@ class Prompter:
         """Источник звука компьютера по настройкам встречи.
 
         prompter.system_audio: auto (Core Audio tap, если есть хелпер и macOS 14.2+, иначе BlackHole),
-        tap или blackhole; prompter.tap_target: all (всё, кроме Dewiar) или bundle id приложений звонка.
+        tap или blackhole; prompter.tap_target: all (всё, кроме ai_help) или bundle id приложений звонка.
         """
         from audio_io import LoopbackCapture
         cfg = self.eng.s.get("prompter") if hasattr(self.eng.s, "get") else {}
@@ -1308,7 +1308,7 @@ class Prompter:
     def _meeting_stt(self):
         """Распознаватель именно для записи встречи.
 
-        ``inherit`` оставляет обычный выбор Dewiar. Для локальной модели можно
+        ``inherit`` оставляет обычный выбор ai_help. Для локальной модели можно
         выбрать другой вариант GigaAM, не меняя короткие голосовые команды.
         Модель загружается один раз на встречу и не выгружается между фразами.
         """
@@ -1697,7 +1697,7 @@ class Prompter:
         body = (f"# {title} — общий итог\n\n## Итоги всей встречи\n"
                 f"- Начало: {local_datetime(started):%d.%m.%Y %H:%M}\n"
                 f"- Завершение: {local_datetime(ended):%d.%m.%Y %H:%M}\n"
-                f"- Блоков: {len(blocks)}\n\n*{duration} мин · Встречи Dewiar*\n\n"
+                f"- Блоков: {len(blocks)}\n\n*{duration} мин · Встречи ai_help*\n\n"
                 + overall + "\n\n## Итоги по блокам\n" + ("\n".join(links) if links else "\n".join(f"- Блок {i}" for i in range(1, len(blocks) + 1))))
         base = first._base_name or re.sub(r"[\\/:*?\"<>|]+", " ", title).strip() or "Встреча"
         path = ""
@@ -1968,9 +1968,9 @@ class Prompter:
             mic_thread.start()
         if record:
             self.status = ("записываю системный звук и ваш микрофон (две дорожки)" if mic is not None else
-                           "записываю микрофон в WAV; микрофон Dewiar не используется"
+                           "записываю микрофон в WAV; микрофон ai_help не используется"
                            if self.meeting.get("audio_source") == "microphone" else
-                           "записываю системный звук; микрофон Dewiar не используется")
+                           "записываю системный звук; микрофон ai_help не используется")
             if self._mic_error:
                 self.status += "; " + self._mic_error
         self._state()
@@ -2230,7 +2230,7 @@ class Prompter:
                         continue
                     if self._wav_is_silent(p):
                         notes.append("звук собеседника не записан (тишина): " + self._silence_hint() if who == "them" else
-                                     "ваш микрофон записал тишину — проверьте разрешение «Микрофон» для Dewiar")
+                                     "ваш микрофон записал тишину — проверьте разрешение «Микрофон» для ai_help")
                         continue
                     segs[who] = self._transcribe_segments(p)
                     lines += [{"who": who, "text": text.strip(), "t": round(float(start), 1)}
@@ -3114,7 +3114,7 @@ class Prompter:
     def _folder_links(self, meeting_root, title):
         """Ссылки на папки встречи: кадры, видео, дорожки, аудио, расшифровки, все встречи.
 
-        Папки ссылкой ``file://`` — так их открывают и окно встречи Dewiar (только внутри «Встречи»),
+        Папки ссылкой ``file://`` — так их открывают и окно встречи ai_help (только внутри «Встречи»),
         и внешние просмотрщики Markdown (Obsidian, Typora, VS Code) в Finder.
         """
         base = self._meeting_base(title)
@@ -3228,7 +3228,7 @@ class Prompter:
                 f"- Начало: {started:%d.%m.%Y %H:%M}\n- Завершение: {ended:%d.%m.%Y %H:%M}\n"
                 f"- Участники: {preview['participants']}\n- Темы: {preview['topics']}\n"
                 f"- Что решили: {preview['decisions']}\n\n"
-                f"*{started:%d.%m.%Y %H:%M} · {mins} мин · Встречи Dewiar*\n\n"
+                f"*{started:%d.%m.%Y %H:%M} · {mins} мин · Встречи ai_help*\n\n"
                 + (f"**Цель:** {m['goal']}\n\n" if m.get("goal") else "")
                 + (f"**Аудиозапись:** {record_link}\n\n" if record_link else "")
                 + (f"**Дорожки:** {track_links}\n\n" if track_links else "")

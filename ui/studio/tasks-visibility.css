@@ -1,0 +1,73 @@
+/* Оформление для Студии ai_help. Подключать после workspace.css.
+   Только общий список и карточка задачи. Состояния не зависят от фона темы. */
+#t-box {
+  --task-info: #233995; --task-info-bg: #e4ecff;
+  --task-ask: #713900; --task-ask-bg: #ffebbd;
+  --task-error: #91213c; --task-error-bg: #ffe4e9;
+  --task-ok: #115c42; --task-ok-bg: #d7f6e8;
+  grid-template-columns: clamp(208px,19vw,268px) minmax(0,1fr);
+  gap: 12px;
+}
+html:not(.st-light) #t-box {
+  --task-info: #d6e5ff; --task-info-bg: #233761;
+  --task-ask: #ffe1a3; --task-ask-bg: #523708;
+  --task-error: #ffdae6; --task-error-bg: #672138;
+  --task-ok: #9af4cd; --task-ok-bg: #154637;
+}
+#t-box .badge {
+  font: 750 14px/1.45 Manrope,sans-serif; padding: 3px 9px;
+  background:var(--work-hover); color:var(--work-text); border-radius:6px;
+}
+#t-box .badge:is(.running,.sleeping) {color:var(--task-info);background:var(--task-info-bg)}
+#t-box .badge.waiting, #t-view .tq {color:var(--task-ask);background:var(--task-ask-bg)}
+#t-box .badge.done {color:var(--task-ok);background:var(--task-ok-bg)}
+#t-box .badge.failed {color:var(--task-error);background:var(--task-error-bg)}
+#t-view .tq {font-size:16px; padding:12px 16px; border-left:4px solid currentColor; border-radius:8px; overflow-wrap:anywhere}
+#t-view #t-ans {color:var(--work-text); background:var(--work-card); box-shadow:none; border:1px solid var(--work-muted); min-width:min(160px,100%); font-size:16px}
+#t-view :is(#t-ans,#t-msg)::placeholder {color:var(--work-muted); opacity:1}
+#t-view :is(.task-council-status,.fhead .t span,.tline em,.hint), #t-list .titem span {color:var(--work-muted);font-size:14px}
+#t-view .task-council-status {background:none; box-shadow:none; padding:0; margin:0 0 10px}
+#t-view .fhead .t b {font-size:20px;white-space:normal;overflow-wrap:anywhere}
+#t-view .fhead {margin-bottom:10px}
+#t-view {padding:16px; color:var(--work-text)}
+#t-view .tprog {margin-bottom:8px}
+#t-view .tline {flex-wrap:wrap;font-size:15px}
+#t-view .tline span {flex-basis:190px}
+#t-view .tabs {gap:4px}
+#t-view .tabs button {background:transparent; color:var(--work-muted); border-radius:6px; font-size:14px; padding:7px 9px; box-shadow:none}
+#t-view .tabs button:is(:hover,:focus-visible) {background:var(--work-hover); color:var(--work-text)}
+#t-view .tabs button.on {background:var(--work-button);color:var(--work-button-text)}
+#t-view .pchk .pi {font-size:15px; color:var(--work-text);opacity:1}
+#t-view .pchk .pi.done span {color:var(--work-muted);opacity:1}
+#t-list .titem.cur {background:var(--work-hover);box-shadow:none}
+#t-list .titem b {white-space:normal;overflow-wrap:anywhere}
+#t-list .titem span {display:flex;flex-wrap:wrap;row-gap:4px;align-items:center}
+#t-box :is(.tbar,.tprog .bar) {background:var(--work-line);box-shadow:none}
+#t-box :is(.tbar,.tprog .bar) b {background:var(--work-accent);padding:0;box-shadow:none}
+#t-box .tprog .bar {height:7px}
+#t-view:has(.badge.waiting) .tspin {display:none}
+/* При наличии задач пояснение остаётся после списка. */
+#tasks-work-content:not([hidden]):has(#t-list .titem) {display:flex;flex-direction:column}
+#tasks-work-content:has(#t-list .titem) > .lead {order:1; max-width:76ch; margin:20px 0}
+#p-tasks:has(#t-list .titem) > .actions {margin-bottom:10px}
+main:has(> #p-tasks.cur #t-list .titem) {padding:18px 22px 40px}
+@media (max-width:980px) {
+  #t-box {grid-template-columns:minmax(0,1fr)}
+  #t-list {position:static; display:flex; gap:6px; overflow:auto; max-height:155px; padding:5px}
+  #t-list .titem {margin:0; flex:0 0 min(280px,95%); padding:6px 12px}
+  #t-list .titem .tbar {display:none}
+  #t-list .titem span {font-size:13px}
+  main:has(> #p-tasks.cur #t-list .titem) {padding:12px}
+}
+#t-view .pi:not(.done) i {border-color:var(--work-muted)}
+#t-view .pi.now i {border-color:var(--work-line);border-top-color:var(--work-accent)}
+#t-view:has(.badge.waiting) .pi.now i {animation:none;border-color:var(--task-ask);background:var(--task-ask-bg)}
+#t-view .pnow {color:var(--task-info);background:var(--task-info-bg)}
+#t-view .tabs button {padding:6px 6px}
+#t-view .tabs {column-gap:2px}
+#t-view .pchk .pi {padding:5px 8px}
+#t-box .titem > b {padding-right:26px}
+@media (max-width:980px) {
+  #t-list .titem:only-child {display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;padding-right:34px}
+  #t-list .titem:only-child > b {padding-right:4px}
+}

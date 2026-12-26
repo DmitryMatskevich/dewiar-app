@@ -1,0 +1,4 @@
+#!/bin/sh
+# Запуск ai_help: донастроить службу пользователя (идемпотентно) и открыть виджет.
+/opt/ai_help/venv/bin/python3 /opt/ai_help/ai_help-setup
+exec /opt/ai_help/venv/bin/python3 /opt/ai_help/ui/app.py "$@"

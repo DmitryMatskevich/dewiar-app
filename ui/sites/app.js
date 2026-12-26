@@ -145,7 +145,7 @@ async function refresh(){
  if($('#message').className==='error')notice('Связь восстановлена');
  $('#connection').textContent=`Процесс ${status.pid} · ${status.active} заданий`;
  $('#test-banner').hidden=!status.test;
- if(status.test)document.title='ТЕСТ — Сайты · Dewiar';
+ if(status.test)document.title='ТЕСТ — Сайты · ai_help';
  render();
  renderIncidents();
  renderDeadlines();

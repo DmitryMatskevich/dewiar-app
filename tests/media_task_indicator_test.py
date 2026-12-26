@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
  ui=Path(folder)/'ui';shutil.copytree(ROOT/'ui',ui)
- (ui/'assets/dewiar.js').write_text('''window.__opens=[];window.api=()=>({open_settings:(...a)=>__opens.push(a)});window.core={_on:{},on(k,f){(this._on[k]??=[]).push(f);return this},async call(){return {}}};''')
+ (ui/'assets/ai_help.js').write_text('''window.__opens=[];window.api=()=>({open_settings:(...a)=>__opens.push(a)});window.core={_on:{},on(k,f){(this._on[k]??=[]).push(f);return this},async call(){return {}}};''')
  browser=getattr(p,os.environ.get('DEWIAR_TEST_BROWSER','chromium')).launch()
  page=browser.new_page(viewport={'width':340,'height':500})
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))

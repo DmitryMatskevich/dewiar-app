@@ -26,7 +26,7 @@ body:
     id: brain
     attributes:
       label: Где думает ассистент
-      options: [Модели Dewiar, Своя модель (Ollama, LM Studio, vLLM…), Облако по ключу (OpenAI, Claude, OpenRouter…), Не знаю]
+      options: [Модели ai_help, Своя модель (Ollama, LM Studio, vLLM…), Облако по ключу (OpenAI, Claude, OpenRouter…), Не знаю]
   - type: textarea
     id: log
     attributes:

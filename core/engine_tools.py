@@ -1,4 +1,4 @@
-"""Движок Dewiar: вызов инструментов с подтверждением, напоминания и будильник, синхронизация устройств, деньги.
+"""Движок ai_help: вызов инструментов с подтверждением, напоминания и будильник, синхронизация устройств, деньги.
 Примесь класса Engine (core/engine.py): методы смешиваются в него, self — это Engine.
 Состав: _use_tool/_confirm (политика, защита и вопрос «да/нет» голосом или кнопками Telegram); звонок будильника
 (_on_reminder → _alarm_loop → alarm_finish) и голосовые «отложи/понял»; команды студии для напоминаний и дел;
@@ -85,7 +85,7 @@ class ToolsMixin:
         if blocked:
             log.warning("🛡 Защита: %s %s — %s", name, json.dumps(args, ensure_ascii=False)[:200], blocked)
             self.emit("tool", name=name, title=title, status="error", error="защита: " + blocked)
-            return (f"Защита Dewiar не дала это сделать: {blocked}. Объясни пользователю коротко и спокойно, что такое "
+            return (f"Защита ai_help не дала это сделать: {blocked}. Объясни пользователю коротко и спокойно, что такое "
                     "ассистент не удаляет и не делает (это может сломать компьютер или стереть важное), и предложи "
                     "безопасный вариант — например, назвать конкретные файлы, которые убрать в корзину.")
         if need_confirm and not force and self.toolbox.auto_ok(name, args):
@@ -687,7 +687,7 @@ class ToolsMixin:
 
     def credentials(self):
         """Чем входить в облако. -> (токен, ключ_для_связки, базовый адрес cloud.php).
-        Токен — вход в аккаунт dewiar.pro, иначе ключ Dewiar. Если есть и то и другое, ключ отдаётся вторым, чтобы
+        Токен — вход в аккаунт dewiar.pro, иначе ключ ai_help. Если есть и то и другое, ключ отдаётся вторым, чтобы
         сервер связал его с аккаунтом. Адрес — из настроек, иначе из данных аккаунта (services.cloud)."""
         from cloud import base_of
         acc = self.account.token() if self.account.logged_in() else ""
@@ -701,13 +701,13 @@ class ToolsMixin:
 
     def _dewiar_web(self, kind, value):
         """Поиск (kind="search"), картинки (kind="images") или текст страницы (kind="fetch") через cloud.php — когда провайдер режет поисковик или сайт.
-        Нужен вход в аккаунт dewiar.pro или ключ Dewiar, иначе RuntimeError. -> список результатов / текст."""
+        Нужен вход в аккаунт dewiar.pro или ключ ai_help, иначе RuntimeError. -> список результатов / текст."""
         import httpx
         if self.s.get("net", "web_via") is False:      # человек выключил запасной путь (письмо 19.10: рабочие данные — только напрямую)
-            raise RuntimeError("запасной путь через сервер Dewiar выключен в настройках")
+            raise RuntimeError("запасной путь через сервер ai_help выключен в настройках")
         token, _, url = self.credentials()
         if not token:
-            raise RuntimeError("нет входа в аккаунт dewiar.pro и ключа Dewiar")
+            raise RuntimeError("нет входа в аккаунт dewiar.pro и ключа ai_help")
         p = {"p": "/" + kind, "q": value} if kind in ("search", "images") else {"p": "/fetch", "url": value}
         r = httpx.get(url, params=p, headers={"Authorization": "Bearer " + token}, timeout=40)
         try:
@@ -772,7 +772,7 @@ class ToolsMixin:
         st["available"] = bool(tok)
         st["on"] = self.s.get("sync", "enabled") is not False
         st["e2e"] = self.sync.e2e_status()
-        st["via"] = "аккаунту dewiar.pro" if self.account.logged_in() else ("ключу Dewiar …" + (self.s.get("cloud", "key") or "")[-4:] if tok else "")
+        st["via"] = "аккаунту dewiar.pro" if self.account.logged_in() else ("ключу ai_help …" + (self.s.get("cloud", "key") or "")[-4:] if tok else "")
         return st
 
     def _on_reminders_changed(self, items):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Сборка → проверка → установка в /Applications/Dewiar.app → запуск установленной версии.
+# Сборка → проверка → установка в /Applications/ai_help.app → запуск установленной версии.
 # Двойной щелчок в Finder. Журнал: work/rebuild-<время>.log; итог — строка REBUILD_STATUS=OK|FAIL.
 set -uo pipefail
 case "${1:-}" in
@@ -18,8 +18,9 @@ PY=.venv/bin/python
 
 step "Тесты записи, доступов и поля ввода"
 (
-test_root=$(mktemp -d "${TMPDIR:-/tmp}/dewiar-rebuild-tests.XXXXXX") || exit 1
+test_root=$(mktemp -d "${TMPDIR:-/tmp}/ai_help-rebuild-tests.XXXXXX") || exit 1
 trap 'rm -rf "$test_root"' EXIT
+for variable in ${!AI_HELP_@}; do unset "$variable"; done
 export DEWIAR_CONFIG_DIR="$test_root/config" DEWIAR_STATE_DIR="$test_root/state"
 export DEWIAR_WORKSPACE_DIR="$test_root/workspace"
 DEWIAR_PORT=$("$PY" -B -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])') || exit 1
@@ -38,46 +39,46 @@ for t in meeting_player_test prompter_dual_track_test prompter_links_test prompt
 done
 ) || fail "проверки в отдельном окружении"
 
-step "Хелпер звука dewiar-audio-tap"
-bash tools/build_audio_tap.sh || fail "сборка dewiar-audio-tap"
+step "Хелпер звука ai_help-audio-tap"
+bash tools/build_audio_tap.sh || fail "сборка ai_help-audio-tap"
 
-if [ -d dist/Dewiar.app ]; then
+if [ -d dist/ai_help.app ]; then
   step "Копия прежней сборки"
-  ditto -c -k --sequesterRsrc --keepParent dist/Dewiar.app "work/Dewiar-before-meetings-$TS.zip" || fail "архив прежней сборки"
+  ditto -c -k --sequesterRsrc --keepParent dist/ai_help.app "work/ai_help-before-meetings-$TS.zip" || fail "архив прежней сборки"
 fi
 
 step "Сборка PyInstaller"
 "$PY" -m PyInstaller --noconfirm packaging/macos.spec || fail "PyInstaller"
 
 step "Проверка сборки"
-codesign --verify --deep --strict dist/Dewiar.app && echo "OK   подпись" || fail "подпись dist/Dewiar.app"
+codesign --verify --deep --strict dist/ai_help.app && echo "OK   подпись" || fail "подпись dist/ai_help.app"
 "$PY" - <<'PY' || fail "манифест свежести сборки"
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path('tools').resolve()))
 from mac_build_identity import validate_manifest, source_fingerprint
-validate_manifest(Path('dist/Dewiar.app'), Path('.').resolve(), source_fingerprint(Path('.').resolve()))
+validate_manifest(Path('dist/ai_help.app'), Path('.').resolve(), source_fingerprint(Path('.').resolve()))
 print('OK   манифест свежести исходников')
 PY
-TAP=$(find dist/Dewiar.app -name dewiar-audio-tap -type f | head -1)
+TAP=$(find dist/ai_help.app -name ai_help-audio-tap -type f | head -1)
 [ -n "$TAP" ] && echo "OK   хелпер звука: $TAP" || echo "--   хелпер звука не вложен (запись — через BlackHole)"
-UI=$(find dist/Dewiar.app -path "*ui/studio/links.js" | head -1)
+UI=$(find dist/ai_help.app -path "*ui/studio/links.js" | head -1)
 grep -q prMeetingBar "$UI" && echo "OK   новый интерфейс встреч в сборке" || fail "в сборке старый links.js"
-[ -n "$(find dist/Dewiar.app -name meeting_media.py | head -1)" ] || fail "нет core/meeting_media.py в сборке"
+[ -n "$(find dist/ai_help.app -name meeting_media.py | head -1)" ] || fail "нет core/meeting_media.py в сборке"
 
 if [[ "${1:-}" == --build-only ]]; then
   echo "REBUILD_STATUS=OK (без установки)"
   exit 0
 fi
 
-step "Закрываю запущенный Dewiar"
+step "Закрываю запущенный ai_help"
 # The installed app stays available while the replacement is built and verified.
-osascript -e 'if application id "pro.dewiar.macos" is running then tell application id "pro.dewiar.macos" to quit' >/dev/null 2>&1 || true
+osascript -e 'if application id "pro.ai-help.macos" is running then tell application id "pro.ai-help.macos" to quit' >/dev/null 2>&1 || true
 "$PY" -B - <<'PY' || fail "завершение прежней версии"
 import os, signal, subprocess, time
 from pathlib import Path
-binaries = {str(p.resolve() / 'Contents/MacOS/Dewiar') for p in
-            (Path('dist/Dewiar.app'), Path('/Applications/Dewiar.app'))}
+binaries = {str(p.resolve() / 'Contents/MacOS/ai_help') for p in
+            (Path('dist/ai_help.app'), Path('/Applications/ai_help.app'))}
 def running():
     return [int(pid) for line in subprocess.check_output(['ps', '-axo', 'pid=,command='], text=True).splitlines()
             for pid, command in [line.strip().split(None, 1)]
@@ -93,12 +94,12 @@ PY
 
 step "Установка в Applications"
 if ! "$PY" -B tools/install_mac_app.py; then
-  [ ! -d /Applications/Dewiar.app ] || open /Applications/Dewiar.app
-  fail "установка /Applications/Dewiar.app"
+  [ ! -d /Applications/ai_help.app ] || open /Applications/ai_help.app
+  fail "установка /Applications/ai_help.app"
 fi
 
 if [[ "${1:-}" != --no-launch ]]; then
   step "Запуск установленной версии"
-  open /Applications/Dewiar.app || fail "запуск /Applications/Dewiar.app"
+  open /Applications/ai_help.app || fail "запуск /Applications/ai_help.app"
 fi
 echo "REBUILD_STATUS=OK"

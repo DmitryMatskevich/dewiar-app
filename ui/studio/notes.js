@@ -85,7 +85,7 @@ function ntShow() {
   if (!NT.edit && path.startsWith('Заметки/Снимки экрана/') && pics.length && /<h2>Снимок экрана<\/h2>/.test(bodyHtml)) {
     inlineScreen = true;
     bodyHtml = bodyHtml.replace(/<h2>Снимок экрана<\/h2>/, heading => heading + pics.map(a =>
-      `<figure class="nt-screen-figure" data-i="${d.att.indexOf(a)}" role="button" tabindex="0" title="Открыть снимок в полном размере"><img data-screen-img="${escH(ntAbs(path,a.link))}" alt="Снимок экрана без окон Dewiar" style="display:block;width:100%;height:auto;border-radius:12px"></figure>`).join(''));
+      `<figure class="nt-screen-figure" data-i="${d.att.indexOf(a)}" role="button" tabindex="0" title="Открыть снимок в полном размере"><img data-screen-img="${escH(ntAbs(path,a.link))}" alt="Снимок экрана без окон ai_help" style="display:block;width:100%;height:auto;border-radius:12px"></figure>`).join(''));
   }
   const attHtml = (edit) => `${pics.length && (!inlineScreen || edit) ? `<div class="nt-pics">${pics.map(a => `<figure data-i="${d.att.indexOf(a)}"><i data-img="${escH(ntAbs(path, a.link))}"></i>${edit ? `<button class="nt-x" title="Убрать">×</button>` : ""}</figure>`).join("")}</div>` : ""}
     ${files.length ? `<div class="nt-files">${files.map(a => `<span class="nt-f" data-i="${d.att.indexOf(a)}"><svg viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/></svg>${escH(a.name)}${edit ? `<button class="nt-x" title="Убрать">×</button>` : ""}</span>`).join("")}</div>` : ""}`;

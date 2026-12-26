@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     ui=Path(folder)/'ui';shutil.copytree(ROOT/'ui',ui)
-    (ui/'assets/dewiar.js').write_text('''window.calls=[];window.opens=[];window.api=()=>({open_settings:(...args)=>opens.push(args)});window.core={on(){return this},async call(cmd,args){calls.push([cmd,args]);return {}}};''')
+    (ui/'assets/ai_help.js').write_text('''window.calls=[];window.opens=[];window.api=()=>({open_settings:(...args)=>opens.push(args)});window.core={on(){return this},async call(cmd,args){calls.push([cmd,args]);return {}}};''')
     browser=getattr(pw,os.environ.get('DEWIAR_TEST_BROWSER','chromium')).launch()
     page=browser.new_page(viewport={'width':420,'height':650})
     errors=[];page.on('pageerror',lambda error:errors.append(str(error)))

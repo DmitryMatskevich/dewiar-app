@@ -123,7 +123,7 @@
       else if (navigator.clipboard?.write && window.ClipboardItem) {
         const blob = await (await fetch(url)).blob();
         await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-      } else throw Error('Копирование картинки доступно в приложении Dewiar или браузере с поддержкой буфера изображений');
+      } else throw Error('Копирование картинки доступно в приложении ai_help или браузере с поддержкой буфера изображений');
       status.textContent = 'Картинка скопирована';
     });
     button('pencil', 'Редактировать картинку', async () => {

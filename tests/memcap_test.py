@@ -1,4 +1,4 @@
-"""Dewiar не может «положить» компьютер: у ядра и окон — свои потолки памяти (systemd), программы, открытые Лирой,
+"""ai_help не может «положить» компьютер: у ядра и окон — свои потолки памяти (systemd), программы, открытые Лирой,
 живут отдельно от ядра, голоса уступают процессор. Без настоящего systemd: systemd-run подменяется скриптом."""
 import os
 import subprocess
@@ -38,7 +38,7 @@ env0 = dict(os.environ)
 os.environ.update(PATH=f"{fake.parent}:{os.environ['PATH']}", XDG_RUNTIME_DIR=str(tmp / "run"))
 os.environ.pop("DEWIAR_NO_SCOPE", None)
 M._SCOPE.clear()
-cmd = M.scope_cmd(["python3", "ui/app.py"], "ui", "Dewiar — окна")
+cmd = M.scope_cmd(["python3", "ui/app.py"], "ui", "ai_help — окна")
 ok(cmd[:5] == ["systemd-run", "--user", "--scope", "--quiet", "--collect"] and "MemoryMax=4096M" in cmd and "MemoryHigh=3584M" in cmd
    and cmd[-2:] == ["python3", "ui/app.py"], f"окна — в коробке с потолком: {' '.join(cmd)}")
 app = M.scope_cmd(["xdg-open", "https://ya.ru"])
@@ -62,7 +62,7 @@ with patch.object(tools, "MAC", False), patch.object(tools, "WIN", False):
 time.sleep(0.5)
 ok("xdg-open https://ya.ru" in log.read_text() and "--scope" in log.read_text(), f"launch: {log.read_text().strip()}")
 
-# сколько занимает сам Dewiar: ядро с потомками и окна (ui/app.py) с их WebKit
+# сколько занимает сам ai_help: ядро с потомками и окна (ui/app.py) с их WebKit
 kid = subprocess.Popen([sys.executable, "-c", "import time; x = bytearray(300 * 2**20); x[::4096] = b'1' * len(x[::4096]); time.sleep(20)"])
 (tmp / "ui").mkdir()
 (tmp / "ui" / "app.py").write_text("import time\nx = bytearray(200 * 2**20)\nx[::4096] = b'1' * len(x[::4096])\ntime.sleep(20)\n")
@@ -78,7 +78,7 @@ ui.kill()
 os.environ.clear()
 os.environ.update(env0)
 os.environ["DEWIAR_FAKE_RAM_GB"] = "16"
-setup = SourceFileLoader("dewiar_setup", str(ROOT / "packaging" / "dewiar-setup")).load_module()
+setup = SourceFileLoader("dewiar_setup", str(ROOT / "packaging" / "ai_help-setup")).load_module()
 u = setup.UNIT_TEXT
 ok("MemoryHigh=6860M" in u and "MemoryMax=7372M" in u and "MemorySwapMax=1G" in u and "CPUWeight=50" in u
    and "IOWeight=50" in u and "Nice=5" in u, "служба ядра с потолком памяти и скромной долей процессора")

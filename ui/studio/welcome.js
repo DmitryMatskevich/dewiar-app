@@ -1,9 +1,9 @@
-/* Студия Dewiar: окно «Первые шаги» и раздел «Безопасность» (сейф и резервные копии).
+/* Студия ai_help: окно «Первые шаги» и раздел «Безопасность» (сейф и резервные копии).
    Первые шаги — три пункта (модель отвечает, имя слышно, Telegram подключён); llm_test, tg_get, say и события wake,
    telegram; выбор «потом / готово» хранится в настройке ui.welcome. Сейф: vault_list/put/delete/reveal; копии:
    backup_info/make/restore/inspect/open, папка копий — настройка backup.dir.
    Здесь же объявлены SVG() и значки I_* — ими пользуются файлы ниже (day.js — только при отрисовке).
-   Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область; wlcBoot зовёт dewiar.js
+   Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область; wlcBoot зовёт ai_help.js
    после связи с ядром. */
 /* ---------- первые шаги (первый запуск) ----------
    wlcHeard — ассистент уже слышал своё имя (событие wake) с момента открытия студии; ядро этого не помнит. */
@@ -130,5 +130,5 @@ $("#bk-open").onclick = () => core.call("backup_open").catch(e => toast(e.messag
 $("#bk-dir").onclick = async () => { const a = api(); if (!a) return toast("Выбор папки доступен в окне студии"); const p = await a.pick_folder(); if (!p) return;
   await save({ backup: { dir: p } }, true); loadBackups(); };
 $("#bk-file").onclick = async () => { const a = api(); if (!a || !a.pick_file) return toast("Выбор файла доступен в окне студии");
-  const p = await a.pick_file("Слепок Dewiar (*.dwr;*.zip;*.dwbak)"); if (!p) return;
+  const p = await a.pick_file("Слепок ai_help (*.dwr;*.zip;*.dwbak)"); if (!p) return;
   try { const x = await core.call("backup_inspect", { path: p }); bkRestore(p, !!x.encrypted, x.time); } catch (e) { toast(e.message); } };

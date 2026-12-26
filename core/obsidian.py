@@ -1,6 +1,6 @@
 """Obsidian: хранилище заметок пользователя и папка ассистента — вместе.
 
-  • Зеркало: в хранилище — папка «DEWIAR» (имя настраивается; папка со старым именем «Dewiar» переименовывается,
+  • Зеркало: в хранилище — папка «DEWIAR» (имя настраивается; папка со старым именем «ai_help» переименовывается,
     _migrate) с FOLDERS из рабочей папки ассистента и оглавлением «DEWIAR.md» (_write_index, пишется только туда).
     Сверка двусторонняя по отпечаткам прошлой сверки (obsidian-sync.json), раз в 20 секунд и по кнопке. Заметка,
     положенная прямо в «DEWIAR» или в свою подпапку, у ассистента — в «Заметках» (alias), в хранилище остаётся на месте.
@@ -153,7 +153,7 @@ class Obsidian:
         return v / name
 
     def _migrate(self, v):
-        """Папка со старым именем «Dewiar» → «DEWIAR», если имя не выбрано вручную и «DEWIAR» ещё нет;
+        """Папка со старым именем «ai_help» → «DEWIAR», если имя не выбрано вручную и «DEWIAR» ещё нет;
         сохранённое в настройках старое имя заменяем на новое."""
         c = (self.s.get("obsidian") if self.s else None) or {}
         if (c.get("folder") or "").strip() not in ("", OLD_FOLDER):
@@ -441,7 +441,7 @@ class Obsidian:
         if not obs.is_dir():
             return extra
         sel = f'.nav-folder-title[data-path="{mir.name}"]'
-        css = ("/* Dewiar: папка ассистента заметна в списке файлов. Файл создал Dewiar — можно удалить или выключить. */\n"
+        css = ("/* ai_help: папка ассистента заметна в списке файлов. Файл создал ai_help — можно удалить или выключить. */\n"
                f"{sel} {{ font-weight: 700; color: #9C8CFF; }}\n"
                f"{sel} .nav-folder-title-content::before {{ content: \"✦ \"; color: #D07CFF; }}\n")
         try:

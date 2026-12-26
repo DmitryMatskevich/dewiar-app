@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     ui=Path(folder)/'ui';shutil.copytree(ROOT/'ui',ui)
-    (ui/'assets/dewiar.js').write_text('''
+    (ui/'assets/ai_help.js').write_text('''
       window.calls=[];window.opens=[];window.fail=false;
       window.api=()=>({open_settings:(...a)=>opens.push(a)});
       window.core={_on:{},async sendLater(){},on(k,f){(this._on[k]??=[]).push(f);return this},async call(cmd,args={}){

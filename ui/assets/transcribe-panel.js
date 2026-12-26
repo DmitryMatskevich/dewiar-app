@@ -113,7 +113,7 @@
       by('mt-error').textContent = '';
       try {
         const api = window.api?.();
-        if (!api?.pick_media_files) throw Error('Выбор файлов доступен в приложении Dewiar. Здесь можно вставить ссылку или полный путь.');
+        if (!api?.pick_media_files) throw Error('Выбор файлов доступен в приложении ai_help. Здесь можно вставить ссылку или полный путь.');
         const selected = await api.pick_media_files(); paths = [...new Set([...paths, ...(selected || [])])]; render();
       } catch (error) { by('mt-error').textContent = error.message; }
     };

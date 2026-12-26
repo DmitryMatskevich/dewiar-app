@@ -21,7 +21,7 @@ import mail_keychain as keychain  # noqa: E402
 
 
 class FakeSecurity(types.ModuleType):
-    """Файловая Связка ключей: элементы (service, account) -> {data, owners}; build — текущая сборка Dewiar."""
+    """Файловая Связка ключей: элементы (service, account) -> {data, owners}; build — текущая сборка ai_help."""
 
     def __init__(self, guard=True):
         super().__init__("Security")
@@ -108,7 +108,7 @@ class KeychainTestCase(unittest.TestCase):
             p.stop()
 
     def foreign_item(self, account="d@dcnt.ru", secret=b"old-pass"):
-        """Запись, созданная прежней сборкой Dewiar (подпись ad hoc сменилась при пересборке)."""
+        """Запись, созданная прежней сборкой ai_help (подпись ad hoc сменилась при пересборке)."""
         self.sec.items[(keychain.SERVICE, account)] = {"data": secret, "owners": {"build-0"}}
 
 

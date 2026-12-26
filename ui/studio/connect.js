@@ -1,9 +1,9 @@
-/* Студия Dewiar: «Подключение» (готовые настройки по адресу, ключу или файлу), «Навыки» и серверы MCP, «Научить имени»
+/* Студия ai_help: «Подключение» (готовые настройки по адресу, ключу или файлу), «Навыки» и серверы MCP, «Научить имени»
    и монитор услышанного, мастер «Модели» (где думает ассистент), «Проверить всё».
    Команды ядра: config_preview/apply/export, skill_*, skills_catalog, skills_folder, mcp_status, calib_start/cancel/reset,
    llm_models, llm_test, self_check; события calib (шаги обучения имени) и hearing (что распознано и чьё имя услышано).
    Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область: при загрузке здесь
-   заполняются подсказки мастера (IS_WIN, clHint() — объявлена выше вызова); S_presets (dewiar.js) нужен по клику.
+   заполняются подсказки мастера (IS_WIN, clHint() — объявлена выше вызова); S_presets (ai_help.js) нужен по клику.
    startCalib и wizardCheck отсюда зовут personas.js и brain.js. */
 /* ---------- подключение ----------
    Сначала config_preview показывает, что изменится (lines, warnings, нужен ли ключ), и только «Применить» —
@@ -32,7 +32,7 @@ $("#c-apply").onclick = async () => {
 };
 $("#c-file").onchange = async (ev) => {
   const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
-  try { preview({ data: JSON.parse(await f.text()) }); } catch (e) { $("#c-res").className = "res bad"; $("#c-res").textContent = "Файл не читается: это не настройки Dewiar"; }
+  try { preview({ data: JSON.parse(await f.text()) }); } catch (e) { $("#c-res").className = "res bad"; $("#c-res").textContent = "Файл не читается: это не настройки ai_help"; }
 };
 $("#c-export").onclick = async () => {
   try {

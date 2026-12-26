@@ -15,7 +15,7 @@
   --frost-on: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)), var(--scene); --panel: rgba(255,255,255,.06); --panel2: rgba(255,255,255,.1); --ink: #F4F4F6; --muted: rgba(255,255,255,.64); --dim: rgba(255,255,255,.44); --line: rgba(255,255,255,.06); --field: rgba(0,0,0,.26); --bad: #FF6B8A; --good: #4BE3A1; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
-/* фирменный фон Dewiar (--scene): три цветных сияния на глубоком сине-фиолетовом */
+/* фирменный фон ai_help (--scene): три цветных сияния на глубоком сине-фиолетовом */
 body { font: 14.5px/1.55 "Manrope", "Ubuntu", "Noto Sans", sans-serif; color: var(--ink); display: grid; grid-template-columns: 240px 1fr; overflow: hidden;
   background-color: #0a0a0f; user-select: text; -webkit-user-select: text;
   background: var(--scene); }
@@ -400,7 +400,7 @@ section.wide > .lead { max-width: 860px; }
 .steps { margin: 10px 0 8px 20px; color: var(--ink); font-size: 13.5px; line-height: 1.7; } .steps code, .wpanel code { background: var(--field); padding: 1px 6px; border-radius: 6px; font-size: 12.5px; user-select: all; }
 .wdone { background: rgba(75,227,161,.12); border: 0; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.55; }
 .wdone.bad { background: rgba(255,107,138,.12); }
-/* «Модели Dewiar»: вход аккаунтом — главный путь, ключ dw- — запасной */
+/* «Модели ai_help»: вход аккаунтом — главный путь, ключ dw- — запасной */
 .dk-acc { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: rgba(255,255,255,.07); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; }
 .dk-acc > div { flex: 1; min-width: 220px; } .dk-acc b { color: var(--ink); } .dk-acc .res { display: block; margin-top: 4px; }
 .dk-acc.ok { background: rgba(75,227,161,.10); }
@@ -1743,7 +1743,7 @@ html.st-light .sfchip { background: var(--soft2); }
 @media (max-width: 720px) { .mt-form { grid-template-columns: 1fr; } .mt-here { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .mt-pin, .mt-tag.in header { animation: none; } .mt-tag, .mt-tag:hover { transition: none; } }
 .mt-tag button:focus-visible, .mt-here button:focus-visible, .mt-hours button:focus-visible { outline: 2px solid var(--c, var(--accent)); outline-offset: 2px; }
-/* «Dewiar уже есть на другом устройстве?» над заявкой «Подключить бесплатно» (№216) */
+/* «ai_help уже есть на другом устройстве?» над заявкой «Подключить бесплатно» (№216) */
 .dk-have { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 12px 14px; margin: 0 0 14px; border-radius: 14px; background: var(--panel); }
 .dk-have b { flex: 1 1 100%; font-size: 14px; } .dk-have span { flex: 1 1 320px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 html.st-light .dk-have { background: var(--soft2); }
@@ -2223,7 +2223,7 @@ html.framed .py-drawer { top: 38px; }
 .local-model-row:has(.local-model-details[open]) { align-items:flex-start; }
 @media(max-width:640px) { .local-model-details dl { grid-template-columns:1fr; gap:4px; } .local-model-details dd { margin-bottom:8px; } }
 
-/* Почта: адаптивная трёхпанельная схема, знакомая по macOS Mail, в токенах Dewiar. */
+/* Почта: адаптивная трёхпанельная схема, знакомая по macOS Mail, в токенах ai_help. */
 .ml-mail-app { display:grid; grid-template-columns:minmax(190px,230px) minmax(0,1fr); gap:14px; align-items:start; }
 .ml-sidebar { min-width:0; padding:10px; border:1px solid var(--line); border-radius:14px; background:color-mix(in srgb,var(--field) 62%,transparent); }
 .ml-nav-heading { margin:2px 8px 6px; font-size:13px; letter-spacing:.02em; }

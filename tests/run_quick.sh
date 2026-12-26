@@ -20,7 +20,7 @@ run() { local name=$1; shift; local out; local ws; ws=$(mktemp -d)
 $(tail -15 <<<"$out")"; fi; }
 
 echo "== Синтаксис"
-if cout=$($PY -m compileall -q -x '/(vendor|node_modules)/' "$ROOT/core" "$ROOT/ui" "$ROOT/tools" "$ROOT/server" "$ROOT/tests" "$ROOT/packaging/dewiar-server" 2>&1); then
+if cout=$($PY -m compileall -q -x '/(vendor|node_modules)/' "$ROOT/core" "$ROOT/ui" "$ROOT/tools" "$ROOT/server" "$ROOT/tests" "$ROOT/packaging/ai_help-server" 2>&1); then
   echo "✅ Python"; else echo "❌ Python"; echo "$cout" | tail -8; FAIL=1; gh_error Python "$(tail -8 <<<"$cout")"; fi
 if command -v node >/dev/null; then
   bad=$(for f in "$ROOT"/android/assets/www/*.js "$ROOT"/ui/studio/*.js; do node --check "$f" 2>/dev/null || echo "$f"; done)
@@ -66,7 +66,7 @@ run "границы: грубость в адрес помощника, отка
 run "персонажи: Лира и Патрик, остальные — шаблоны" $PY "$T/personas_templates_test.py"
 run "ночной обход: сбои, повтор задач, утренняя фраза" $PY "$T/night_test.py"
 run "нехватка памяти — подсказка"     $PY "$T/memory_pressure_test.py"
-run "потолки памяти Dewiar"         $PY "$T/memcap_test.py"
+run "потолки памяти ai_help"         $PY "$T/memcap_test.py"
 run "сигнал «ваша очередь»"         $PY "$T/turn_cue_test.py"
 run "телефон: подключение, фото, ответ в рамке" $PY "$T/android_attach_test.py"
 run "виджет: картинка из буфера обмена"   $PY "$T/hud_paste_test.py"
@@ -163,7 +163,7 @@ run "Карточка «Я»: студия — фото Ctrl+V/перетащи�
 run "«Сейф паролей»: поиск, копирование со стиранием, правка; плагины на «Главной»" $PY "$T/vault_app1025_test.py"
 run "Окно напоминания — над виджетом и блокнотом" $PY "$T/alarm_top1025_test.py"
 run "Блокнот: шаг назад и шаг вперёд (Ctrl+Z, Ctrl+Y, кнопки)" $PY "$T/pad_undo1025_test.py"
-run "Телефон: распознавание не по-русски — сервер Dewiar; «Каляка» только на компьютере" $PY "$T/phone1025b_test.py"
+run "Телефон: распознавание не по-русски — сервер ai_help; «Каляка» только на компьютере" $PY "$T/phone1025b_test.py"
 run "Иероглифы посреди русского ответа — прочь" $PY "$T/cjk1025_test.py"
 run "Слепок знаний: открытый .zip и закрытый .dwr, «Добавить недостающее», пароль на компьютере" $PY "$T/snapshot1025_test.py"
 run "Слепок знаний в студии: кнопка на «Главной», меню, восстановление" $PY "$T/snapshot_ui1025_test.py"
@@ -208,7 +208,7 @@ run "экзамен — песочница: не берёт provision.json и н
 run "следы экзамена: находятся, убирается только отмеченное, карточка в студии" $PY "$T/examtrace_test.py"
 run "экзамены 16.10: погода на компьютере, адрес страницы на телефоне, испытания с чистого листа" $PY "$T/exam1016_test.py"
 run "телефон 17.10: правка напоминаний руками, фото к жалобе, «[Действие: …]», граница на грубость" $PY "$T/phone1017_test.py"
-run "к видео 17.10: удалить переписку с близкими и итог встречи, «Сервер Dewiar» в «Слухе», свои шрифты окон" $PY "$T/studio1017_test.py"
+run "к видео 17.10: удалить переписку с близкими и итог встречи, «Сервер ai_help» в «Слухе», свои шрифты окон" $PY "$T/studio1017_test.py"
 run "творческие просьбы смелее: температура и ремесло рифмы (компьютер и телефон)" $PY "$T/creative1017_test.py"
 run "виджет 17.10: без шарика, подсказки внутри карточки" $PY "$T/hud1017_test.py"
 run "микрофон после OBS: нули — переоткрыть самим, подсказка туда, где выбирают микрофон" $PY "$T/mic_heal_test.py"
@@ -236,7 +236,7 @@ run "экзамен 13.10: заметки, близкие, правдивые с
 run "телефон: заметки, фото и файлы" $PY "$T/android_notes_test.py"
 run "студия: заметки и поиск" $PY "$T/studio_notes_test.py"
 run "короткие фразы: спасибо, ослышанное имя" $PY "$T/voice_short_test.py"
-run "сервер: dewiar-server setup"   $PY "$T/server_setup_test.py"
+run "сервер: ai_help-server setup"   $PY "$T/server_setup_test.py"
 run "персонажи: переименование"     $PY "$T/personas_rename_test.py"
 run "род речи"                      $PY "$T/gender_test.py"
 run "экспорт настроек"              $PY "$T/export_test.py"

@@ -13,7 +13,7 @@ from pathlib import Path
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    with tempfile.TemporaryDirectory(prefix="dewiar-mac-smoke-") as folder:
+    with tempfile.TemporaryDirectory(prefix="ai_help-mac-smoke-") as folder:
         tmp = Path(folder)
         config = tmp / "config"
         config.mkdir()
@@ -25,14 +25,14 @@ def main():
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         report = tmp / "window.json"
-        inherited = {key: value for key, value in os.environ.items() if not key.startswith("DEWIAR_")}
+        inherited = {key: value for key, value in os.environ.items() if not key.startswith(("DEWIAR_", "AI_HELP_"))}
         env = dict(inherited, DEWIAR_CONFIG_DIR=str(config), DEWIAR_STATE_DIR=str(tmp / "state"),
                    DEWIAR_WORKSPACE_DIR=str(tmp / "workspace"), DEWIAR_PORT=str(port),
                    DEWIAR_MAC_SMOKE_REPORT=str(report), DEWIAR_NO_SCOPE="1", DEWIAR_PROVISION=str(tmp / "no-provision.json"))
         if "--features" in sys.argv:
             env["DEWIAR_MAC_SMOKE_FEATURES"] = "1"
-        bundle = Path(sys.argv[sys.argv.index("--app") + 1]).resolve() if "--app" in sys.argv else root / "dist/Dewiar.app"
-        command = ([str(bundle / "Contents/MacOS/Dewiar")] if "--bundle" in sys.argv
+        bundle = Path(sys.argv[sys.argv.index("--app") + 1]).resolve() if "--app" in sys.argv else root / "dist/ai_help.app"
+        command = ([str(bundle / "Contents/MacOS/ai_help")] if "--bundle" in sys.argv
                    else [sys.executable, str(root / "ui/app.py")])
         result = subprocess.run(command + ["--text-only", "--settings"],
                                 env=env, cwd=root, capture_output=True, text=True, timeout=75)

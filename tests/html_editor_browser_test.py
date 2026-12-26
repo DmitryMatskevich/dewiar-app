@@ -37,7 +37,7 @@ class HtmlEditorBrowserTest(unittest.TestCase):
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True)
                 context = browser.new_context(viewport={"width": 1400, "height": 900})
-                context.route("**/assets/dewiar.js", lambda route: route.fulfill(status=200, content_type="application/javascript", body=MOCK_BRIDGE))
+                context.route("**/assets/ai_help.js", lambda route: route.fulfill(status=200, content_type="application/javascript", body=MOCK_BRIDGE))
                 pages = {}
                 for key in ("one", "two"):
                     page = context.new_page(); pages[key] = page

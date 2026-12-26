@@ -1,5 +1,5 @@
 """Созвон: другая программа (здесь — «Zoom», копия pacat) пишет с микрофона → ядро видит созвон и сообщает виджету
-(«🎧 Созвон — слушаю только по кнопке»); сам Dewiar, регуляторы громкости и мониторы — не созвон; кончился — как обычно.
+(«🎧 Созвон — слушаю только по кнопке»); сам ai_help, регуляторы громкости и мониторы — не созвон; кончился — как обычно.
 Нужен PulseAudio/PipeWire; нет — запускаем свой pulseaudio, не получилось — пропуск (ALL OK)."""
 import asyncio, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -31,7 +31,7 @@ zoom = tmp / "zoom"
 shutil.copy(shutil.which("pacat"), zoom)
 mine = subprocess.Popen(["pacat", "--record", "-d", "t_mic"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
-ok(mic_users() == [], "pacat, регуляторы громкости, сам Dewiar — не созвон")
+ok(mic_users() == [], "pacat, регуляторы громкости, сам ai_help — не созвон")
 # OBS пишет видео с микрофоном — не созвон (отзыв 17.10: «включил OBS — Лира стала глухой»)
 obs = tmp / "obs"
 shutil.copy(shutil.which("pacat"), obs)

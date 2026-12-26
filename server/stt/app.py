@@ -1,4 +1,4 @@
-"""Распознавание речи GigaAM на видеокарте — для приложений Dewiar (и всего, что понимает API OpenAI).
+"""Распознавание речи GigaAM на видеокарте — для приложений ai_help (и всего, что понимает API OpenAI).
 
     POST /v1/audio/transcriptions   (multipart: file=<wav/mp3/ogg…>, response_format)  → {"text": "…", "duration": с}
                                     поля model и language принимаются, но не влияют: модель одна, русская

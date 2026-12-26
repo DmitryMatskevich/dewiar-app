@@ -1,14 +1,14 @@
 #!/bin/bash
-# Сборка native/macos/bin/dewiar-audio-tap (Core Audio Process Tap → нужен SDK macOS 14.2+).
+# Сборка native/macos/bin/ai_help-audio-tap (Core Audio Process Tap → нужен SDK macOS 14.2+).
 #   tools/build_audio_tap.sh            — arm64
 #   ARCH=x64 tools/build_audio_tap.sh   — Intel
-# Подпись: DEWIAR_CODESIGN_IDENTITY (та же, что у Dewiar.app); без неё — ad hoc
+# Подпись: DEWIAR_CODESIGN_IDENTITY (та же, что у ai_help.app); без неё — ad hoc
 # (разрешение «Запись системного звука» тогда может сбрасываться после пересборки).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-SRC=native/macos/dewiar_audio_tap.swift
-PLIST=native/macos/dewiar_audio_tap.Info.plist
-OUT="${1:-native/macos/bin/dewiar-audio-tap}"
+SRC=native/macos/ai_help_audio_tap.swift
+PLIST=native/macos/ai_help_audio_tap.Info.plist
+OUT="${1:-native/macos/bin/ai_help-audio-tap}"
 mkdir -p "$(dirname "$OUT")"
 
 SWIFTC=(xcrun swiftc)
@@ -30,7 +30,7 @@ fi
 
 IDENTITY="${DEWIAR_CODESIGN_IDENTITY:--}"
 codesign --force --options runtime --timestamp=none --sign "$IDENTITY" \
-  --identifier pro.dewiar.audio-tap "$OUT"
+  --identifier pro.ai-help.audio-tap "$OUT"
 echo "Готово: $OUT ($(codesign -dv "$OUT" 2>&1 | grep -E '^(Authority|Signature)=' | head -1))"
 "$OUT" --list >/dev/null && echo "Проверка --list: OK"
 "$OUT" --self-test

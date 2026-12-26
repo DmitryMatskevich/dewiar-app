@@ -117,7 +117,7 @@ class OAuthContract(unittest.IsolatedAsyncioTestCase):
 
     def client(self):
         self.auth = OAuthClientProvider(server_url=RESOURCE, storage=self.storage,
-            client_metadata=OAuthClientMetadata(redirect_uris=[REDIRECT], client_name='Dewiar offline contract',
+            client_metadata=OAuthClientMetadata(redirect_uris=[REDIRECT], client_name='ai_help offline contract',
                 token_endpoint_auth_method='none', grant_types=['authorization_code', 'refresh_token']),
             redirect_handler=self.redirect, callback_handler=self.callback, validate_resource_url=self.resource_guard)
         return httpx2.AsyncClient(auth=self.auth, transport=httpx2.MockTransport(self.route),

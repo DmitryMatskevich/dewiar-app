@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
  ui=Path(folder)/'ui';shutil.copytree(ROOT/'ui',ui)
- (ui/'assets/dewiar.js').write_text('''window.__calls=[];window.__opens=[];window.api=()=>({pick_media_files:async()=>['/Downloads/lecture.mp4','/Downloads/meeting.wav'],open_settings:(...a)=>__opens.push(a)});window.core={_on:{},on(k,f){(this._on[k]??=[]).push(f);return this},async call(cmd,args){if(cmd==='media_transcribe'){__calls.push(args);return await new Promise(r=>window.__release=()=>r({id:'abcd1234',status:'running',title:'Извлечение текста',media_sources:args.sources}));}return {}}};''')
+ (ui/'assets/ai_help.js').write_text('''window.__calls=[];window.__opens=[];window.api=()=>({pick_media_files:async()=>['/Downloads/lecture.mp4','/Downloads/meeting.wav'],open_settings:(...a)=>__opens.push(a)});window.core={_on:{},on(k,f){(this._on[k]??=[]).push(f);return this},async call(cmd,args){if(cmd==='media_transcribe'){__calls.push(args);return await new Promise(r=>window.__release=()=>r({id:'abcd1234',status:'running',title:'Извлечение текста',media_sources:args.sources}));}return {}}};''')
  browser=p.chromium.launch();page=browser.new_page(viewport={'width':420,'height':740});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto((ui/'hud.html').as_uri());page.wait_for_timeout(300)
  page.evaluate("openAsk(); atts=[{kind:'file',name:'already-selected.wav',b64:'YXVkaW8=',size:5}];renderAtts()")

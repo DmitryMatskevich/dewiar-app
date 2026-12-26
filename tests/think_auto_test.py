@@ -63,7 +63,7 @@ src = (ROOT / "core/engine_answer.py").read_text(encoding="utf-8")
 ok('wants_think(text)' in src and 'think="on"' in src and '"think_auto"' in src, "ядро: сложная просьба — профиль хода с think=on (выключается llm.think_auto)")
 turn_source = src[src.index("    def _run_turn("):]
 ok("self._cloud_use()" not in turn_source and "dewiar.pro" not in turn_source,
-   "обработка сообщения не подключает Dewiar Pro и не предлагает его вход")
+   "обработка сообщения не подключает ai_help Pro и не предлагает его вход")
 from settings import DEFAULTS  # noqa: E402
 ok(DEFAULTS["llm"]["think_auto"] is True and 'data-k="llm.think_auto"' in (ROOT / "ui/settings.html").read_text(encoding="utf-8"),
    "включено по умолчанию, переключатель в студии («Мозг»)")

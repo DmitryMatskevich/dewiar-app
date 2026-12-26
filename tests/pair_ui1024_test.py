@@ -36,7 +36,7 @@ with sync_playwright() as p:
             pg.route(re.compile(r"studio/folder\.js$"), lambda r: r.abort())
         pg.add_init_script(FAKE); pg.add_init_script(CORE)
         pg.goto((ROOT / "ui/settings.html").as_uri() + "?port=1"); pg.wait_for_timeout(1200)
-        pg.evaluate("() => { S = Object.assign({}, S || {}, { ui: {}, llm: { profiles: { 'dewiar-cloud': { name: 'Dewiar', base_url: 'x', model: 'qwen' } }, active: 'dewiar-cloud' }, features: {} }); }")
+        pg.evaluate("() => { S = Object.assign({}, S || {}, { ui: {}, llm: { profiles: { 'dewiar-cloud': { name: 'ai_help', base_url: 'x', model: 'qwen' } }, active: 'dewiar-cloud' }, features: {} }); }")
         pg.evaluate("() => { $('nav button[data-p=\"brain\"]').click(); }"); pg.wait_for_timeout(300)
         pg.evaluate("() => { $('#dk-key').value = '123456'; $('#dk-go').click(); }"); pg.wait_for_timeout(1500)
         res = pg.inner_text("#dk-res")

@@ -1,6 +1,6 @@
-"""Прокси для серверов Dewiar — на случай, когда провайдер блокирует dewiar.pro.
+"""Прокси для серверов ai_help — на случай, когда провайдер блокирует dewiar.pro.
 Свой «dewiar.pro» по HTTPS (сертификат от тестового центра — как настоящий), SOCKS5 с логином и HTTP-прокси с CONNECT.
-Через прокси идут только адреса Dewiar (dewiar.pro, поддомены, свой сайт), всё остальное — напрямую.
+Через прокси идут только адреса ai_help (dewiar.pro, поддомены, свой сайт), всё остальное — напрямую.
 Сквозная проверка с ядром: без прокси вход не проходит и подсказывает, где прокси; ссылка t.me/socks сохраняется,
 пароль прокси в ответах скрыт; нерабочий прокси не сохраняется; вход по https://dewiar.pro и обновления — через прокси."""
 import asyncio, json, os, select, socket, ssl, struct, subprocess, sys, tempfile, threading, time
@@ -78,11 +78,11 @@ for t in ("tg://proxy?server=1.2.3.4&port=443&secret=ee00", "ftp://x:21", "socks
         pass
 ok(not bad and net.normalize_proxy("10.0.0.5:3128") == "http://10.0.0.5:3128"
    and net.normalize_proxy(f"https://t.me/socks?server=127.0.0.1&port={SP}&user=anna&pass=s3cret") == SOCKS, "разбор адреса прокси")
-# прокси «не с первого раза»: отвечает «502 Bad Gateway», пока не повторишь — Dewiar повторяет запрос сам
+# прокси «не с первого раза»: отвечает «502 Bad Gateway», пока не повторишь — ai_help повторяет запрос сам
 net.configure(f"http://127.0.0.1:{K.HPF}")
 f0 = SEEN.get("http_502", 0)
 d = get(URL)
-ok(d[0] == 200 and SEEN.get("http_502", 0) - f0 == 2, f"прокси отвечает «502 Bad Gateway» дважды — Dewiar сам повторяет, третий раз проходит: {d[0] or d[1]}")
+ok(d[0] == 200 and SEEN.get("http_502", 0) - f0 == 2, f"прокси отвечает «502 Bad Gateway» дважды — ai_help сам повторяет, третий раз проходит: {d[0] or d[1]}")
 with httpx.stream("GET", URL, timeout=6) as r:
     body = b"".join(r.iter_bytes())
 ok(b"0.0.1" in body, "и скачивание обновлений через такой прокси")

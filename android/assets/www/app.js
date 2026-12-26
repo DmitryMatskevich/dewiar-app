@@ -1,6 +1,6 @@
-/* Dewiar для Android — интерфейс и «мозг» на телефоне (страница index.html в WebView MainActivity).
-   Нативная часть (Bridge.java и соседи) даёт слух, голос, сеть без CORS, будильники и руки телефона через window.Dewiar (D);
-   ответы долгих дел приходят событиями в N.ev({type, ...}). Думает модель (свой сервер, облако по ключу или Dewiar Облако —
+/* ai_help для Android — интерфейс и «мозг» на телефоне (страница index.html в WebView MainActivity).
+   Нативная часть (Bridge.java и соседи) даёт слух, голос, сеть без CORS, будильники и руки телефона через window.ai_help (D);
+   ответы долгих дел приходят событиями в N.ev({type, ...}). Думает модель (свой сервер, облако по ключу или ai_help Облако —
    server/dwrapp/cloud.php) с инструментами телефона.
    Разделы «---------- … ----------» по порядку: мост, радио, настройки, отчёты, разговор, персонажи, слух, голос, мозг,
    время словами, быстрые команды, инструменты, камера, интернет, заметки и деньги, умный дом, листы, синхронизация
@@ -13,11 +13,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const MIC = "android.permission.RECORD_AUDIO", CONTACTS = "android.permission.READ_CONTACTS",
       CALLP = "android.permission.CALL_PHONE", NOTIF = "android.permission.POST_NOTIFICATIONS";
 
-/* ---------- мост к телефону: window.Dewiar — методы Bridge.java (в браузере для проверки — заглушка) ----------
+/* ---------- мост к телефону: window.ai_help — методы Bridge.java (в браузере для проверки — заглушка) ----------
    Новый метод моста добавляй в обе стороны: в Bridge.java и в заглушку ниже. Ответы — строки (JSON строкой). */
 /* Веб-версия (dewiar.pro/dwrapp/web/, android/web/webbridge.js) получает эту же заглушку и заменяет её методы
    возможностями браузера (window.DewiarWeb): D.web — правда, D.mock — нет. */
-const D = window.Dewiar || (window.DewiarWeb || (s => s))((() => {
+const D = window.ai_help || (window.DewiarWeb || (s => s))((() => {
   const store = {}, files = {}, alarms = [];
   const ev = (o) => setTimeout(() => N.ev(JSON.stringify(o)), 0);
   return {
@@ -52,7 +52,7 @@ const D = window.Dewiar || (window.DewiarWeb || (s => s))((() => {
     openUrl: () => true, torch: () => true, volume: (op, v) => { if (op !== "get") (window._vol = window._vol || []).push([op, v]); return 50; }, battery: () => JSON.stringify({ percent: 80, charging: false }),
     files: (n) => (n in files ? files[n] : (localStorage.getItem("f_" + n) || "")),
     saveFile: (n, t) => { files[n] = t; try { localStorage.setItem("f_" + n, t); } catch (e) {} return true; },
-    saveDownload: (n, m, t) => { (window._downloads = window._downloads || []).push([n, t]); return "Загрузки/Dewiar/" + n; },
+    saveDownload: (n, m, t) => { (window._downloads = window._downloads || []).push([n, t]); return "Загрузки/ai_help/" + n; },
     copy: (t) => { window._copied = t; return true; }, bars: (c, l) => { window._bars = [c, l]; },
     closeWatch: (j) => { window._closeWatch = j; },
     locate: (age) => { window._locAsked = (window._locAsked || 0) + 1; const l = window._loc === undefined ? { lat: 53.9006, lon: 27.559, acc: 20, ts: Date.now() } : window._loc;
@@ -67,7 +67,7 @@ const D = window.Dewiar || (window.DewiarWeb || (s => s))((() => {
     alarmSoundSet: (id) => { if (id === "custom" && !store.alarm_custom_name) return false; store.alarm_sound = id; return true; },
     alarmSoundTry: (id) => { const on = window._trying !== id; window._trying = on ? id : ""; return on; },
     alarmSoundCustom: (b64, name) => { if (!b64) return "пустой файл"; store.alarm_custom_name = name; store.alarm_sound = "custom"; return ""; },
-    saveDownloadB64: (n, m, b) => { (window._downloads = window._downloads || []).push([n, new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))]); return "Загрузки/Dewiar/" + n; },
+    saveDownloadB64: (n, m, b) => { (window._downloads = window._downloads || []).push([n, new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))]); return "Загрузки/ai_help/" + n; },
     shareTo: (pkg, t) => { window._shared = { pkg, text: t }; return true; },
     _radio: { state: "stopped", name: "", error: "", log: [] },
     radioPlay(url, name) { const r = this._radio; r.log.push("play " + name); Object.assign(r, { state: "preparing", name, error: "", url }); ev({ type: "radio", state: "preparing", name, error: "" });
@@ -96,7 +96,7 @@ function fileGet(n) { return SANDBOX && n in SANDBOX.files ? SANDBOX.files[n] : 
 function devTorch(on) { if (SANDBOX) { SANDBOX.dev.push({ name: "flashlight", on: !!on, argsObj: { on: !!on }, t: Date.now() }); return true; } return D.torch(on); }
 function devVolume(op, v) { if (SANDBOX) { SANDBOX.dev.push({ name: "set_volume", op, v, t: Date.now() }); return 40; } return D.volume(op, v); }
 
-if (!window.Dewiar) window.Dewiar = D;          // кнопки в разметке вызывают Dewiar.* и в браузере
+if (!window.ai_help) window.ai_help = D;          // кнопки в разметке вызывают ai_help.* и в браузере
 
 const N = window.N = {
   handlers: {},
@@ -175,7 +175,7 @@ const radio = (() => {
     let last = "";
     for (const base of API) {
       try {
-        const r = await http("GET", base + "/json/stations/search?" + p, { headers: { "User-Agent": "Dewiar-Android (voice assistant)" }, timeout: 10000 });
+        const r = await http("GET", base + "/json/stations/search?" + p, { headers: { "User-Agent": "ai_help-Android (voice assistant)" }, timeout: 10000 });
         if (r.status !== 200) { last = "ответ " + r.status; continue; }
         return JSON.parse(r.body).filter(x => x.url_resolved || x.url).map(x => ({ name: String(x.name || "").trim(), url: x.url_resolved || x.url, tags: String(x.tags || ""), aliases: [] }));
       } catch (e) { last = e.message; }
@@ -298,7 +298,7 @@ const radio = (() => {
   return { play, next, pause, resume, stop, on, playing, recent, render, refresh, match, list, resumeAfterTalk, state: () => st, current: () => cur };
 })();
 
-/* HTTP через Java (Dewiar.http → Net.java): без ограничений CORS, адреса Dewiar — через прокси (NetProxy.java).
+/* HTTP через Java (ai_help.http → Net.java): без ограничений CORS, адреса ai_help — через прокси (NetProxy.java).
    Ответ приходит событиями http_chunk / http_done / http_error с тем же id; stream — построчно (SSE / NDJSON) в onChunk.
    Ответ 4xx/5xx — не ошибка: resolve со status и телом; reject — только сбой связи или отмена (signal). */
 let httpN = 0;
@@ -327,7 +327,7 @@ function http(method, url, { headers = {}, body = null, stream = false, onChunk 
   });
 }
 /* Понятная причина сетевой ошибки. «Не дома» — только когда адрес и правда домашний (10.*, 192.168.*, …): на мобильной
-   связи в городе ошибка облака Dewiar — это связь или сервер, а не «домашняя сеть». Таймаут проверяем раньше отказа:
+   связи в городе ошибка облака ai_help — это связь или сервер, а не «домашняя сеть». Таймаут проверяем раньше отказа:
    у Android таймаут соединения звучит как «failed to connect … after 15000ms». */
 const HOME_URL = /^https?:\/\/(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|localhost\b|[\w-]+\.local\b)/i;
 function netErr(e, url) {
@@ -337,7 +337,7 @@ function netErr(e, url) {
   if (/^https?:\/\/(?:127\.|localhost\b)/i.test(url || "") && /refused|failed to connect|timeout|timed out/i.test(e))
     return "адрес 127.0.0.1 — это сам телефон, а модель работает на компьютере. В разделе «Модели» впишите адрес компьютера в домашней сети (например, 192.168.1.5:1234 — он есть в LM Studio или Ollama)";
   if (/Unable to resolve|UnknownHost|No address/i.test(e)) return home ? "домашний сервер не найден (возможно, вы не дома)" : "нет интернета или слабая связь";
-  if (/timeout|timed out|after \d+\s*ms/i.test(e)) return home ? "домашний сервер долго не отвечает (возможно, вы не дома)" : (/dewiar\.pro/i.test(url || "") ? "сервер Dewiar долго не отвечает — слабая связь или сейчас много людей сразу" : "сервер долго не отвечает — похоже, слабая связь");
+  if (/timeout|timed out|after \d+\s*ms/i.test(e)) return home ? "домашний сервер долго не отвечает (возможно, вы не дома)" : (/dewiar\.pro/i.test(url || "") ? "сервер ai_help долго не отвечает — слабая связь или сейчас много людей сразу" : "сервер долго не отвечает — похоже, слабая связь");
   if (/ECONNREFUSED|Connection refused|failed to connect|reset|closed|EOF|connection abort/i.test(e)) return home ? "домашний сервер не отвечает (возможно, вы не в домашней сети)" : "связь с сервером оборвалась";
   return e;
 }
@@ -346,14 +346,14 @@ function netErr(e, url) {
 const DEF = {
   sync: { on: true },
   persona: "lira", user_name: "", follow: "ask",
-  join: null,                                   // заявка на Dewiar из приложения: {id, secret, base} — ждём ключ (joinPoll)
+  join: null,                                   // заявка на ai_help из приложения: {id, secret, base} — ждём ключ (joinPoll)
   welcome: { on: true, seen: 0, at: 0 },        // «сам замечает»: seen — когда приложение последний раз было на экране, at — когда здоровались
   llm: { kind: "openai", name: "", base_url: "", api_key: "", model: "", disable_thinking: true, temperature: 0.7, cloud: false, title: "", account: false },
   stt: { engine: "system", url: "", key: "", model: "" },
   account: { server: "", login: "", token: "", user: {}, rag_url: "", services: {}, problem: "" },
-  net: { proxy: "", dewiar: false, dewiar_secret: "", dewiar_at: 0, web_via: true },   // прокси для серверов Dewiar: свой или «прокси Dewiar»
+  net: { proxy: "", dewiar: false, dewiar_secret: "", dewiar_at: 0, web_via: true },   // прокси для серверов ai_help: свой или «прокси ai_help»
   kb: {}, accCloud: null, tg: { linked: false },
-  // голос: system — устройства (sys_voice — героинь и по умолчанию, sys_voice_m — героев; пусто — подберём сами), cloud — Dewiar,
+  // голос: system — устройства (sys_voice — героинь и по умолчанию, sys_voice_m — героев; пусто — подберём сами), cloud — ai_help,
   // server — свой OpenAI-совместимый сервер (voice / voice_m), eleven — ElevenLabs своим ключом (el_*)
   tts: { engine: "system", url: "", key: "", model: "", voice: "", voice_m: "", rate: 1.0, sys_voice: "", sys_voice_m: "",
          el_key: "", el_model: "eleven_flash_v2_5", el_voice_f: "", el_voice_m: "" },
@@ -377,9 +377,9 @@ const feat = (k) => (S.features || {})[k] !== false;      // «Возможно�
 // проверим заново: теперь сначала пробуется запрос без chat_template_kwargs, с функциями полем (так они работают лучше)
 // 22.10, вечер: настоящая причина — сайт превращал пустой {} в схеме функции в [] (cloud.php chat_schema_fix): ещё раз
 if (S.llm.tools_prompt && !S.llm.rej_v3) { delete S.llm.tools_prompt; S.llm.rej_v3 = 1; }
-applyProxy();                                      // прокси для серверов Dewiar — с первого запроса
+applyProxy();                                      // прокси для серверов ai_help — с первого запроса
 function saveS() { llmRemember(); prefSet("settings", JSON.stringify(S)); applyProxy(); setTimeout(startCardCheck, 0); }
-/* Прежние мозги (отчёт №117, 19.10: «отправил настройки с компьютера — телефон не подключается, и на Dewiar не вернуться; на
+/* Прежние мозги (отчёт №117, 19.10: «отправил настройки с компьютера — телефон не подключается, и на ai_help не вернуться; на
    компьютере между моделями переключаюсь, на телефоне нет»). Подключили другой мозг — прежний запоминается (до 5) и в
    «Мозге» его можно вернуть одной кнопкой. Забыли ключ или вышли из аккаунта — облачные из списка уходят. */
 function llmId(l) { return l && l.base_url && !l.trial ? (l.cloud ? "cloud|" + (l.account ? "acc" : l.api_key || "") : l.base_url.replace(/\/+$/, "") + "|" + (l.model || "")) : ""; }
@@ -394,14 +394,14 @@ function llmRemember() {
   S.llmSaved = list.filter(x => llmId(x) && llmId(x) !== b).slice(0, 5);
   llmSeen = JSON.parse(JSON.stringify(S.llm || {}));
 }
-/* Что можно вернуть: прежние мозги, а для тех, кто подключался до этого списка, — Dewiar Облако по ключу, что остался у слуха. */
+/* Что можно вернуть: прежние мозги, а для тех, кто подключался до этого списка, — ai_help Облако по ключу, что остался у слуха. */
 function llmBack() {
   const out = (S.llmSaved || []).filter(x => !(x.cloud && x.account && !loggedIn()));
   if (!S.llm.cloud && !out.some(x => x.cloud) && /^dw-/.test(S.stt.key || "") && /cloud\.php/.test(S.stt.url || ""))
-    out.push({ cloud: true, base_url: S.stt.url, api_key: S.stt.key, name: "Dewiar Облако", restore: "key" });
+    out.push({ cloud: true, base_url: S.stt.url, api_key: S.stt.key, name: "ai_help Облако", restore: "key" });
   return out;
 }
-function brainNameOf(l) { return l.cloud ? "Dewiar Облако" + (l.account ? " · по аккаунту" : "") : `${l.name || l.base_url.replace(/^https?:\/\//, "")}${l.model ? " · " + l.model : ""}`; }
+function brainNameOf(l) { return l.cloud ? "ai_help Облако" + (l.account ? " · по аккаунту" : "") : `${l.name || l.base_url.replace(/^https?:\/\//, "")}${l.model ? " · " + l.model : ""}`; }
 async function llmRestore(i) {
   const l = llmBack()[i]; if (!l) return;
   if (l.cloud) await cloudConnect(l.account ? S.account.token : l.api_key, l.base_url.split("?")[0], { account: !!l.account });
@@ -529,7 +529,7 @@ async function reportSend(note, auto, summary, extra) {
   const st = Object.assign({}, S, { memory: `(записей: ${(S.memory || []).length})` });
   const errs = PLOG.filter(l => /^\S+ (ERROR|WARNING) /.test(l));
   note = String(note || "").trim().slice(0, 2000);
-  let text = [`Dewiar (телефон) ${info.version || ""} — отчёт ${new Date().toLocaleString("ru-RU")}`,
+  let text = [`ai_help (телефон) ${info.version || ""} — отчёт ${new Date().toLocaleString("ru-RU")}`,
     `Android ${info.android || ""}; ${info.device || ""}; распознаватель: ${info.recognizer}; голос: ${info.tts}`, "",
     ...(note ? ["== Со слов человека", note, ""] : []),
     "== Состояние", JSON.stringify({ state, online: navigator.onLine, sync: syncStatus, cloud: cloudInfo }, null, 1), "",
@@ -676,7 +676,7 @@ function stitchShots(urls) {
 }
 function complaintMessage(c) {
   const what = `«${String(c.note || "").slice(0, 60)}»`, reply = c.reply ? " " + c.reply.trim() : "", reward = c.reward ? ` В благодарность — ${c.reward} тал. на ваш ключ.` : "";
-  if (c.status === "fixed") return [`Ваша жалоба №${c.id} исправлена`, `${what} — исправлено${c.fixed ? " в версии " + c.fixed : ""}.${reply}${reward} Спасибо, что помогаете делать Dewiar лучше!`];
+  if (c.status === "fixed") return [`Ваша жалоба №${c.id} исправлена`, `${what} — исправлено${c.fixed ? " в версии " + c.fixed : ""}.${reply}${reward} Спасибо, что помогаете делать ai_help лучше!`];
   if (c.status === "work") return [`Жалоба №${c.id} — в работе`, `${what}: разработчик подтвердил и чинит.${reply}${reward} Спасибо!`];
   if (c.status === "no") return [`Ответ на жалобу №${c.id}`, `${what}.${reply || " Разработчик не нашёл тут ошибки."} Спасибо, что написали!`];
   return [`Ответ на жалобу №${c.id}`, `${what}.${reply}`];
@@ -750,7 +750,7 @@ setTimeout(async function pulseTick() {
   try { if (Date.now() - (+prefGet("cmp_at") || 0) > 6 * 36e5 - 6e4) { prefSet("cmp_at", String(Date.now())); await complaintsCheck(); } } catch (e) { }
   setTimeout(pulseTick, window.DEWIAR_PULSE_EVERY || 6 * 36e5);
 }, window.DEWIAR_PULSE_WAIT || 60000);
-/* Прокси только для серверов Dewiar: dewiar.pro, поддомены, свой сайт аккаунта и облака (Java: NetProxy). */
+/* Прокси только для серверов ai_help: dewiar.pro, поддомены, свой сайт аккаунта и облака (Java: NetProxy). */
 function proxyHosts(extra) {
   return [S.account.server, S.accCloud && S.accCloud.base, S.llm.cloud && S.llm.base_url, S.stt.from_account && S.stt.url].concat(extra || [])
     .filter(Boolean).join(",");
@@ -761,27 +761,27 @@ function applyProxy(extra) {
   if (err) console.warn("прокси:", err);
   return err;
 }
-/* Свой прокси главнее; нет своего, а включено «Использовать прокси Dewiar» — прокси, который выдал dewiar.pro (запомнен,
-   пока сайт открывался). Только для серверов Dewiar: Telegram и остальной интернет — напрямую (трафик прокси платный). */
+/* Свой прокси главнее; нет своего, а включено «Использовать прокси ai_help» — прокси, который выдал dewiar.pro (запомнен,
+   пока сайт открывался). Только для серверов ai_help: Telegram и остальной интернет — напрямую (трафик прокси платный). */
 function effProxy() { return S.net.proxy || (S.net.dewiar && S.net.dewiar_secret) || ""; }
 function dwProxyCred() {
   if (loggedIn()) return { token: S.account.token, base: ((S.accCloud && S.accCloud.base) || siteUrl("dwrapp/cloud.php")).split("?")[0] };
   if (S.llm.cloud && S.llm.api_key) return { token: S.llm.api_key, base: cloudBase() };
   return null;
 }
-/* «Прокси Dewiar»: адрес выдаёт облако (cloud.php ?p=/netcfg) вошедшим аккаунтом или с ключом Dewiar; обновляем раз в 6 ч.
+/* «Прокси ai_help»: адрес выдаёт облако (cloud.php ?p=/netcfg) вошедшим аккаунтом или с ключом ai_help; обновляем раз в 6 ч.
    -> "" — получили (или ещё свежий), иначе текст ошибки. */
 async function dwProxyFetch(force) {
   if (!S.net.dewiar) return "";
   if (!force && S.net.dewiar_secret && Date.now() - (S.net.dewiar_at || 0) < 6 * 36e5) return "";
   const c = dwProxyCred();
-  if (!c) return "прокси Dewiar выдаётся тем, кто вошёл аккаунтом dewiar.pro или подключил ключ Dewiar";
+  if (!c) return "прокси ai_help выдаётся тем, кто вошёл аккаунтом dewiar.pro или подключил ключ ai_help";
   try {
     const d = await cloudGet(c.base, c.token, "/netcfg");
     S.net.dewiar_secret = normProxy(d.proxy || ""); S.net.dewiar_at = Date.now(); saveS();
-    console.log("прокси Dewiar получен: " + hideProxy(S.net.dewiar_secret));
+    console.log("прокси ai_help получен: " + hideProxy(S.net.dewiar_secret));
     return "";
-  } catch (e) { console.log("прокси Dewiar не получен: " + e.message); return e.message; }
+  } catch (e) { console.log("прокси ai_help не получен: " + e.message); return e.message; }
 }
 setTimeout(() => dwProxyFetch(false).catch(() => {}), 4000);
 /* socks5://user:pass@host:1080, http://host:3128, host:port, ссылка t.me/socks?… → адрес; MTProto — отказ (как на компьютере). */
@@ -821,11 +821,11 @@ async function saveProxy(text, res, btn) {
   }
   btn && (btn.disabled = false);
   if (!ok) { S.net.proxy = old; applyProxy(); res.className = "res bad"; res.textContent = `через этот прокси dewiar.pro не открывается (${why}) — не сохраняю`; return false; }
-  saveS(); res.className = "res ok"; res.textContent = px ? "Готово: запросы к Dewiar идут через прокси." : "Прокси выключен — напрямую.";
+  saveS(); res.className = "res ok"; res.textContent = px ? "Готово: запросы к ai_help идут через прокси." : "Прокси выключен — напрямую.";
   const inp = $("#px-in"); if (inp) inp.value = hideProxy(px);
   return true;
 }
-const blockedHint = () => S.net.proxy ? " Сейчас запросы к Dewiar идут через прокси — проверьте его: Настройки → Модели → «Сеть»."
+const blockedHint = () => S.net.proxy ? " Сейчас запросы к ai_help идут через прокси — проверьте его: Настройки → Модели → «Сеть»."
   : " Если dewiar.pro у вас заблокирован провайдером — укажите прокси: Настройки → Модели → «Сеть».";
 // реплики разговора: pref "history", хранятся последние 40 (вместе со свёрнутыми f:1 — см. ниже)
 let history = (() => { try { return JSON.parse(prefGet("history") || "[]"); } catch (e) { return []; } })();
@@ -904,7 +904,7 @@ function putContext(msgs, ctx) {
 const NEW_CONV_RX = /^(?:давай(?:те)?\s+)?(?:начн(?:ем|и)|начать)\s+(?:новый\s+разговор|разговор\s+заново|сначала|заново|с\s+чистого\s+листа)$|^(?:забудь|сотри|очисти)\s+(?:наш\s+|этот\s+|весь\s+)?разговор$|^новый\s+разговор$|^новая\s+тема$/;
 
 /* ---------- персонажи и облик ---------- */
-const PERSONAS = window.DEWIAR_PERSONAS || [{ id: "lira", name: "Лира", style: "strings", color: "#9BD4FF", character: "Ты — Лира, голосовой помощник Dewiar.", focus: "", gender: "female", role: "Главная помощница", aliases: ["лира"] }];
+const PERSONAS = window.DEWIAR_PERSONAS || [{ id: "lira", name: "Лира", style: "strings", color: "#9BD4FF", character: "Ты — Лира, голосовой помощник ai_help.", focus: "", gender: "female", role: "Главная помощница", aliases: ["лира"] }];
 /* Свои персонажи на телефоне (19.10: «на телефоне нет функции создать персонажа», «хочу этот аватар»): имя, кто (он/она),
    роль, характер, облик из галереи, цвет. Хранятся в pref my_personas и стоят в PERSONAS после встроенных — дальше всё
    как у встроенных: имя зовёт, характер — в подсказке модели, облик — портретом. id «u…» — свои, встроенные не трогаем. */
@@ -917,7 +917,7 @@ function myPersonaFull(x) {
     role: role || (fem ? "Своя помощница" : "Свой помощник"),
     // характер с компьютера уже целиком («Ты — …») — как есть; свой короткий — с именем и ролью впереди
     character: (/^\s*Ты\s/.test(x.about || "") ? String(x.about).trim() : `Ты — ${x.name}${role ? ", " + role : ""}. ` + (String(x.about || "").trim() || (fem ? "Тёплая, внимательная и живая собеседница." : "Спокойный, внимательный и живой собеседник.")))
-      + " Ты — персонаж Dewiar: помогаешь делом (напоминания, заметки, звонки, поиск) и говоришь своим голосом и характером.",
+      + " Ты — персонаж ai_help: помогаешь делом (напоминания, заметки, звонки, поиск) и говоришь своим голосом и характером.",
   });
 }
 function myPersonasApply() {
@@ -1058,8 +1058,8 @@ const SKINS = PHONE_SKINS.length ? PHONE_SKINS.map(x => x.id) : ["brand"];
 const lookSkin = () => (SKINS.includes(S.skin) ? S.skin : SKINS.includes("neusky") ? "neusky" : SKINS[0]);   // 20.10: по умолчанию — «Небесный»
 // 24.10: фирменный звонок — «Струна» (владелец выбрал из пяти); остальные новые и прежний мотив — в коллекции
 const ALARM_SOUNDS = [["signature", "Струна · фирменный", "Низкая струна и звонкий флажолет"], ["chasha", "Чаша", "Две поющие чаши, долгий звук"],
-  ["kolodec", "Колодец", "Капли в каменном гроте"], ["hor", "Хор", "Тёплое «м-м-м» на три голоса"], ["glubina", "Глубина", "Аккорд снизу и мотив Dewiar сверху"],
-  ["motif", "Прежний мотив", "Фирменный мотив Dewiar до 0.6.92"], ["drops", "Капли", "Мелодия из капель воды"],
+  ["kolodec", "Колодец", "Капли в каменном гроте"], ["hor", "Хор", "Тёплое «м-м-м» на три голоса"], ["glubina", "Глубина", "Аккорд снизу и мотив ai_help сверху"],
+  ["motif", "Прежний мотив", "Фирменный мотив ai_help до 0.6.92"], ["drops", "Капли", "Мелодия из капель воды"],
   ["orbit", "Орбита", "Мягкий взлёт и пузырьки с эхом"], ["chime", "Колокольчики", "Стеклянные, вверх и обратно"], ["marimba", "Маримба", "Тёплое дерево, напев"],
   ["harp", "Арфа", "Перебор струн"], ["dawn", "Рассвет", "Аккорд нарастает, сверху — искры"], ["system", "Системный", "Звук будильника телефона"]];
 const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>';
@@ -1244,9 +1244,9 @@ function needPerm(name) {
 }
 
 /* ---------- слух ----------
-   Распознаёт телефон (SpeechRecognizer) или сервер (свой или Dewiar Облако — GigaAM по ключу или аккаунту, cloudEars).
+   Распознаёт телефон (SpeechRecognizer) или сервер (свой или ai_help Облако — GigaAM по ключу или аккаунту, cloudEars).
    Сторож sttGuard: распознаватель телефона бывает «есть, но молчит» (планшеты без сервисов Google — Huawei и др.):
-   не начал слушать за 4 с — переходим на сервер Dewiar насовсем (S.stt.auto) или честно говорим, что слуха нет;
+   не начал слушать за 4 с — переходим на сервер ai_help насовсем (S.stt.auto) или честно говорим, что слуха нет;
    замолчал посреди (нет событий 15 с) или не отпускает после нажатия «стоп» — сами заканчиваем, кнопка не залипает. */
 let sttActive = false, heardPartial = "", sttWatch = null, sttStarted = false, sttVia = "", sttGen = 0, sttOnce = null;
 function sttGuard(ms, why) { clearTimeout(sttWatch); sttWatch = ms ? setTimeout(() => sttStall(why), ms) : null; }
@@ -1255,7 +1255,7 @@ function sttGuard(ms, why) { clearTimeout(sttWatch); sttWatch = ms ? setTimeout(
 let sttT0 = 0;                     // когда начали слушать — в журнал идёт, за сколько пришёл текст
 const clip = (t, n = 120) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n) + "…" : t; };
 const sttMine = (e) => e.g === undefined || e.g === sttGen;
-/* Распознавание Dewiar Облака: вход аккаунтом или ключ dw- и в облаке есть распознавание -> {url, key} или null. */
+/* Распознавание ai_help Облака: вход аккаунтом или ключ dw- и в облаке есть распознавание -> {url, key} или null. */
 function cloudEars() {
   if (loggedIn() && S.accCloud && S.accCloud.stt) return { url: S.accCloud.base.split("?")[0] + "?p=", key: S.account.token };
   if (S.llm.cloud && S.llm.stt) return { url: cloudBase() + "?p=", key: S.llm.api_key };
@@ -1267,7 +1267,7 @@ function cloudEars() {
 let sttSysUntil = 0;
 /* Распознавание телефона (Google) — через интернет: на слабой мобильной сети (24.10, владелец: «не получилось услышать:
    нет сети для распознавания» через раз) оно обрывается, а сказанное пропадает. Теперь сбой сети — не ошибка на экране:
-   есть распознавание Dewiar — эту фразу слушает сервер (он ждёт дольше), два сбоя за 10 минут — сервер слушает 10 минут;
+   есть распознавание ai_help — эту фразу слушает сервер (он ждёт дольше), два сбоя за 10 минут — сервер слушает 10 минут;
    нет — один тихий повтор «скажите ещё раз». */
 let sttNetUntil = 0, sttNetFails = [], sttNetRetryAt = 0;
 const STT_NET = [1, 2];                             // SpeechRecognizer.ERROR_NETWORK_TIMEOUT, ERROR_NETWORK
@@ -1287,7 +1287,7 @@ async function listen() {
   if (server && Date.now() < sttSysUntil && D.recognizer()) server = null;     // сервер не пускает (талеры) — слушает телефон
   if (!server && !D.recognizer()) {
     sttActive = false; setState("idle");
-    showBot("В этом устройстве нет распознавания речи. Войдите аккаунтом dewiar.pro (Настройки → Модели) — слушать будет сервер Dewiar. Или напишите текстом.", "err"); return;
+    showBot("В этом устройстве нет распознавания речи. Войдите аккаунтом dewiar.pro (Настройки → Модели) — слушать будет сервер ai_help. Или напишите текстом.", "err"); return;
   }
   sttVia = server ? "server" : "system"; sttT0 = Date.now();
   plog("info", "слушаю: " + (server ? "сервер " + server.url.replace(/\?.*$/, "") : "распознавание телефона"));
@@ -1335,13 +1335,13 @@ function sttStall(why) {
       S.stt.sysFails = (S.stt.sysFails || 0) + 1;
       if (S.stt.sysFails >= 2) {
         S.stt = { engine: "server", url: c.url, key: c.key, model: "gigaam", from_account: loggedIn(), auto: true };
-        toast("Распознавание этого устройства не отвечает — слушает сервер Dewiar", 4500);
+        toast("Распознавание этого устройства не отвечает — слушает сервер ai_help", 4500);
       } else sttOnce = c;
       saveS();
       return listen();
     }
     setState("idle"); showYou("");
-    showBot("Распознавание речи этого устройства не отвечает. Войдите аккаунтом dewiar.pro (Настройки → Модели) — слушать будет сервер Dewiar. Или напишите текстом.", "err");
+    showBot("Распознавание речи этого устройства не отвечает. Войдите аккаунтом dewiar.pro (Настройки → Модели) — слушать будет сервер ai_help. Или напишите текстом.", "err");
     return;
   }
   if (holdTalk) { dictMore(heardPartial, true); return; }
@@ -1374,7 +1374,7 @@ N.on("stt_result", e => {
 });
 /* Распознаватель телефона слышит не по-русски (№253: телефон без русской прошивки — «настойчиво пытается распознать
    английский и китайский»): иероглифы или несколько латинских слов без единой русской буквы. Такое Лире не отдаём:
-   первый раз — переспрашиваем, и этот вопрос слушает сервер Dewiar; второй раз подряд — сервер слушает насовсем
+   первый раз — переспрашиваем, и этот вопрос слушает сервер ai_help; второй раз подряд — сервер слушает насовсем
    (как при «распознаватель не отвечает»). Сервера нет — честно говорим, что делать. Русское слово — счётчик к нулю. */
 const STT_CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 const sttNotRu = (t) => !/[а-яё]/i.test(t) && (STT_CJK.test(t) || (t.match(/[a-z]{2,}/gi) || []).length >= 2);
@@ -1385,12 +1385,12 @@ function sttForeign(t) {
   const c = Date.now() < sttSysUntil ? null : cloudEars();
   if (!c) {
     setState("idle"); showYou(t);
-    showBot("Распознавание этого телефона слышит не по-русски. Подключите Dewiar в разделе «Модели» (вход аккаунтом dewiar.pro или бесплатный мозг) — слушать будет сервер Dewiar. Или поставьте «Распознавание речи от Google» и выберите в нём русский.", "err");
+    showBot("Распознавание этого телефона слышит не по-русски. Подключите ai_help в разделе «Модели» (вход аккаунтом dewiar.pro или бесплатный мозг) — слушать будет сервер ai_help. Или поставьте «Распознавание речи от Google» и выберите в нём русский.", "err");
     return true;
   }
   if (S.stt.notRu >= 2) {
     S.stt = { engine: "server", url: c.url, key: c.key, model: "gigaam", from_account: loggedIn(), auto: true, notRu: 0 }; saveS();
-    toast("Распознавание телефона слышит не по-русски — теперь слушает сервер Dewiar. Скажите ещё раз.", 6000);
+    toast("Распознавание телефона слышит не по-русски — теперь слушает сервер ai_help. Скажите ещё раз.", 6000);
   } else { sttOnce = c; toast("Не разобрала по-русски — скажите ещё раз", 3500); }
   setState("idle"); showYou("");
   setTimeout(() => { if (state === "idle" && !busy) listen(); }, 500);
@@ -1415,13 +1415,13 @@ N.on("stt_error", e => {
     plog("warn", "распознавание браузера недоступно: " + (e.msg || ""));
     const c = Date.now() < sttSysUntil ? null : cloudEars();
     if (c) { S.stt = { engine: "server", url: c.url, key: c.key, model: "gigaam", from_account: loggedIn(), auto: true }; saveS();
-      toast("В этом браузере своего распознавания нет — слушает сервер Dewiar", 4500); setState("idle"); return listen(); }
+      toast("В этом браузере своего распознавания нет — слушает сервер ai_help", 4500); setState("idle"); return listen(); }
     setState("idle"); showYou("");
-    showBot("В этом браузере распознавание речи не работает (так у Chrome и Chromium на Linux, у Firefox). Войдите аккаунтом dewiar.pro или подключите Dewiar Облако в разделе «Модели» — слушать будет сервер Dewiar. Или откройте в Edge, Яндекс Браузере, Safari. Пока можно писать текстом.", "err");
+    showBot("В этом браузере распознавание речи не работает (так у Chrome и Chromium на Linux, у Firefox). Войдите аккаунтом dewiar.pro или подключите ai_help Облако в разделе «Модели» — слушать будет сервер ai_help. Или откройте в Edge, Яндекс Браузере, Safari. Пока можно писать текстом.", "err");
     return;
   }
   plog([6, 7, 5].includes(e.code) ? "info" : "warn", `распознавание (${sttVia}): ${e.code === 6 ? "речи не было" + (/громкость/.test(e.msg || "") ? " — " + String(e.msg).replace(/^[^(]*/, "") : "") : e.code === 7 ? "не расслышал" : "ошибка " + (e.code ?? "") + " " + (e.msg || "")}`);
-  // распознаватель телефона сломался, не начав слушать (не запустился, нет сервиса, сеть) — слушает сервер Dewiar
+  // распознаватель телефона сломался, не начав слушать (не запустился, нет сервиса, сеть) — слушает сервер ai_help
   if (sttVia === "system" && !sttStarted && ![6, 7].includes(e.code) && cloudEars() && Date.now() >= sttSysUntil) { sttActive = true; sttStall("start"); return; }
   // сервер не пустил (кончились талеры, лимит, ключ) — слушает сам телефон; сказанное пропало, просим повторить
   if (sttVia === "server" && STT_DENIED.test(String(e.msg || ""))) {
@@ -1443,9 +1443,9 @@ N.on("stt_error", e => {
     const now = Date.now(); sttNetFails = sttNetFails.filter(t => now - t < 600e3).concat(now); vCount("stt_net");
     const c = Date.now() < sttSysUntil ? null : cloudEars();
     if (c) {
-      if (sttNetFails.length >= 2) { sttNetUntil = now + 600e3; plog("warn", "распознавание телефона: сеть сбоит — 10 минут слушает сервер Dewiar"); }
+      if (sttNetFails.length >= 2) { sttNetUntil = now + 600e3; plog("warn", "распознавание телефона: сеть сбоит — 10 минут слушает сервер ai_help"); }
       else sttOnce = c;
-      toast("Распознавание телефона потеряло сеть — слушает сервер Dewiar. Скажите ещё раз.", 4000);
+      toast("Распознавание телефона потеряло сеть — слушает сервер ai_help. Скажите ещё раз.", 4000);
       setState("idle"); showYou(""); setTimeout(() => { if (state === "idle" && !busy) listen(); }, 500);
       return;
     }
@@ -1498,8 +1498,8 @@ function voiceOpts(voices, cur) {
   return voices.map(v => { const m = voiceIsMale(v);
     return `<option value="${esc(v.name)}" ${v.name === cur ? "selected" : ""}>${esc(v.name.replace(/^ru-ru-x-|-local|-network/g, ""))}${m === true ? " · муж." : m === false ? " · жен." : ""}${v.offline ? "" : " · сеть"}</option>`; }).join("");
 }
-/* Голос Dewiar Облака (озвучка по аккаунту или ключу dw-, если она включена в облаке): {url, key} или null.
-   Говорит, когда выбран («Голос Dewiar») или когда в устройстве нет русского голоса. Голос — свой у каждого персонажа. */
+/* Голос ai_help Облака (озвучка по аккаунту или ключу dw-, если она включена в облаке): {url, key} или null.
+   Говорит, когда выбран («Голос ai_help») или когда в устройстве нет русского голоса. Голос — свой у каждого персонажа. */
 function cloudVoice() {
   if (loggedIn() && S.accCloud && S.accCloud.tts) return { url: S.accCloud.base.split("?")[0] + "?p=", key: S.account.token };
   if (S.llm.cloud && S.llm.tts) return { url: cloudBase() + "?p=", key: S.llm.api_key };
@@ -1661,7 +1661,7 @@ const gfix = (t) => persona().gender === "female" ? feminine(t) : t;
 function privacyWhere() {
   const u = llmBase(); if (!u) return "модель ещё не подключена";
   let h = ""; try { h = new URL(/:\/\//.test(u) ? u : "http://" + u).hostname.toLowerCase(); } catch (e) { }
-  if (S.llm.cloud || /dewiar/.test(h)) return "в облаке Dewiar (наши серверы; текст разговоров не сохраняется)";
+  if (S.llm.cloud || /dewiar/.test(h)) return "в облаке ai_help (наши серверы; текст разговоров не сохраняется)";
   if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/.test(h)) return "на компьютере или сервере пользователя — разговор никуда не уходит";
   return `во внешнем сервисе ${h} по ключу пользователя — вопросы уходят туда`;
 }
@@ -1678,10 +1678,10 @@ const WEB_NO_TOOLS = new Set(["call", "send_sms", "open_app", "calendar_list", "
    (отзыв 19.10, Android 13: «попросил включить блютуз, а она на вкладку вайфай переходит») */
 const PHONE_SET = { bluetooth: "Bluetooth", wifi: "Wi‑Fi", internet: "Интернет", nfc: "NFC", airplane: "Режим полёта", display: "Экран и яркость",
   sound: "Звук", data: "Мобильная сеть", hotspot: "Точка доступа и сети", location: "Местоположение" };
-const WEB_DEVICE_RULE = "Ты работаешь в браузере пользователя (веб-версия Dewiar — iPhone, Mac или любой компьютер). Напоминания и будильники "
-  + "здесь срабатывают, пока страница Dewiar открыта (уведомлением и звуком). Звонить, отправлять SMS и сообщения в мессенджерах, открывать "
+const WEB_DEVICE_RULE = "Ты работаешь в браузере пользователя (веб-версия ai_help — iPhone, Mac или любой компьютер). Напоминания и будильники "
+  + "здесь срабатывают, пока страница ai_help открыта (уведомлением и звуком). Звонить, отправлять SMS и сообщения в мессенджерах, открывать "
   + "приложения, включать фонарик, менять громкость и смотреть календарь телефона браузер не умеет — на такую просьбу честно скажи об этом "
-  + "одной фразой и подскажи, что это умеет приложение Dewiar для Android и программа для компьютера; не делай вид, что сделал. ";
+  + "одной фразой и подскажи, что это умеет приложение ai_help для Android и программа для компьютера; не делай вид, что сделал. ";
 /* Настройки в браузере: карточки, которые есть только у Android (звук будильника, кнопка помощника, «руки», значок
    на рабочем столе, точные будильники, контакты), — прячем после отрисовки (элементы остаются: обработчики не ломаются). */
 const WEB_HIDE_CARDS = /^(Звук напоминаний|Кнопка помощника|Управлять приложениями|Значок «Записать»|Умный дом Яндекса)$/;
@@ -1707,7 +1707,7 @@ function systemPrompt() {
     + (D.web ? "" : "приложения (open_app), ") + "сайты (open_url), поиск в интернете (web_search, read_webpage), погода (weather), " + (D.web ? "" : "фонарик, громкость, экраны настроек — Bluetooth, Wi‑Fi, режим полёта (phone_settings), ") + "заметки (save_note, find_notes), "
     + "память о пользователе (remember), деньги (money_add, money_report), " + (D.web ? "" : "сообщения в MAX, Telegram, WhatsApp (send_message), ")
     + "мини-программы, страницы и презентации — калькулятор, игра, конвертер, таймер, слайды (make_app: сделай сам, она сразу откроется здесь; код программы не сохраняй заметкой; никогда не говори «готово», не вызвав make_app)" + (S.home.token && !D.web ? ", умный дом Яндекса (smart_home)" : "")
-    + (loggedIn() ? ", документы и базы пользователя на сайте Dewiar (ask_knowledge)" : "") + ". После действия скажи итог одной фразой.",
+    + (loggedIn() ? ", документы и базы пользователя на сайте ai_help (ask_knowledge)" : "") + ". После действия скажи итог одной фразой.",
     "СЧЁТ: любые вычисления — проценты, суммы, скидки, даты, «сколько дней до…» — только инструментом calc, никогда в уме. Просят объяснить расчёт — покажи его с числами («2 350 × 17 / 100 = 399,5»), а не «использовал калькулятор». "
     + "Просьба с условием («если завтра дождь — напомни…») — сначала узнай нужное (погоду — weather или web_search), потом сделай только подходящее. "
     + "Узнать, ответил ли человек на звонок, ты не можешь: на «позвони, а если не ответит — напиши» позвони один раз и честно скажи, что ждать ответа не умеешь, — предложи отправить сообщение сразу. "
@@ -1732,7 +1732,7 @@ function systemPrompt() {
       + "send_message — только если пользователь хочет сам выбрать получателя. Перед отправкой, оплатой, покупкой, удалением — спроси подтверждение, если об этом прямо не просили. "
       + "Пароли и коды не вводи. Не получилось за несколько попыток — честно скажи, на чём остановился."
     : "Нажимать в других приложениях (написать в мессенджере конкретному человеку, найти что-то внутри приложения) ты сможешь, если пользователь включит «Управлять приложениями» "
-      + "(Настройки Dewiar → Ещё). На такую просьбу вызови phone_screen — он объяснит, как включить; сам не притворяйся, что сделал.");
+      + "(Настройки ai_help → Ещё). На такую просьбу вызови phone_screen — он объяснит, как включить; сам не притворяйся, что сделал.");
   if (S.user_name) parts.push(`Собеседника зовут ${S.user_name}.`);
   if (S.memory.length) parts.push("Что ты знаешь о пользователе:\n- " + S.memory.slice(-40).join("\n- "));
   { const rl = Object.entries(S.relations || {}).filter(([, v]) => v && v.name); if (rl.length) parts.push("Кто есть кто в контактах (для звонков и сообщений): " + rl.map(([k, v]) => `${REL_RU[k] || k} — «${v.name}»`).join(", ") + "."); }
@@ -1748,7 +1748,7 @@ function systemPrompt() {
 const llmBase = () => (S.llm.base_url || "").replace(/\/+$/, "");
 const isOllama = () => S.llm.kind === "ollama";
 const ollamaRoot = () => llmBase().replace(/\/v1$/, "");
-function llmHeaders() { const h = { "Content-Type": "application/json" }; if (S.llm.api_key) h.Authorization = "Bearer " + S.llm.api_key; if (/openrouter/.test(llmBase())) { h["HTTP-Referer"] = "https://dewiar.pro"; h["X-Title"] = "Dewiar"; } return h; }
+function llmHeaders() { const h = { "Content-Type": "application/json" }; if (S.llm.api_key) h.Authorization = "Bearer " + S.llm.api_key; if (/openrouter/.test(llmBase())) { h["HTTP-Referer"] = "https://dewiar.pro"; h["X-Title"] = "ai_help"; } return h; }
 var lastPics = null;                               // последние присланные фото: {urls, at} — только в памяти
 const PIC_KEEP_MS = 20 * 60e3, PIC_REF_RX = /(картинк|скрин|фото|снимк|снимок|изображени|рисун|прикреп|вложени|на нём|на нем|на ней|на экране|файл)/i;
 let modelOnce = "";                               // модель на один запрос (снимок — модели со зрением)
@@ -1989,7 +1989,7 @@ async function llmStream(messages, tools, onText, signal, opt = {}) {
       throw Object.assign(new Error(`${brainName()}: Gemini недоступен из вашей страны. Включите VPN, подключите Gemini через OpenRouter или выберите другой мозг: Настройки → Модели.`), { human: true });
     if (/insufficient (balance|quota|funds)|no resource package|exceeded your current quota/i.test(String(msg)))
       throw Object.assign(new Error(`${brainName()}: на ключе нет оплаченного пакета или закончились деньги — пополните баланс у сервиса или выберите другой мозг.`), { human: true });
-    /* Сервер модели отклонил сам запрос (400/422; через облако Dewiar или шлюз — 502 с текстом «…400…», «отклонил»).
+    /* Сервер модели отклонил сам запрос (400/422; через облако ai_help или шлюз — 502 с текстом «…400…», «отклонил»).
        Обычно виноваты функции полем tools или chat_template_kwargs: «Проверить» (без них) проходит, а разговор — нет. */
     const rejected = !ollama && (r.status === 400 || r.status === 422 || (r.status >= 500 && REJECT_RX.test(String(msg))));
     if (rejected) { const again = retryRejected(); if (again) return again; }
@@ -2127,7 +2127,7 @@ function turnTime(stage) {
   if (stage === "sound" && t.said) {
     t.logged = true;
     const f = (a, b) => ((b - a) / 1000).toFixed(1).replace(".", ",");
-    const via = S.tts.engine === "cloud" ? "голос Dewiar" : S.tts.engine === "server" ? "свой сервер голоса" : S.tts.engine === "eleven" ? "ElevenLabs" : "голос телефона";
+    const via = S.tts.engine === "cloud" ? "голос ai_help" : S.tts.engine === "server" ? "свой сервер голоса" : S.tts.engine === "eleven" ? "ElevenLabs" : "голос телефона";
     plog("info", `⏱ до звука ${f(t.t0, Date.now())} с: модель начала отвечать за ${f(t.t0, t.word || t.said)} с, первая фраза в голос +${f(t.word || t.said, t.said)} с, синтез и доставка (${via}) +${f(t.said, Date.now())} с`);
   }
 }
@@ -2205,18 +2205,18 @@ async function ask(text, opts = {}) {
   if (fast && fast.switchTo) { setState("idle"); showYou(text); switchPersona(fast.switchTo, fast.question); return; }
   if (fast) { fast.say = gfix(fast.say); history.push({ role: "user", content: text }, { role: "assistant", content: fast.say, who: persona().id, t: Date.now() }); saveH(); convAfter(); dayTurn(text, fast.say); answerLocal(fast); return; }
   if (!S.llm.base_url && loggedIn()) showBot("Подключаюсь к мозгу — секунду…", "wait");
-  await ensureBrain();                             // вошли аккаунтом, а мозг не выбран — модели Dewiar по аккаунту сами
+  await ensureBrain();                             // вошли аккаунтом, а мозг не выбран — модели ai_help по аккаунту сами
   if (!S.llm.base_url) {
-    answerLocal({ say: loggedIn() ? "Не получилось связаться с моделями Dewiar — проверьте интернет и попробуйте ещё раз."
-      : S.join ? "Заявка на Dewiar ещё ждёт проверки. Пока можно подключить свою модель или ключ сервиса — открываю выбор."
-      : "Чтобы думать, мне нужен «мозг»: своя модель, ключ любимого сервиса или Dewiar. Открываю выбор." });
+    answerLocal({ say: loggedIn() ? "Не получилось связаться с моделями ai_help — проверьте интернет и попробуйте ещё раз."
+      : S.join ? "Заявка на ai_help ещё ждёт проверки. Пока можно подключить свою модель или ключ сервиса — открываю выбор."
+      : "Чтобы думать, мне нужен «мозг»: своя модель, ключ любимого сервиса или ai_help. Открываю выбор." });
     setTimeout(() => openSettings("brain"), 1200); return;
   }
   busy = true;
   const t0 = Date.now();
   turnT = { t0, word: 0, said: 0, logged: false };
   turnMedia = null; turnQ = opts.hidden ? turnQ : text;
-  plog("info", `❓ ${clip(text)} → ${S.llm.cloud ? "Dewiar Облако" : (S.llm.name || S.llm.model || "модель")}`);
+  plog("info", `❓ ${clip(text)} → ${S.llm.cloud ? "ai_help Облако" : (S.llm.name || S.llm.model || "модель")}`);
   const ctl = turnAbort = new AbortController();
   const sink = sentenceSink();
   const rudeNow = !opts.hidden && isRude(text);
@@ -2411,20 +2411,20 @@ async function ask(text, opts = {}) {
     if (S.llm.cloud) setTimeout(() => cloudBalance(false).catch(() => {}), 1500);
   } catch (e) {
     if (turnAbort !== ctl) return;
-    // своя модель (домашний сервер) не отвечает, а вход аккаунтом dewiar.pro есть — думают модели Dewiar, без настроек
+    // своя модель (домашний сервер) не отвечает, а вход аккаунтом dewiar.pro есть — думают модели ai_help, без настроек
     if (!e.human && !S.llm.cloud && loggedIn() && !opts.fallback && !sink.text().trim()) {
       let moved = false;
       try {
         const was = S.llm.name || S.llm.model || "ваша модель";
         await cloudConnect(S.account.token, (S.accCloud && S.accCloud.base) || siteUrl((S.account.services || {}).cloud || "dwrapp/cloud.php"), { account: true });
         moved = true;
-        toast(`«${was}» не отвечает — думают модели Dewiar по аккаунту`, 4500);
+        toast(`«${was}» не отвечает — думают модели ai_help по аккаунту`, 4500);
       } catch (x) { console.log("облако по аккаунту: " + x.message); }
       if (moved) { busy = false; turnAbort = null; return ask(text, Object.assign({}, opts, { fallback: true })); }
     }
     if (e.net) netIncident(e);                          // повторы — уже в round1 (по кругу, без повторных действий)
     else { hCount("net_fail"); hWhy(e.message); }       // не сеть, а отказ (ключ, заряд, тариф, «много людей») — тоже не ответил
-    if (e.human) { plog("warn", "облако: " + e.message); showBot(e.message, "err"); say(e.message); }       // облако Dewiar объясняет само: «заряд закончился…»
+    if (e.human) { plog("warn", "облако: " + e.message); showBot(e.message, "err"); say(e.message); }       // облако ai_help объясняет само: «заряд закончился…»
     else if (!D.mock && SELF_HOST_RX.test(llmBase() + "/")) { const m = "Не получилось связаться с мозгом: " + SELF_HOST_TEXT; console.warn(m); showBot(m, "err"); say("Не получилось связаться с мозгом: адрес модели указывает на сам телефон. Как поправить — на экране."); }
     else { const m = "Не получилось связаться с мозгом: " + e.message + netHint(); console.warn(m); showBot(m, "err"); say("Не получилось связаться с мозгом."); }
   } finally {
@@ -2844,14 +2844,14 @@ async function quick(text) {
     if (r.ok && lastCall) { relRemember(rel, lastCall); lastCall.rel = rel; return { say: `${r.text} Запомнил${persona().gender === "female" ? "а" : ""}: ${REL_RU[rel]} — «${lastCall.name || m[1]}».` }; }
     if (r.final) return { say: r.text };
   }
-  // «отправь Людмиле Исаевой — привет, как дела», «напиши маме: задержусь» — близкому через Dewiar, сразу
+  // «отправь Людмиле Исаевой — привет, как дела», «напиши маме: задержусь» — близкому через ai_help, сразу
   // как пишет распознавание (18.10, экзамен «как в жизни»): «отправь сообщение андрею привет как дела» — без двоеточия;
   // «а теперь лёхе напиши во сколько встречаемся» — имя впереди
   if (clLoad().people.length && (m = t.match(/^(?:(?:а|и)\s+)?(?:теперь\s+)?(\S+(?:\s+\S+)?)\s+(?:напиши|отправь|передай|скажи)\s+(?!сообщение\b)(.+)$/))
       && !/^(?:напиши|отправь|передай|скажи|сообщи|мне|ему|ей|им)$/.test(m[1]) && /[еюиу]$/.test(m[1])) {   // «лёхе напиши» — кому, а не «Андрей, напиши стих»
     const p = clMatch(m[1], clLoad().people, true), body = text.replace(/^.*?\s(?:напиши|отправь|передай|скажи)\s+/i, "").replace(/^[\s,:;—–-]+/, "").replace(/^(?:что|чтобы)\s+/i, "").trim();
     if (p && body) {
-      try { const it = await clSend(p.pid, body.charAt(0).toUpperCase() + body.slice(1)); return { say: `${persona().gender === "female" ? "Отправила" : "Отправил"} через Dewiar. ${it.to} услышит: «${body}».` }; }
+      try { const it = await clSend(p.pid, body.charAt(0).toUpperCase() + body.slice(1)); return { say: `${persona().gender === "female" ? "Отправила" : "Отправил"} через ai_help. ${it.to} услышит: «${body}».` }; }
       catch (e) { return { say: e.message }; }
     }
   }
@@ -2862,11 +2862,11 @@ async function quick(text) {
       const orig = text.replace(/^.*?(?:^|[\s,])(?:напиши|отправь|передай|скажи|сообщи)(?:\s+сообщение)?\s+/i, "").split(/\s+/).slice(k).join(" ");
       const body = orig.replace(/^[\s,:;—–-]+/, "").replace(/^(?:что|чтобы)\s+/i, "").trim();
       if (!body) break;
-      try { const it = await clSend(p.pid, body.charAt(0).toUpperCase() + body.slice(1)); return { say: `${persona().gender === "female" ? "Отправила" : "Отправил"} через Dewiar. ${it.to} услышит: «${body}».` }; }
+      try { const it = await clSend(p.pid, body.charAt(0).toUpperCase() + body.slice(1)); return { say: `${persona().gender === "female" ? "Отправила" : "Отправил"} через ai_help. ${it.to} услышит: «${body}».` }; }
       catch (e) { return { say: e.message }; }
     }
   }
-  // «перезвони», «позвони ей ещё раз», «набери снова» — тому же, кому звонили (и через Dewiar — тоже через Dewiar)
+  // «перезвони», «позвони ей ещё раз», «набери снова» — тому же, кому звонили (и через ai_help — тоже через ai_help)
   if (/^(?:перезвони|повтори звонок|(?:набери|позвони|звони)(?:\s+(?:ей|ему|им|ей же|ему же))?\s+(?:ещ[её] раз|снова|опять))(?:\s+пожалуйста)?$/.test(t)) return { say: (await doCall("ещё раз")).text };
   if (/^(?:(?:можешь|можно|пожалуйста|давай)\s+)?(?:позвони(?:ть)?|набери|набрать|звони|звякни)(?:\s+(?:пожалуйста|мне|кому-нибудь|кое-кому))?$/.test(t)) return { say: "Кому позвонить?" };
   // «видеозвонок Люде», «сделай видеозвонок маме» — близкому по видео (doCall понимает «по видео»)
@@ -2945,11 +2945,11 @@ function dial(number, name) {
   const ok = D.call(number);
   if (!ok) return { ok: false, final: true, text: "Не получилось начать звонок — телефон не открыл звонилку." };
   lastCall = { number, name, at: Date.now() };
-  return { ok: true, text: D.has(CALLP) ? (name ? `Звоню: ${name}.` : "Звоню.") : `Открыл${persona().gender === "female" ? "а" : ""} номер${name ? " — " + name : ""}: нажмите зелёную кнопку. Чтобы звонить сразу, разрешите Dewiar звонки.` };
+  return { ok: true, text: D.has(CALLP) ? (name ? `Звоню: ${name}.` : "Звоню.") : `Открыл${persona().gender === "female" ? "а" : ""} номер${name ? " — " + name : ""}: нажмите зелёную кнопку. Чтобы звонить сразу, разрешите ai_help звонки.` };
 }
-/* человек из «Близких» — звоним через Dewiar (аудио или видео), а не ищем в контактах и мессенджерах (отзыв 11.10).
+/* человек из «Близких» — звоним через ai_help (аудио или видео), а не ищем в контактах и мессенджерах (отзыв 11.10).
    -> ответ doCall или null — не близкий (тогда телефонная книга) */
-let lastClose = null;                                // последний звонок близкому через Dewiar: «перезвони» — снова ему
+let lastClose = null;                                // последний звонок близкому через ai_help: «перезвони» — снова ему
 async function closeCallFirst(who) {
   const VRX = /\s(?:по\s+)?видео(?:звонком|связи)?$|^по\s+видео(?:связи)?\s+/i, video = VRX.test(who);
   let name = who.replace(VRX, "").trim().replace(/\s+(?:ещ[её]\s+раз|снова|опять)$/, "").trim();   // «набери людмилу снова»
@@ -2961,10 +2961,10 @@ async function closeCallFirst(who) {
   const p = again || (clLoad().people.length && name && !/^(?:ещ[её]\s+раз|снова|опять|обратно)$/.test(name) ? clMatch(name, clLoad().people, true) : null);
   if (!p || !(p.devs || []).length || !window.DewiarCall) return null;
   const vid = video || (again ? lastClose.video : false);
-  try { await clCall(p.pid, vid); lastClose = { pid: p.pid, video: vid, at: Date.now() }; return { ok: true, final: true, text: `${vid ? "Видеозвонок" : "Звоню"} через Dewiar: ${p.name}.` }; }
+  try { await clCall(p.pid, vid); lastClose = { pid: p.pid, video: vid, at: Date.now() }; return { ok: true, final: true, text: `${vid ? "Видеозвонок" : "Звоню"} через ai_help: ${p.name}.` }; }
   catch (e) { return { ok: false, final: true, text: e.message }; }
 }
-/* «на обычный мобильный телефон», «по сотовому», «на номер» — звонок через телефон, а не через Dewiar; и это не часть
+/* «на обычный мобильный телефон», «по сотовому», «на номер» — звонок через телефон, а не через ai_help; и это не часть
    имени (24.10, владелец: «позвони на обычный мобильный телефон Исаевой Людмиле» — слова «телефон» и «на» совпали
    с контактом «Телефон На Громова 46», и звонок ушёл туда). -> {who: без этих слов, phone: просили обычный звонок} */
 const PSTN_RX = /(?:^|\s)(?:(?:на|по|через)\s+)?(?:(?:обычн|простой|прост|мобильн|сотов|городск|домашн|рабоч)[а-яё]*\s+)*(?:телефон[а-яё]*|номер[а-яё]*|сотов[а-яё]*|мобильн[а-яё]*|связ[ьи])(?=\s|$)/gi;
@@ -3085,7 +3085,7 @@ function notCloseNote(ask) {
   if (!m) return "";
   let people = []; try { people = clLoad().people || []; } catch (e) { }
   if (people.length && clMatch(m[1], people)) return "";
-  return ` Человека «${m[1]}» нет в «Близких» Dewiar — скажи об этом одной фразой: сообщение открыто в приложении, получателя он выберет сам; пригласить в «Близкие» можно в «Ещё» → «Близкие».`;
+  return ` Человека «${m[1]}» нет в «Близких» ai_help — скажи об этом одной фразой: сообщение открыто в приложении, получателя он выберет сам; пригласить в «Близкие» можно в «Ещё» → «Близкие».`;
 }
 /* Мини-программа — только когда просили программу, страницу, игру… Экзамены: «нарисуй схему» — HTML-программа вместо схемы;
    «составь список из пяти идей подарка» — программа «на экране» вместо списка в ответе. -> отказ для модели или "" */
@@ -3163,8 +3163,8 @@ const STR = { type: "string" }, NUM = { type: "number" };
    Служба выключена — инструмент отвечает, как её включить (Настройки → Ещё → «Управлять приложениями»). */
 let handsAsked = 0;
 const HANDS_OFF = "Управление другими приложениями выключено. Скажи пользователю одной-двумя фразами: чтобы я мог(ла) нажимать в других приложениях, "
-  + "включите это один раз — Настройки Dewiar → Ещё → «Управлять приложениями» → в списке «Специальные возможности» выберите Dewiar и включите; "
-  + "если Dewiar там серый — сначала Настройки → Приложения → Dewiar → ⋮ → «Разрешить ограниченные настройки». "
+  + "включите это один раз — Настройки ai_help → Ещё → «Управлять приложениями» → в списке «Специальные возможности» выберите ai_help и включите; "
+  + "если ai_help там серый — сначала Настройки → Приложения → ai_help → ⋮ → «Разрешить ограниченные настройки». "
   + "Не выполняй просьбу другим способом и не притворяйся, что сделал(а).";
 const HANDS_TOOLS = [
   { name: "phone_screen", description: "Прочитать, что сейчас на экране телефона (в любом приложении): название приложения и пронумерованные элементы — кнопки, поля ввода, тексты, списки. "
@@ -3177,36 +3177,36 @@ const HANDS_TOOLS = [
     parameters: O({ id: NUM, text: STR, submit: { type: "boolean" } }, ["text"]) },
   { name: "phone_scroll", description: "Пролистать экран или список: dir down (дальше) | up (назад); id — номер списка (необязательно). В ответ — что стало на экране.",
     parameters: O({ dir: { type: "string", enum: ["down", "up"] }, id: NUM }, ["dir"]) },
-  { name: "phone_nav", description: "Системные кнопки: back — назад, home — домой, recents — недавние приложения, notifications — шторка уведомлений, dewiar — вернуться в Dewiar.",
+  { name: "phone_nav", description: "Системные кнопки: back — назад, home — домой, recents — недавние приложения, notifications — шторка уведомлений, dewiar — вернуться в ai_help.",
     parameters: O({ action: { type: "string", enum: ["back", "home", "recents", "notifications", "dewiar"] } }, ["action"]) },
 ];
 const HANDS_SET = new Set(HANDS_TOOLS.map(t => t.name));
 const HANDS_APK = "https://dewiar.pro/dwrapp/Dewiar-hands.apk";
 function handsCard() {
   const st = typeof D.handsState === "function" ? D.handsState() : "";
-  if (st === "none") return `<p class="hint" style="margin:0 0 10px">Ассистент может сам нажимать кнопки, вводить текст и листать в других приложениях: «напиши маме в Telegram…», «найди в YouTube…». Для этого нужна расширенная версия Dewiar — она ставится поверх этой, всё сохранится.
+  if (st === "none") return `<p class="hint" style="margin:0 0 10px">Ассистент может сам нажимать кнопки, вводить текст и листать в других приложениях: «напиши маме в Telegram…», «найди в YouTube…». Для этого нужна расширенная версия ai_help — она ставится поверх этой, всё сохранится.
     Android предупредит, что приложение просит «специальные возможности»: так он встречает любое приложение не из магазина, которое умеет нажимать за вас. Если установка не идёт — Настройки → Google → Play Защита → на время выключить проверку приложений.</p>
     <button class="btn p w" id="hands-dl">Скачать версию с «руками»</button>`;
   if (st === "on") return `<div class="row2"><span class="res ok" style="flex:1;margin:0">Включено</span><button class="btn" id="hands-go">Настройки</button></div>
     <p class="hint" style="margin:8px 0 0">Просите голосом: «напиши маме в Telegram, что я задержусь», «найди в YouTube новости», «включи вайфай». Перед отправкой, оплатой и удалением ассистент спросит. Пароли не читаются и не вводятся.</p>`;
   if (st === "pending") return `<p class="hint" style="margin:0 0 10px">Включено в настройках Android — подключается…</p><button class="btn p w" id="hands-go">Настройки</button>`;
   // Android 13+: приложения не из магазина в «Специальных возможностях» серые («Ограниченная настройка») — сначала
-  // разрешить их на странице Dewiar (отчёт №87, 18.10: «почему нельзя выбрать помощника» — Dewiar серый в списке)
+  // разрешить их на странице ai_help (отчёт №87, 18.10: «почему нельзя выбрать помощника» — ai_help серый в списке)
   const back = handsAsked && Date.now() - handsAsked < 10 * 60000;
   return `<p class="hint" style="margin:0 0 10px">Ассистент сможет сам нажимать кнопки, вводить текст и листать в других приложениях — по вашей просьбе голосом: «напиши маме в Telegram…», «найди в YouTube…». Включается один раз:</p>
-    ${back ? `<p class="res bad" style="margin:0 0 10px">Не включилось? Если Dewiar в списке серый — это защита Android 13+ для приложений не из магазина: сделайте шаг 2.</p>` : ""}
-    <ol class="steps hsteps"><li><b>«Специальные возможности»</b> → Dewiar → включить.</li>
-      ${androidSdk() >= 33 ? `<li><b>Dewiar серый</b> или Android пишет «Ограниченная настройка»? Нажмите на него один раз, затем «Страница Dewiar» → ⋮ (вверху справа) → «Разрешить ограниченные настройки» — и снова шаг 1.</li>` : ""}</ol>
-    <div class="row2"><button class="btn p" id="hands-go" style="flex:1">Включить</button>${androidSdk() >= 33 ? `<button class="btn" id="hands-app" style="flex:1">Страница Dewiar</button>` : ""}</div>`;
+    ${back ? `<p class="res bad" style="margin:0 0 10px">Не включилось? Если ai_help в списке серый — это защита Android 13+ для приложений не из магазина: сделайте шаг 2.</p>` : ""}
+    <ol class="steps hsteps"><li><b>«Специальные возможности»</b> → ai_help → включить.</li>
+      ${androidSdk() >= 33 ? `<li><b>ai_help серый</b> или Android пишет «Ограниченная настройка»? Нажмите на него один раз, затем «Страница ai_help» → ⋮ (вверху справа) → «Разрешить ограниченные настройки» — и снова шаг 1.</li>` : ""}</ol>
+    <div class="row2"><button class="btn p" id="hands-go" style="flex:1">Включить</button>${androidSdk() >= 33 ? `<button class="btn" id="hands-app" style="flex:1">Страница ai_help</button>` : ""}</div>`;
 }
 function androidSdk() { try { return +JSON.parse(D.info() || "{}").sdk || 0; } catch (e) { return 0; } }
 function wireHands() {
   const dl = $("#hands-dl");
   if (dl) dl.onclick = () => { D.openUrl(HANDS_APK); };
   const b = $("#hands-go");
-  if (b) b.onclick = () => { handsAsked = Date.now(); if (!D.openSettings("accessibility")) toast("Откройте Настройки Android → Специальные возможности → Dewiar"); };
+  if (b) b.onclick = () => { handsAsked = Date.now(); if (!D.openSettings("accessibility")) toast("Откройте Настройки Android → Специальные возможности → ai_help"); };
   const ap = $("#hands-app");
-  if (ap) ap.onclick = () => { handsAsked = Date.now(); if (!D.openSettings("app")) toast("Настройки → Приложения → Dewiar → ⋮ → «Разрешить ограниченные настройки»"); };
+  if (ap) ap.onclick = () => { handsAsked = Date.now(); if (!D.openSettings("app")) toast("Настройки → Приложения → ai_help → ⋮ → «Разрешить ограниченные настройки»"); };
 }
 async function handsAfter(res) {
   // действие сделано — экран меняется не сразу: ждём и прикладываем свежий экран (модели не нужен лишний круг)
@@ -3226,7 +3226,7 @@ async function handsTool(name, a) {
   if (name === "phone_type") return handsAfter(D.handsType(Math.round(+a.id || 0), String(a.text || ""), !!a.submit));
   if (name === "phone_scroll") return handsAfter(D.handsScroll(Math.round(+a.id || 0), a.dir === "up" ? "up" : "down"));
   if (name === "phone_nav") {
-    if (a.action === "dewiar") { D.toFront(); return "Dewiar снова на экране."; }
+    if (a.action === "dewiar") { D.toFront(); return "ai_help снова на экране."; }
     return handsAfter(D.handsNav(String(a.action || "back")));
   }
   return "Ошибка: неизвестное действие.";
@@ -3324,19 +3324,19 @@ function toolSpecs() {
     { name: "call_persona", description: "Позвать другого персонажа команды по имени (он ответит своим голосом).", parameters: O({ name: STR }, ["name"]) },
     { name: "make_app", description: "Сделать мини-программу или страницу прямо на телефоне: калькулятор, игра, таймер, конвертер, викторина, шпаргалка, открытка, презентация (слайды листаются кнопками и свайпом). html — ОДИН самодостаточный HTML-файл: CSS и JS внутри, без внешних файлов и библиотек, компактный код; под экран телефона (крупные кнопки), тёмная тема, по-русски. title — короткое название. Программа сразу откроется на экране и сохранится в «Мой день» → «Сделанное».",
       parameters: O({ title: STR, html: STR }, ["title", "html"]) },
-    ...(clLoad().people.length ? [{ name: "close_send", description: "Написать человеку из «Близких» (переписка между помощниками Dewiar: дойдёт в его приложение, его помощник скажет вслух). Только когда пользователь прямо просит написать, передать или сказать кому-то из близких. to — имя, как сказал пользователь («Андрею», «маме»); text — само сообщение от лица пользователя («Задержусь на полчаса»), без «передай».",
+    ...(clLoad().people.length ? [{ name: "close_send", description: "Написать человеку из «Близких» (переписка между помощниками ai_help: дойдёт в его приложение, его помощник скажет вслух). Только когда пользователь прямо просит написать, передать или сказать кому-то из близких. to — имя, как сказал пользователь («Андрею», «маме»); text — само сообщение от лица пользователя («Задержусь на полчаса»), без «передай».",
       parameters: O({ to: STR, text: STR }, ["to", "text"]) },
-      { name: "close_call", description: "Позвонить человеку из «Близких» через Dewiar (аудио или видео — video true). Только когда пользователь прямо просит позвонить кому-то из близких.", parameters: O({ to: STR, video: { type: "boolean" } }, ["to"]) },
+      { name: "close_call", description: "Позвонить человеку из «Близких» через ai_help (аудио или видео — video true). Только когда пользователь прямо просит позвонить кому-то из близких.", parameters: O({ to: STR, video: { type: "boolean" } }, ["to"]) },
       { name: "close_where", description: "Где сейчас близкий — по радару «Рядом» (только если он сам показывает вам своё место): сколько до него, в какую сторону, когда обновлено. «где мама?», «далеко ли Андрей?». who — имя.", parameters: O({ who: STR }, ["who"]) },
       { name: "close_wave", description: "Помахать близкому 👋 — у него на экране волны и голос «… машет вам». «помаши маме», «помаши Андрею рукой». to — имя.", parameters: O({ to: STR }, ["to"]) },
       { name: "close_read", description: "Последние сообщения от близких (и мои им): «что мне писали», «что ответила мама». who — имя или пусто — все.", parameters: O({ who: STR }) }] : []),
-    { name: "app_help", description: "Руководство Dewiar — как пользоваться самим этим приложением: где кнопка или раздел, как настроить, как пригласить близкого или друга, сканер, стили, напоминания на часах, синхронизация, данные. Вызывай, когда спрашивают про Dewiar и его функции («как…», «где…», «что ты умеешь…»), — не выдумывай меню. query — о чём спросили.", parameters: O({ query: STR }, ["query"]) },
-    { name: "scan_code", description: "Открыть сканер кодов камерой: QR, Aztec, печать Dewiar, штрихкоды и Data Matrix товаров. «Отсканируй код», «прочитай QR», «проверь честный знак». Результат обработается сам.", parameters: O({}) },
+    { name: "app_help", description: "Руководство ai_help — как пользоваться самим этим приложением: где кнопка или раздел, как настроить, как пригласить близкого или друга, сканер, стили, напоминания на часах, синхронизация, данные. Вызывай, когда спрашивают про ai_help и его функции («как…», «где…», «что ты умеешь…»), — не выдумывай меню. query — о чём спросили.", parameters: O({ query: STR }, ["query"]) },
+    { name: "scan_code", description: "Открыть сканер кодов камерой: QR, Aztec, печать ai_help, штрихкоды и Data Matrix товаров. «Отсканируй код», «прочитай QR», «проверь честный знак». Результат обработается сам.", parameters: O({}) },
     { name: "send_message", description: "Отправить текст через мессенджер: app — max (по умолчанию), telegram, whatsapp, viber, vk; text — готовый текст сообщения. Откроется приложение, получателя выберет пользователь.",
       parameters: O({ app: { type: "string", enum: ["max", "telegram", "whatsapp", "viber", "vk"] }, text: STR }, ["text"]) },
   ];
   if (typeof D.handsState === "function") t.push(...HANDS_TOOLS);
-  if (loggedIn()) t.push({ name: "ask_knowledge", description: "Спросить Знания пользователя на сайте Dewiar — его документы и папки, публичную библиотеку. Ответ с источниками. base — название папки или раздела, если пользователь его назвал.",
+  if (loggedIn()) t.push({ name: "ask_knowledge", description: "Спросить Знания пользователя на сайте ai_help — его документы и папки, публичную библиотеку. Ответ с источниками. base — название папки или раздела, если пользователь его назвал.",
     parameters: O({ question: STR, base: STR }, ["question"]) });
   if (Object.keys(mind().tasks || {}).length) t.push({ name: "remove_task", description: "Удалить большую задачу из «Мой день» → «Сделанное» (и на компьютере): «удали задачу …», «хватит напоминать про задачу». name — часть названия.", parameters: O({ name: STR }, ["name"]) },
     { name: "answer_task", description: "Ответить на вопрос задачи, которая «ждёт ответа»: text — ответ пользователя; name — часть названия (пусто — единственная ждущая).", parameters: O({ name: STR, text: STR }, ["text"]) });
@@ -3473,7 +3473,7 @@ async function runTool(name, a) {
       if (/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?|shorts\/|live\/)|youtu\.be\/|rutube\.ru\/(?:video|shorts)\/|vk\.com\/video|vkvideo\.ru\/video)/i.test(url)) {
         const desc = await readPage(url, a.find || "");
         return desc + "\n\n(Это только страница видео — описание, без текста ролика. Скажи об этом честно и не выдумывай содержание. "
-          + (S.sync.on && syncCred() && pcSeen() ? "Конспект по самому ролику сделает компьютер: предложи передать ему задачу (start_task: конспект видео по ссылке, сохранить заметкой со ссылкой)." : "Конспект по самому ролику умеет Dewiar на компьютере.") + ")";
+          + (S.sync.on && syncCred() && pcSeen() ? "Конспект по самому ролику сделает компьютер: предложи передать ему задачу (start_task: конспект видео по ссылке, сохранить заметкой со ссылкой)." : "Конспект по самому ролику умеет ai_help на компьютере.") + ")";
       }
       return await readPage(url, a.find || "");
     }
@@ -3576,7 +3576,7 @@ async function runTool(name, a) {
     }
     case "start_task": {
       try { taskToPc(a.title || String(a.goal || "").slice(0, 60), a.goal || a.title || ""); } catch (e) { return "Не получилось: " + e.message; }
-      return (pcOnline() ? "Задача передана компьютеру — он уже берётся." : "Компьютер сейчас не на связи — задачу делает облако Dewiar.")
+      return (pcOnline() ? "Задача передана компьютеру — он уже берётся." : "Компьютер сейчас не на связи — задачу делает облако ai_help.")
         + " Ход и итог — в «Мой день» → «Сделанное»; когда будет готово, пришлю уведомление, а файлы можно будет открыть и сохранить прямо здесь."
         + " Результата ЕЩЁ НЕТ — он появится через несколько минут или дольше. Скажи одной фразой, что взялась (взялся) и сообщишь, когда будет готово; не говори «готово», «сделала», «вот презентация» — это неправда, пока задача не закончилась.";
     }
@@ -3605,7 +3605,7 @@ const stripHtml = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/s
    Снимает сам интерфейс (getUserMedia в WebView; доступ даёт MainActivity.onPermissionRequest при разрешении CAMERA):
    отсчёт 3-2-1, кадр JPEG до 1024 px — модели картинкой; почти чёрный кадр помечается dark, чтобы модель не выдумывала. */
 const CAMERA = "android.permission.CAMERA";
-async function visionModel() {                     // облако Dewiar: для снимка — модель, которая видит картинки
+async function visionModel() {                     // облако ai_help: для снимка — модель, которая видит картинки
   if (!S.llm.cloud) return "";
   try {
     const md = await cloudGet(cloudBase(), S.llm.api_key, "/models");
@@ -3628,7 +3628,7 @@ function photoCard(url) {
 }
 function savePhoto() {
   const u = lastPhoto(), b64 = u.split(",")[1] || "";
-  const d = new Date(), name = `Dewiar ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}.jpg`;
+  const d = new Date(), name = `ai_help ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}.jpg`;
   const where = b64 && D.saveDownloadB64 ? D.saveDownloadB64(name, "image/jpeg", b64) : "";
   toast(where ? "Сохранено: " + where : "Не получилось сохранить", 3500);
 }
@@ -3636,7 +3636,7 @@ async function takePhoto(facing) {
   // камера, закрытая секунду назад, ещё освобождается — второй снимок подряд вышел бы чёрным
   if (Date.now() - camAt < 1500) await sleep(1500 - (Date.now() - camAt));
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { ok: false, error: "камера недоступна в этой версии Android" };
-  if (!(await needPerm(CAMERA))) return { ok: false, error: "нет разрешения на камеру — разрешите камеру для Dewiar в настройках телефона" };
+  if (!(await needPerm(CAMERA))) return { ok: false, error: "нет разрешения на камеру — разрешите камеру для ai_help в настройках телефона" };
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }); }
   catch (e) { return { ok: false, error: "камера не открылась (" + (e.message || e.name) + ")" }; }
@@ -3669,19 +3669,19 @@ async function takePhoto(facing) {
 }
 
 /* ---------- интернет: поиск (DuckDuckGo), страница, погода (open-meteo) ----------
-   Провайдер режет поисковик или сайт («Connection reset») — ищем и читаем через сервер Dewiar (cloud.php ?p=/search, /fetch),
-   как агент на сайте. Нужен вход в аккаунт dewiar.pro или ключ Dewiar. */
+   Провайдер режет поисковик или сайт («Connection reset») — ищем и читаем через сервер ai_help (cloud.php ?p=/search, /fetch),
+   как агент на сайте. Нужен вход в аккаунт dewiar.pro или ключ ai_help. */
 async function dewiarWeb(kind, value) {
-  if (S.net.web_via === false) throw new Error("запасной путь через сервер Dewiar выключен в настройках");
+  if (S.net.web_via === false) throw new Error("запасной путь через сервер ai_help выключен в настройках");
   const c = syncCred();
-  if (!c) throw new Error("нет входа в аккаунт dewiar.pro и ключа Dewiar");
+  if (!c) throw new Error("нет входа в аккаунт dewiar.pro и ключа ai_help");
   const r = await http("GET", c.base + "?p=/" + kind + "&" + (kind === "search" || kind === "images" ? "q=" : "url=") + encodeURIComponent(value), { headers: { Authorization: "Bearer " + c.token }, timeout: 40000 });
   let d = {}; try { d = JSON.parse(r.body || "{}"); } catch (e) { }
   if (r.status !== 200) throw new Error((d.error && d.error.message) || "сервер ответил " + r.status);
   return d;
 }
 /* Картинки к рассказу (как core/images.py на компьютере): ищем как поисковик картинок — DuckDuckGo Картинки (тот же
-   поисковик, что у web_search, безопасный поиск), не открылся — через сервер Dewiar, запасной путь — Wikimedia Commons
+   поисковик, что у web_search, безопасный поиск), не открылся — через сервер ai_help, запасной путь — Wikimedia Commons
    (свободные изображения с автором и лицензией). Показываются под ответом (frameAnswer) и остаются в истории. */
 const COMMONS = "https://commons.wikimedia.org/w/api.php", DDG_IMG = "https://duckduckgo.com";
 const PIC_SKIP = /\b(?:logo|icon|flag of|coat of arms|map of|locator|signature)\b/i;
@@ -3706,7 +3706,7 @@ async function commonsImages(q, n) {
   const p = new URLSearchParams({ action: "query", format: "json", generator: "search", gsrnamespace: "6", gsrlimit: "16",
     gsrsearch: q + " filetype:bitmap", prop: "imageinfo", iiprop: "url|extmetadata|mime|size", iiurlwidth: "480",
     iiextmetadatafilter: "ObjectName|ImageDescription|Artist|LicenseShortName", iiextmetadatalanguage: "ru" });
-  const j = JSON.parse((await http("GET", (window.DEWIAR_COMMONS || COMMONS) + "?" + p, { headers: { "User-Agent": "Dewiar-Android (voice assistant; https://dewiar.pro)" }, timeout: 15000 })).body || "{}");
+  const j = JSON.parse((await http("GET", (window.DEWIAR_COMMONS || COMMONS) + "?" + p, { headers: { "User-Agent": "ai_help-Android (voice assistant; https://dewiar.pro)" }, timeout: 15000 })).body || "{}");
   const items = [];
   for (const pg of Object.values((j.query || {}).pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0))) {
     const ii = (pg.imageinfo || [])[0] || {}, meta = ii.extmetadata || {};
@@ -3724,7 +3724,7 @@ async function webImages(q, count) {
   q = String(q || "").trim(); if (!q) return "Ошибка: пустой запрос — что показать?";
   const n = Math.max(1, Math.min(6, +count || 4));
   const ways = [["DuckDuckGo", () => ddgImages(q, n)],
-    ["сервер Dewiar", async () => ((await dewiarWeb("images", q)).results || []).filter(x => x.src).slice(0, n).map(x => webPic(x.src, x.full, x.page, x.title))],
+    ["сервер ai_help", async () => ((await dewiarWeb("images", q)).results || []).filter(x => x.src).slice(0, n).map(x => webPic(x.src, x.full, x.page, x.title))],
     ["Wikimedia Commons", () => commonsImages(q, n)]];
   let items = [], err = null, answered = false, via = "";
   for (const [name, fn] of ways) {
@@ -3762,7 +3762,7 @@ async function webSearch(q) {
   if (!q) return "Ошибка: пустой запрос — напиши, что искать.";
   let out = [];
   try {
-    const r = await http("POST", "https://html.duckduckgo.com/html/", { headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Mozilla/5.0 (Linux; Android 14) Dewiar" },
+    const r = await http("POST", "https://html.duckduckgo.com/html/", { headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Mozilla/5.0 (Linux; Android 14) ai_help" },
       body: "q=" + encodeURIComponent(q) + "&kl=ru-ru", timeout: 15000 });
     if (r.status !== 200) throw new Error("поисковик ответил " + r.status);
     const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;
@@ -3774,7 +3774,7 @@ async function webSearch(q) {
     if (!out.length && /anomaly|captcha/i.test(r.body || "")) throw new Error("поисковик просит капчу");
   } catch (e) {
     try { out = ((await dewiarWeb("search", q)).results || []).slice(0, 6).map(x => `${x.title}\n${x.snippet}\n${x.url}`); }
-    catch (e2) { return `Ошибка: поиск недоступен (${e.message}; через сервер Dewiar: ${e2.message}).`; }
+    catch (e2) { return `Ошибка: поиск недоступен (${e.message}; через сервер ai_help: ${e2.message}).`; }
   }
   return out.length ? out.join("\n\n") : "Поиск ничего не дал.";
 }
@@ -3815,7 +3815,7 @@ function pageLinks(page, base, limit = 30) {
 async function readPage(url, find) {
   if (!/^https?:/.test(url)) url = "https://" + url;
   try {
-    const r = await http("GET", url, { headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 14) Dewiar" }, timeout: 20000 });
+    const r = await http("GET", url, { headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 14) ai_help" }, timeout: 20000 });
     if (r.status === 403 || r.status === 451) throw new Error("сайт не пускает (" + r.status + ")");
     // отчёт №69 (как на компьютере, tools.html_to_text): без меню и боковых панелей; есть <main>/<article> — он;
     // в конце — разделы того же сайта, их можно открыть
@@ -3873,7 +3873,7 @@ async function weather(city, days) {
   return lines.join("\n");
 }
 
-/* ---------- заметки и деньги — файлы notes.json и money.json в памяти приложения (Dewiar.files/saveFile);
+/* ---------- заметки и деньги — файлы notes.json и money.json в памяти приложения (ai_help.files/saveFile);
    после каждой записи — синхронизация с компьютером (syncSoon) ---------- */
 const notes = () => { try { return JSON.parse(fileGet("notes.json") || "[]"); } catch (e) { return []; } };
 // напоминания телефона; в экзамене — его песочница (exam.js: EXAM.alarms), настоящие будильники не трогаем
@@ -4374,7 +4374,7 @@ function renderDay() {
       + (jobs.length ? `<div class="bugh">По расписанию — делает компьютер</div>` + jobs.map(j => { const d = new Date(j.at);
           return `<div class="it job"><div class="tm">${pad(d.getHours())}:${pad(d.getMinutes())}</div><div class="bd"><b>${esc(String(j.text).split(":")[0].slice(0, 80))}</b><small>${esc(j.repeat || whenText(d))}</small></div></div>`; }).join("")
         + `<p class="hint" style="margin:6px 4px 0">Изменить или выключить — на компьютере: студия → «Напоминания».</p>` : "")
-      + (D.exactAlarms() ? "" : `<div class="card"><b>Будильники могут опаздывать</b><p class="hint">Разрешите точное время: «Будильники и напоминания».</p><button class="btn p" onclick="Dewiar.openSettings('alarms')">Разрешить</button></div>`);
+      + (D.exactAlarms() ? "" : `<div class="card"><b>Будильники могут опаздывать</b><p class="hint">Разрешите точное время: «Будильники и напоминания».</p><button class="btn p" onclick="ai_help.openSettings('alarms')">Разрешить</button></div>`);
     $$("[data-id]", box).forEach(b => b.onclick = (e) => { e.stopPropagation(); D.alarmCancel(b.dataset.id); syncSoon(); renderDay(); });
     $$("[data-note]", box).forEach(b => b.onclick = (e) => { e.stopPropagation(); openNoteSoon(b.dataset.note); });
     $$("[data-edit]", box).forEach(r => r.onclick = (e) => { if (!e.target.closest("button, img")) remEdit(r.dataset.edit); });   // нажали — править руками
@@ -4650,7 +4650,7 @@ function doneQuick(text) {
   if ($("#sh-day.on") && dayTab === "rem") renderDay();
   return { say: doneSpeak(r) };
 }
-/* «Освободи место», «почисти телефон», «сколько места занимает Dewiar» (18.10) — без модели и без подсказки ей: чистить
+/* «Освободи место», «почисти телефон», «сколько места занимает ai_help» (18.10) — без модели и без подсказки ей: чистить
    чужие приложения Android никому не даёт (с Android 6), поэтому честно: свой кэш чистим сами, а для остального
    открываем системное «Хранилище» — там Android показывает, что занимает место, и сам предлагает очистку.
    «Очисти память» сюда не входит — это про память помощницы. */
@@ -4660,7 +4660,7 @@ function freeSpaceQuick(t) {
   if (!FREE_RX.test(t) || !D.appSize || examOn()) return null;       // в экзамене настоящий кэш не трогаем
   let z = {}; try { z = JSON.parse(D.appSize() || "{}"); } catch (e) { }
   const asks = /^сколько/.test(t), total = (+z.cache || 0) + (+z.data || 0);
-  if (asks) return { say: `Dewiar занимает около ${mbRu(total)}: ${mbRu(+z.data || 0)} — ваши заметки, настройки и журнал, ${mbRu(+z.cache || 0)} — временные файлы. Скажите «освободи место» — почищу временные.` };
+  if (asks) return { say: `ai_help занимает около ${mbRu(total)}: ${mbRu(+z.data || 0)} — ваши заметки, настройки и журнал, ${mbRu(+z.cache || 0)} — временные файлы. Скажите «освободи место» — почищу временные.` };
   const freed = D.clearOwnCache ? +D.clearOwnCache() || 0 : 0;
   setTimeout(() => D.openStorage && D.openStorage(), 2500);
   plog("info", `🧹 освободи место: свой кэш −${mbRu(freed)}, открываю «Хранилище»`);
@@ -4881,7 +4881,7 @@ async function geocode(q) {
   q = String(q || "").trim(); if (!q) return null;
   try {
     const r = await http("GET", "https://nominatim.openstreetmap.org/search?" + new URLSearchParams({ q, format: "jsonv2", limit: "1", "accept-language": "ru" }),
-      { headers: { "User-Agent": "Dewiar/1 (https://dewiar.pro)" }, timeout: 12000 });
+      { headers: { "User-Agent": "ai_help/1 (https://dewiar.pro)" }, timeout: 12000 });
     const x = (JSON.parse(r.body || "[]") || [])[0]; if (!x) return null;
     const a = +x.lat, b = +x.lon; return geoOk(a, b) ? [a, b, String(x.display_name || q)] : null;
   } catch (e) { return null; }
@@ -4936,7 +4936,7 @@ function newsShow(list) {
   if (!list.length) return false;
   let v = list[0].phone;                                   // версия — та, что стоит (в её выпуске новое могло быть только у компьютера)
   try { const cur = JSON.parse(D.info() || "{}").version; if (cur && verCmp(cur, v) > 0 && /^\d+\.\d+\.\d+$/.test(cur)) v = cur; } catch (e) { }
-  $("#news-body").innerHTML = `<p class="nwsub">Dewiar ${esc(v)} — вот что появилось</p>` + list.map(r => r.items.map(i => {
+  $("#news-body").innerHTML = `<p class="nwsub">ai_help ${esc(v)} — вот что появилось</p>` + list.map(r => r.items.map(i => {
     const ph = /^«(.+)»$/.exec(String(i.try || "").trim());
     return `<div class="nwi"><i aria-hidden="true">${esc(i.icon || "✨")}</i><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p>`
       + (ph ? `<button class="nwtry" data-say="${esc(ph[1])}">Попробовать: «${esc(ph[1])}»</button>` : i.try ? `<small>${esc(i.try)}</small>` : "") + `</div></div>`; }).join("")).join("")
@@ -4962,7 +4962,7 @@ function newsCheck() {
 /* ---------- сделанное: мини-программы и страницы, которые ассистент сделал прямо на телефоне (make_app) ----------
    Программа сразу открывается на экране — иначе после «Готово» непонятно, где её взять; хранится в «Мой день» →
    «Сделанное» (последние 40: файлы app-<id>.html и список apps.json), её можно сохранить в «Загрузки».
-   Показ — в отдельном окне без моста Dewiar (openHtmlView → HtmlView.java): код, написанный моделью, не достаёт до ключей и телефона. */
+   Показ — в отдельном окне без моста ai_help (openHtmlView → HtmlView.java): код, написанный моделью, не достаёт до ключей и телефона. */
 const apps = () => { try { return JSON.parse(fileGet("apps.json") || "[]") || []; } catch (e) { return []; } };
 function saveApp(title, html) {
   const id = "a" + Date.now().toString(36);
@@ -4984,14 +4984,14 @@ function openApp(id) {
 function saveAppDl(id) {
   const ap = apps().find(x => x.id === id), html = appHtml(id);
   if (!ap || !html) return;
-  const name = (ap.title.replace(/[\\/:*?"<>|]/g, " ").trim() || "Dewiar") + ".html";
+  const name = (ap.title.replace(/[\\/:*?"<>|]/g, " ").trim() || "ai_help") + ".html";
   const where = D.saveDownload ? D.saveDownload(name, "text/html", html) : "";
   toast(where ? "Сохранено: " + where + " — откроется в браузере" : "Не получилось сохранить", 3500);
 }
 
 /* ---------- файлы результатов задач: компьютер или облако кладут их в облако (?p=/files), здесь — открыть и сохранить.
    HTML (страница, презентация, программа) открывается тут же, в том же безопасном окне, что и «Сделанное»; остальное
-   сохраняется в «Загрузки/Dewiar». ---------- */
+   сохраняется в «Загрузки/ai_help». ---------- */
 /* Что открывается прямо в приложении: страницы — как есть, текст и код — моноширинным текстом, картинки — картинкой;
    остальное (pptx, docx, zip…) — «В «Загрузки»» и откроется в своей программе. */
 const VIEWABLE = /\.(?:html?|md|txt|log|csv|tsv|json|ya?ml|srt|vtt|py|js|ts|css|sh|java|kt|c|cpp|h|go|rs|php|sql|xml|ini|toml|png|jpe?g|gif|webp|svg)$/i;
@@ -5017,7 +5017,7 @@ function wireFiles(root) {
   $$("[data-fs]", root).forEach(b => b.onclick = (e) => { e.stopPropagation(); taskFileSave(b.dataset.fs, b.dataset.fn); });
 }
 async function taskFileGet(id) {
-  const c = syncCred(); if (!c) throw new Error("нет входа в аккаунт или ключа Dewiar");
+  const c = syncCred(); if (!c) throw new Error("нет входа в аккаунт или ключа ai_help");
   const r = await http("GET", c.base + "?p=/files&b64=1&id=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + c.token }, timeout: 60000 });
   let d = {}; try { d = JSON.parse(r.body || "{}"); } catch (e) { }
   if (r.status >= 400 || !d.b64) throw new Error((d.error && d.error.message) || "файл не скачался (" + r.status + ")");
@@ -5038,7 +5038,7 @@ async function taskFileSave(id, name, got) {
 }
 let htmlViewSave = null;
 function openHtmlView(title, html, onSave) {
-  // на телефоне — отдельное окно без моста Dewiar (HtmlView.java): мост виден во всех фреймах, iframe sandbox не защищает;
+  // на телефоне — отдельное окно без моста ai_help (HtmlView.java): мост виден во всех фреймах, iframe sandbox не защищает;
   // iframe ниже — в браузере (проверки и веб-версия): sandbox без allow-same-origin — у программы чужое происхождение, ключей сайта она не видит
   if (D.viewHtml && !D.mock) { htmlViewSave = onSave; if (D.viewHtml(String(title || ""), String(html || ""))) return; }
   let v = $("#appview");
@@ -5052,7 +5052,7 @@ function openHtmlView(title, html, onSave) {
 /* задача закончилась — карточка в разговоре: итог и файлы, чтобы не искать их по меню */
 function taskDoneCard(id) {
   const t = mind().tasks[id]; if (!t) return;
-  showCard(`<div class="appc task-done"><b>${t.status === "done" ? "✓" : "⚠"} ${esc(t.title)}</b><small>${t.status === "done" ? "задача готова" + (t.where === "cloud" ? " · сделано в облаке Dewiar" : " · сделано на компьютере") : esc(String(t.error || "не вышло").slice(0, 160))}</small>`
+  showCard(`<div class="appc task-done"><b>${t.status === "done" ? "✓" : "⚠"} ${esc(t.title)}</b><small>${t.status === "done" ? "задача готова" + (t.where === "cloud" ? " · сделано в облаке ai_help" : " · сделано на компьютере") : esc(String(t.error || "не вышло").slice(0, 160))}</small>`
     + (t.result ? `<div class="tres">${mdLite(String(t.result).slice(0, 700))}</div>` : "") + taskFiles(t) + `</div>`);
   wireFiles($("#card"));
 }
@@ -5119,7 +5119,7 @@ async function annCheck(open) {
 function annShow(n) {
   const when = new Date(n.ts * 1000), esc = (t) => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   $("#ann-body").innerHTML = (n.img ? `<img class="nw-img" src="${esc(annBase() + "?p=" + n.img)}" alt="">` : "")
-    + `<p class="nw-k${n.level === "warn" ? " warn" : ""}">${n.level === "warn" ? "Предупреждение" : "Новость Dewiar"} · ${when.getDate()} ${MON_G[when.getMonth()]}</p>`
+    + `<p class="nw-k${n.level === "warn" ? " warn" : ""}">${n.level === "warn" ? "Предупреждение" : "Новость ai_help"} · ${when.getDate()} ${MON_G[when.getMonth()]}</p>`
     + (n.title ? `<h2 id="an-h">${esc(n.title)}</h2>` : "") + (n.text ? `<p class="nw-t">${esc(n.text)}</p>` : "")
     + `<div class="nw-row">${n.link ? `<button class="btn pri" id="an-go">${esc(n.link_label || "Смотреть")}</button>` : ""}<button class="btn" id="an-ok">Понятно</button></div>`;
   const img = $("#ann-body .nw-img"); if (img) img.onerror = () => img.remove();
@@ -5147,9 +5147,9 @@ function mdLite(t) {          // Markdown дневника → HTML: снача�
 function tasksHtml() {
   const m = mind(), on = !!(S.sync.on && syncCred());
   const ts = Object.entries(m.tasks).sort((a, b) => String(b[1].updated).localeCompare(String(a[1].updated))), q = qGet("taskq");
-  if (!on) return `<div class="card"><b>Большие задачи</b><p class="hint">Презентации, отчёты, исследования делает компьютер с Dewiar или облако Dewiar — нужна синхронизация: тот же ключ Dewiar или вход аккаунтом, что на компьютере.</p><button class="btn p" id="so-sync">Открыть настройки</button></div>`;
+  if (!on) return `<div class="card"><b>Большие задачи</b><p class="hint">Презентации, отчёты, исследования делает компьютер с ai_help или облако ai_help — нужна синхронизация: тот же ключ ai_help или вход аккаунтом, что на компьютере.</p><button class="btn p" id="so-sync">Открыть настройки</button></div>`;
   return `<div class="card"><label class="f"><span>Поручить большую задачу</span><textarea id="tk-goal" rows="2" placeholder="Например: «сделай презентацию о погоде на завтра» или «сравни 5 ноутбуков до 1500 рублей»"></textarea></label>
-      <button class="btn p w" id="tk-go">Передать</button><p class="hint">${pcOnline() ? "Компьютер на связи — сделает он." : "Компьютер не на связи — сделает облако Dewiar: найдёт, напишет, соберёт файл. Программы на компьютере облако не запускает."}</p></div>`
+      <button class="btn p w" id="tk-go">Передать</button><p class="hint">${pcOnline() ? "Компьютер на связи — сделает он." : "Компьютер не на связи — сделает облако ai_help: найдёт, напишет, соберёт файл. Программы на компьютере облако не запускает."}</p></div>`
     + q.map(x => `<div class="it"><div class="bd"><b>${esc(x.title)}</b><small>⏳ отправляю…</small></div></div>`).join("")
     + (ts.length ? `<div class="bugh">Задачи</div>` + ts.map(([id, t]) => `<details class="dday task ${esc(t.status || "")}"${t.status === "done" && (t.files || []).length ? " open" : ""}><summary><div class="bd"><b>${esc(t.title)}</b><small><span class="tst">${esc(TASK_RU[t.status] || t.status || "")}</span>${t.where === "cloud" ? " · в облаке" : ""}${t.activity && t.status === "running" ? " · " + esc(t.activity) : ""}</small></div></summary>
         <div class="dtext tk">${t.question && t.status === "waiting" ? `<p><b>Вопрос:</b> ${esc(t.question)}</p>` : ""}${t.result ? `<p>${mdLite(t.result)}</p>` : `<p class="hint">${esc(t.goal || "")}</p>`}${t.error ? `<p style="color:#FF8FA8">${esc(t.error)}</p>` : ""}${taskFiles(t)}
@@ -5181,7 +5181,7 @@ function wireTasks(box, again) {
   $$("[data-ans]", box).forEach(b => b.onclick = () => { const id = b.dataset.ans, ta = $(`[data-ans-t="${CSS.escape(id)}"]`, box), v = ta ? ta.value.trim() : "";
     if (!v) { if (ta) ta.focus(); return; }
     try { taskCmd(id, "answer", v); toast(pcOnline() ? "Ответ передан — задача продолжит" : "Ответ уйдёт, когда компьютер будет на связи", 3000); again(); } catch (x) { toast(x.message); } });
-  if ($("#tk-go")) $("#tk-go").onclick = () => { const g = $("#tk-goal").value.trim(); if (!g) return; try { taskToPc(g.slice(0, 60), g); toast(pcOnline() ? "Передано компьютеру" : "Делаю в облаке Dewiar — пришлю, когда будет готово", 3000); again(); } catch (e) { toast(e.message); } };
+  if ($("#tk-go")) $("#tk-go").onclick = () => { const g = $("#tk-goal").value.trim(); if (!g) return; try { taskToPc(g.slice(0, 60), g); toast(pcOnline() ? "Передано компьютеру" : "Делаю в облаке ai_help — пришлю, когда будет готово", 3000); again(); } catch (e) { toast(e.message); } };
   if ($("#so-sync")) $("#so-sync").onclick = () => openSettings("more");
   wireFiles(box);
 }
@@ -5189,7 +5189,7 @@ function renderSoul() {
   if (!["diary", "soul", "const"].includes(soulTab)) soulTab = "diary";      // «Задачи» переехали в «Мой день» → «Сделанное»
   const box = $("#soul-body"), m = mind(), on = !!(S.sync.on && syncCred());
   $$("#soul-tabs button").forEach(x => x.classList.toggle("on", x.dataset.t === soulTab));
-  const off = on ? "" : `<div class="card"><b>Нужна синхронизация</b><p class="hint">Дневник и душу персонажей ведёт компьютер с Dewiar — они приходят сюда через синхронизацию. Нужен тот же ключ Dewiar или вход аккаунтом, что на компьютере.</p><button class="btn p" id="so-sync">Открыть настройки</button></div>`;
+  const off = on ? "" : `<div class="card"><b>Нужна синхронизация</b><p class="hint">Дневник и душу персонажей ведёт компьютер с ai_help — они приходят сюда через синхронизацию. Нужен тот же ключ ai_help или вход аккаунтом, что на компьютере.</p><button class="btn p" id="so-sync">Открыть настройки</button></div>`;
   if (soulTab === "diary") {
     const days = Object.keys(m.diary).sort().reverse(), ins = m.insights;
     box.innerHTML = off + (ins && (ins.lines || []).length ? `<div class="card soulins"><small class="hint" style="margin:0">Выводы на завтра${ins.title ? " · «" + esc(ins.title) + "»" : ""}</small>${ins.lines.map(x => `<div>• ${esc(x)}</div>`).join("")}</div>` : "")
@@ -5277,7 +5277,7 @@ $("#b-set").onclick = () => openSettings();
 $("#r-pp").onclick = () => { D.vibrate(12); if (radio.state().state === "paused") radio.resume(); else radio.pause(); };
 $("#r-x").onclick = () => { D.vibrate(12); radio.stop(); };
 
-/* Что умеет облако Dewiar сейчас (распознавание, озвучка — /models): при запуске и при открытии настроек, чтобы
+/* Что умеет облако ai_help сейчас (распознавание, озвучка — /models): при запуске и при открытии настроек, чтобы
    включённая администратором озвучка заработала без повторного входа. */
 async function cloudCaps() {
   const bases = [];
@@ -5288,7 +5288,7 @@ async function cloudCaps() {
   }
   if (bases.length) saveS();
 }
-/* Вошли аккаунтом, а мозг не выбран (облако не ответило при входе, сайт не назвал облако) — подключить модели Dewiar
+/* Вошли аккаунтом, а мозг не выбран (облако не ответило при входе, сайт не назвал облако) — подключить модели ai_help
    по аккаунту. Тихо: при запуске, при открытии раздела «Модели» и перед вопросом. -> true, если мозг есть. */
 let brainBusy = null;
 /* Пробный разговор (0.38.99): веб-версия без входа и без ключа сразу говорит через ?p=/trial сайта — без действий, с
@@ -5303,17 +5303,17 @@ function trialOff() {
   const { base_url, api_key, model, name, trial, kind, ...rest } = S.llm; S.llm = rest; saveS();
 }
 function ensureBrain() {
-  if (S.llm.trial && loggedIn()) trialOff();       // вошли аккаунтом — проба больше не нужна, думают модели Dewiar по аккаунту
+  if (S.llm.trial && loggedIn()) trialOff();       // вошли аккаунтом — проба больше не нужна, думают модели ai_help по аккаунту
   if (S.llm.base_url) return Promise.resolve(true);
   if (!loggedIn()) return Promise.resolve(false);
   if (!brainBusy) brainBusy = cloudConnect(S.account.token, (S.accCloud && S.accCloud.base) || siteUrl((S.account.services || {}).cloud || "dwrapp/cloud.php"), { account: true })
-    .then(() => { plog("info", "мозг: модели Dewiar по аккаунту"); return true; }).catch(e => { plog("warn", "мозг по аккаунту: " + e.message); return false; })
+    .then(() => { plog("info", "мозг: модели ai_help по аккаунту"); return true; }).catch(e => { plog("warn", "мозг по аккаунту: " + e.message); return false; })
     .finally(() => { brainBusy = null; });
   return brainBusy;
 }
 function openBrain(w) { openSettings("brain"); if (w) setTimeout(() => { const t = $(`.tile[data-w="${w}"]`); if (t) t.click(); }, 250); }
 function startLogin() { openSettings("brain"); setTimeout(() => { const t = $('.tile[data-w="account"]'); if (t) t.click(); }, 250); }
-function brainName() { if (S.llm.cloud) return "Dewiar Облако"; return S.llm.base_url ? `${S.llm.name || S.llm.base_url.replace(/^https?:\/\//, "")}${S.llm.model ? " · " + S.llm.model : ""}` : "не подключён"; }
+function brainName() { if (S.llm.cloud) return "ai_help Облако"; return S.llm.base_url ? `${S.llm.name || S.llm.base_url.replace(/^https?:\/\//, "")}${S.llm.model ? " · " + S.llm.model : ""}` : "не подключён"; }
 function renderSettings() {
   const info = JSON.parse(D.info() || "{}");
   const h = [];
@@ -5321,14 +5321,14 @@ function renderSettings() {
   if (setTab === "brain") {
     if (loggedIn()) h.push(`<div class="card acc" id="acc-card"><div class="row2"><div class="acc-ava">${esc((S.account.login || "?").slice(0, 1).toUpperCase())}</div><div style="flex:1;min-width:0"><b>${esc(S.account.login)}</b>
       <small class="hint" style="margin:2px 0 0;display:block">Аккаунт ${esc(siteHost())}${S.account.problem ? " · " + esc(S.account.problem) : ""}</small></div><button class="btn" id="acc-out">Выйти</button></div>
-      ${S.accCloud && !S.llm.cloud ? `<button class="btn p w" id="acc-use" style="margin-top:10px">Думать моделями Dewiar</button><p class="hint" style="margin:8px 0 0">Сейчас думает ваша модель. Модели Dewiar по аккаунту — с зарядом в талерах.</p>` : ""}
+      ${S.accCloud && !S.llm.cloud ? `<button class="btn p w" id="acc-use" style="margin-top:10px">Думать моделями ai_help</button><p class="hint" style="margin:8px 0 0">Сейчас думает ваша модель. Модели ai_help по аккаунту — с зарядом в талерах.</p>` : ""}
       <p class="hint" style="margin:10px 0 0">Знания сайта подключаются персонажу: нажмите имя персонажа вверху → «Знания». Или просто спросите: «что в моих документах про отпуск?»</p></div>`);
     else if (S.account.problem) h.push(`<div class="card"><div class="res bad" style="margin:0">${esc(S.account.problem)}</div></div>`);
     const on = !!S.llm.base_url && !S.llm.trial;   // пробный разговор на сайте — ещё не «подключено»: выбор мозга открыт
     if (S.llm.trial) h.push(`<div class="card"><small class="hint" style="margin:0">Сейчас</small><div style="font-weight:600">Пробный разговор</div>
       <small class="hint" style="margin:2px 0 0;display:block">Можно говорить без входа — несколько ответов в час и без дел (будильники, заметки, поиск). Войдите или подключите бесплатно — и без ограничений.</small></div>`);
     else h.push(`<div class="card brain ${on ? "ok" : ""}"><div class="row2"><div style="flex:1;min-width:0"><small class="hint" style="margin:0">${on ? "Подключено · думает" : "Модели"}</small>
-      <div style="font-weight:600">${esc(on ? brainName() : loggedIn() ? "подключаю модели Dewiar…" : "не подключён")}</div>
+      <div style="font-weight:600">${esc(on ? brainName() : loggedIn() ? "подключаю модели ai_help…" : "не подключён")}</div>
       ${on && S.llm.title ? `<small class="hint" style="margin:2px 0 0;display:block">${esc(S.llm.title)}${S.llm.cloud ? " · " + esc(cloudWho()) : ""}</small>` : ""}</div>
       ${on || loggedIn() ? `<button class="btn" id="br-test">Проверить</button>` : ""}</div><div class="res" id="br-res"></div></div>`);
     const back = llmBack();
@@ -5356,34 +5356,34 @@ function renderSettings() {
       <div class="row2"><button class="btn p" id="jn-check" style="flex:1">Проверить</button><button class="btn" id="jn-cancel" style="flex:1">Забыть заявку</button></div><div class="res" id="jn-res"></div></div>`);
     // сначала — то, что подходит любому человеку (бесплатная проба, код, аккаунт); своя модель и ключи сервисов —
     // свёрнуты в «Для опытных»: слова Ollama и OpenRouter новичка только пугали
-    const tiles = `<p class="hint" style="margin:4px 2px 10px">«Модели» — это то, чем помощница думает. Проще всего — бесплатно через Dewiar; поменять можно в любой момент.</p><div class="tiles">
+    const tiles = `<p class="hint" style="margin:4px 2px 10px">«Модели» — это то, чем помощница думает. Проще всего — бесплатно через ai_help; поменять можно в любой момент.</p><div class="tiles">
       ${loggedIn() || S.join ? "" : `<button class="tile easy" data-w="join">${ICON.dewiar}<b>Подключить бесплатно</b><small>Проще всего: имя и как с вами связаться — и всё. Без регистрации, с подарком на счёте</small></button>`}
-      <button class="tile" data-w="dwkey">${ICON.key}<b>Код или ключ Dewiar</b><small>6 цифр с устройства, где Dewiar уже работает, или ключ dw-… от друга</small></button>
-      ${loggedIn() ? "" : `<button class="tile" data-w="account">${ICON.user}<b>Аккаунт dewiar.pro</b><small>Только если команда Dewiar выдала вам логин — регистрации на сайте нет</small></button>`}</div>
+      <button class="tile" data-w="dwkey">${ICON.key}<b>Код или ключ ai_help</b><small>6 цифр с устройства, где ai_help уже работает, или ключ dw-… от друга</small></button>
+      ${loggedIn() ? "" : `<button class="tile" data-w="account">${ICON.user}<b>Аккаунт dewiar.pro</b><small>Только если команда ai_help выдала вам логин — регистрации на сайте нет</small></button>`}</div>
       <details class="more pro"><summary>Для опытных: своя модель или ключ сервиса</summary><div class="tiles">
       <button class="tile" data-w="server">${ICON.server}<b>Своя модель</b><small>Ollama, LM Studio, vLLM — на вашем компьютере или сервере дома</small></button>
       <button class="tile" data-w="cloud">${ICON.cloud}<b>Ключ любимого сервиса</b><small>OpenAI, Claude, OpenRouter, DeepSeek или любой сервис по адресу — своим ключом</small></button>
       <button class="tile" data-w="pc">${ICON.pc}<b>Как на компьютере</b><small>Файл настроек из студии или адрес от администратора</small></button></div></details><div id="wz"></div>`;
     // мозг уже есть — другие способы свёрнуты: видно, что подключено, и не тянет нажать лишнее
     h.push(on || loggedIn() ? `<details class="more brainalt"><summary>Подключить другой мозг</summary>${tiles}</details>` : tiles);
-    h.push(`<div class="card" id="px-card" style="margin-top:12px"><b>Сеть</b><p class="hint" style="margin:4px 0 10px">Провайдер блокирует dewiar.pro? Укажите прокси — через него пойдут только запросы к Dewiar (вход, модели, Знания), остальное — напрямую.</p>
+    h.push(`<div class="card" id="px-card" style="margin-top:12px"><b>Сеть</b><p class="hint" style="margin:4px 0 10px">Провайдер блокирует dewiar.pro? Укажите прокси — через него пойдут только запросы к ai_help (вход, модели, Знания), остальное — напрямую.</p>
       <div class="row2" style="align-items:flex-end"><label class="f" style="flex:1;min-width:0;margin:0"><span>Прокси</span><input id="px-in" placeholder="socks5://адрес:порт" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(hideProxy(S.net.proxy))}"></label><button class="btn p" id="px-save">Сохранить</button></div>
-      <div class="sw" style="margin-top:8px"><div>Использовать прокси Dewiar<small>Свой прокси не нужен — его выдаёт dewiar.pro, если вы вошли аккаунтом или подключили ключ. Только для серверов Dewiar.</small></div>
+      <div class="sw" style="margin-top:8px"><div>Использовать прокси ai_help<small>Свой прокси не нужен — его выдаёт dewiar.pro, если вы вошли аккаунтом или подключили ключ. Только для серверов ai_help.</small></div>
       <label class="tg"><input type="checkbox" id="px-dw" ${S.net.dewiar ? "checked" : ""}><i></i></label></div>
-      <div class="sw" style="margin-top:8px"><div>Поиск и страницы через сервер Dewiar<small>Если провайдер режет поисковик или сайт — через сервер Dewiar (нужен вход или ключ). Выключите — только напрямую.</small></div>
+      <div class="sw" style="margin-top:8px"><div>Поиск и страницы через сервер ai_help<small>Если провайдер режет поисковик или сайт — через сервер ai_help (нужен вход или ключ). Выключите — только напрямую.</small></div>
       <label class="tg"><input type="checkbox" id="px-web" ${S.net.web_via !== false ? "checked" : ""}><i></i></label></div>
-      <div class="res" id="px-res">${S.net.proxy ? "Запросы к Dewiar идут через ваш прокси." : S.net.dewiar && S.net.dewiar_secret ? "Запросы к Dewiar идут через прокси Dewiar." : ""}</div></div>`);
+      <div class="res" id="px-res">${S.net.proxy ? "Запросы к ai_help идут через ваш прокси." : S.net.dewiar && S.net.dewiar_secret ? "Запросы к ai_help идут через прокси ai_help." : ""}</div></div>`);
   } else if (setTab === "voice") {
     const voices = JSON.parse(D.voices() || "[]");
     h.push(`<h3>Слух</h3><div class="card">
-      <label class="f"><span>Кто распознаёт речь</span><select id="stt-eng"><option value="system">${D.web ? "Этот браузер" : "Это устройство"}${info.recognizer ? "" : " (не найдено)"}</option>${cloudEars() ? `<option value="dewiar">Сервер Dewiar (GigaAM)</option>` : ""}<option value="server">Мой сервер распознавания</option></select></label>
+      <label class="f"><span>Кто распознаёт речь</span><select id="stt-eng"><option value="system">${D.web ? "Этот браузер" : "Это устройство"}${info.recognizer ? "" : " (не найдено)"}</option>${cloudEars() ? `<option value="dewiar">Сервер ai_help (GigaAM)</option>` : ""}<option value="server">Мой сервер распознавания</option></select></label>
       <div id="stt-srv"><label class="f"><span>Адрес (OpenAI-совместимый, …/v1)</span><input id="stt-url" placeholder="http://192.168.1.10:8090/v1" value="${esc(S.stt.url)}"></label>
       <div class="row2"><label class="f" style="flex:1"><span>Ключ</span><input id="stt-key" type="password" value="${esc(S.stt.key)}"></label><label class="f" style="flex:1"><span>Модель</span><input id="stt-model" placeholder="whisper-1" value="${esc(S.stt.model)}"></label></div></div>
       <div class="sw"><div>Микрофон Bluetooth-наушников<small>Наушники с микрофоном подключены — слушаю ими, а не телефоном: можно отойти от телефона.${D.btMicAvailable && D.btMicAvailable() ? " Сейчас подключены." : ""}</small></div>
       <label class="tg"><input type="checkbox" id="bt-mic" ${S.btMic !== false ? "checked" : ""}><i></i></label></div>
-      <p class="hint">${S.stt.auto ? "Распознавание этого устройства не отвечало — слушает сервер Dewiar. " : ""}${info.recognizer ? (D.web ? "Распознаёт сам браузер (Chrome, Edge) — через интернет. В Safari и на iPhone слушает сервер Dewiar — войдите аккаунтом или кодом." : "Распознавание устройства работает и без интернета, если скачан русский язык (Google → Распознавание речи офлайн).") : D.web && cloudEars() ? "В этом браузере нет распознавания речи — слушает сервер Dewiar." : D.web ? "В этом браузере нет распознавания речи — войдите аккаунтом dewiar.pro (слушать будет сервер Dewiar) или откройте Dewiar в Chrome или Safari." : cloudEars() ? "В устройстве нет распознавания речи — слушает сервер Dewiar." : "В устройстве нет распознавания речи — войдите аккаунтом dewiar.pro (слушать будет сервер Dewiar) или укажите свой сервер."}</p></div>
+      <p class="hint">${S.stt.auto ? "Распознавание этого устройства не отвечало — слушает сервер ai_help. " : ""}${info.recognizer ? (D.web ? "Распознаёт сам браузер (Chrome, Edge) — через интернет. В Safari и на iPhone слушает сервер ai_help — войдите аккаунтом или кодом." : "Распознавание устройства работает и без интернета, если скачан русский язык (Google → Распознавание речи офлайн).") : D.web && cloudEars() ? "В этом браузере нет распознавания речи — слушает сервер ai_help." : D.web ? "В этом браузере нет распознавания речи — войдите аккаунтом dewiar.pro (слушать будет сервер ai_help) или откройте ai_help в Chrome или Safari." : cloudEars() ? "В устройстве нет распознавания речи — слушает сервер ai_help." : "В устройстве нет распознавания речи — войдите аккаунтом dewiar.pro (слушать будет сервер ai_help) или укажите свой сервер."}</p></div>
       <h3>Голос</h3><div class="card">
-      <label class="f"><span>Кто говорит</span><select id="tts-eng"><option value="system">${D.web ? "Голос браузера" : "Голос устройства"}</option>${cloudVoice() ? `<option value="cloud">Голос Dewiar — у каждого персонажа свой</option>` : ""}<option value="eleven">ElevenLabs — своим ключом</option><option value="server">Голос моего сервера</option></select></label>
+      <label class="f"><span>Кто говорит</span><select id="tts-eng"><option value="system">${D.web ? "Голос браузера" : "Голос устройства"}</option>${cloudVoice() ? `<option value="cloud">Голос ai_help — у каждого персонажа свой</option>` : ""}<option value="eleven">ElevenLabs — своим ключом</option><option value="server">Голос моего сервера</option></select></label>
       <div id="tts-sys"><div class="row2"><label class="f" style="flex:1"><span>Голос героинь</span><select id="tts-voice"><option value="">Сам подберу</option>${voiceOpts(voices, S.tts.sys_voice)}</select></label>
         <label class="f" style="flex:1"><span>Голос героев</span><select id="tts-voice-m"><option value="">Сам подберу</option>${voiceOpts(voices, S.tts.sys_voice_m)}</select></label></div>
         <p class="hint" style="margin-top:0">${D.web ? "Голоса браузера — это голоса системы: в Windows, macOS и iOS есть русские женские и мужские — героям (Патрику, Джарвису, Агенту) достаётся мужской." : "Голосов устройства бывает несколько: у «Синтеза речи Google» есть и мужские — героям (Патрику, Джарвису, Агенту) достаётся мужской."}</p></div>
@@ -5393,7 +5393,7 @@ function renderSettings() {
         <label class="f"><span>Модель</span><select id="el-model"><option value="eleven_flash_v2_5">Быстрая (Flash v2.5)</option><option value="eleven_multilingual_v2">Лучшее качество (Multilingual v2)</option></select></label>
         <p class="hint" style="margin-top:0">Ключ — на elevenlabs.io → Профиль → API Keys. Платите вы сами по тарифу ElevenLabs; ключ хранится только в этом телефоне. ID голоса — в «Voices» на сайте (кнопка «ID»).</p></div>
       <label class="f"><span>Скорость речи: <b id="rate-v">${(+S.tts.rate || 1).toFixed(2)}</b></span><input id="tts-rate" type="range" min="0.7" max="2" step="0.05" value="${+S.tts.rate || 1}"></label>
-      ${(info.tts && !D.web) || D.mock || (D.web && D.ttsReady()) ? "" : cloudVoice() ? `<p class="hint">В ${D.web ? "этом браузере" : "устройстве"} нет русского голоса — говорит голос Dewiar.</p>` : D.web ? `<p class="hint">В этом браузере нет русского голоса — ответы текстом. Войдите аккаунтом dewiar.pro — заговорит голос Dewiar.</p>`
+      ${(info.tts && !D.web) || D.mock || (D.web && D.ttsReady()) ? "" : cloudVoice() ? `<p class="hint">В ${D.web ? "этом браузере" : "устройстве"} нет русского голоса — говорит голос ai_help.</p>` : D.web ? `<p class="hint">В этом браузере нет русского голоса — ответы текстом. Войдите аккаунтом dewiar.pro — заговорит голос ai_help.</p>`
         : `<p class="hint">В устройстве нет русского голоса, поэтому ответы только текстом. Установите голос: «Синтез речи Google» из Play Маркета или бесплатный RHVoice (есть и для устройств без Google — в AppGallery и F-Droid), затем выберите его в настройках Android → «Синтез речи». <a href="#" id="tts-get">Открыть</a></p>`}</div>
       <div id="tts-srv"><label class="f"><span>Адрес (OpenAI-совместимый, …/v1)</span><input id="tts-url" placeholder="http://192.168.1.10:8091/v1" value="${esc(S.tts.url)}"></label>
       <div class="row2"><label class="f" style="flex:1"><span>Ключ</span><input id="tts-key" type="password" value="${esc(S.tts.key)}"></label><label class="f" style="flex:1"><span>Модель</span><input id="tts-model" placeholder="tts-1" value="${esc(S.tts.model)}"></label></div>
@@ -5443,13 +5443,13 @@ function renderSettings() {
       <label class="tg"><input type="checkbox" id="rep-auto" ${(S.report || {}).auto ? "checked" : ""}><i></i></label></div>
       <div class="sw"><div>Анонимный пульс для разработчика<small>Раз в несколько часов: версия, телефон, скорость запуска, сколько было сбоев — без разговоров, файлов и ключей</small></div>
       <label class="tg"><input type="checkbox" id="pulse-on" ${S.pulse !== false ? "checked" : ""}><i></i></label></div></div>
-      <h3>Кнопка помощника</h3><div class="card"><p class="hint" style="margin-top:0">Назначьте Dewiar помощником телефона — тогда долгое нажатие кнопки питания (или «Домой») сразу его слушает.
-      Настройки → Приложения → По умолчанию → <b>Цифровой помощник</b> → Dewiar.</p><button class="btn w" id="assist">Открыть настройки помощника</button></div>
+      <h3>Кнопка помощника</h3><div class="card"><p class="hint" style="margin-top:0">Назначьте ai_help помощником телефона — тогда долгое нажатие кнопки питания (или «Домой») сразу его слушает.
+      Настройки → Приложения → По умолчанию → <b>Цифровой помощник</b> → ai_help.</p><button class="btn w" id="assist">Открыть настройки помощника</button></div>
       <h3>Управлять приложениями</h3><div class="card" id="hands-card">${handsCard()}</div>
-      <h3>Telegram</h3><div class="card" id="tg-card">${!tgOn() ? `<p class="hint" style="margin:0 0 10px">Бот Dewiar в Telegram подключается на компьютере: студия → «Подключение» → Telegram. Бот один для всех ваших устройств: пишите или присылайте голосовые — ответит компьютер, а когда он выключен — сервер Dewiar. На телефоне ничего настраивать не нужно.</p><button class="btn w" id="tg-bot" disabled>Открыть бота в Telegram</button>`
+      <h3>Telegram</h3><div class="card" id="tg-card">${!tgOn() ? `<p class="hint" style="margin:0 0 10px">Бот ai_help в Telegram подключается на компьютере: студия → «Подключение» → Telegram. Бот один для всех ваших устройств: пишите или присылайте голосовые — ответит компьютер, а когда он выключен — сервер ai_help. На телефоне ничего настраивать не нужно.</p><button class="btn w" id="tg-bot" disabled>Открыть бота в Telegram</button>`
         : (S.tg || {}).linked ? `<div class="row2"><span class="res ok" style="flex:1;margin:0">Подключён${S.tg.name ? ": " + esc(S.tg.name) : ""}${S.tg.bot ? " · @" + esc(S.tg.bot) : ""}</span><button class="btn" id="tg-off">Отключить</button></div>
-          <p class="hint" style="margin:8px 0 0">Пишите боту или присылайте голосовые — ответит ${esc(persona().name)}. Заметки, списки и напоминания из Telegram появятся здесь, в «Мой день». Компьютер с Dewiar включён — отвечает он.</p>${S.tg.bot ? `<button class="btn w" id="tg-open" style="margin-top:8px">Открыть бота</button>` : ""}`
-        : `<p class="hint" style="margin:0 0 10px">Пишите и присылайте голосовые боту Dewiar в Telegram — ассистент ответит, даже когда телефон убран: поставит напоминание, запишет заметку, ответит голосом.</p><button class="btn p w" id="tg-go">Подключить Telegram</button>`}<div class="res" id="tg-res"></div></div>
+          <p class="hint" style="margin:8px 0 0">Пишите боту или присылайте голосовые — ответит ${esc(persona().name)}. Заметки, списки и напоминания из Telegram появятся здесь, в «Мой день». Компьютер с ai_help включён — отвечает он.</p>${S.tg.bot ? `<button class="btn w" id="tg-open" style="margin-top:8px">Открыть бота</button>` : ""}`
+        : `<p class="hint" style="margin:0 0 10px">Пишите и присылайте голосовые боту ai_help в Telegram — ассистент ответит, даже когда телефон убран: поставит напоминание, запишет заметку, ответит голосом.</p><button class="btn p w" id="tg-go">Подключить Telegram</button>`}<div class="res" id="tg-res"></div></div>
       <h3>Умный дом Яндекса</h3><div class="card">${S.home.token ? `<div class="row2"><span class="res ok" style="flex:1" id="home-st">Подключён</span><button class="btn" id="home-off">Отключить</button></div>` :
       `<p class="hint" style="margin-top:0">Тот же дом, что у Алисы: «включи свет в спальне», «кондиционер на 22».</p>
       <p class="hint">Уже подключён на компьютере? Если телефон с ним связан (один аккаунт или «Добавить устройство»), дом появится здесь сам в течение нескольких минут. Иначе: студия → «Подключение» → «Умный дом Яндекса» → «На телефон» — и скажите здесь «отсканируй код».</p>
@@ -5459,12 +5459,12 @@ function renderSettings() {
       <h3>Значок «Записать»</h3><div class="card">${widgetCard()}</div>
       <h3>Синхронизация</h3><div class="card">${syncCard()}</div>
       <h3>Разрешения</h3><div class="card">${perms.map(([p, n]) => `<div class="sw"><div>${n}</div>${D.has(p) ? `<span class="res ok" style="margin:0">есть</span>` : `<button class="btn" data-perm="${p}">Разрешить</button>`}</div>`).join("")}
-      <div class="sw"><div>Точные будильники</div>${D.exactAlarms() ? `<span class="res ok" style="margin:0">есть</span>` : `<button class="btn" onclick="Dewiar.openSettings('alarms')">Разрешить</button>`}</div></div>
+      <div class="sw"><div>Точные будильники</div>${D.exactAlarms() ? `<span class="res ok" style="margin:0">есть</span>` : `<button class="btn" onclick="ai_help.openSettings('alarms')">Разрешить</button>`}</div></div>
       <h3>Что я умею</h3><div class="card"><p class="hint" style="margin:0 0 10px">Короткие фразы, которые я понимаю сразу: фонарик, радио, сканер кодов, таймер, план дня, «освободи место»… Нажмите любую — и я сделаю.</p>
         <button class="btn w p" id="tricks-open">Посмотреть</button></div>
-      <h3>Руководство</h3><div class="card"><p class="hint" style="margin:0 0 10px">Всё, что умеет Dewiar на телефоне и компьютере: примеры фраз, настройки, «Близкие», сканер, стили. Или просто спросите Лиру: «как…»</p>
+      <h3>Руководство</h3><div class="card"><p class="hint" style="margin:0 0 10px">Всё, что умеет ai_help на телефоне и компьютере: примеры фраз, настройки, «Близкие», сканер, стили. Или просто спросите Лиру: «как…»</p>
         <button class="btn w" id="guide-open">Открыть руководство</button></div>
-      <h3>О приложении</h3><div class="card"><div>Dewiar ${esc(info.version || "")} · ${D.web ? "в браузере" : "Android " + esc(info.android || "")}</div><small class="hint" style="margin:2px 0 0;display:block">${esc(info.device || "")}</small>
+      <h3>О приложении</h3><div class="card"><div>ai_help ${esc(info.version || "")} · ${D.web ? "в браузере" : "Android " + esc(info.android || "")}</div><small class="hint" style="margin:2px 0 0;display:block">${esc(info.device || "")}</small>
       <div class="res" id="upd-res"></div><button class="btn w" id="upd-check" style="margin-top:6px">Проверить обновление</button>
       <button class="btn w" id="news-open" style="margin-top:8px">Что нового</button></div>
       <details class="danger"><summary>Начать с чистого листа</summary><p class="hint">Ассистент забудет разговор и всё, что запомнил о вас: имя, привычки, просьбы. Дневник, душа персонажей, напоминания и заметки останутся. Отменить нельзя.</p>
@@ -5527,7 +5527,7 @@ function wireSettings(info) {
     });
     if (g("br-test")) g("br-test").onclick = async () => { const b = g("br-test"), r = g("br-res"); b.disabled = true; r.className = "res"; r.textContent = "спрашиваю модель…";
       try {
-        if (!S.llm.base_url && !(await ensureBrain())) throw new Error("модели Dewiar по аккаунту сейчас не отвечают — проверьте интернет");
+        if (!S.llm.base_url && !(await ensureBrain())) throw new Error("модели ai_help по аккаунту сейчас не отвечают — проверьте интернет");
         const t0 = Date.now(); const x = await llmStream([{ role: "user", content: "Ответь одним словом: готово" }], null, null);
         r.className = "res ok"; r.textContent = `Работает: ответ за ${((Date.now() - t0) / 1000).toFixed(1)} с — «${x.text.trim().slice(0, 60)}»`;
         if (!g("cl-card") && S.llm.cloud) setTimeout(renderSettings, 1500);
@@ -5540,14 +5540,14 @@ function wireSettings(info) {
       catch (e) { r.className = "res bad"; r.textContent = e.message; } };
     if (g("jn-cancel")) g("jn-cancel").onclick = () => { S.join = null; saveS(); renderSettings(); };
     if (g("px-save")) g("px-save").onclick = () => saveProxy(g("px-in").value, g("px-res"), g("px-save"));
-    if (g("px-web")) g("px-web").onchange = () => { S.net.web_via = g("px-web").checked; saveS(); toast(S.net.web_via ? "Запасной путь через Dewiar включён" : "Поиск и страницы — только напрямую"); };
+    if (g("px-web")) g("px-web").onchange = () => { S.net.web_via = g("px-web").checked; saveS(); toast(S.net.web_via ? "Запасной путь через ai_help включён" : "Поиск и страницы — только напрямую"); };
     if (g("px-dw")) g("px-dw").onchange = async () => { const on = g("px-dw").checked, r = g("px-res"); S.net.dewiar = on; saveS();
       r.className = "res"; r.textContent = on ? "получаю прокси с dewiar.pro…" : "";
       const err = on ? await dwProxyFetch(true) : ""; applyProxy();
-      r.className = "res " + (err ? "bad" : "ok"); r.textContent = !on ? "Прокси Dewiar выключен." : err ? "Прокси Dewiar: " + err : (S.net.proxy ? "Прокси Dewiar получен; сейчас главнее ваш прокси." : "Запросы к Dewiar идут через прокси Dewiar."); };
+      r.className = "res " + (err ? "bad" : "ok"); r.textContent = !on ? "Прокси ai_help выключен." : err ? "Прокси ai_help: " + err : (S.net.proxy ? "Прокси ai_help получен; сейчас главнее ваш прокси." : "Запросы к ai_help идут через прокси ai_help."); };
     if (g("acc-out")) g("acc-out").onclick = () => { if (!confirm("Выйти из аккаунта dewiar.pro? Модели и Знания по аккаунту отключатся.")) return; accountLogout(); toast("Вы вышли из аккаунта"); renderSettings(); };
     if (g("acc-use")) g("acc-use").onclick = async () => { const b = g("acc-use"); b.disabled = true;
-      try { await cloudConnect(S.account.token, S.accCloud.base, { account: true }); toast("Думают модели Dewiar"); renderSettings(); } catch (e) { b.disabled = false; toast(e.message); } };
+      try { await cloudConnect(S.account.token, S.accCloud.base, { account: true }); toast("Думают модели ai_help"); renderSettings(); } catch (e) { b.disabled = false; toast(e.message); } };
     if (g("ref-card")) { refLoad(); g("ref-share").onclick = () => refShare().catch(e => toast(e.message)); }
     if (g("cl-card")) {
       cloudFill(cloudInfo); cloudBalance(true).then(cloudFill).catch(async e => {
@@ -5557,10 +5557,10 @@ function wireSettings(info) {
       if (g("cl-pair")) g("cl-pair").onclick = async () => { const r = g("cl-pair-res"); r.className = "res"; r.textContent = "получаю код…";
         try { const d = await cloudPost("/pair/new", {});
           if (!d.code) { r.textContent = d.text || "Код не выдан."; return; }
-          r.className = "res ok"; r.innerHTML = `Код: <b style="font-size:22px;letter-spacing:3px">${esc(d.code.slice(0, 3) + " " + d.code.slice(3))}</b><br>На другом устройстве: «Модели» → «Код или ключ Dewiar» → введите код. Действует 10 минут.`; }
+          r.className = "res ok"; r.innerHTML = `Код: <b style="font-size:22px;letter-spacing:3px">${esc(d.code.slice(0, 3) + " " + d.code.slice(3))}</b><br>На другом устройстве: «Модели» → «Код или ключ ai_help» → введите код. Действует 10 минут.`; }
         catch (e) { r.className = "res bad"; r.textContent = e.message; } };
       if (g("cl-forget")) g("cl-forget").onclick = async () => {
-        if (!confirm(loggedIn() ? "Забыть ключ Dewiar? Думать буду по аккаунту " + (S.account.login || "") + "." : "Забыть ключ Dewiar? Мозг нужно будет подключить заново.")) return;
+        if (!confirm(loggedIn() ? "Забыть ключ ai_help? Думать буду по аккаунту " + (S.account.login || "") + "." : "Забыть ключ ai_help? Мозг нужно будет подключить заново.")) return;
         await forgetKey(); toast("Ключ забыт"); renderSettings(); };
       // «Обновить» — заметно: что сейчас на счёте (раньше нажатие выглядело так, будто ничего не произошло)
       g("cl-ref").onclick = () => cloudBalance(true).then(c => { cloudFill(c); cloudUsage && cloudUsage();
@@ -5626,7 +5626,7 @@ function wireSettings(info) {
     if (g("guide-open")) g("guide-open").onclick = () => D.openUrl(GUIDE_URL);
     if (g("tricks-open")) g("tricks-open").onclick = () => openTricks();
     if (g("cr-send")) g("cr-send").onclick = () => reportSend("Падение приложения", false, String(info.crash).split("\n")[0]).then(d => toast(`Отчёт №${d.id} отправлен — спасибо!`))
-      .catch(e => { toast(e.message); D.share("Dewiar — ошибка:\n" + info.crash); });
+      .catch(e => { toast(e.message); D.share("ai_help — ошибка:\n" + info.crash); });
     // отзыв 17.10: «непонятно, как добавить фото к жалобе» — кнопка «Добавить фото или скриншот» (галерея: свежие — первыми)
     const pickWire = () => { const f = g("bug-file"); if (f) f.onchange = async () => { const file = f.files && f.files[0]; f.value = ""; if (!file) return;
         try { bugPick = await shrinkImage(file, 1600); } catch (e) { toast(e.message); return; } g("bug-pickbox").innerHTML = bugPickHtml(); pickWire(); };
@@ -5643,7 +5643,7 @@ function wireSettings(info) {
     if (g("rep-auto")) g("rep-auto").onchange = () => { S.report = Object.assign({}, S.report, { auto: g("rep-auto").checked }); saveS(); };
     if (g("pulse-on")) g("pulse-on").onchange = () => { S.pulse = g("pulse-on").checked; saveS(); };
     if (g("bug-img")) g("bug-img").onclick = () => g("bug-img").classList.toggle("zoom");
-    if (g("bug-thx")) thanksGet().then(th => { if (g("bug-thx") && th.length) g("bug-thx").innerHTML = `<div class="bugh">Помощники проекта — их жалобы сделали Dewiar лучше</div><div class="thx">`
+    if (g("bug-thx")) thanksGet().then(th => { if (g("bug-thx") && th.length) g("bug-thx").innerHTML = `<div class="bugh">Помощники проекта — их жалобы сделали ai_help лучше</div><div class="thx">`
       + th.slice(0, 30).map(p => `<span>${esc(p.name)}<b>${+p.n || 0}</b></span>`).join("") + "</div>"; }).catch(() => {});
     if (g("bug-mine") && (S.complaints || []).length) complaintsCheck().then(n => { if (n.length && g("bug-mine")) g("bug-mine").innerHTML = complaintsHtml(); }).catch(() => {});
     if (g("cr-clear")) g("cr-clear").onclick = () => { D.clearCrash(); renderSettings(); };
@@ -5654,7 +5654,7 @@ function wireSettings(info) {
     if (g("wg-on")) g("wg-on").onchange = () => { try { D.widgetSet(g("wg-on").checked); } catch (e) { } renderSettings(); };
     $$("#wg-look button").forEach(b => b.onclick = () => { prefSet("widget_look", b.dataset.l); renderSettings(); toast("Значок на экране обновится сам"); });
     if (g("wg-pin")) g("wg-pin").onclick = () => { let ok = false; try { ok = D.widgetPin(); } catch (e) { }
-      const r = g("wg-res"); r.className = "res" + (ok ? " ok" : ""); r.textContent = ok ? "Подтвердите на экране — и значок появится на рабочем столе" : "Добавьте вручную: долгое нажатие на рабочем столе → «Виджеты» → Dewiar"; };
+      const r = g("wg-res"); r.className = "res" + (ok ? " ok" : ""); r.textContent = ok ? "Подтвердите на экране — и значок появится на рабочем столе" : "Добавьте вручную: долгое нажатие на рабочем столе → «Виджеты» → ai_help"; };
     if (g("sy-now")) g("sy-now").onclick = async () => { const r = g("sy-res"); r.className = "res"; r.textContent = "синхронизирую…"; await syncRun(true); renderSettings(); };
     if (g("sy-on")) g("sy-on").onchange = () => { S.sync.on = g("sy-on").checked; saveS(); if (S.sync.on) syncSoon(); renderSettings(); };
     if (g("sy-e2e")) g("sy-e2e").onchange = () => {
@@ -5664,7 +5664,7 @@ function wireSettings(info) {
   }
 }
 
-/* ---------- синхронизация с компьютером через облако Dewiar (cloud.php ?p=/sync) ----------
+/* ---------- синхронизация с компьютером через облако ai_help (cloud.php ?p=/sync) ----------
    Напоминания и будильники, заметки, расходы, память «Обо мне» — одинаковые на телефоне и компьютере. Раз в минуту, пока
    приложение открыто, при открытии и сразу после своих изменений: отправляем то, что поменялось с прошлого раза
    (отпечатки — в pref «sync»), и забираем чужое. Одну запись правили на двух устройствах — остаётся более поздняя правка.
@@ -5700,12 +5700,12 @@ function e2eEnable(on) {
   syncSoon();
 }
 let syncTimer = null, syncBusy = false, syncStatus = { ok: null, at: 0, error: "", devices: [], counts: {} };
-/* Чьи данные: аккаунт dewiar.pro (если вошли) или ключ Dewiar (dw-…). Есть и то и другое — ключ уходит в link
+/* Чьи данные: аккаунт dewiar.pro (если вошли) или ключ ai_help (dw-…). Есть и то и другое — ключ уходит в link
    (X-Sync-Link): сервер связывает их в одно пространство. -> {token, link, base, via} или null — синхронизировать нечем. */
 function syncCred() {
   const key = S.llm.cloud && !S.llm.account && /^dw-/.test(S.llm.api_key || "") ? S.llm.api_key : (S.sync && S.sync.key) || "";
   if (loggedIn()) return { token: S.account.token, link: key, base: ((S.accCloud && S.accCloud.base) || siteUrl("dwrapp/cloud.php")).split("?")[0], via: "аккаунт " + (S.account.login || "") };
-  if (key) return { token: key, link: "", base: (S.llm.cloud ? cloudBase() : CLOUD_URL).split("?")[0], via: "ключ Dewiar …" + key.slice(-4) };
+  if (key) return { token: key, link: "", base: (S.llm.cloud ? cloudBase() : CLOUD_URL).split("?")[0], via: "ключ ai_help …" + key.slice(-4) };
   return null;
 }
 const syncSt = () => { try { return JSON.parse(prefGet("sync") || "") || null; } catch (e) { return null; } };
@@ -5800,11 +5800,11 @@ function dayTurn(you, bot) {
 }
 function taskToPc(title, goal) {
   if (!syncCred() || !S.sync.on) throw new Error("передать задачу компьютеру можно, когда включена синхронизация (Настройки → Ещё)");
-  // cloud — компьютера нет на связи: задачу сделает облако Dewiar (исполнитель на сервере, см. core/cloudrunner.py)
+  // cloud — компьютера нет на связи: задачу сделает облако ai_help (исполнитель на сервере, см. core/cloudrunner.py)
   const q = qGet("taskq"); q.push({ id: "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: String(title || goal).slice(0, 80), goal: String(goal || title).slice(0, 4000), ts: Date.now(), cloud: true });
   qSet("taskq", q); syncSoon();
 }
-const pcOnline = () => (syncStatus.devices || []).some(x => x.pc && x.name !== "Облако Dewiar" && Date.now() / 1000 - (x.seen || 0) < 180);
+const pcOnline = () => (syncStatus.devices || []).some(x => x.pc && x.name !== "Облако ai_help" && Date.now() / 1000 - (x.seen || 0) < 180);
 const pcSeen = () => (syncStatus.devices || []).some(x => x.pc && Date.now() / 1000 - (x.seen || 0) < 14 * 86400);   // компьютер на связи (за 2 недели)
 function mindPrompt() {
   const m = mind(), p = persona(), body = (t) => String(t || "").replace(/^\s*#[^\n]*\n+/, "").replace(/^_[^\n]*_\s*\n+/gm, "").trim();
@@ -6005,17 +6005,17 @@ const wgLook = (w) => { const p = String(prefGet("widget_look") || ""); return W
 function widgetCard() {
   let w = {}; try { w = JSON.parse(D.widgetState ? D.widgetState() : "{}") || {}; } catch (e) { }
   if (w.on === undefined) return `<p class="hint" style="margin:0">Обновите приложение — в этой версии значка ещё нет.</p>`;
-  return `<div class="sw"><div>Значок на рабочем столе<small class="hint" style="display:block;margin:2px 0 0">одно нажатие — Dewiar слушает и записывает мысль в «Идеи» или ставит напоминание («напомни завтра в 10…»), потом сам уходит</small></div>
+  return `<div class="sw"><div>Значок на рабочем столе<small class="hint" style="display:block;margin:2px 0 0">одно нажатие — ai_help слушает и записывает мысль в «Идеи» или ставит напоминание («напомни завтра в 10…»), потом сам уходит</small></div>
     <label class="tg"><input type="checkbox" id="wg-on" ${w.on ? "checked" : ""}><i></i></label></div>`
     + (w.on && w.look ? `<div class="sw wglook"><div>Вид<small class="hint" style="display:block;margin:2px 0 0">${WG_LOOKS.find(l => l[0] === wgLook(w))[2]}</small></div>
     <div class="seg" id="wg-look" role="radiogroup" aria-label="Вид значка">${WG_LOOKS.map(([id, t]) => `<button role="radio" data-l="${id}" class="${wgLook(w) === id ? "on" : ""}" aria-checked="${wgLook(w) === id}">${t}</button>`).join("")}</div></div>` : "")
     + (w.on ? (w.placed ? `<div class="res ok">На рабочем столе: ${w.placed}</div>`
       : w.pin ? `<button class="btn w" id="wg-pin" style="margin-top:8px">Добавить на рабочий стол</button><div class="res" id="wg-res"></div>`
-      : `<p class="hint" style="margin:8px 0 0">Добавить: долгое нажатие на рабочем столе → «Виджеты» → Dewiar → «Записать».</p>`) : "");
+      : `<p class="hint" style="margin:8px 0 0">Добавить: долгое нажатие на рабочем столе → «Виджеты» → ai_help → «Записать».</p>`) : "");
 }
 function syncCard() {
   const c = syncCred(), s = syncStatus, t = s.at ? new Date(s.at) : null;
-  if (!c) return `<p class="hint" style="margin-top:0">Напоминания, заметки, расходы и память — одинаковые на телефоне и компьютере. Нужен ключ Dewiar или вход аккаунтом dewiar.pro (Настройки → Модели) — тот же, что на компьютере.</p>`;
+  if (!c) return `<p class="hint" style="margin-top:0">Напоминания, заметки, расходы и память — одинаковые на телефоне и компьютере. Нужен ключ ai_help или вход аккаунтом dewiar.pro (Настройки → Модели) — тот же, что на компьютере.</p>`;
   const devs = (s.devices || []).filter(x => x.name).map(x => esc(x.name));
   return `<div class="sw"><div>Телефон и компьютер — одно и то же<small class="hint" style="display:block;margin:2px 0 0">напоминания, заметки, расходы, память · ${esc(c.via)}</small></div>
     <label class="tg"><input type="checkbox" id="sy-on" ${S.sync.on ? "checked" : ""}><i></i></label></div>
@@ -6028,15 +6028,15 @@ let syncTick = 0;
 setInterval(() => { if (!document.hidden && (!liteOn() || ++syncTick % 3 === 0)) syncRun(false); }, 60000);   // лёгкий режим — раз в 3 минуты
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { syncSoon(); doneInbox(); } });
 
-/* ---------- Dewiar Облако (server/dwrapp/cloud.php): ключ dw-… или вход аккаунтом, заряд в талерах ----------
+/* ---------- ai_help Облако (server/dwrapp/cloud.php): ключ dw-… или вход аккаунтом, заряд в талерах ----------
    Пути — параметром ?p=: /balance, /models, /usage, /topup, /netcfg, /report, /sync. Для модели base_url облака
    кончается на «?p=», и llmStream дописывает «/chat/completions» — выходит ?p=/chat/completions, как у OpenAI. */
 const CLOUD_URL = window.DEWIAR_CLOUD_URL || "https://dewiar.pro/dwrapp/cloud.php";
 let cloudInfo = null, cloudAt = 0;
 const cloudBase = () => (S.llm.base_url || "").split("?")[0] || CLOUD_URL;
-/* ---------- заявка на Dewiar из приложения и перенос кодом ----------
+/* ---------- заявка на ai_help из приложения и перенос кодом ----------
    joinSend — заявка без ключа (cloud.php ?p=/join); S.join {id, secret, base} хранит, чью заявку ждём; joinPoll — раз в
-   минуту, пока приложение открыто, и при каждом открытии: одобрили — cloudConnect(ключ) и «Dewiar подключён».
+   минуту, пока приложение открыто, и при каждом открытии: одобрили — cloudConnect(ключ) и «ai_help подключён».
    pairClaim — код из 6 цифр с другого устройства → тот же ключ (одни данные и заряд). */
 async function joinSend(name, contact, note) {
   const base = CLOUD_URL.split("?")[0];
@@ -6060,8 +6060,8 @@ async function joinPoll(force) {
 async function joinDone(key, d) {
   await cloudConnect(key, S.join && S.join.base);
   S.join = null; saveS();
-  const msg = gfix("Готово — Dewiar подключён" + (d && d.reply ? ` («${d.reply}»)` : "") + ". Спросите меня что-нибудь!");
-  showBot(msg); toast("Мозг подключён: модели Dewiar", 3500); say(msg);
+  const msg = gfix("Готово — ai_help подключён" + (d && d.reply ? ` («${d.reply}»)` : "") + ". Спросите меня что-нибудь!");
+  showBot(msg); toast("Мозг подключён: модели ai_help", 3500); say(msg);
 }
 async function pairClaim(code) {
   const r = await http("POST", CLOUD_URL.split("?")[0] + "?p=/pair/claim", { headers: { "Content-Type": "application/json" }, body: { code: String(code).replace(/\D/g, "") }, timeout: 15000 });
@@ -6109,18 +6109,18 @@ async function cloudBalance(force) {
   cloudInfo = await cloudGet(cloudBase(), S.llm.api_key, "/balance"); cloudAt = Date.now();
   if (prev && ((cloudInfo.low && !prev.low) || (cloudInfo.empty && !prev.empty)))          // один раз, когда стало мало; site — общий счёт с сайтом (вход аккаунтом)
     D.notify(cloudInfo.site ? (cloudInfo.empty ? "На счёте dewiar.pro закончились ИИ-талеры" : `На счёте dewiar.pro: ${cloudInfo.balance_text || cloudInfo.balance + " тал."}`)
-      : cloudInfo.empty ? "Заряд Dewiar Облака закончился" : `Заряд Dewiar Облака: ${cloudInfo.percent}%`, cloudInfo.site ? "Пополнить — в личном кабинете на сайте" : "Настройки → Модели → Пополнить");
+      : cloudInfo.empty ? "Заряд ai_help Облака закончился" : `Заряд ai_help Облака: ${cloudInfo.percent}%`, cloudInfo.site ? "Пополнить — в личном кабинете на сайте" : "Настройки → Модели → Пополнить");
   if (cloudInfo.empty || cloudInfo.low) $("#who").classList.add("low"); else $("#who").classList.remove("low");
   return cloudInfo;
 }
-/* Ключ Dewiar удалили или перевыпустили на сайте, а вход в аккаунт есть — не мучаем человека ошибкой: думаем по аккаунту. */
+/* Ключ ai_help удалили или перевыпустили на сайте, а вход в аккаунт есть — не мучаем человека ошибкой: думаем по аккаунту. */
 const keyGone = (m) => /ключ dewiar не найден|invalid_api_key|ключ отозван/i.test(String(m || ""));
 async function fixDeadKey(msg) {
   if (!S.llm.cloud || S.llm.account || !loggedIn() || (msg !== undefined && !keyGone(msg))) return false;
   const sv = S.account.services || {};
   try { await cloudConnect(S.account.token, (S.accCloud && S.accCloud.base) || siteUrl(sv.cloud || "dwrapp/cloud.php"), { account: true }); }
   catch (e) { return false; }
-  toast("Ключ Dewiar больше не действует — думаю по аккаунту " + (S.account.login || "dewiar.pro"), 4500);
+  toast("Ключ ai_help больше не действует — думаю по аккаунту " + (S.account.login || "dewiar.pro"), 4500);
   syncSoon();
   return true;
 }
@@ -6149,12 +6149,12 @@ function cloudFill(c) {
 /* key — ключ dw-… или (account) токен входа на сайт: его регистр не трогаем. activate:false — только запомнить, своя модель остаётся. */
 async function cloudConnect(key, base, opts = {}) {
   key = String(key || "").replace(/\s+/g, "").replace(/^[«"']|[»"']$/g, ""); base = (base || CLOUD_URL).split("?")[0];
-  if (!opts.account) { key = key.toLowerCase(); if (!/^dw-/.test(key)) throw new Error("это не ключ Dewiar: он начинается с dw-. Вошли аккаунтом dewiar.pro — ключ не нужен"); }
+  if (!opts.account) { key = key.toLowerCase(); if (!/^dw-/.test(key)) throw new Error("это не ключ ai_help: он начинается с dw-. Вошли аккаунтом dewiar.pro — ключ не нужен"); }
   const info = await cloudGet(base, key, "/balance"), md = await cloudGet(base, key, "/models"), m = (md.data || [])[0];
   if (!m) throw new Error("в облаке пока нет доступных моделей — напишите администратору");
   if (opts.activate === false) { S.accCloud = { base, model: m.id, title: m.title || m.id, stt: !!md.stt, tts: !!md.tts }; saveS(); return info; }
   S.accCloud = opts.account ? { base, model: m.id, title: m.title || m.id, stt: !!md.stt, tts: !!md.tts } : null;
-  S.llm = Object.assign({}, DEF.llm, { kind: "openai", name: "Dewiar Облако", base_url: base + "?p=", api_key: key, model: m.id, cloud: true, title: m.title || m.id,
+  S.llm = Object.assign({}, DEF.llm, { kind: "openai", name: "ai_help Облако", base_url: base + "?p=", api_key: key, model: m.id, cloud: true, title: m.title || m.id,
     disable_thinking: false, account: !!opts.account, stt: !!md.stt, tts: !!md.tts });
   if (md.stt && !D.recognizer()) S.stt = { engine: "server", url: base + "?p=", key, model: "gigaam" };      // в телефоне нет своего распознавания
   saveS(); cloudInfo = info; cloudAt = Date.now();
@@ -6171,7 +6171,7 @@ const talers = (x) => String(Math.round((+x || 0) * 100) / 100).replace(".", ","
 async function refLoad() {
   try { refInfo = await cloudGet(cloudBase(), S.llm.api_key, "/ref"); } catch (e) { return; }
   const d = refInfo, sub = $("#ref-sub"), more = $("#ref-more"); if (!sub || !more) return;
-  sub.textContent = (d.bonus > 0 ? `Вам +${talers(d.bonus)} тал. за каждого, кто попользуется ${d.days} дн.` : "Поделитесь Dewiar с друзьями")
+  sub.textContent = (d.bonus > 0 ? `Вам +${talers(d.bonus)} тал. за каждого, кто попользуется ${d.days} дн.` : "Поделитесь ai_help с друзьями")
     + (d.bonus_new > 0 ? `, другу — +${talers(d.bonus_new)} сразу` : "") + ".";
   const list = d.invited || [];
   // всё о приглашённых — в «Близкие» → «Рефералы»; здесь — код, счёт и дорога туда
@@ -6193,7 +6193,7 @@ function refFresh(d) {                       // новая золотая зве
 let refMap = {}, refSel = null;
 async function refTab() {
   const box = $("#rf-body"); if (!box) return;
-  if (!S.llm.cloud && !syncCred()) { box.innerHTML = `<div class="card"><b>Нужен Dewiar</b><p class="hint" style="margin:6px 0 10px">Приглашения работают через облако Dewiar: подключите мозг бесплатно или войдите аккаунтом dewiar.pro.</p><button class="btn p w" id="rf-brain">Подключить</button></div>`;
+  if (!S.llm.cloud && !syncCred()) { box.innerHTML = `<div class="card"><b>Нужен ai_help</b><p class="hint" style="margin:6px 0 10px">Приглашения работают через облако ai_help: подключите мозг бесплатно или войдите аккаунтом dewiar.pro.</p><button class="btn p w" id="rf-brain">Подключить</button></div>`;
     $("#rf-brain").onclick = () => openSettings("brain"); return; }
   if (refInfo) refDraw(); else box.innerHTML = `<p class="hint" style="text-align:center;margin:30px 0">Загружаю созвездие…</p>`;
   try { refInfo = await cloudGet(cloudBase(), S.llm.api_key, "/ref"); } catch (e) { if (!refInfo) box.innerHTML = `<div class="card"><b>Не получилось</b><p class="hint" style="margin:4px 0 0">${esc(e.message)}</p></div>`; return; }
@@ -6206,7 +6206,7 @@ function refPeer(x) {                         // друг в «Близких» 
   return { pid: p ? p.pid : "", name: p ? p.name : x.name, offered: !!m.offered, devs: p ? (p.devs || []).length : 0 };
 }
 /* состояние приглашённого: засчитан; не засчитан (тот же интернет или устройство — защита от накруток); ждёт его
-   первого пополнения или нового месяца (лимит наград); пробует Dewiar N из M дней */
+   первого пополнения или нового месяца (лимит наград); пробует ai_help N из M дней */
 const refState = (x) => x.paid ? "засчитан ✓" : x.why === "same" ? "не засчитан: тот же интернет или устройство" : x.why === "topup" ? "засчитается после его первого пополнения"
   : x.why === "cap" ? "засчитается в следующем месяце — лимит наград" : `пользуется ${+x.days || 0} из ${+x.need || 0} дн.`;
 function refRow(x, key, sub) {
@@ -6221,14 +6221,14 @@ function refDraw(calm) {
   const d = refInfo, box = $("#rf-body"); if (!d || !box) return;
   if (calm === undefined) calm = !!$("#rf-net .rn");              // уже нарисовано — звёзды не появляются заново
   const list = d.invited || [];
-  const rules = (d.bonus > 0 ? `Вам +${talers(d.bonus)} тал. за каждого друга, который попользуется Dewiar ${d.days} дн.` : "Поделитесь Dewiar с друзьями.")
+  const rules = (d.bonus > 0 ? `Вам +${talers(d.bonus)} тал. за каждого друга, который попользуется ai_help ${d.days} дн.` : "Поделитесь ai_help с друзьями.")
     + (d.bonus_new > 0 ? ` Другу — +${talers(d.bonus_new)} тал. сразу.` : "");
   box.innerHTML = `<div id="rf-net" class="rfnet"></div>
     <div class="card rfinv"><div class="row2 rfcb"><div style="flex:1;min-width:0"><small class="hint" style="margin:0">Ваш код</small><b class="rfcode">${esc(d.code)}</b></div>
       <button class="ib soft" id="rf-copy" title="Скопировать ссылку"><svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg></button></div>
       <button class="btn p w" id="rf-share" style="margin-top:10px">Пригласить</button>
       <p class="hint" style="margin:8px 0 0">${esc(rules)}</p></div>
-    ${d.by ? `<h3>Вас пригласил</h3>${refRow(d.by, "by", "с этого приглашения вы в Dewiar")}` : ""}
+    ${d.by ? `<h3>Вас пригласил</h3>${refRow(d.by, "by", "с этого приглашения вы в ai_help")}` : ""}
     <h3>Приглашённые${list.length ? ` · ${list.length}` : ""}</h3>
     ${list.length ? list.map((x, i) => refRow(x, i, refState(x) + (x.sub ? ` · позвал ещё ${x.sub}` : ""))).join("")
       : `<div class="card"><b>Пока никого</b><p class="hint" style="margin:4px 0 0">${esc(refEmpty(d))}</p></div>`}
@@ -6255,13 +6255,13 @@ function refDraw(calm) {
     catch (e) { r.className = "res bad"; r.textContent = e.message; } };
 }
 /* «ссылку открыли» — сколько разных людей открыли страницу приглашения (сервер считает сам; превью мессенджеров — нет).
-   Друг, который ставит Dewiar с того же телефона и входит, засчитывается без кода (cloud.php ref_auto). */
-const refHow = (d) => `Кто поставит Dewiar с того же телефона и войдёт, появится здесь сам; ставят на компьютер или в другой сети — пусть введут код ${d.code}.`;
+   Друг, который ставит ai_help с того же телефона и входит, засчитывается без кода (cloud.php ref_auto). */
+const refHow = (d) => `Кто поставит ai_help с того же телефона и войдёт, появится здесь сам; ставят на компьютер или в другой сети — пусть введут код ${d.code}.`;
 const refPeople = (n) => n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? " человека" : " человек");
 const refOpened = (d) => `Ссылку открыли ${refPeople(+d.opened || 0)}. ` + refHow(d);
-const refEmpty = (d) => d.opened > 0 ? `Ссылку открыли ${refPeople(+d.opened)}, но Dewiar по ней пока никто не подключил. ` + refHow(d)
-  : "Нажмите «Пригласить» — ссылка с вашим кодом уйдёт в любой мессенджер. Друг, который поставит Dewiar по ней, появится здесь сам; каждый засчитанный — новая звезда.";
-const refShareText = (d) => `Попробуй Dewiar — помощницу Лиру для телефона и компьютера: слышит по имени, отвечает голосом, помнит и напоминает. ${d.link}\nКод приглашения: ${d.code}`;
+const refEmpty = (d) => d.opened > 0 ? `Ссылку открыли ${refPeople(+d.opened)}, но ai_help по ней пока никто не подключил. ` + refHow(d)
+  : "Нажмите «Пригласить» — ссылка с вашим кодом уйдёт в любой мессенджер. Друг, который поставит ai_help по ней, появится здесь сам; каждый засчитанный — новая звезда.";
+const refShareText = (d) => `Попробуй ai_help — помощницу Лиру для телефона и компьютера: слышит по имени, отвечает голосом, помнит и напоминает. ${d.link}\nКод приглашения: ${d.code}`;
 async function refShare() {
   const d = refInfo || await cloudGet(cloudBase(), S.llm.api_key, "/ref"); refInfo = d;
   D.share(refShareText(d));
@@ -6281,7 +6281,7 @@ async function refPendingUse() {
    Вход — dwrapp/login.php (выдаёт токен и список услуг services: cloud, stt…; приложение называет себя X-App-Id),
    Знания — synapbase/api_rag и api_scope. Пароль не хранится — только токен; 401 — вход устарел (accountExpired). */
 const SITE = window.DEWIAR_SITE || "https://dewiar.pro", APP_ID = "dewiar-app";
-const YANDEX_CID = "bd46169129964deea1f608cf45f7122a";   // приложение «Dewiar» на oauth.yandex.ru (iot:view, iot:control) — как в core/smarthome.py
+const YANDEX_CID = "bd46169129964deea1f608cf45f7122a";   // приложение «ai_help» на oauth.yandex.ru (iot:view, iot:control) — как в core/smarthome.py
 const loggedIn = () => !!(S.account && S.account.token);
 const siteHost = () => (S.account.server || SITE).replace(/^https?:\/\//, "");
 function siteAddr(a) {
@@ -6312,7 +6312,7 @@ async function accountLogin(server, login, password) {
   catch (e) { throw new Error(e.message + "." + blockedHint()); }
   let d = {}; try { d = JSON.parse(r.body || "{}"); } catch (e) { }
   if (r.status === 403 && /API-токен/.test(d.error || ""))     // старый login.php сайта не выдаёт токен сам — есть путь без него
-    throw new Error("у этого аккаунта пока нет доступа для приложения (API-токена). Можно без него: «Модели» → «Попробовать Dewiar» — "
+    throw new Error("у этого аккаунта пока нет доступа для приложения (API-токена). Можно без него: «Модели» → «Попробовать ai_help» — "
       + "заявка, ключ придёт сам. Или попросите администратора сайта выдать токен");
   if (r.status !== 200 || !d.ok || !d.token)
     throw new Error(d.error || ({ 401: "неверный логин или пароль", 404: "на сайте нет входа для приложения (dwrapp/login.php)", 429: "слишком много попыток — подождите 15 минут" }[r.status] || "сайт ответил " + r.status));
@@ -6439,7 +6439,7 @@ async function personaKnowledge(text) {
   if (images.length) showImages(images);
   let out = "";
   if (parts.length) {
-    out = "\n\nТВОЯ БАЗА ЗНАНИЙ (сайт Dewiar) — найдено по вопросу пользователя. Отвечай, опираясь на это: где уместно, приводи дословные цитаты "
+    out = "\n\nТВОЯ БАЗА ЗНАНИЙ (сайт ai_help) — найдено по вопросу пользователя. Отвечай, опираясь на это: где уместно, приводи дословные цитаты "
       + "и называй источник (книга, глава и стих — или документ и страница). Не выдумывай того, чего в найденном нет; если найденное не отвечает "
       + "на вопрос — скажи об этом честно и бережно ответь от себя.\n\n" + parts.join("\n\n");
     if (srcs.length) out += "\n\nИсточники: " + [...new Set(srcs)].join("; ");
@@ -6568,13 +6568,13 @@ async function kbPicker(pid) {
   });
 }
 
-/* ---------- Telegram: общий бот Dewiar (dwrapp/tg.php на сайте, вход — аккаунтом) ----------
+/* ---------- Telegram: общий бот ai_help (dwrapp/tg.php на сайте, вход — аккаунтом) ----------
    Подключение — как на компьютере: телефон регистрирует код (setLinkCode) и открывает ссылку t.me/<бот>?start=<код>;
-   кто нажал «Старт» — тот владелец. Компьютера нет — бот отвечает сам моделями Dewiar (заметки, списки, напоминания;
+   кто нажал «Старт» — тот владелец. Компьютера нет — бот отвечает сам моделями ai_help (заметки, списки, напоминания;
    сделанное приходит на телефон синхронизацией): для этого телефон отдаёт ему ключ и персонажа (dewiarSync с
    device=phone — «компьютер на связи» он не отмечает). Есть компьютер — главный он, телефон его настройки не трогает. */
 const tgOn = () => loggedIn() && !!(S.account.services || {}).tg;
-/* Имя общего бота Dewiar — с сайта (dwrapp/tg.php?health, без входа): кнопка «Открыть бота» на телефоне. */
+/* Имя общего бота ai_help — с сайта (dwrapp/tg.php?health, без входа): кнопка «Открыть бота» на телефоне. */
 let tgBotCache = null;
 async function tgBotName() {
   if (tgBotCache !== null) return tgBotCache;
@@ -6635,7 +6635,7 @@ function sendTo(app, text) {
   D.share(text); return `${m.name} на телефоне не нашёлся — открыл выбор приложения.`;
 }
 
-/* мастер «Модели» по плитке: account — вход на сайт, dwkey — ключ Dewiar, dewiar — сервер Dewiar по манифесту,
+/* мастер «Модели» по плитке: account — вход на сайт, dwkey — ключ ai_help, dewiar — сервер ai_help по манифесту,
    server — свой сервер в сети, cloud — облачный сервис по ключу, иначе — файл настроек с компьютера */
 function wizard(kind) {
   const w = $("#wz");
@@ -6644,17 +6644,17 @@ function wizard(kind) {
       <label class="f"><span>Пароль</span><input id="w-pass" type="password" autocomplete="current-password"></label>
       <details class="more"><summary>Другой сайт</summary><label class="f"><span>Адрес сайта</span><input id="w-site" inputmode="url" placeholder="dewiar.pro" value="${esc(S.account.server && S.account.server !== SITE ? S.account.server : "")}"></label></details>
       <button class="btn p w" id="w-go">Войти</button><div class="res" id="w-res"></div>
-      <p class="hint">Пароль не сохраняется — телефон получает только ключ входа. Нет своей модели — подключатся модели Dewiar с зарядом в талерах; персонажам можно будет дать базы знаний сайта.</p></div>`;
+      <p class="hint">Пароль не сохраняется — телефон получает только ключ входа. Нет своей модели — подключатся модели ai_help с зарядом в талерах; персонажам можно будет дать базы знаний сайта.</p></div>`;
     const go = async () => { const r = $("#w-res"); r.className = "res"; r.textContent = "вхожу…"; $("#w-go").disabled = true;
       try { const x = await accountLogin($("#w-site").value, $("#w-login").value, $("#w-pass").value);
-        r.className = "res ok"; r.textContent = `Вы вошли: ${x.login}.` + (x.cloud && x.cloud.error ? " Модели Dewiar сейчас недоступны: " + x.cloud.error : x.activated ? ` Думают модели Dewiar, заряд ${x.cloud.percent}%.` : x.cloud ? " Модели Dewiar можно включить кнопкой." : "");
+        r.className = "res ok"; r.textContent = `Вы вошли: ${x.login}.` + (x.cloud && x.cloud.error ? " Модели ai_help сейчас недоступны: " + x.cloud.error : x.activated ? ` Думают модели ai_help, заряд ${x.cloud.percent}%.` : x.cloud ? " Модели ai_help можно включить кнопкой." : "");
         toast("Аккаунт подключён"); setTimeout(renderSettings, 1600); }
       catch (e) { r.className = "res bad"; r.textContent = e.message; $("#w-go").disabled = false; } };
     $("#w-go").onclick = go; $("#w-pass").onkeydown = (e) => { if (e.key === "Enter") go(); };
     setTimeout(() => $("#w-login").focus(), 200);
   } else if (kind === "join") {
     // №216: на втором устройстве — не новая заявка (второй ключ — и ни заметок, ни блокнота друг у друга), а код
-    w.innerHTML = `<div class="card have"><b>Dewiar уже есть на компьютере или другом телефоне?</b><p class="hint" style="margin:4px 0 10px">Не отправляйте новую заявку — введите код с того устройства: память, заметки, блокнот и счёт будут общими. Код там: «Модели» → «Добавить устройство».</p><button class="btn w" id="w-have">Ввести код</button></div>
+    w.innerHTML = `<div class="card have"><b>ai_help уже есть на компьютере или другом телефоне?</b><p class="hint" style="margin:4px 0 10px">Не отправляйте новую заявку — введите код с того устройства: память, заметки, блокнот и счёт будут общими. Код там: «Модели» → «Добавить устройство».</p><button class="btn w" id="w-have">Ввести код</button></div>
       <div class="card"><b>Подключить бесплатно</b><p class="hint" style="margin:4px 0 8px">Без регистрации: напишите, как к вам обращаться и как связаться. Обычно всё подключается сразу; если заявку проверяют вручную — я сама скажу, когда готово. На счёте будет подарок, чтобы попробовать.</p>
       <label class="f"><span>Как к вам обращаться</span><input id="w-name" autocomplete="name"></label>
       <label class="f"><span>Как связаться: почта, Telegram или телефон</span><input id="w-contact" autocapitalize="off" spellcheck="false" placeholder="@ник или почта"></label>
@@ -6668,9 +6668,9 @@ function wizard(kind) {
       catch (e) { r.className = "res bad"; r.textContent = e.message; $("#w-go").disabled = false; } };
     setTimeout(() => $("#w-name").focus(), 200);
   } else if (kind === "dwkey") {
-    w.innerHTML = `<div class="card"><label class="f"><span>Ключ Dewiar или код с другого устройства</span><input id="w-key" placeholder="dw-xxxxxx-… или 6 цифр" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    w.innerHTML = `<div class="card"><label class="f"><span>Ключ ai_help или код с другого устройства</span><input id="w-key" placeholder="dw-xxxxxx-… или 6 цифр" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
       <button class="btn p w" id="w-go">Подключить</button><div class="res" id="w-res"></div>
-      <p class="hint">Код из 6 цифр покажет ваше другое устройство, где Dewiar уже подключён: на компьютере — студия → «Модели» → карточка «ИИ-баланс» → «Добавить устройство»; на телефоне — Настройки → «Модели» → «Добавить устройство». Код живёт 10 минут. Данные и заряд будут общими. Думает сервер Dewiar — телефону не нужно ничего мощного.</p></div>`;
+      <p class="hint">Код из 6 цифр покажет ваше другое устройство, где ai_help уже подключён: на компьютере — студия → «Модели» → карточка «ИИ-баланс» → «Добавить устройство»; на телефоне — Настройки → «Модели» → «Добавить устройство». Код живёт 10 минут. Данные и заряд будут общими. Думает сервер ai_help — телефону не нужно ничего мощного.</p></div>`;
     $("#w-go").onclick = async () => { const r = $("#w-res"); r.className = "res"; r.textContent = "проверяю…";
       try { let k = $("#w-key").value.trim();
         if (/^\d[\d\s-]{4,8}\d$/.test(k)) { k = await pairClaim(k); }
@@ -6713,27 +6713,27 @@ function wizard(kind) {
         saveS(); r.className = "res ok"; r.textContent = "Готово — мозг подключён."; setTimeout(renderSettings, 1400); }
       catch (e) { S.llm = old; r.className = "res bad"; r.textContent = e.message; } };
   } else {
-    w.innerHTML = `<div class="card"><b>Адрес от администратора</b><p class="hint" style="margin:4px 0 8px">Если администратор дал адрес своего сервера Dewiar — модель, слух и голос подключатся по нему сразу.</p>
+    w.innerHTML = `<div class="card"><b>Адрес от администратора</b><p class="hint" style="margin:4px 0 8px">Если администратор дал адрес своего сервера ai_help — модель, слух и голос подключатся по нему сразу.</p>
       <label class="f"><span>Адрес сервера</span><input id="w-addr" placeholder="например: ai.company.ru" inputmode="url"></label>
       <label class="f"><span>Код доступа (если выдали)</span><input id="w-akey" type="password"></label><button class="btn p w" id="w-ago">Подключить</button><div class="res" id="w-ares"></div></div>
       <div class="card"><b>Файл настроек с компьютера</b><p class="hint" style="margin-top:4px">На компьютере: студия → «Подключение» → «Файл настроек» → отметьте «включить ключи доступа» → «Экспортировать…».
-      Пришлите файл себе (например, в Telegram) и откройте его на телефоне — Dewiar подхватит настройки. Или вставьте содержимое файла сюда:</p>
+      Пришлите файл себе (например, в Telegram) и откройте его на телефоне — ai_help подхватит настройки. Или вставьте содержимое файла сюда:</p>
       <label class="f"><textarea id="w-json" rows="5" style="width:100%;padding:12px;border-radius:14px;border:0;background:var(--field);color:var(--ink)" placeholder='{"dewiar": 1, …}'></textarea></label>
       <button class="btn p w" id="w-go">Применить</button><div class="res" id="w-res"></div></div>`;
     $("#w-go").onclick = () => { const r = $("#w-res"); try { const m = JSON.parse($("#w-json").value); applyConfig(m, ""); r.className = "res ok"; r.textContent = "Настройки применены."; setTimeout(renderSettings, 1400); }
       catch (e) { r.className = "res bad"; r.textContent = "Не получилось: " + e.message; } };
     $("#w-ago").onclick = async () => { const r = $("#w-ares"); r.className = "res"; r.textContent = "ищу сервер…";
-      try { const m = await fetchManifest($("#w-addr").value); applyConfig(m, $("#w-akey").value.trim()); r.className = "res ok"; r.textContent = `Подключено: ${m.name || "сервер Dewiar"}.`; setTimeout(renderSettings, 1500); }
+      try { const m = await fetchManifest($("#w-addr").value); applyConfig(m, $("#w-akey").value.trim()); r.className = "res ok"; r.textContent = `Подключено: ${m.name || "сервер ai_help"}.`; setTimeout(renderSettings, 1500); }
       catch (e) { r.className = "res bad"; r.textContent = e.message; } };
   }
 }
 function normAddr(a) { a = String(a || "").trim().replace(/\/+$/, ""); if (!a) throw new Error("укажите адрес"); if (!/^https?:\/\//.test(a)) a = (/^(\d+\.){3}\d+|^localhost|:\d+$/.test(a) ? "http://" : "https://") + a; return a; }
 async function fetchManifest(addr) {
   const base = normAddr(addr);
-  for (const u of base.endsWith(".json") ? [base] : [base + "/.well-known/dewiar.json", base + "/dewiar.json"]) {
+  for (const u of base.endsWith(".json") ? [base] : [base + "/.well-known/ai_help.json", base + "/ai_help.json"]) {
     try { const r = await http("GET", u, { timeout: 10000 }); if (r.status === 200) { const d = JSON.parse(r.body); if (d.dewiar) return d; } } catch (e) { }
   }
-  throw new Error("по этому адресу нет сервера Dewiar (нужен файл /.well-known/dewiar.json)");
+  throw new Error("по этому адресу нет сервера ai_help (нужен файл /.well-known/ai_help.json)");
 }
 // 127.0.0.1 / localhost на телефоне — это сам телефон (19.10: QR с компьютера дал адрес LM Studio 127.0.0.1:1234 — 16 сбоев)
 const SELF_HOST_RX = /^https?:\/\/(?:127\.\d+\.\d+\.\d+|localhost|0\.0\.0\.0|\[::1\])(?::\d+)?(?:\/|$)/i;
@@ -6748,7 +6748,7 @@ async function probeServer(addr) {
   }
   throw new Error("сервер не нашёлся. Телефон в той же сети Wi-Fi? Адрес и порт верные?");
 }
-/* Файл настроек или манифест сервера Dewiar (формат компьютера: llm.profiles, stt/tts.remote) → настройки телефона.
+/* Файл настроек или манифест сервера ai_help (формат компьютера: llm.profiles, stt/tts.remote) → настройки телефона.
    ${KEY} в строках — место для кода доступа, который выдал администратор. */
 /* Настройки по ссылке или из файла меняют, куда уходят голос и вопросы, — без спроса нельзя: ссылку dewiar://import
    может подсунуть любая страница, код или сообщение. Показываем, на какие серверы всё переедет. */
@@ -6757,7 +6757,7 @@ function cfgAsk(m) {
   const l = (m && m.llm) || {}, prof = (l.profiles || {})[l.active] || Object.values(l.profiles || {})[0] || {};
   const rows = [prof.base_url && "Модели: " + host(prof.base_url), m && m.stt && m.stt.remote && m.stt.remote.base_url && "Распознавание речи: " + host(m.stt.remote.base_url),
                 m && m.tts && m.tts.remote && m.tts.remote.base_url && "Голос: " + host(m.tts.remote.base_url)].filter(Boolean);
-  return confirm("Перенести настройки?\n\n" + (rows.join("\n") || "без серверов") + "\n\nСоглашайтесь, только если сами открыли этот код в своей студии Dewiar.");
+  return confirm("Перенести настройки?\n\n" + (rows.join("\n") || "без серверов") + "\n\nСоглашайтесь, только если сами открыли этот код в своей студии ai_help.");
 }
 function applyConfig(m, key) {
   const fill = (v) => typeof v === "string" ? v.replace(/\$\{KEY\}/g, key || "") : v;
@@ -6778,28 +6778,28 @@ function cmpVer(a, b) {
   return 0;
 }
 /* Обновление внутри приложения (18.10: «в Загрузках копятся версии, не каждый разберётся, где удалить»): «Обновить» —
-   Dewiar сам качает новую версию в свою папку (Update.java, с проверкой sha256), открывает установщик Android, а
-   после установки файл удаляет. Старые Dewiar-….apk, скачанные браузером раньше, — «Открыть Загрузки». Нет моста
+   ai_help сам качает новую версию в свою папку (Update.java, с проверкой sha256), открывает установщик Android, а
+   после установки файл удаляет. Старые ai_help-….apk, скачанные браузером раньше, — «Открыть Загрузки». Нет моста
    (старая сборка) — как раньше: ссылка для браузера. */
 let updInfo = null, updWantInstall = false;
 function updRender(html, cls) { const r = $("#upd-res"); if (r) { r.className = "res " + (cls || "ok"); r.innerHTML = html; updWire(); } }
 function updWire() {
   const go = $("#upd-go"), inst = $("#upd-inst"), dl = $("#upd-dl");
-  if (go) go.onclick = () => { if (!updInfo) return; updRender(`Скачиваю Dewiar ${esc(updInfo.version)}… <b id="upd-pct"></b>`); D.updateGet(updInfo.url, updInfo.sha || ""); };
+  if (go) go.onclick = () => { if (!updInfo) return; updRender(`Скачиваю ai_help ${esc(updInfo.version)}… <b id="upd-pct"></b>`); D.updateGet(updInfo.url, updInfo.sha || ""); };
   if (inst) inst.onclick = () => updInstall();
-  if (dl) dl.onclick = () => { if (!D.openDownloads()) toast("Откройте «Файлы» → «Загрузки» и удалите Dewiar-….apk"); };
+  if (dl) dl.onclick = () => { if (!D.openDownloads()) toast("Откройте «Файлы» → «Загрузки» и удалите ai_help-….apk"); };
 }
 function updInstall() {
   const r = D.updateInstall();
-  if (r === "perm") { updWantInstall = true; updRender(`Разрешите Dewiar устанавливать обновления (один раз) — вернитесь, и установка начнётся сама.<button class="btn w" id="upd-inst" style="margin-top:8px">Установить</button>`); }
-  else if (r === "ok") updRender(`Открылась установка — нажмите «Обновить». Скачанный файл Dewiar потом удалит сам.`);
+  if (r === "perm") { updWantInstall = true; updRender(`Разрешите ai_help устанавливать обновления (один раз) — вернитесь, и установка начнётся сама.<button class="btn w" id="upd-inst" style="margin-top:8px">Установить</button>`); }
+  else if (r === "ok") updRender(`Открылась установка — нажмите «Обновить». Скачанный файл ai_help потом удалит сам.`);
   else updRender(`Файл обновления пропал — нажмите «Обновить» ещё раз.<button class="btn w" id="upd-go" style="margin-top:8px">Обновить</button>`, "bad");
 }
 N.on("upd_progress", e => { const p = $("#upd-pct"); if (p) p.textContent = e.pct >= 0 ? e.pct + "%" : ""; });
 N.on("upd_ready", () => { plog("info", "⬇️ обновление скачано — открываю установку"); updInstall(); });
 N.on("upd_error", e => updRender(`Не скачалось: ${esc(e.error || "ошибка связи")}.<button class="btn w" id="upd-go" style="margin-top:8px">Попробовать ещё раз</button>`, "bad"));
 document.addEventListener("visibilitychange", () => { if (!document.hidden && updWantInstall && D.updateCanInstall && D.updateCanInstall()) { updWantInstall = false; updInstall(); } });
-const UPD_OLD = `<p class="hint" style="margin:8px 2px 0">Раньше обновления скачивал браузер — в «Загрузках» могли остаться старые Dewiar-….apk, их можно удалить.</p><button class="btn w" id="upd-dl" style="margin-top:6px">Открыть Загрузки</button>`;
+const UPD_OLD = `<p class="hint" style="margin:8px 2px 0">Раньше обновления скачивал браузер — в «Загрузках» могли остаться старые ai_help-….apk, их можно удалить.</p><button class="btn w" id="upd-dl" style="margin-top:6px">Открыть Загрузки</button>`;
 async function checkUpdate(manual) {
   const r = $("#upd-res");
   try {
@@ -6810,9 +6810,9 @@ async function checkUpdate(manual) {
       const url = UPD_URL.replace(/latest\.json$/, hands && a.hands_apk ? a.hands_apk : a.apk);
       updInfo = { version: a.version, url, sha: hands && a.hands_apk ? a.hands_sha256 : a.sha256 };
       if (r) {
-        if (D.updateGet) updRender(`Есть Dewiar ${esc(a.version)}.<button class="btn w p" id="upd-go" style="margin-top:8px">Обновить</button>`);
-        else { r.className = "res ok"; r.innerHTML = `Есть Dewiar ${esc(a.version)}. <a href="${esc(url)}">Скачать</a> — откройте файл и нажмите «Обновить».`; }
-      } else D.notify("Новая версия Dewiar " + a.version, "Ещё → О приложении → Обновить");
+        if (D.updateGet) updRender(`Есть ai_help ${esc(a.version)}.<button class="btn w p" id="upd-go" style="margin-top:8px">Обновить</button>`);
+        else { r.className = "res ok"; r.innerHTML = `Есть ai_help ${esc(a.version)}. <a href="${esc(url)}">Скачать</a> — откройте файл и нажмите «Обновить».`; }
+      } else D.notify("Новая версия ai_help " + a.version, "Ещё → О приложении → Обновить");
     } else if (manual && r) updRender("У вас последняя версия." + (D.openDownloads ? UPD_OLD : ""));
   } catch (e) { if (manual && r) { r.className = "res bad"; r.textContent = "Не проверилось: " + e.message; } }
 }
@@ -6947,7 +6947,7 @@ N.on("htmlview", (e) => { const f = htmlViewSave; htmlViewSave = null; if (e.sav
 // вернулись из настроек Android после «Включить» — карточка «Управлять приложениями» показывает новое состояние
 N.on("resume", () => { if (handsAsked && Date.now() - handsAsked < 10 * 60000 && $("#hands-card")) { $("#hands-card").innerHTML = handsCard(); wireHands(); } });
 N.on("pause", () => { if (state === "listening") stopListen(), setState("idle"); });
-/* Что пришло снаружи (MainActivity.handle): при запуске — через Dewiar.takeIntent(), когда страница уже открыта — событием
+/* Что пришло снаружи (MainActivity.handle): при запуске — через ai_help.takeIntent(), когда страница уже открыта — событием
    intent. listen — кнопка помощника, type — ярлык «написать», say — текст из «Поделиться», import — файл настроек,
    link — ссылка dewiar:// (QR с настройками или адрес сервера). */
 function handleIntent(e) {
@@ -6982,10 +6982,10 @@ function handleIntent(e) {
   else if (e.action === "close_call") {                                             // уведомление звонка близкого (CloseLive)
     clAutoAnswer = e.answer ? { pid: e.pid, until: Date.now() + 40000 } : null; clPoll(); }
   else if (e.action === "link" && /^dewiar:\/\/close/.test(e.url || "")) clAcceptLink(e.url);    // приглашение в «Близкие»
-  else if (e.action === "link" && /^dewiar:\/\/ref/.test(e.url || "")) {            // приглашение друга: …/download.php?ref= → «Открыть в Dewiar»
+  else if (e.action === "link" && /^dewiar:\/\/ref/.test(e.url || "")) {            // приглашение друга: …/download.php?ref= → «Открыть в ai_help»
     S.refPending = ((/[?&]c=([A-Za-z0-9]+)/.exec(e.url) || [])[1] || "").toUpperCase(); saveS();
     if (S.llm.cloud) refPendingUse();
-    else showBot("Код приглашения сохранён. Подключите мозг бесплатно через Dewiar — и подарок придёт сам.");
+    else showBot("Код приглашения сохранён. Подключите мозг бесплатно через ai_help — и подарок придёт сам.");
   }
   else if (e.action === "link") { const m = /server=([^&]+)/.exec(e.url || ""); if (m) { openSettings("brain"); setTimeout(() => { const d = $(".brainalt"); if (d) d.open = true; $('.tile[data-w="pc"]').click(); $("#w-addr").value = decodeURIComponent(m[1]); }, 300); } }
 }
@@ -7014,7 +7014,7 @@ function clKeys() {
 }
 const clToken = (s) => { s = String(s || "").trim(); const m = /[?&](?:close|t)=([A-Za-z0-9_-]+)/.exec(s); if (m) s = m[1]; s = s.replace(/[^A-Za-z0-9_-]/g, ""); return s.length >= 8 && s.length <= 64 ? s : ""; };
 async function clReq(method, path, body, query) {
-  const c = syncCred(); if (!c) throw new Error("«Близкие» работают через Dewiar: войдите аккаунтом dewiar.pro или подключите мозг Dewiar.");
+  const c = syncCred(); if (!c) throw new Error("«Близкие» работают через ai_help: войдите аккаунтом dewiar.pro или подключите мозг ai_help.");
   const h = { Authorization: "Bearer " + c.token, "Content-Type": "application/json" }; if (c.link && c.link !== c.token) h["X-Sync-Link"] = c.link;
   const r = await http(method, c.base + "?p=" + path + (query || ""), { headers: h, body: body == null ? null : body, timeout: 60000 });
   let d = {}; try { d = JSON.parse(r.body || "{}"); } catch (e) { }
@@ -7111,7 +7111,7 @@ const clNick = (w) => { const m = CL_NICK_RX.exec(w); return m ? CL_NICK[m[1]] :
    Андрею» — «Готово, открыто в SMS», а что его нет в «Близких», человек так и не узнал). */
 function notCloseHint(who) {
   try { const ps = clLoad().people || []; if (!who || !ps.length || /^[\d+\s()-]+$/.test(who) || clMatch(who, ps)) return "";
-    return ` Скажи ещё одной фразой, что «${String(who).slice(0, 40)}» нет в «Близких» Dewiar: чтобы переписываться через помощников, его можно пригласить («Близкие» → «Пригласить»).`; }
+    return ` Скажи ещё одной фразой, что «${String(who).slice(0, 40)}» нет в «Близких» ai_help: чтобы переписываться через помощников, его можно пригласить («Близкие» → «Пригласить»).`; }
   catch (e) { return ""; }
 }
 function clMatch(name, people, all) {                 // «Андрею», «маме», «Исаевой Людмиле» -> человек (по общему началу слов), как match_name в close.py
@@ -7143,7 +7143,7 @@ const clStdB64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x800
 async function clSend(who, text, files, kind, extra) {
   clLoad(); if (!CLS.me.pid || Date.now() - (CLS.hello || 0) > 600000) await clHello();
   const p = clPerson(who), k = clKeys();
-  if (!(p.devs || []).length) throw new Error(`У ${p.name} Dewiar ещё не открывался после приглашения — сообщение дойдёт, когда откроет.`);
+  if (!(p.devs || []).length) throw new Error(`У ${p.name} ai_help ещё не открывался после приглашения — сообщение дойдёт, когда откроет.`);
   const fl = [];
   for (const f of files || []) {                // {name, type, bytes: Uint8Array}
     if (f.bytes.length > 10 * 1024 * 1024) throw new Error(`«${f.name}» больше 10 МБ — такие пока не отправить.`);
@@ -7196,7 +7196,7 @@ function clReAt(pid, mid, who, e) {
 async function clReact(pid, mid, e) {
   clLoad(); if (!CLS.me.pid || Date.now() - (CLS.hello || 0) > 600000) await clHello();
   const p = clPerson(pid), k = clKeys();
-  if (!(p.devs || []).length) throw new Error(`У ${p.name} Dewiar ещё не открывался — реакция не дойдёт.`);
+  if (!(p.devs || []).length) throw new Error(`У ${p.name} ai_help ещё не открывался — реакция не дойдёт.`);
   const was = (((clLoad().hist[p.pid] || []).find(x => x.mid === mid) || {}).rx || {}).me || "";
   clReAt(p.pid, mid, "me", e);
   try {
@@ -7278,8 +7278,8 @@ function clSchedule() {
 }
 function clPrompt() {
   const st = clLoad(); if (!st.people.length) return "";
-  return "БЛИЗКИЕ (переписка с их помощниками Dewiar, сообщения шифруются): " + st.people.map(p => p.name).join(", ")
-    + ". Кто-то из них (в любой форме имени: «Люде» = Людмила, «Исаевой Людмиле» = Людмила Исаева) — СНАЧАЛА через Dewiar: «напиши/передай/скажи» — close_send (дойдёт в его Dewiar, он услышит вслух), «позвони» — close_call (video true — «по видео»); «что мне писали», «что ответила мама» — close_read; «где мама?», «далеко ли Андрей?» — close_where (по радару «Рядом»; адресов не называй); «помаши маме» — close_wave. Только людям НЕ из этого списка — телефон (call) и мессенджеры.";
+  return "БЛИЗКИЕ (переписка с их помощниками ai_help, сообщения шифруются): " + st.people.map(p => p.name).join(", ")
+    + ". Кто-то из них (в любой форме имени: «Люде» = Людмила, «Исаевой Людмиле» = Людмила Исаева) — СНАЧАЛА через ai_help: «напиши/передай/скажи» — close_send (дойдёт в его ai_help, он услышит вслух), «позвони» — close_call (video true — «по видео»); «что мне писали», «что ответила мама» — close_read; «где мама?», «далеко ли Андрей?» — close_where (по радару «Рядом»; адресов не называй); «помаши маме» — close_wave. Только людям НЕ из этого списка — телефон (call) и мессенджеры.";
 }
 /* «Отправлено» ✓, «Доставлено» ✓✓, «Прочитано» ✓✓ мятным (24.10, владелец: «не понятно, прочитал ли человек сообщение,
    дошло ли оно»). sid — номер письма в ящике близкого (/close/send), marks[pid] = [забрал до, прочитал до] (/close/inbox). */
@@ -7290,7 +7290,7 @@ function clMark(m, pid) {
 }
 const CL_TICK = { sent: ["Отправлено", "M5 12.5l4 4 9-9"], dlv: ["Доставлено", "M2.5 12.5l4 4 9-9M10.5 15.5l1 1 9-9"], read: ["Прочитано", "M2.5 12.5l4 4 9-9M10.5 15.5l1 1 9-9"] };
 const clTick = (m, pid) => { const k = clMark(m, pid); return k ? `<i class="clck ${k}" aria-label="${CL_TICK[k][0]}"><svg viewBox="0 0 24 24"><path d="${CL_TICK[k][1]}"/></svg></i>` : ""; };
-const CL_MARK_RU = { read: " [прочитано]", dlv: " [доставлено, ещё не прочитано]", sent: " [ещё не доставлено — его Dewiar не забирал почту]" };
+const CL_MARK_RU = { read: " [прочитано]", dlv: " [доставлено, ещё не прочитано]", sent: " [ещё не доставлено — его ai_help не забирал почту]" };
 /* переписку открыли (или помощница прочитала её вслух) — близкому «прочитано»: его письма до последнего номера */
 function clSeen(pid) {
   const st = clLoad(), top = Math.max(0, ...(st.hist[pid] || []).filter(m => !m.out).map(m => +m.sid || 0));
@@ -7309,7 +7309,7 @@ async function clInvite(renew) {
 }
 async function clAcceptLink(link) {
   const t = clToken(link); if (!t) { showBot("Это не ссылка-приглашение в «Близкие».", "err"); return; }
-  if (!syncCred()) { S.closePending = t; saveS(); showBot("Приглашение в «Близкие» сохранено. Подключите Dewiar (Настройки → Модели → «Подключить бесплатно») — и я его приму.", ""); return; }
+  if (!syncCred()) { S.closePending = t; saveS(); showBot("Приглашение в «Близкие» сохранено. Подключите ai_help (Настройки → Модели → «Подключить бесплатно») — и я его приму.", ""); return; }
   try {
     const who = await clReq("GET", "/close/peek", null, "&t=" + encodeURIComponent(t));
     if (!confirm(`Принять приглашение в «Близкие» от «${who.name}»? Ваши помощники смогут передавать друг другу сообщения.`)) return;
@@ -7337,7 +7337,7 @@ function clTransport(p) {
 async function clCall(who, video) {
   if (!window.DewiarCall) throw new Error("звонки здесь не поддерживаются");
   const p = clPerson(who);
-  if (!(p.devs || []).length) throw new Error(`У ${p.name} Dewiar ещё не открывался — позвонить пока нельзя.`);
+  if (!(p.devs || []).length) throw new Error(`У ${p.name} ai_help ещё не открывался — позвонить пока нельзя.`);
   if (!(await needPerm("android.permission.RECORD_AUDIO"))) throw new Error("нужен доступ к микрофону");
   if (video && !(await needPerm("android.permission.CAMERA"))) video = false;
   clCallPrep();
@@ -7354,7 +7354,7 @@ function clSig(peer, name, s) {
   const p = clLoad().people.find(x => x.pid === peer); if (!p) return;
   DewiarCall.signal(peer, s, {
     ring: async (r) => {
-      if (document.hidden) D.notify("📞 " + p.name + (r.video ? " — видеозвонок" : " звонит"), "Откройте Dewiar, чтобы ответить");
+      if (document.hidden) D.notify("📞 " + p.name + (r.video ? " — видеозвонок" : " звонит"), "Откройте ai_help, чтобы ответить");
       clCallPrep(); closeSheets();
       if (r.video && !D.has("android.permission.CAMERA")) await needPerm("android.permission.CAMERA");
       if (!D.has("android.permission.RECORD_AUDIO")) await needPerm("android.permission.RECORD_AUDIO");
@@ -7365,7 +7365,7 @@ function clSig(peer, name, s) {
     busy: (r) => clSend(peer, "", [], "sig", { s: { type: "busy", call: r.call } }).catch(() => { }),
   });
 }
-/* сканер кодов (assets/codes.js): QR, Aztec и печать Dewiar. Нашёлся код — фирменный звук, дальше по смыслу:
+/* сканер кодов (assets/codes.js): QR, Aztec и печать ai_help. Нашёлся код — фирменный звук, дальше по смыслу:
    приглашение в «Близкие» или от друга, ссылка dewiar:// (настройки с компьютера), обычная ссылка — открыть, текст — показать. */
 function scanChime() {                            // «нашёл!»: искра вверх — две стеклянные ноты и мерцание
   try {
@@ -7385,7 +7385,7 @@ async function scanCode() {
   if (!window.DewiarCodes || !window.ZXing) { toast("Сканер здесь недоступен"); return; }
   if (!(await needPerm("android.permission.CAMERA"))) { showBot("Для сканера нужен доступ к камере.", "err"); return; }
   closeSheets(); try { stopListen(); } catch (e) { }
-  DewiarCodes.scan({ title: "Наведите на код", sub: "QR, штрихкод, Data Matrix, печать Dewiar", onError: (m) => showBot("Сканер: " + m, "err"),
+  DewiarCodes.scan({ title: "Наведите на код", sub: "QR, штрихкод, Data Matrix, печать ai_help", onError: (m) => showBot("Сканер: " + m, "err"),
     onResult: (txt, fmt) => { scanChime(); scanResult(txt, fmt); } });
 }
 function scanResult(txt, format) {
@@ -7483,7 +7483,7 @@ const clKb = (n) => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + "
 let clTab = "close";
 function clTabs() { $$("#cl-tabs button").forEach(b => b.onclick = () => { clTab = b.dataset.t; clRender(); }); }
 const clOffers = (st) => (st.offers || []).map(o => `<div class="card clof"><b>${esc(o.name)} зовёт вас в «Близкие»</b>
-  <p class="hint" style="margin:4px 0 10px">Вы связаны приглашением в Dewiar. Согласитесь — и ваши помощники смогут передавать друг другу сообщения, можно будет созваниваться.</p>
+  <p class="hint" style="margin:4px 0 10px">Вы связаны приглашением в ai_help. Согласитесь — и ваши помощники смогут передавать друг другу сообщения, можно будет созваниваться.</p>
   <div class="row2"><button class="btn p" data-y="${esc(o.pid)}" style="flex:1">Принять</button><button class="btn" data-n="${esc(o.pid)}" style="flex:1">Не сейчас</button></div></div>`).join("");
 function clOfferBind() {
   $$(".clof [data-y], .clof [data-n]").forEach(b => b.onclick = async () => { const pid = b.dataset.y || b.dataset.n, yes = !!b.dataset.y; b.disabled = true;
@@ -7497,13 +7497,13 @@ function clRender() {
   const st = clLoad(), box = $("#close-body"), p = clCur && st.people.find(x => x.pid === clCur);
   $("#cl-h").firstChild.textContent = p ? "" : clTab === "ref" ? "Рефералы" : "Близкие";
   $("#cl-inv").style.display = p ? "none" : "";
-  if (!syncCred()) { box.innerHTML = `<div class="card"><b>Нужен Dewiar</b><p class="hint" style="margin:6px 0 10px">«Близкие» работают через облако Dewiar: подключите мозг бесплатно или войдите аккаунтом dewiar.pro.</p><button class="btn p w" id="cl-brain">Подключить</button></div>`;
+  if (!syncCred()) { box.innerHTML = `<div class="card"><b>Нужен ai_help</b><p class="hint" style="margin:6px 0 10px">«Близкие» работают через облако ai_help: подключите мозг бесплатно или войдите аккаунтом dewiar.pro.</p><button class="btn p w" id="cl-brain">Подключить</button></div>`;
     $("#cl-brain").onclick = () => openSettings("brain"); return; }
   if (p) {
     delete st.unread[p.pid]; clSave(); clBadge(); clSeen(p.pid);
     const h = st.hist[p.pid] || [];
     box.innerHTML = `<div class="clh"><button class="ib soft" id="cl-back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>${clAvaH(p.pid, p.name, p.face)}
-        <div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${p.about ? esc(p.about) + " · " : ""}${(p.devs || []).length ? "сообщения шифруются" : "ещё не открывал Dewiar"}</small></div>
+        <div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${p.about ? esc(p.about) + " · " : ""}${(p.devs || []).length ? "сообщения шифруются" : "ещё не открывал ai_help"}</small></div>
         ${(p.devs || []).length && window.DewiarCall ? `<button class="ib soft" id="cl-call" title="Позвонить"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
           <button class="ib soft" id="cl-vcall" title="Видеозвонок"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg></button>` : ""}
         ${h.length ? `<button class="ib soft" id="cl-wipe" title="Очистить переписку" aria-label="Очистить переписку"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/></svg></button>` : ""}</div>
@@ -7550,7 +7550,7 @@ function clRender() {
     + (st.people.length ? st.people.map(x => `<div class="clp" data-pid="${esc(x.pid)}">${clAvaH(x.pid, x.name, x.face)}
         <span><b>${esc(x.name)}</b><small>${last(x)}</small></span>${st.unread[x.pid] ? `<em>${st.unread[x.pid]}</em>` : ""}
         ${(x.devs || []).length && window.DewiarCall ? `<button class="ib soft" data-call="${esc(x.pid)}" title="Позвонить">${PH}</button><button class="ib soft" data-vcall="${esc(x.pid)}" title="Видеозвонок">${VI}</button>` : ""}</div>`).join("")
-      : `<div class="card"><b>Пока никого</b><p class="hint" style="margin:4px 0 0">Нажмите «Пригласить» — покажите близкому печать Dewiar или отправьте ссылку. Потом говорите: «напиши маме, что я задержусь», «позвони маме по видео».</p></div>`)
+      : `<div class="card"><b>Пока никого</b><p class="hint" style="margin:4px 0 0">Нажмите «Пригласить» — покажите близкому печать ai_help или отправьте ссылку. Потом говорите: «напиши маме, что я задержусь», «позвони маме по видео».</p></div>`)
     + `<div id="cl-invbox"></div>`
     + (inv && !clInvOpen ? `<button class="btn w clinvrow" id="cl-inv-show">Ссылка-приглашение действует до ${new Date(inv.expires * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} — показать печать</button>` : "")
     + clLiveCard()
@@ -7632,10 +7632,10 @@ const clLiveOn = () => clLiveWanted() && !liteOn();      // лёгкий реж�
 function clLiveCard() {
   if (!D.closeLive || !clLoad().people.length) return "";
   const batt = clLiveOn() && D.batteryOk && !D.batteryOk();
-  return `<h3>Когда приложение закрыто</h3><div class="card"><div class="sw"><div>Сообщения и звонки — сразу<small>В шторке — тихий значок «Dewiar на связи»; звонок близкого — на весь экран, даже на заблокированном</small></div>
+  return `<h3>Когда приложение закрыто</h3><div class="card"><div class="sw"><div>Сообщения и звонки — сразу<small>В шторке — тихий значок «ai_help на связи»; звонок близкого — на весь экран, даже на заблокированном</small></div>
     <label class="tg"><input type="checkbox" id="cl-live" ${clLiveWanted() ? "checked" : ""}><i></i></label></div>
     ${clLiveWanted() && liteOn() ? `<p class="hint" style="margin:8px 2px 0">Сейчас лёгкий режим (${esc(liteWhyNow)}): новые сообщения — проверка раз в 15 минут, без постоянной связи.</p>` : ""}
-    ${batt ? `<button class="btn w" id="cl-batt" style="margin-top:10px">Разрешить работу в фоне</button><p class="hint" style="margin:6px 2px 0">Иначе телефон может усыплять Dewiar, и звонки будут доходить с опозданием.</p>` : ""}</div>`;
+    ${batt ? `<button class="btn w" id="cl-batt" style="margin-top:10px">Разрешить работу в фоне</button><p class="hint" style="margin:6px 2px 0">Иначе телефон может усыплять ai_help, и звонки будут доходить с опозданием.</p>` : ""}</div>`;
 }
 function clLiveBind() {
   if ($("#cl-live")) $("#cl-live").onchange = async () => { const on = $("#cl-live").checked; S.close = Object.assign({}, S.close, { live: on }); saveS();
@@ -7652,12 +7652,12 @@ function clInvShow(d) {
   const code = String(d.link || "").split("&from=")[0];          // в коде — короткая ссылка (без имени): код чище и легче читается
   const seal = window.DewiarCodes && window.ZXing ? DewiarCodes.seal(code) : "";
   box.innerHTML = `<div class="card clinv"><div class="clqr ${seal ? "seal" : ""}" id="cl-code">${seal || (typeof qrcode === "function" ? clQr(code) : "")}</div>
-    <p class="hint" style="margin:8px 0">Покажите печать близкому: в Dewiar — «Сканер» в «Близких», без Dewiar — Google Lens. Или отправьте ссылку. Одна ссылка — для всех, кого зовёте, 7 дней; поэтому отправляйте её только своим.</p><p class="hint cllinks">${seal ? `<a href="#" id="cl-code-qr">Обычный QR</a>` : ""}<a href="#" id="cl-renew">Новая ссылка</a></p>
+    <p class="hint" style="margin:8px 0">Покажите печать близкому: в ai_help — «Сканер» в «Близких», без ai_help — Google Lens. Или отправьте ссылку. Одна ссылка — для всех, кого зовёте, 7 дней; поэтому отправляйте её только своим.</p><p class="hint cllinks">${seal ? `<a href="#" id="cl-code-qr">Обычный QR</a>` : ""}<a href="#" id="cl-renew">Новая ссылка</a></p>
     <div class="row2"><button class="btn p" id="cl-share" style="flex:1">Отправить</button><button class="btn" id="cl-copy" style="flex:1">Копировать</button><button class="btn" id="cl-inv-hide" style="flex:1">Скрыть</button></div></div>`;
   $("#cl-inv-hide").onclick = () => { clInvOpen = false; clRender(); };
   if ($("#cl-code-qr")) $("#cl-code-qr").onclick = (e) => { e.preventDefault(); const c = $("#cl-code"), isSeal = c.classList.contains("seal");
-    c.innerHTML = isSeal ? clQr(code) : seal; c.classList.toggle("seal", !isSeal); e.target.textContent = isSeal ? "Печать Dewiar" : "Обычный QR"; };
-  $("#cl-share").onclick = () => D.share(`Добавь меня в «Близкие» в Dewiar — наши помощники смогут передавать друг другу сообщения: ${d.link}`);
+    c.innerHTML = isSeal ? clQr(code) : seal; c.classList.toggle("seal", !isSeal); e.target.textContent = isSeal ? "Печать ai_help" : "Обычный QR"; };
+  $("#cl-share").onclick = () => D.share(`Добавь меня в «Близкие» в ai_help — наши помощники смогут передавать друг другу сообщения: ${d.link}`);
   $("#cl-copy").onclick = () => { D.copy(d.link); toast("Ссылка скопирована"); };
   $("#cl-renew").onclick = (e) => { e.preventDefault();                        // попала не туда — прежняя перестаёт действовать
     if (confirm("Сделать новую ссылку? Старая перестанет действовать — те, кто уже добавился, останутся в близких.")) clInvite(true).then(clInvShow, (x) => toast(x.message, 4000)); };
@@ -7674,7 +7674,7 @@ function clQr(text) {                             // QR как в студии: 
    На радаре — близкие, которые сами решили показать, где они: ближе к центру — ближе к вам (шкала логарифмическая:
    300 м, 3 км, 30 км). Видно «сколько и в какую сторону», а не точку на карте. Своё место показываю только отмеченным
    близким и на срок (час, до вечера, всегда); оно шифруется здесь же, как сообщения (kind «geo»: сервер хранит одно
-   последнее и видит только, кому и когда) и обновляется, пока Dewiar открыт — в фоне за телефоном не следим.
+   последнее и видит только, кому и когда) и обновляется, пока ai_help открыт — в фоне за телефоном не следим.
    «👋 Помахать» — сообщение {wave: 1, t: "👋"}: у близкого волны от вашего кружка, всплывающее «Андрей машет вам» и голос;
    старые программы покажут просто «👋». Место телефона — D.locate (Loc.java; в браузере — geolocation), ответ событием loc. */
 const RAD_STALE = 15 * 60000, RAD_PUSH = 4 * 60000;
@@ -7740,7 +7740,7 @@ function meetRender() {
       const b = $("#mt-go"), name = $("#mt-name").value.trim();
       if (!name) { toast("Как вас называть? Достаточно имени."); $("#mt-name").focus(); return; }
       b.disabled = true; b.textContent = "Определяю место…";
-      let g; try { g = await myPlace(60, true); } catch (e) { b.disabled = false; b.textContent = h ? "Сохранить" : "Отметиться"; toast(e.kind === "perm" ? "Разрешите Dewiar место — иначе не понять, кто рядом." : e.kind === "off" ? "Включите определение места в телефоне." : e.message, 5000); return; }
+      let g; try { g = await myPlace(60, true); } catch (e) { b.disabled = false; b.textContent = h ? "Сохранить" : "Отметиться"; toast(e.kind === "perm" ? "Разрешите ai_help место — иначе не понять, кто рядом." : e.kind === "off" ? "Включите определение места в телефоне." : e.message, 5000); return; }
       // не через mtCall: при ошибке («без ссылок и номеров») анкета остаётся как есть — с тем, что человек вписал
       try { MT = await clReq("POST", "/meet/here", { lat: g.lat, lon: g.lon, name, about: $("#mt-about").value.trim(), place: $("#mt-place").value.trim(), hours: mtHours }); mtErr = ""; mtEdit = false; meetRender(); }
       catch (e) { toast(e.message, 5000); b.disabled = false; b.textContent = h ? "Сохранить" : "Отметиться"; }
@@ -7774,7 +7774,7 @@ function meetRender() {
   $$("[data-chat]").forEach(b => b.onclick = async () => { b.disabled = true; try { await clHello(); } catch (e) { } clTab = "close"; clCur = b.dataset.chat; clRender(); });
   $$("[data-block]").forEach(b => b.onclick = () => { if (!confirm("Заблокировать? Вы больше не увидите друг друга во Встречах, а если уже в «Близких» — он оттуда уйдёт.")) return;
     mtMenu = ""; mtCall("/meet/block", { mid: b.dataset.block }, b).then(() => toast("Заблокировано")).catch(() => { }); });
-  $$("[data-report]").forEach(b => b.onclick = () => { const why = prompt("Что случилось? Можно коротко — это увидит только администратор Dewiar.", ""); if (why === null) return;
+  $$("[data-report]").forEach(b => b.onclick = () => { const why = prompt("Что случилось? Можно коротко — это увидит только администратор ai_help.", ""); if (why === null) return;
     mtMenu = ""; mtCall("/meet/report", { mid: b.dataset.report, why }, b).then(() => toast("Спасибо. Жалоба отправлена, вы больше не увидите друг друга")).catch(() => { }); });
 }
 
@@ -7814,7 +7814,7 @@ async function myPlace(maxAgeSec, ask) {
   if (!radCan()) {
     if (!ask) throw Object.assign(new Error("нет разрешения на местоположение"), { kind: "perm" });
     const ok = await needPerm(RAD_FINE);
-    if (!ok && !D.has(RAD_COARSE)) throw Object.assign(new Error("Dewiar не разрешили определять место"), { kind: "perm" });
+    if (!ok && !D.has(RAD_COARSE)) throw Object.assign(new Error("ai_help не разрешили определять место"), { kind: "perm" });
   }
   const e = await new Promise((res) => {
     const w = (x) => { clearTimeout(t); res(x); }, t = setTimeout(() => { const i = locWait.indexOf(w); if (i >= 0) locWait.splice(i, 1); res({ error: "место не определилось за полминуты" }); }, 30000);
@@ -7970,7 +7970,7 @@ function radRender() {
       <div class="rad-me" aria-label="Вы">Я</div><div id="rad-ppl"></div></div>
       <button class="ib soft rad-cmp${radCompass ? " on" : ""}" id="rad-cmp" aria-pressed="${radCompass}" aria-label="Повернуть радар по компасу" title="По компасу"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button></div>
     <div id="rad-card"></div><div id="rad-rest"></div>
-    <p class="hint rad-priv">Место шифруется на телефоне — сервер Dewiar его не видит. Близкие видят только расстояние и сторону, пока вы разрешили; ваш компьютер с Dewiar — тоже, чтобы радар был и там. Обновляется, когда Dewiar открыт.</p>`;
+    <p class="hint rad-priv">Место шифруется на телефоне — сервер ai_help его не видит. Близкие видят только расстояние и сторону, пока вы разрешили; ваш компьютер с ai_help — тоже, чтобы радар был и там. Обновляется, когда ai_help открыт.</p>`;
   $("#rad-edit").onclick = () => { radEdit = !radEdit; radEditSel = null; radEditMode = cfg.until === -1 ? "always" : "hour"; radRender(); };
   $("#rad-cmp").onclick = () => radCompassSet(!radCompass);
   if (radEdit) radEditBind();
@@ -7989,14 +7989,14 @@ function radRender() {
   const asked = cfg.asked || {};
   $("#rad-rest").innerHTML = rest.length ? `<h3>Ещё не на радаре</h3>` + rest.map(p => {
     const was = Date.now() - (asked[p.pid] || 0) < 3600e3, can = (p.devs || []).length;
-    return `<div class="clp rad-rp"><i class="clava" style="--c:${clCol(p.pid)}">${esc((p.name || "?")[0].toUpperCase())}</i><span><b>${esc(p.name)}</b><small>${can ? "пока не показывает, где он" + (/а$|я$/i.test(radFirst(p.name)) ? "а" : "") : "ещё не открывал Dewiar"}</small></span>
+    return `<div class="clp rad-rp"><i class="clava" style="--c:${clCol(p.pid)}">${esc((p.name || "?")[0].toUpperCase())}</i><span><b>${esc(p.name)}</b><small>${can ? "пока не показывает, где он" + (/а$|я$/i.test(radFirst(p.name)) ? "а" : "") : "ещё не открывал ai_help"}</small></span>
       ${can ? `<button class="btn rad-ask" data-pid="${esc(p.pid)}" ${was ? "disabled" : ""}>${was ? "Позвали" : "Позвать"}</button>` : ""}</div>`;
   }).join("") : "";
   $$(".rad-ask").forEach(b => b.onclick = async () => {
     b.disabled = true;
     try {
       const p = clPerson(b.dataset.pid);
-      await clSend(p.pid, "📍 Покажешь мне, где ты? В Dewiar: «Близкие» → «Рядом» → «Показать себя». Я тебе тоже покажу.", []);
+      await clSend(p.pid, "📍 Покажешь мне, где ты? В ai_help: «Близкие» → «Рядом» → «Показать себя». Я тебе тоже покажу.", []);
       S.radar = Object.assign(radCfg(), { asked: Object.assign({}, radCfg().asked, { [p.pid]: Date.now() }) }); saveS();
       b.textContent = "Позвали"; toast(`Позвали ${radFirst(p.name)} на радар`);
     } catch (e) { b.disabled = false; toast(e.message, 4000); }
@@ -8212,12 +8212,12 @@ setInterval(() => { if (!document.hidden) welcomeSeen(); }, 60000);     // по�
     showBot(gfix(`Привет! Я ${persona().name}. Давайте поговорим прямо сейчас — без входа и установки. Нажмите на меня и говорите или напишите.`));
     showCard(`<div class="start"><button class="btn w" onclick="startLogin()">Войти — без ограничений и с делами</button></div>`);
   } else if (!S.llm.base_url && !loggedIn()) {
-    // первый запуск: одна понятная кнопка (отзыв: «не понимаю, как ей мозг включить») — бесплатная проба Dewiar;
+    // первый запуск: одна понятная кнопка (отзыв: «не понимаю, как ей мозг включить») — бесплатная проба ai_help;
     // своя модель, ключ сервиса и код с другого устройства — второй кнопкой
     if (S.join) { showBot(gfix(`Привет! Я ${persona().name}. Заявка отправлена — как только её одобрят, я подключусь сама и скажу. Обычно это быстро.`)); setTimeout(() => joinPoll(false).catch(() => {}), 2500); }
     else showBot(gfix(`Привет! Я ${persona().name}. Чтобы мы могли поговорить, меня нужно один раз подключить — это бесплатно и займёт минуту.`));
     showCard(S.join ? `<div class="row2"><button class="btn p" onclick="joinPoll(true).then(d => d && !d.key && toast((d && d.text) || 'Пока ждёт проверки')).catch(e => toast(e.message))" style="flex:1">Проверить</button><button class="btn" onclick="openBrain()" style="flex:1">Другие способы</button></div>`
-      : `<div class="start"><button class="btn p w" onclick="openBrain('join')">Подключить бесплатно</button><button class="btn w" onclick="openBrain('dwkey')">Dewiar уже есть на компьютере — ввести код</button><button class="btn w ghost" onclick="openBrain()">Свой ключ или своя модель</button></div>`); }
+      : `<div class="start"><button class="btn p w" onclick="openBrain('join')">Подключить бесплатно</button><button class="btn w" onclick="openBrain('dwkey')">ai_help уже есть на компьютере — ввести код</button><button class="btn w ghost" onclick="openBrain()">Свой ключ или своя модель</button></div>`); }
   // последний ответ — только свежий (до 20 минут): старый («С возвращением. В 15:00 встреча…» с утра) после каждого
   // запуска и обновления выглядел как новое сообщение (отчёты №52, №53). Он в истории разговора — там его и видно.
   else if (last && last.t && Date.now() - last.t < 20 * 60e3) showBot(last.content.slice(0, 400));

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     ui = Path(folder) / 'ui'
     shutil.copytree(ROOT / 'ui', ui)
-    (ui / 'assets/dewiar.js').write_text('''
+    (ui / 'assets/ai_help.js').write_text('''
       window.opens=[];window.nativeCalls=[];window.commands=[];window.screenGranted=false;
       window.folders={request_supported:true,pending:'',folders:{documents:{state:'unchecked',readable:false},workspace:{state:'unchecked',readable:false}}};
       window.api=()=>({

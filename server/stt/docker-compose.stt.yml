@@ -1,5 +1,5 @@
 # =============================================================================
-#  DEWIAR STT — распознавание речи GigaAM на видеокарте для приложений Dewiar.
+#  DEWIAR STT — распознавание речи GigaAM на видеокарте для приложений ai_help.
 #  Положить в /var/www/dwr рядом с остальными compose-файлами, папку server/stt — в /var/www/dwr/src/dewiar-stt.
 #  В .env дописать файл в COMPOSE_FILE:  ...:docker-compose.stt.yml
 #  Запуск:  docker compose up -d --build dewiar-stt

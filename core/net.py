@@ -1,14 +1,14 @@
-"""Сеть Dewiar: прокси только для серверов Dewiar (dewiar.pro, его поддомены и свой сайт из аккаунта/облака/обновлений).
+"""Сеть ai_help: прокси только для серверов ai_help (dewiar.pro, его поддомены и свой сайт из аккаунта/облака/обновлений).
 Бывает, что провайдер блокирует dewiar.pro — тогда вход, облако, Знания, речь на сервере, обновления и модели идут
 через прокси, а всё остальное (свой сервер моделей, радио, поиск) — напрямую. У Telegram свой прокси (telegram.py).
 
 Как: httpx для каждого запроса выбирает «транспорт» по адресу (mounts). install() (из main.py) подменяет
-httpx.Client.__init__ и добавляет каждому клиенту транспорт через прокси для адресов Dewiar — так это работает во всех
+httpx.Client.__init__ и добавляет каждому клиенту транспорт через прокси для адресов ai_help — так это работает во всех
 модулях сразу, включая httpx.get/post/stream (они создают Client внутри). httpx.AsyncClient не затронут.
 Настройки берутся при создании клиента из bind(provider) — смена прокси действует со следующего запроса.
 check() — проверка связи для студии: напрямую и через прокси.
 
-Дома — напрямую (set_lan): сайт Dewiar стоит дома, а снаружи к нему ходят по имени через прокси или VPN; дома так медленно
+Дома — напрямую (set_lan): сайт ai_help стоит дома, а снаружи к нему ходят по имени через прокси или VPN; дома так медленно
 (ответ модели — минута вместо секунд), а то и вовсе не открывается. Сайт сообщает внутренний адрес своей папки
 (cloud.php ?p=/lan: http://192.168.x.x:порт/dwrapp/ и метку). Запросы к той же папке по имени (https://dewiar.pro/dwrapp/…)
 идут на внутренний адрес, если он отвечает и это именно наш сайт (подпись метки на случайное число — чужой сервер с тем же
@@ -199,7 +199,7 @@ def _hosts(extra):
 
 
 def configure(proxy="", extra_hosts=()):
-    """Прокси для серверов Dewiar ("" — напрямую) и дополнительные адреса (свой сайт, свой сервер облака).
+    """Прокси для серверов ai_help ("" — напрямую) и дополнительные адреса (свой сайт, свой сервер облака).
     Отменяет bind(): дальше действуют эти постоянные значения."""
     _state.update(proxy=proxy or "", hosts=_hosts(extra_hosts), provider=None)
 
@@ -211,7 +211,7 @@ def bind(provider):
 
 
 def current():
-    """-> (прокси, адреса Dewiar). Если provider упал — последние значения из configure()."""
+    """-> (прокси, адреса ai_help). Если provider упал — последние значения из configure()."""
     f = _state.get("provider")
     if f:
         try:
@@ -223,7 +223,7 @@ def current():
 
 
 def uses_proxy(url):
-    """Пойдёт ли этот адрес через прокси: сам адрес Dewiar или его поддомен."""
+    """Пойдёт ли этот адрес через прокси: сам адрес ai_help или его поддомен."""
     px, hosts = current()
     if not px:
         return False
@@ -243,7 +243,7 @@ class _Lazy(httpx.BaseTransport):
         return self.d.handle_request(request)
 
     def handle_request(self, request):
-        """Прокси не пускает к серверу Dewiar (403, обрыв TLS, молчит), а напрямую сервер доступен — идём напрямую и
+        """Прокси не пускает к серверу ai_help (403, обрыв TLS, молчит), а напрямую сервер доступен — идём напрямую и
         помним это DIRECT_SEC: прокси нужен только там, где dewiar.pro заблокирован, а не чтобы ломать связь там, где нет."""
         if time.time() < _direct_ok.get(request.url.host, 0):
             try:
@@ -288,7 +288,7 @@ class _Lazy(httpx.BaseTransport):
 
 
 def _patched_init(self, *a, **kw):
-    """Замена httpx.Client.__init__: адреса Dewiar (и их поддомены) — через прокси.
+    """Замена httpx.Client.__init__: адреса ai_help (и их поддомены) — через прокси.
     mounts, переданные вызывающим явно, важнее наших."""
     off = getattr(_tl, "off", False)
     px, hosts = current() if not off else ("", ())
@@ -348,7 +348,7 @@ def _probe_try(url, proxy, timeout):
     признаки блокировки (DNS не находит адрес, подменённый сертификат)."""
     _tl.off = True
     try:
-        kw = {"timeout": timeout, "follow_redirects": True, "headers": {"User-Agent": "Dewiar net check", "Cache-Control": "no-cache"}}
+        kw = {"timeout": timeout, "follow_redirects": True, "headers": {"User-Agent": "ai_help net check", "Cache-Control": "no-cache"}}
         if proxy:
             kw["mounts"] = {"all://": httpx.HTTPTransport(proxy=proxy)}
         else:
@@ -372,7 +372,7 @@ def _probe_try(url, proxy, timeout):
     except httpx.TimeoutException:
         return False, "нет ответа (время вышло)"
     except ImportError:
-        return False, "для SOCKS-прокси не хватает модуля socksio — переустановите Dewiar"
+        return False, "для SOCKS-прокси не хватает модуля socksio — переустановите ai_help"
     except Exception as e:  # noqa: BLE001
         return False, str(e)[:160]
     finally:
@@ -380,7 +380,7 @@ def _probe_try(url, proxy, timeout):
 
 
 def check(url, proxy="", timeout=8.0):
-    """Проверка связи с сервером Dewiar: напрямую и (если задан) через прокси.
+    """Проверка связи с сервером ai_help: напрямую и (если задан) через прокси.
     -> {"direct": [ок, текст], "proxy": [ок, текст] | None, "advice": текст}"""
     d = _probe_once(url, "", timeout)
     p = _probe_once(url, proxy, timeout) if proxy else None
@@ -388,7 +388,7 @@ def check(url, proxy="", timeout=8.0):
     if d[0] and (p is None or p[0]):
         advice = f"{host} открывается напрямую" + (" и через прокси." if p else ".")
     elif p and p[0]:
-        advice = f"Напрямую {host} недоступен ({d[1]}), через прокси — работает. Dewiar ходит к нему через прокси."
+        advice = f"Напрямую {host} недоступен ({d[1]}), через прокси — работает. ai_help ходит к нему через прокси."
     elif p:
         advice = f"Не открывается ни напрямую ({d[1]}), ни через прокси ({p[1]}). Проверьте адрес и порт прокси или включите VPN."
     else:
@@ -398,10 +398,10 @@ def check(url, proxy="", timeout=8.0):
 
 
 def blocked_hint():
-    """Добавка к сообщению «нет связи с сервером Dewiar»: что делать, если сайт блокирует провайдер."""
+    """Добавка к сообщению «нет связи с сервером ai_help»: что делать, если сайт блокирует провайдер."""
     px, _ = current()
     if px:
-        return f" Сейчас Dewiar ходит туда через прокси {hide(px)} — проверьте, что он работает (студия → «Dewiar.pro» → «Компьютер, сеть…» → «Сеть»)."
+        return f" Сейчас ai_help ходит туда через прокси {hide(px)} — проверьте, что он работает (студия → «Dewiar.pro» → «Компьютер, сеть…» → «Сеть»)."
     return " Если dewiar.pro у вас блокирует провайдер — укажите прокси: студия → «Dewiar.pro» → «Компьютер, сеть…» → «Сеть»."
 
 

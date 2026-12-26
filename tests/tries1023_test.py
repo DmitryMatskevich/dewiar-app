@@ -43,7 +43,7 @@ try:
            "«Что здесь бесплатно?» — коротко, раскрывается по нажатию")
         pg.click("#wlc-free summary"); pg.wait_for_timeout(150)
         free = pg.inner_text("#wlc-free")
-        ok("Ollama" in free and "талер" in free and "ключ" in free, "объяснение: облако Dewiar, свой компьютер, ключ сервиса")
+        ok("Ollama" in free and "талер" in free and "ключ" in free, "объяснение: облако ai_help, свой компьютер, ключ сервиса")
         ok(not errs, f"студия без ошибок: {errs[:2]}")
         pg.close()
 

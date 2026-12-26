@@ -156,7 +156,7 @@
     try {
       const result = await core.call('task_html_editor_load',{id:taskId,path:pathParam});
       sourceHtml = result.html; revision = result.revision; basePath = result.path; currentTitle = result.title || pathParam.split('/').pop(); loadedOriginal = sourceHtml;
-      $('#doc-title').textContent = currentTitle; document.title = `HTML · ${currentTitle} · Dewiar`;
+      $('#doc-title').textContent = currentTitle; document.title = `HTML · ${currentTitle} · ai_help`;
       const api = window.api(); if (api?.html_editor_set_title) api.html_editor_set_title(docKey,currentTitle);
       setupEditor(sourceHtml); status('HTML загружен'); markDirty(false);
       notice('В визуальном режиме скрипты, встроенные фреймы и обработчики событий отключены. Исходный результат задачи остаётся нетронутым.');
@@ -167,7 +167,7 @@
     if (!socialMode || event.origin !== location.origin || event.source !== parent || event.data?.type !== 'dewiar-social-html-load') return;
     sourceHtml = String(event.data.html || '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>').slice(0, 250000);
     currentTitle = String(event.data.title || 'Новый социальный материал').slice(0,160); loadedOriginal = sourceHtml;
-    $('#doc-title').textContent=currentTitle; document.title=`HTML · ${currentTitle} · Dewiar`;
+    $('#doc-title').textContent=currentTitle; document.title=`HTML · ${currentTitle} · ai_help`;
     setupEditor(sourceHtml); setMode('visual'); status('HTML-редактор готов'); markDirty(false);
     notice('Редактируйте оформление и структуру. При передаче в соцсеть HTML будет преобразован в обычный текст: соцсети оформляют публикацию на своей стороне.');
   }
@@ -203,7 +203,7 @@
     finally { busy=false; $('#save').disabled=false; }
   }
   async function saveAs() {
-    const api=window.api(); if (!api?.save_file) { status('«Сохранить как» доступно в приложении Dewiar',true); return; }
+    const api=window.api(); if (!api?.save_file) { status('«Сохранить как» доступно в приложении ai_help',true); return; }
     try { const result=await api.save_file(currentHtml(),currentTitle.replace(/\.(html?|htm)$/i,'')+'.html','HTML (*.html;*.htm)'); if(result)status('Копия сохранена: '+result); }
     catch(error){status(error.message||String(error),true);}
   }

@@ -3,7 +3,7 @@
 
 Запуск на Mac из каталога приложения:  python3 tools/mail_keychain_check.py
 Если во время проверки появилось окно Связки ключей — защита от окон не работает, сообщите об этом.
-Состояние «нужен доступ» при запуске из Терминала — норма: запись принадлежит Dewiar.app, а не python3.
+Состояние «нужен доступ» при запуске из Терминала — норма: запись принадлежит ai_help.app, а не python3.
 """
 import json
 import sys
@@ -23,7 +23,7 @@ def main():
         print("Связка ключей недоступна: нужен macOS и пакет pyobjc-framework-Security.")
         return 1
     guard = hasattr(S, "SecKeychainSetUserInteractionAllowed")
-    print("Запрет окон в фоне:", "есть" if guard else "НЕТ — Dewiar не будет читать пароли в фоне, только по кнопке")
+    print("Запрет окон в фоне:", "есть" if guard else "НЕТ — ai_help не будет читать пароли в фоне, только по кнопке")
     boxes = sorted((CONFIG_DIR / "mail-accounts").glob("*.json")) + [CONFIG_DIR / "mail.json"]
     for path in boxes:
         if not path.exists():

@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
             result=CommandsMixin.command(engine,cmd,args or {})
         return {'result':result,'events':list(events)}
     ui=root/'ui';shutil.copytree(ROOT/'ui',ui)
-    (ui/'assets/dewiar.js').write_text('''
+    (ui/'assets/ai_help.js').write_text('''
       window.opens=[];window.copiedImages=[];window.copiedTexts=[];window.screenGranted=false;window.screenSettings=0;
       window.resizes=[];
       window.api=()=>({async open_settings(...args){opens.push(args);return true;},

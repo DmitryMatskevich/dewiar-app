@@ -1,5 +1,5 @@
 """Страницы через браузер (browserpage.py, 30.10): Лира ответила «Страница закрыта — сайт не пускает без браузера».
-Локальный сайт отдаёт обычному запросу (httpx, User-Agent Dewiar) 403 «Just a moment…», а браузеру — страницу-проверку,
+Локальный сайт отдаёт обычному запросу (httpx, User-Agent ai_help) 403 «Just a moment…», а браузеру — страницу-проверку,
 которая через секунду сама показывает текст (как Cloudflare). Проверяем:
 — read_webpage сам открывает такую страницу в браузере в фоне и возвращает её текст;
 — пустая страница с текстом на скриптах — тоже через браузер;
@@ -43,7 +43,7 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        bot = "Dewiar/" in (self.headers.get("User-Agent") or "")
+        bot = "ai_help/" in (self.headers.get("User-Agent") or "")
         if not bot:
             HITS["browser"] += 1
         code, page = 200, PLAIN
@@ -75,7 +75,7 @@ class Off:
 
 # без браузера: обычная страница — как раньше, стена — понятный отказ без выдумки
 r = T.t_read_webpage({"url": U + "/plain"}, {})
-ok("Текст песни" in r and "браузере Dewiar" not in r, "обычный сайт читается без браузера")
+ok("Текст песни" in r and "браузере ai_help" not in r, "обычный сайт читается без браузера")
 try:
     T.t_read_webpage({"url": U + "/wall"}, {})
     ok(False, "без браузера стена — ToolError")
@@ -105,18 +105,18 @@ if not bp.find_browser():
 else:
     ctx = {"browser": bp}
     r = T.t_read_webpage({"url": U + "/wall"}, ctx)
-    ok("Текст песни" in r and "Открыто в браузере Dewiar" in r, "стена «Just a moment…» — прочитано через браузер в фоне")
+    ok("Текст песни" in r and "Открыто в браузере ai_help" in r, "стена «Just a moment…» — прочитано через браузер в фоне")
     r = T.t_read_webpage({"url": U + "/js"}, ctx)
-    ok("Текст песни" in r and "браузере Dewiar" in r, "текст на скриптах — прочитан через браузер")
+    ok("Текст песни" in r and "браузере ai_help" in r, "текст на скриптах — прочитан через браузер")
     n = HITS["browser"]
     r = T.t_read_webpage({"url": U + "/plain"}, ctx)
-    ok(HITS["browser"] == n and "браузере Dewiar" not in r, "обычный сайт — без запуска браузера")
+    ok(HITS["browser"] == n and "браузере ai_help" not in r, "обычный сайт — без запуска браузера")
     r = T.t_read_webpage({"url": U + "/stuck"}, ctx)
     ok(r == T.BROWSER_NEED_USER and "visible=true" in r, "проверка не проходит сама — модель спрашивает человека про окно")
     import subprocess, time
     time.sleep(1)
     left = subprocess.run(["pgrep", "-f", str(bp.PROFILE)], capture_output=True, text=True).stdout.split()
-    ok(not left, "после чтения браузер закрыт — процессов с профилем Dewiar не осталось")
+    ok(not left, "после чтения браузер закрыт — процессов с профилем ai_help не осталось")
 
 srv.shutdown()
 print("\nИТОГ:", "всё прошло" if not fails else f"провалов: {len(fails)}")

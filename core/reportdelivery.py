@@ -118,7 +118,7 @@ class ReportDelivery:
                     prefix,encoded=payload['shot'].split(',',1)
                     if prefix!='data:image/jpeg;base64':raise ValueError('Неверный формат снимка')
                     attachments.append(('screenshot.jpg','image/jpeg',base64.b64decode(encoded,validate=True)))
-                body='Отчёт Dewiar\nНомер: '+qid+'\n\n'+(payload.get('note') or payload.get('summary') or '')
+                body='Отчёт ai_help\nНомер: '+qid+'\n\n'+(payload.get('note') or payload.get('summary') or '')
                 if payload.get('who'):body+='\n\nАвтор: '+payload['who']
                 self.mail.send(EMAIL,SUBJECT,body,attachment_data=attachments,message_id=qid)
             except Exception as error:

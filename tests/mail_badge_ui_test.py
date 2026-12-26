@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     ui = Path(folder) / "ui"
     shutil.copytree(ROOT / "ui", ui)
-    (ui / "assets/dewiar.js").write_text('''window.calls=[];window.opens=[];
+    (ui / "assets/ai_help.js").write_text('''window.calls=[];window.opens=[];
       window.api=()=>({open_settings:(...args)=>opens.push(args)});
       window.core={_on:{},on(k,f){(this._on[k]??=[]).push(f);return this},async call(cmd,args={}){calls.push([cmd,args]);if(cmd==='mail_badge_counts')return {badge:3,filters:{important:true,unanswered:true}};return {};}};
       window.fire=(type,data)=>(core._on[type]||[]).forEach(fn=>fn(data));''')

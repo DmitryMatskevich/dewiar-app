@@ -3,8 +3,8 @@
   меня» (core close.forget), «Отметить все» — вся переписка; телефон: долгое нажатие → «Удалить у меня», корзина в
   шапке — очистить переписку. У близкого переписка остаётся (история у каждого устройства своя);
 - «как удалить прошлую встречу?» — у итога в «Суфлёре» кнопка удаления, файл — в корзину;
-- «Слух»: при распознавании сервером Dewiar показывали адрес, ключ, модель и язык — «он должен их вносить руками?».
-  Теперь «Сервер Dewiar» — отдельный вариант без полей; поля — только у «Своего сервера» (и чистые, без ключа Dewiar);
+- «Слух»: при распознавании сервером ai_help показывали адрес, ключ, модель и язык — «он должен их вносить руками?».
+  Теперь «Сервер ai_help» — отдельный вариант без полей; поля — только у «Своего сервера» (и чистые, без ключа ai_help);
 - чёрное окно до минуты (суфлёр, «Закинуть идею» по Ctrl+Alt+N): страницы ждали шрифты с fonts.googleapis.com.
   Теперь шрифты свои (ui/assets/fonts), внешних таблиц стилей нет;
 - окно «Закинуть идею» на трёх мониторах прыгало на другой экран — двигает оконный менеджер, как у суфлёра.
@@ -39,7 +39,7 @@ ok("self._wm_drag(gw, lambda px, py, ww: py < CAPTURE_BAR and px < ww - CAPTURE_
    "«Закинуть идею»: заголовок двигает оконный менеджер (begin_move_drag) — окно не прыгает на другой монитор")
 
 # значок «Записать» на телефоне (отзыв 17.10: «настолько некрасивая, что не хочется нажимать… может в неё мозг и цвета
-# получше без обводок», «фиолетовый надоел, может чёрный»): мозг Dewiar вместо микрофона, матово-чёрный фон без обводки
+# получше без обводок», «фиолетовый надоел, может чёрный»): мозг ai_help вместо микрофона, матово-чёрный фон без обводки
 lay = (ROOT / "android/res/layout/widget_capture.xml").read_text(encoding="utf-8")
 bg = (ROOT / "android/res/drawable/w_bg.xml").read_text(encoding="utf-8")
 from PIL import Image  # noqa: E402
@@ -144,28 +144,28 @@ try:
         bad = pg.evaluate("() => core.call('prompter_meeting_remove', { path: 'Заметки/../Встречи/2026-10-12 1000 Планёрка.md' }).then(() => 'ok', e => e.message)")
         ok(bad != "ok" and (ws / "Встречи" / "2026-10-12 1000 Планёрка.md").exists(), f"удалить можно только итог встречи: {bad}")
 
-        # ---------- «Слух»: сервер Dewiar — без адреса и ключа ----------
+        # ---------- «Слух»: сервер ai_help — без адреса и ключа ----------
         pg.click('nav button[data-p="ears"]'); pg.wait_for_timeout(800)
         if len(sys.argv) > 1: pg.screenshot(path=str(Path(sys.argv[1]) / "ears.png"))
         r = pg.evaluate("""() => ({ opt: !!document.querySelector('#srv-stt-opt').offsetParent, on: document.querySelector('#srv-stt-opt input').checked,
             remote: document.querySelector('[data-eng="remote"] input').checked, sub: !!document.querySelector('.sub[data-for="remote"]').offsetParent })""")
         ok(r == {"opt": True, "on": True, "remote": False, "sub": False},
-           f"распознаёт сервер Dewiar — выбран «Сервер Dewiar», адреса и ключа не видно: {r}")
+           f"распознаёт сервер ai_help — выбран «Сервер ai_help», адреса и ключа не видно: {r}")
         pg.click('[data-eng="gigaam"]'); pg.wait_for_timeout(1000)
         s1 = settings()["stt"]
-        ok(s1["engine"] == "gigaam" and not s1["remote"].get("cloud"), f"выбрали GigaAM — сервер Dewiar выключен: {s1['engine']}")
-        ok(not pg.is_visible("#srv-stt-opt"), "без аккаунта и ключа Dewiar варианта «Сервер Dewiar» нет")
+        ok(s1["engine"] == "gigaam" and not s1["remote"].get("cloud"), f"выбрали GigaAM — сервер ai_help выключен: {s1['engine']}")
+        ok(not pg.is_visible("#srv-stt-opt"), "без аккаунта и ключа ai_help варианта «Сервер ai_help» нет")
         pg.evaluate("() => { DW.dev = Object.assign({}, DW.dev, { cloud_stt: true }); renderSrvSttOpt(); }")   # облако умеет, а ключа нет
         pg.click('#srv-stt-opt'); pg.wait_for_timeout(1000)
         r2 = [settings()["stt"]["engine"], pg.inner_text("#toast"), pg.evaluate("() => document.querySelector('[data-eng=\"gigaam\"] input').checked")]
-        ok(r2[0] == "gigaam" and "ключ" in r2[1] and r2[2], f"«Сервер Dewiar» без ключа — понятная причина, выбор остаётся прежним: {r2}")
+        ok(r2[0] == "gigaam" and "ключ" in r2[1] and r2[2], f"«Сервер ai_help» без ключа — понятная причина, выбор остаётся прежним: {r2}")
         pg.evaluate("() => core.call('settings_save', { patch: { stt: { engine: 'remote', remote: { base_url: 'https://dewiar.pro/dwrapp/cloud.php?p=', api_key: 'dw-secret', cloud: true } } } }).then(s => { S = s; refreshStatic(); })")
         pg.wait_for_timeout(300)
         pg.click('[data-eng="remote"]'); pg.wait_for_timeout(1200)
         s3 = settings()["stt"]["remote"]
         vis = pg.evaluate("() => [!!document.querySelector('.sub[data-for=\"remote\"]').offsetParent, document.querySelector('[data-k=\"stt.remote.base_url\"]').value, document.querySelector('[data-k=\"stt.remote.api_key\"]').value]")
         ok(settings()["stt"]["engine"] == "remote" and s3.get("base_url") == "" and s3.get("api_key") == "" and not s3.get("cloud") and vis == [True, "", ""],
-           f"«Свой сервер распознавания» — поля открыты и пустые, ключ Dewiar туда не переносится: {vis}")
+           f"«Свой сервер распознавания» — поля открыты и пустые, ключ ai_help туда не переносится: {vis}")
         ok("Свой сервер распознавания" in pg.inner_text("#p-ears"), "вариант для своего сервера так и назван")
         ok(not errs, f"студия без ошибок: {errs[:3]}")
         pg.close()

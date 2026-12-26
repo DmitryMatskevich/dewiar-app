@@ -19,7 +19,7 @@ def extract_bytes(data):
     from ocr import recognize_result
     result = recognize_result(data, ("ru-RU", "en-US"))
     if result.get("status") == "error":
-        app = Path("/Applications/Dewiar.app/Contents/MacOS/Dewiar")
+        app = Path("/Applications/ai_help.app/Contents/MacOS/ai_help")
         if not getattr(sys, "frozen", False) and app.is_file():
             run = subprocess.run([str(app), "--ocr-worker", '["ru-RU","en-US"]', "details"], input=data, capture_output=True, timeout=30)
             if run.returncode == 0:

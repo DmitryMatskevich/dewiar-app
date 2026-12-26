@@ -1,5 +1,5 @@
 """Шлюз, который молча выбрасывает поле tools (модель отвечает «не могу»), и шлюз, который на tools отвечает пустотой:
-Dewiar сам определяет, как с ними работать, и действия выполняются."""
+ai_help сам определяет, как с ними работать, и действия выполняются."""
 import http.server, json, os, re, socket, sys, tempfile, threading
 from pathlib import Path
 ROOT = Path(os.environ.get("DEWIAR_ROOT") or Path(__file__).resolve().parent.parent)

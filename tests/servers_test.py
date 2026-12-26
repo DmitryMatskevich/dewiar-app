@@ -1,5 +1,5 @@
 """Серверы по SSH: разбор команд (разрушительное — нельзя, опасное — с предупреждением, «только посмотреть» — отдельно);
-добавить сервер по паролю один раз → дальше вход по ключу Dewiar, пароль нигде не сохранён; команда на сервере;
+добавить сервер по паролю один раз → дальше вход по ключу ai_help, пароль нигде не сохранён; команда на сервере;
 подмена сервера (другой отпечаток) — отказ; через ассистента: команда только после «да», «снеси всё» — защита
 не спрашивая; «только посмотреть» без вопроса — если так настроено. Сервер — настоящий sshd на 127.0.0.1."""
 import asyncio, json, os, shutil, socket, subprocess, sys, tempfile, time
@@ -88,9 +88,9 @@ try:
     saved = (tmp / "cfg/servers.json").read_text(encoding="utf-8")
     ok(s["fingerprint"].startswith("SHA256:") and PW not in saved and "password" not in saved
        and (tmp / "cfg/ssh/id_ed25519").exists() and oct((tmp / "cfg/ssh/id_ed25519").stat().st_mode)[-3:] == "600",
-       f"сервер добавлен: ключ Dewiar поставлен, отпечаток {s['fingerprint'][:20]}…; пароль нигде не сохранён")
+       f"сервер добавлен: ключ ai_help поставлен, отпечаток {s['fingerprint'][:20]}…; пароль нигде не сохранён")
     auth = Path(f"/home/{USER}/.ssh/authorized_keys").read_text()
-    ok(sv.pubkey() in auth and auth.count(sv.pubkey()) == 1, "на сервере — один ключ Dewiar (повторно не дописывается)")
+    ok(sv.pubkey() in auth and auth.count(sv.pubkey()) == 1, "на сервере — один ключ ai_help (повторно не дописывается)")
     r = sv.run("сайт", "df -h / && whoami")
     ok(r["code"] == 0 and "Filesystem" in r["output"] and USER in r["output"], "команда на сервере по ключу, без пароля")
     ok(sv.run("dewiar.pro", "echo привет")["output"] == "привет" and sv.find("сервер сайта")["id"] == s["id"],

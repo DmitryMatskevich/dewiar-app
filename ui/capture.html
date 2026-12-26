@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Dewiar — закинуть идею</title>
+<title>ai_help — закинуть идею</title>
 <link href="assets/fonts.css" rel="stylesheet">
 <style>
   /* «Закинуть идею» (одна клавиша, ui/hotkey.py → ui/app.py show_capture): мысль и картинки — в два движения, без модели
@@ -98,7 +98,7 @@
   <div id="hint">Ctrl+V — картинка из буфера, файлы — перетащить сюда. Shift+Enter — новая строка, Esc — закрыть.</div>
   <div id="done" role="status"><div class="ck"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><b id="d-h"></b><span id="d-s"></span></div>
 </div>
-<script src="assets/dewiar.js"></script>
+<script src="assets/ai_help.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -163,7 +163,7 @@ async function save() {
     $("d-s").textContent = (r.title || "") + n;
     $("done").classList.add("on");
     setTimeout(close, 1300);
-  } catch (e) { hint(e.message || "Не сохранилось — ядро Dewiar не отвечает", true); }
+  } catch (e) { hint(e.message || "Не сохранилось — ядро ai_help не отвечает", true); }
   saving = false; $("go").disabled = false;
 }
 function close() { store.set("cap_draft", $("t").value); const a = window.api && window.api(); if (a && a.close_capture) a.close_capture(); else window.close(); }

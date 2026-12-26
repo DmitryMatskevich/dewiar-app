@@ -45,7 +45,7 @@ def prepare_region(engine):
     from platform_info import MAC
     from tools import desktop_env
     from PIL import Image
-    if not engine.toolbox.policy('save_screenshot')[0]:raise ValueError('Снимок экрана отключён в настройках Dewiar')
+    if not engine.toolbox.policy('save_screenshot')[0]:raise ValueError('Снимок экрана отключён в настройках ai_help')
     data = capture_screen(desktop_env(), exclude_dewiar=True) if MAC else capture_screen(desktop_env())
     with Image.open(io.BytesIO(data)) as image:width, height = image.size
     scale_x = scale_y = 1.0
@@ -90,7 +90,7 @@ def capture(engine, source='screen', application='', window_id=None, draft_id=''
     from ocr import recognize_result
     from PIL import Image
     if not engine.toolbox.policy('save_screenshot')[0]:
-        raise ValueError('Снимок экрана отключён в настройках Dewiar')
+        raise ValueError('Снимок экрана отключён в настройках ai_help')
     if not CAPTURE_LOCK.acquire(blocking=False):
         raise ValueError('Снимок уже обрабатывается. Дождитесь готовой карточки.')
     try:

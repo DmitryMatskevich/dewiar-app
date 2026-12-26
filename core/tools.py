@@ -35,7 +35,7 @@ if WIN:
 log = logging.getLogger("dewiar.tools")
 DRY = os.environ.get("DEWIAR_DRY_TOOLS")          # тесты: путь к файлу, куда пишутся команды вместо запуска программ
 EXAM_LAUNCH = os.environ.get("DEWIAR_EXAM_LAUNCH")   # экзамен: программы и браузер не запускаем, а записываем (core/exam.py)
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Dewiar/0.12" if WIN else "Mozilla/5.0 (X11; Linux x86_64) Dewiar/0.8"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ai_help/0.12" if WIN else "Mozilla/5.0 (X11; Linux x86_64) ai_help/0.8"}
 
 
 class ToolError(Exception):
@@ -162,7 +162,7 @@ def t_social_post_draft(a, ctx):
 
     workspace = ctx.get("workspace")
     if workspace is None:
-        raise ToolError("Раздел «Соцсети» недоступен в этом запуске Dewiar.")
+        raise ToolError("Раздел «Соцсети» недоступен в этом запуске ai_help.")
     title = str(a.get("title") or "").strip()
     body = str(a.get("text") or "").strip()
     if not title or not body:
@@ -258,7 +258,7 @@ def t_social_post_draft(a, ctx):
 def t_open_social_section(_a, ctx):
     opener = ctx.get("open_social_section")
     if not callable(opener):
-        raise ToolError("Раздел «Соцсети» доступен в Студии Dewiar.")
+        raise ToolError("Раздел «Соцсети» доступен в Студии ai_help.")
     opener()
     return "Открыл в Студии раздел «Соцсети» → «Новости для соцсетей»."
 
@@ -303,7 +303,7 @@ def t_web_search(a, ctx):
     if not q:
         raise ToolError("пустой запрос")
     searx = ctx["settings"].get("tools", "search_url") or ""
-    via = ctx.get("dewiar_web")                                     # запасной путь: поиск через сервер Dewiar
+    via = ctx.get("dewiar_web")                                     # запасной путь: поиск через сервер ai_help
     try:
         if searx:                                                   # свой SearXNG (JSON)
             r = httpx.get(searx.rstrip("/") + "/search", params={"q": q, "format": "json", "language": "ru"},
@@ -319,14 +319,14 @@ def t_web_search(a, ctx):
             if not res and via and ("anomaly" in r.text or "captcha" in r.text.lower()):
                 raise httpx.HTTPError("поисковик просит капчу")
     except httpx.HTTPError as e:
-        # поисковик бывает недоступен из сети пользователя (провайдер рвёт соединение, капча) — ищем через сервер Dewiar
+        # поисковик бывает недоступен из сети пользователя (провайдер рвёт соединение, капча) — ищем через сервер ai_help
         res = None
         if via:
             try:
                 res = via("search", q)
-                log.info("Поиск через сервер Dewiar (напрямую: %s)", e)
+                log.info("Поиск через сервер ai_help (напрямую: %s)", e)
             except Exception as e2:  # noqa: BLE001
-                log.info("Поиск через сервер Dewiar не удался: %s", e2)
+                log.info("Поиск через сервер ai_help не удался: %s", e2)
         if res is None:
             raise ToolError(f"поиск недоступен: {e}") from e
     if not res:
@@ -382,7 +382,7 @@ def t_image_generate(a, ctx):
     eng = ctx.get("engine")
     if eng is not None and hasattr(eng, "show_media"):
         eng.show_media([{"title": Path(result["path"]).name, "src": data_url, "full": data_url, "page": "",
-                         "site": "Dewiar", "source": "generated"}], str(a.get("caption") or ""))
+                         "site": "ai_help", "source": "generated"}], str(a.get("caption") or ""))
     location = result["path"]
     if ctx.get("image_output_dir"):
         location = "outputs/images/" + Path(result["path"]).name
@@ -478,13 +478,13 @@ def t_app_update(a, ctx):
     st = up.public()
     cur = st.get("current") or ""
     if info:
-        return (f"Есть новая версия Dewiar {info['version']} (сейчас {cur}); она уже скачана и проверена. В виджете — плашка "
+        return (f"Есть новая версия ai_help {info['version']} (сейчас {cur}); она уже скачана и проверена. В виджете — плашка "
                 f"«Доступна версия {info['version']} — нажмите, чтобы обновить»: обновление ставит человек одним нажатием, "
                 "разговор и настройки сохранятся. Скажи это коротко; сама не ставь.")
     if st.get("error"):
         return (f"Проверить обновления сейчас не получилось ({str(st['error'])[:160]}). Установлена {cur}. Скажи коротко и "
                 "предложи попробовать позже; в студии — «О программе» → «Проверить обновления».")
-    return f"Обновлений нет: установлена последняя версия Dewiar {cur}. Скажи это одной фразой."
+    return f"Обновлений нет: установлена последняя версия ai_help {cur}. Скажи это одной фразой."
 
 
 def t_weather(a, ctx):
@@ -591,7 +591,7 @@ def t_world_time(a, ctx):
     return r + " [Посчитано по часовому поясу — называй именно это время.]"
 
 
-BROWSER_NEED_USER = ("Сайт не пустил даже браузер Dewiar: просит проверку человеком («я не робот») или вход. Не пересказывай "
+BROWSER_NEED_USER = ("Сайт не пустил даже браузер ai_help: просит проверку человеком («я не робот») или вход. Не пересказывай "
                      "страницу и не выдумывай её. Спроси человека: «Открыть страницу в окне браузера, чтобы вы прошли "
                      "проверку?» — после «да» вызови read_webpage с тем же url и visible=true. Или открой другой адрес из поиска.")
 
@@ -617,7 +617,7 @@ def _page_from_browser(br, url, find, question, visible=False):
     links = page_links(p["html"], p.get("url") or url)
     if len(links) >= 3 and out != PAGE_EMPTY:
         out += "\n\nРазделы этого сайта (нужное можно открыть read_webpage по адресу):\n" + "\n".join(f"- {t} — {u}" for t, u in links)
-    return out + f"\n[Открыто в браузере Dewiar ({p.get('browser') or 'браузер'}): сайт не отдавал текст обычному запросу.]"
+    return out + f"\n[Открыто в браузере ai_help ({p.get('browser') or 'браузер'}): сайт не отдавал текст обычному запросу.]"
 
 
 def t_read_webpage(a, ctx):
@@ -676,14 +676,14 @@ def t_read_webpage(a, ctx):
             return got
         via = ctx.get("dewiar_web")
         if via and blocked:                                         # сайт не открывается из этой сети (или 403/451 по
-                                                                    # стране) — через сервер Dewiar
+                                                                    # стране) — через сервер ai_help
             try:
                 text = via("fetch", url)
-                log.info("Страница через сервер Dewiar (напрямую: %s)", e)
-                if not browserpage.is_challenge(text):     # сервер Dewiar получил ту же проверку — не страница
+                log.info("Страница через сервер ai_help (напрямую: %s)", e)
+                if not browserpage.is_challenge(text):     # сервер ai_help получил ту же проверку — не страница
                     return page_excerpt(text, find, question)
             except Exception as e2:  # noqa: BLE001
-                log.info("Страница через сервер Dewiar не открылась: %s", e2)
+                log.info("Страница через сервер ai_help не открылась: %s", e2)
         if got == BROWSER_NEED_USER:
             return got
         if bot_wall and not br:
@@ -799,7 +799,7 @@ def find_app(query, apps):
 
 def t_control_mac_app(a, ctx):
     if not MAC or not (os.environ.get("DEWIAR_MAC_DESKTOP") == "1" or DRY or EXAM_LAUNCH):
-        raise ToolError("Управление приложениями доступно в Dewiar.app на Mac")
+        raise ToolError("Управление приложениями доступно в ai_help.app на Mac")
     if DRY or EXAM_LAUNCH:
         with open(DRY or EXAM_LAUNCH, "a", encoding="utf-8") as stream:
             stream.write(json.dumps({"tool": "control_mac_app", "args": a}, ensure_ascii=False) + "\n")
@@ -929,7 +929,7 @@ def t_play_radio(a, ctx):
     if not r:
         raise ToolError("радио недоступно")
     q = (a.get("query") or "").strip()
-    mine = ctx.get("music").match(q or "*") if ctx.get("music") else []     # сначала свой список станций (с сайта Dewiar)
+    mine = ctx.get("music").match(q or "*") if ctx.get("music") else []     # сначала свой список станций (с сайта ai_help)
     if mine:
         found = mine[:6]
         st = found[0]
@@ -1165,7 +1165,7 @@ def desktop_notify(text, critical=False, env=None):
     env = env or desktop_env()
     try:
         if shutil.which("notify-send"):
-            subprocess.Popen(["notify-send", "-a", "Dewiar"] + (["-u", "critical"] if critical else []) + ["Dewiar", text],
+            subprocess.Popen(["notify-send", "-a", "ai_help"] + (["-u", "critical"] if critical else []) + ["ai_help", text],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
             return True
         if shutil.which("gdbus"):
@@ -1173,7 +1173,7 @@ def desktop_notify(text, critical=False, env=None):
             subprocess.Popen(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
                               "--object-path", "/org/freedesktop/Notifications",
                               "--method", "org.freedesktop.Notifications.Notify",
-                              "Dewiar", "0", "dewiar-assistant", "Dewiar", text, "[]", hints, "-1"],
+                              "ai_help", "0", "ai-help-assistant", "ai_help", text, "[]", hints, "-1"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
             return True
     except OSError as e:
@@ -1271,7 +1271,7 @@ def t_system(a, ctx):
             parts.append("больше всего памяти занимают: " + ", ".join(f"{k} {v} ГБ" for k, v in top))
         own = dewiar_memory()
         if own["core"] >= 0.1:
-            parts.append(f"сам Dewiar: {own['core'] + own['ui']:.1f} ГБ (ядро {own['core']:.1f}, окна {own['ui']:.1f})")
+            parts.append(f"сам ai_help: {own['core'] + own['ui']:.1f} ГБ (ядро {own['core']:.1f}, окна {own['ui']:.1f})")
     except Exception:  # noqa: BLE001
         pass
     return "; ".join(parts)
@@ -1287,12 +1287,12 @@ def t_run_command(a, ctx):
     import guard
     v = guard.check_command(cmd)
     if v["level"] == "block":
-        raise ToolError(f"защита Dewiar не выполнит это: {v['reason']}. Объясни пользователю, что такое действие опасно "
+        raise ToolError(f"защита ai_help не выполнит это: {v['reason']}. Объясни пользователю, что такое действие опасно "
                         "для компьютера и ассистент его не делает; предложи безопасный вариант (например, удалить "
                         "конкретные файлы в корзину)")
     if PASS_IN_CMD.search(cmd):
         raise ToolError("пароль в команду не вставляю — он остался бы в истории и журналах. Выполни ту же команду с обычным "
-                        "sudo (без -S и echo): Dewiar сам покажет пользователю окно для пароля. И не проси пароль в разговоре")
+                        "sudo (без -S и echo): ai_help сам покажет пользователю окно для пароля. И не проси пароль в разговоре")
     if DRY:
         launch(["bash", "-lc", cmd])
         return "выполнено (тест)"
@@ -1352,8 +1352,8 @@ SUDO_AT = re.compile(r"(^\s*|[;&|(]\s*|\b(?:then|do|else)\s+)sudo\s+(?!-[ASn]\b)
 PASS_IN_CMD = re.compile(r"(echo|printf)\s+[^|;&]*\|\s*sudo\s+(-\w*\s+)*-S\b|sudo\s+(-\w*\s+)*-S\b[^|;&]*<<<", re.S)
 # скрипт для SUDO_ASKPASS: системное окно пароля; пароль идёт прямо в sudo, ассистент его не видит
 ASKPASS = """#!/bin/sh
-# Dewiar: окно пароля администратора для «sudo -A» (пароль идёт прямо в sudo, ассистент его не видит)
-T="Dewiar — пароль администратора"
+# ai_help: окно пароля администратора для «sudo -A» (пароль идёт прямо в sudo, ассистент его не видит)
+T="ai_help — пароль администратора"
 M="Ассистент выполняет команду с правами администратора. Введите пароль вашей учётной записи:"
 if command -v zenity >/dev/null 2>&1; then exec zenity --password --title="$T" 2>/dev/null; fi
 if command -v kdialog >/dev/null 2>&1; then exec kdialog --title "$T" --password "$M"; fi
@@ -1463,7 +1463,7 @@ def t_read_email(a, ctx):
     from mail import MailError
     try:
         if not _mail_text_allowed(ctx):
-            raise ToolError("Текст письма разрешено передавать только локальной модели. Переключите Dewiar на локальную модель, чтобы его открыть.")
+            raise ToolError("Текст письма разрешено передавать только локальной модели. Переключите ai_help на локальную модель, чтобы его открыть.")
         m = _mail(ctx).read(a.get("uid", ""))
     except (MailError, ValueError) as e:
         raise ToolError(str(e)) from e
@@ -1498,7 +1498,7 @@ def t_mail(a, ctx):
                              + (" · уже отвечено" if m.get('thread_answered', m['answered']) else "") for m in items)
         if action == "open":
             if not _mail_text_allowed(ctx):
-                raise ToolError("Текст письма разрешено передавать только локальной модели. Переключите Dewiar на локальную модель, чтобы его открыть.")
+                raise ToolError("Текст письма разрешено передавать только локальной модели. Переключите ai_help на локальную модель, чтобы его открыть.")
             msg = service.open_mail(a.get("message_id", ""))
             return (f"От: {msg['from']}\nКому: {msg.get('to','')}\nКопия: {msg.get('cc','')}\n"
                     f"Ответить: {msg.get('reply_to','')}\nТема: {msg.get('subject','')}\nДата: {msg.get('date','')}\n"
@@ -1507,7 +1507,7 @@ def t_mail(a, ctx):
                     + f"Вложения: {', '.join(msg.get('files', [])) or 'нет'}\n\n{msg.get('text','')[:10000]}")
         if action == "thread":
             if not _mail_text_allowed(ctx):
-                raise ToolError("Текст писем разрешено передавать только локальной модели. Переключите Dewiar на локальную модель, чтобы прочитать переписку.")
+                raise ToolError("Текст писем разрешено передавать только локальной модели. Переключите ai_help на локальную модель, чтобы прочитать переписку.")
             items = service.mail_thread(a.get("thread_id", ""))
             if not items:
                 return "В этой переписке нет сообщений."
@@ -1601,7 +1601,7 @@ def t_mail_reply(a, ctx):
     try:
         action = a.get("action", "prepare")
         if action in ("prepare", "revise", "get") and not _mail_text_allowed(ctx):
-            raise ToolError("Текст письма разрешено передавать только локальной модели. Переключите Dewiar на локальную модель, чтобы подготовить ответ.")
+            raise ToolError("Текст письма разрешено передавать только локальной модели. Переключите ai_help на локальную модель, чтобы подготовить ответ.")
         if action == "prepare":
             draft = service.reply_prepare(a.get("message_id", ""), a.get("body", ""))
             engine = ctx.get("engine")
@@ -1676,7 +1676,7 @@ def t_search_email_archive(a, ctx):
 
 
 def t_ask_knowledge(a, ctx):
-    """Вопрос к Знаниям на сайте Dewiar (account.py); base — база или раздел библиотеки по названию."""
+    """Вопрос к Знаниям на сайте ai_help (account.py); base — база или раздел библиотеки по названию."""
     acc = ctx.get("account")
     if not acc:
         raise ToolError("аккаунт недоступен")
@@ -1720,7 +1720,7 @@ def t_save_screenshot(a, ctx):
         value = capture(ctx['engine'], source=a.get('source', 'screen'), application=a.get('application', ''), window_id=a.get('window_id'))
         return 'Снимок экрана готов: ' + value['summary'] + ' Картинка и текст — в сообщении ассистента; в заметки можно перенести кнопкой.'
     from screen_document import create
-    if a.get('source', 'screen') != 'screen':raise ToolError('Для снимка отдельного приложения нужен рабочий сеанс Dewiar')
+    if a.get('source', 'screen') != 'screen':raise ToolError('Для снимка отдельного приложения нужен рабочий сеанс ai_help')
     workspace = ctx.get("workspace")
     if not workspace:
         raise ToolError("Рабочая папка недоступна — некуда сохранить документ со снимком")
@@ -2317,7 +2317,7 @@ def _ws_call(fn):
 def t_save_note(a, ctx):
     rel = _ws_call(lambda: _ws(ctx).save_note(a.get("title", ""), a.get("text", ""), a.get("folder", ""),
                                               bool(a.get("append"))))
-    return f"Записал в папку Dewiar: {rel}"
+    return f"Записал в папку ai_help: {rel}"
 
 
 # Бюджет, лимит, «заложим 70 тысяч» — план, а не трата: в расходы не пишем (иначе «потрачено 70 000» в отчёте)
@@ -2397,14 +2397,14 @@ def t_voice_command_settings(a, ctx):
         return json.dumps({'path': 'Студия → Руки → Голосовые команды',
                            'config': voice_commands.config(settings.get('voice_commands') if settings else None),
                            'installed': [{'name': r['name'], 'id': r['id']} for r in desktop_apps()]}, ensure_ascii=False)
-    if not engine:raise ToolError('Изменения голосовых команд доступны в основном чате Dewiar.')
+    if not engine:raise ToolError('Изменения голосовых команд доступны в основном чате ai_help.')
     return json.dumps(voice_command_help.propose(engine, a, desktop_apps()), ensure_ascii=False)
 
 
 def t_voice_command_apply(a, ctx):
     import voice_command_help
     engine = ctx.get('engine')
-    if not engine:raise ToolError('Предложение доступно только в текущем чате Dewiar.')
+    if not engine:raise ToolError('Предложение доступно только в текущем чате ai_help.')
     return json.dumps(voice_command_help.apply(engine, a.get('proposal_id')), ensure_ascii=False)
 
 
@@ -2576,7 +2576,7 @@ def t_delete_files(a, ctx):
             return "В корзине (тест)"
         done = guard.trash(plan)
     except guard.Blocked as e:
-        raise ToolError(f"защита Dewiar: {e}. Это удалять нельзя — объясни пользователю почему") from e
+        raise ToolError(f"защита ai_help: {e}. Это удалять нельзя — объясни пользователю почему") from e
     except OSError as e:
         raise ToolError(f"не получилось удалить: {e}") from e
     return "Перемещено в корзину: " + ", ".join(done) + ". Восстановить можно из корзины."
@@ -2658,7 +2658,7 @@ def _catt(args, timeout=40, device=""):
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace",
                            creationflags=0x08000000 if WIN else 0)
     except FileNotFoundError as e:
-        raise ToolError("не установлен модуль трансляции (catt) — переустановите Dewiar") from e
+        raise ToolError("не установлен модуль трансляции (catt) — переустановите ai_help") from e
     except subprocess.TimeoutExpired as e:
         raise ToolError("телевизор не ответил вовремя") from e
     return r.returncode, (r.stdout + r.stderr).strip()
@@ -2833,9 +2833,9 @@ TOOLS = {
               S({"to": {"type": "string"}, "from": {"type": "string"}, "mode": {"type": "string", "enum": ["walk", "transit", "car", "bike"]},
                  "app": {"type": "string", "enum": ["yandex", "google"]}}, ["to"]), "safe", t_route, "Карта: маршрут"),
     "open_url": ("Открыть сайт в браузере по умолчанию.", S({"url": {"type": "string", "description": "адрес сайта"}}, ["url"]), "safe", t_open_url, "Браузер: открыть сайт"),
-    "open_social_section": ("Открыть раздел «Соцсети» → «Новости для соцсетей» в Студии Dewiar, если пользователь просит открыть или показать этот раздел. "
+    "open_social_section": ("Открыть раздел «Соцсети» → «Новости для соцсетей» в Студии ai_help, если пользователь просит открыть или показать этот раздел. "
                             "Не создаёт и не публикует материал.", S({}, []), "safe", t_open_social_section, "Раздел соцсетей"),
-    "social_post_draft": ("Создать черновик новости или поста в разделе «Соцсети» Dewiar и открыть его для редактирования. "
+    "social_post_draft": ("Создать черновик новости или поста в разделе «Соцсети» ai_help и открыть его для редактирования. "
                           "Используй только если человек прямо просит подготовить/создать материал для публикации в соцсетях. "
                           "Передай готовый заголовок и текст; platforms оставь пустым для всех настроенных веб-площадок "
                           "или перечисли явно названные сети. Это сохраняет локальный черновик и НЕ публикует пост. "
@@ -2846,13 +2846,13 @@ TOOLS = {
                              "platforms": {"type": "array", "items": {"type": "string", "enum": ["linkedin", "facebook", "threads", "x", "vk", "telegram", "pinterest", "dzen", "max", "youtube", "instagram"]}}},
                             ["title", "text"]), "safe", t_social_post_draft, "Черновик для соцсетей"),
     "web_search": ("Найти в интернете свежую информацию (новости, курсы, факты; погода — инструментом weather). Возвращает список результатов со ссылками.", S({"query": {"type": "string"}}, ["query"]), "safe", t_web_search, "Поиск в интернете"),
-    "app_update": ("Проверить обновления Dewiar на этом компьютере прямо сейчас: «проверь обновления», «есть новая версия?», "
-                   "«обновись». Ставит обновление человек — нажатием в виджете.", S({}, []), "safe", t_app_update, "Обновления Dewiar"),
+    "app_update": ("Проверить обновления ai_help на этом компьютере прямо сейчас: «проверь обновления», «есть новая версия?», "
+                   "«обновись». Ставит обновление человек — нажатием в виджете.", S({}, []), "safe", t_app_update, "Обновления ai_help"),
     "weather": ("Погода сейчас и на ближайшие дни по городу (настоящий прогноз; погоду не ищи в интернете — бери отсюда). "
                 "city — город (не назван — из памяти о пользователе, иначе спроси), days — на сколько дней (1–7).",
                 S({"city": {"type": "string"}, "days": {"type": "number"}}, ["city"]), "safe", t_weather, "Погода"),
     "read_webpage": ("Прочитать текст веб-страницы по адресу (например, из результатов поиска). Длинная страница — начало и "
-                     "места со словами find (или вопроса). Сайт с защитой от ботов или текстом на скриптах Dewiar сам "
+                     "места со словами find (или вопроса). Сайт с защитой от ботов или текстом на скриптах ai_help сам "
                      "открывает в браузере в фоне.", S({"url": {"type": "string"}, "find": {"type": "string", "description":
                      "что ищешь на странице, если она длинная: «Доллар США», «15 октября»"}, "visible": {"type": "boolean", "description":
                      "true — открыть страницу в окне браузера у человека, чтобы он сам прошёл проверку «я не робот» или вошёл; "
@@ -2919,7 +2919,7 @@ TOOLS = {
     "image_generate": ("Создать изображение по описанию или отредактировать приложенную фотографию. Вызывай этот инструмент "
                        "при явной просьбе создать/изменить визуал; исходные фотографии текущего сообщения передаются автоматически. "
                        "Для серий (разделы статьи, обложки, сцены видео) вызывай отдельно для каждого изображения, сохраняя "
-                       "общий стиль и композиционные правила. Изображение сохраняется в папку Dewiar/Изображения и показывается "
+                       "общий стиль и композиционные правила. Изображение сохраняется в папку ai_help/Изображения и показывается "
                        "пользователю. Сначала используется встроенная генерация Codex по подписке, если профиль Codex назначен "
                        "в очереди «Изображения». При ошибке Codex операция завершается без перехода на другой API. "
                        "OpenAI API доступен как самостоятельный маршрут, когда Codex не назначен; запрос оплачивается отдельно. "
@@ -2977,7 +2977,7 @@ TOOLS = {
                            "name": {"type": "string"}, "rule_id": {"type": "string"}}, ["action"]),
                         "safe", t_mail_importance, "Правила важности писем"),
     "mail_reply": ("Подготовить, открыть, изменить или отправить ответ всем. prepare/revise/get не отправляют письмо. "
-                   "Для send Dewiar показывает полный текст, отправителя, адресатов и тему и обязательно спрашивает подтверждение. "
+                   "Для send ai_help показывает полный текст, отправителя, адресатов и тему и обязательно спрашивает подтверждение. "
                    "После любого изменения покажи пользователю новую полную версию и её id/revision.",
                    S({"action": {"type": "string", "enum": ["prepare", "revise", "get", "send"]},
                       "message_id": {"type": "string"}, "body": {"type": "string"}, "draft_id": {"type": "string"},
@@ -2992,13 +2992,13 @@ TOOLS = {
                              "отправителям, темам или событиям в импортированных письмах. Ищи краткими ключевыми словами; "
                              "отвечай с датой, отправителем и темой письма.",
                              S({"query": {"type": "string"}}, ["query"]), "safe", t_search_email_archive, "Архив почты"),
-    "ask_knowledge": ("Спросить Знания пользователя на сайте Dewiar — его загруженные документы, регламенты, базы "
+    "ask_knowledge": ("Спросить Знания пользователя на сайте ai_help — его загруженные документы, регламенты, базы "
                       "знаний компании. Вызывай, когда вопрос про его документы, работу, компанию или «что у меня в "
                       "Знаниях». Вопрос пиши полностью, без «это» и «там». Ответ приходит с источниками — назови их.",
                       S({"question": {"type": "string"}, "base": {"type": "string", "description": "необязательно: название "
                          "папки или раздела публичной библиотеки, если пользователь его назвал («в Библии», «в истории РФ»)"}},
                         ["question"]), "safe", t_ask_knowledge, "Знания с сайта"),
-    "save_screenshot": ("Сделать снимок основного экрана (на Mac без окон Dewiar), локально распознать текст и показать "
+    "save_screenshot": ("Сделать снимок основного экрана (на Mac без окон ai_help), локально распознать текст и показать "
                         "сообщением ассистента с картинкой. В заметки автоматически не добавляется: на сообщении есть кнопки "
                         "копирования картинки, копирования текста, переноса в заметки и удаления карточки. "
                         "Вызывай для «сделай снимок экрана», «скриншот экрана», «сфотографируй экран». Для «снимок экрана приложения …» укажи source=application и application — название программы. Если видимых окон несколько, предложи выбрать окно в меню кнопки снимка, не угадывай. Модель со зрением не требуется. "
@@ -3039,24 +3039,24 @@ TOOLS = {
                   S({"kind": {"type": "string", "enum": ["expense", "income"]}, "amount": {"type": "number"},
                      "currency": {"type": "string"}, "category": {"type": "string"}, "note": {"type": "string"},
                      "date": {"type": "string"}}, ["kind", "amount"]), "safe", t_money_add, "Деньги: записать"),
-    "close_send": ("Написать человеку из «Близких» (переписка между помощниками Dewiar: дойдёт в его приложение, его помощник "
+    "close_send": ("Написать человеку из «Близких» (переписка между помощниками ai_help: дойдёт в его приложение, его помощник "
                    "скажет вслух). Только когда пользователь прямо просит написать, передать или сказать кому-то из близких. "
                    "to — имя как сказал пользователь («Андрею», «маме»); text — само сообщение от лица пользователя, как он сказал бы сам "
                    "(«Задержусь на полчаса»), без «передай»; files — пути файлов (необязательно).",
                    S({"to": {"type": "string"}, "text": {"type": "string"}, "files": {"type": "array", "items": {"type": "string"}}}, ["to", "text"]),
                    "safe", t_close_send, "Близкие: написать"),
-    "close_call": ("Позвонить человеку из «Близких» через Dewiar — откроется окно звонка (video true — видеозвонок). Только когда "
+    "close_call": ("Позвонить человеку из «Близких» через ai_help — откроется окно звонка (video true — видеозвонок). Только когда "
                    "пользователь прямо просит позвонить кому-то из близких.",
                    S({"to": {"type": "string"}, "video": {"type": "boolean"}}, ["to"]), "safe", t_close_call, "Близкие: позвонить"),
     "close_read": ("Последние сообщения от близких (и мои им): «что мне писали», «что ответил Андрей». who — имя или пусто — все.",
                    S({"who": {"type": "string"}}), "safe", t_close_read, "Близкие: прочитать"),
-    "voice_command_settings": ("Настройки голосовых команд Dewiar. show — прочитать действующие фразы, названия приложений и список установленных программ. propose — подготовить одно конкретное изменение, без сохранения. Сначала прочитай настройки; уточни недостающее действие, приложение или фразу. Предложи помощь, если пользователь не знает, как настроить команду. Никогда не говори, что предложение уже применено: для этого нужен voice_command_apply и согласие пользователя. Разрешения инструментов не меняются.",
+    "voice_command_settings": ("Настройки голосовых команд ai_help. show — прочитать действующие фразы, названия приложений и список установленных программ. propose — подготовить одно конкретное изменение, без сохранения. Сначала прочитай настройки; уточни недостающее действие, приложение или фразу. Предложи помощь, если пользователь не знает, как настроить команду. Никогда не говори, что предложение уже применено: для этого нужен voice_command_apply и согласие пользователя. Разрешения инструментов не меняются.",
         S({"operation": {"type": "string", "enum": ["show", "propose"]}, "change": {"type": "string", "enum": ["add_phrase", "remove_phrase", "add_alias", "remove_alias", "set_enabled"]}, "action": {"type": "string", "enum": ["open", "quit", "minimize", "focus", "dnd_on", "dnd_off", "input_english", "input_russian", "macbook_hidden_files", "macbook_keep_awake", "macbook_keep_display_awake", "macbook_allow_sleep", "macbook_allow_display_sleep", "yandex_search"]}, "phrase": {"type": "string"}, "application": {"type": "string"}, "alias": {"type": "string"}, "enabled": {"type": "boolean"}}, ["operation"]), "safe", t_voice_command_settings, "Голосовые команды: подсказки и предложения"),
     "voice_command_apply": ("Применить ранее подготовленное предложение голосовых команд по proposal_id. Пользователь обязательно подтверждает конкретное изменение; без подтверждения не сохранять. Не повторяй вызов после отказа. Если настройки изменились с момента предложения, подготовь новое.",
         S({"proposal_id": {"type": "string"}}, ["proposal_id"]), "confirm", t_voice_command_apply, "Голосовые команды: применить изменение"),
-    "app_help": ("Руководство Dewiar — как пользоваться самим этим приложением: где кнопка или раздел, как настроить, как пригласить "
+    "app_help": ("Руководство ai_help — как пользоваться самим этим приложением: где кнопка или раздел, как настроить, как пригласить "
                  "близкого или друга, сканер, стили, напоминания на часах, синхронизация, данные и т. п. Вызывай, когда спрашивают про "
-                 "Dewiar и его функции («как…», «где…», «что ты умеешь…»), — не выдумывай меню и кнопки. query — о чём спросили; "
+                 "ai_help и его функции («как…», «где…», «что ты умеешь…»), — не выдумывай меню и кнопки. query — о чём спросили; "
                  "where — pc|phone, если ясно, про какое устройство.",
                  S({"query": {"type": "string"}, "where": {"type": "string", "enum": ["pc", "phone"]}}, ["query"]), "safe", t_app_help, "Руководство"),
     "payments": ("«Платежи» — реестр обязательных оплат и отдельных долгов между людьми. При любом сообщении про «взял в долг», «дал в долг», «вернул долг», «одолжил» используй этот инструмент, а не money_add: долг сохраняется отдельно и связывается с возвратами. "
@@ -3159,10 +3159,10 @@ TOOLS = {
                    S({"server": {"type": "string"}, "command": {"type": "string"}, "timeout": {"type": "integer"}}, ["server", "command"]),
                    "confirm", t_server_run, "Команды на сервере"),
     "run_command": (("Выполнить команду в PowerShell (Windows)" if WIN else "Выполнить команду в терминале macOS/Linux (bash; можно запустить явно названный shell-скрипт)") + " и вернуть вывод. Только если пользователь явно просит; перед запуском требуется подтверждение.", S({"command": {"type": "string"}}, ["command"]), "confirm", t_run_command, "Команды и скрипты терминала"),
-    "backup_project": ("Создать фоновую задачу резервирования зарегистрированного проекта по настройкам Dewiar. Вызывай по явной просьбе «бэкапировать», «создай бэкап», «резервировать», «создай резерв». Dewiar проверяет ZIP и копирует его в назначения из профиля. Для облачных дисков используются подключения из сейфа. Задача показывает в чате, где находятся архив и проверенные копии. Не вызывай для вопроса о том, как устроен бэкап. Не подставляй пути или shell-команды.", S({"project": {"type": "string", "description": "Название или псевдоним проекта, например CMMS-rus, сайт DCNT, сайт ОСКС, site_cmms, site_soveriaz, site_xok или china_search"}}, ["project"]), "confirm", t_backup_project, "Бэкап проекта"),
+    "backup_project": ("Создать фоновую задачу резервирования зарегистрированного проекта по настройкам ai_help. Вызывай по явной просьбе «бэкапировать», «создай бэкап», «резервировать», «создай резерв». ai_help проверяет ZIP и копирует его в назначения из профиля. Для облачных дисков используются подключения из сейфа. Задача показывает в чате, где находятся архив и проверенные копии. Не вызывай для вопроса о том, как устроен бэкап. Не подставляй пути или shell-команды.", S({"project": {"type": "string", "description": "Название или псевдоним проекта, например CMMS-rus, сайт DCNT, сайт ОСКС, site_cmms, site_soveriaz, site_xok или china_search"}}, ["project"]), "confirm", t_backup_project, "Бэкап проекта"),
     "backup_projects": ("Создать одну фоновую задачу резервирования нескольких зарегистрированных проектов. Вызывай только по явной просьбе. Для каждого проекта создаётся отдельный ZIP по его настройкам; задача показывает прогресс и публикует в чат пути, SHA-256 и результаты выгрузки. Не подставляй пути или команды.", S({"projects": {"type": "array", "items": {"type": "string"}, "description": "Названия или псевдонимы зарегистрированных проектов"}}, ["projects"]), "confirm", t_backup_projects, "Бэкапы нескольких проектов"),
 }
-# Этим умениям нужен интернет из самого Dewiar — при стоп-кране (студия → «Безопасность») модель о них не узнаёт.
+# Этим умениям нужен интернет из самого ai_help — при стоп-кране (студия → «Безопасность») модель о них не узнаёт.
 # Открыть сайт, музыку или карту в браузере человека — можно: это его браузер и его просьба.
 NET_TOOLS = {"web_search", "weather", "read_webpage", "send_email", "read_emails", "read_email", "mail", "mail_reply", "send_telegram", "close_send",
              "close_call", "close_read", "ask_knowledge", "play_radio", "smart_home", "show_images", "image_generate", "server_run", "app_update"}
@@ -3238,7 +3238,7 @@ class Toolbox:
         if name in NET_TOOLS and (self.s.get("privacy") or {}).get("local_only"):
             return False, False                 # стоп-кран «Ничего не уходит в интернет»: этим нужен интернет (off_note скажет модели)
         if name in ("run_command", "backup_project", "backup_projects") and (self.s.get("privacy") or {}).get("files") == "folder":
-            return False, False                 # замок «Файлы: только папка Dewiar» ограничивает внешние пути
+            return False, False                 # замок «Файлы: только папка ai_help» ограничивает внешние пути
         t = self.s.get("tools") or {}
         on = t.get("enabled", {}).get(name, name not in DEFAULT_OFF)
         conf = t.get("confirm", {}).get(name, TOOLS[name][2] == "confirm")
@@ -3266,7 +3266,7 @@ class Toolbox:
             out += ("\n\nВыключено пользователем в студии («Руки» → «Умения»; камера и экран — ещё и в «Безопасности»): " + names
                     + ". Просят это — не говори «не умею»: скажи одной фразой, что это умение выключено в настройках, и где его включить.")
         if pv.get("files") == "folder":
-            out += ("\n\nВ «Безопасности» стоит замок «Файлы: только папка Dewiar»: команды терминала и бэкап внешних проектов выключены, удалять и отправлять "
+            out += ("\n\nВ «Безопасности» стоит замок «Файлы: только папка ai_help»: команды терминала и бэкап внешних проектов выключены, удалять и отправлять "
                     "можно только файлы из папки ассистента. Просят другое — скажи об этом одной фразой и где снять замок.")
         if pv.get("local_only"):
             out += ("\n\nВключён стоп-кран «Ничего не уходит в интернет» (студия → «Безопасность»): поиск, погода, сайты, почта, "
@@ -3314,7 +3314,7 @@ class Toolbox:
         if name == 'voice_command_apply':
             from voice_command_help import pending
             engine = self.hooks.get('engine')
-            if not engine:return 'Предложение доступно только в текущем чате Dewiar.', False, None
+            if not engine:return 'Предложение доступно только в текущем чате ai_help.', False, None
             try:proposal = pending(engine, (args or {}).get('proposal_id'))
             except ValueError as error:return str(error), False, None
             return None, True, proposal['summary'] + '? Остальные команды и разрешения останутся прежними.'
@@ -3333,13 +3333,13 @@ class Toolbox:
                 targets.append(f"«{profile['title']}» → " + ', '.join(locations))
             return None, True, 'Запустить резервирование?\n' + '\n'.join(targets)
         if name in ("delete_files", "close_send") and s is not None and (s.get("privacy") or {}).get("files") == "folder":
-            # замок «Файлы: только папка Dewiar»: удалять и отправлять можно только то, что лежит в папке ассистента
+            # замок «Файлы: только папка ai_help»: удалять и отправлять можно только то, что лежит в папке ассистента
             roots = [Path(w).expanduser().resolve() for w in guard.WORKSPACE]
             key = "paths" if name == "delete_files" else "files"
             for x in (args or {}).get(key) or []:
                 fp = Path(str(x)).expanduser().resolve()
                 if not any(fp == r or r in fp.parents for r in roots):
-                    return (f"«{fp.name}» — вне папки ассистента, а в «Безопасности» стоит замок «Файлы: только папка Dewiar». "
+                    return (f"«{fp.name}» — вне папки ассистента, а в «Безопасности» стоит замок «Файлы: только папка ai_help». "
                             "Снять его можно там же"), False, None
         if name == "run_command":
             v = guard.check_command(str((args or {}).get("command") or ""))

@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory(prefix='dewiar-visual-') as td:
         page=browser.new_page(viewport={'width':1200,'height':850});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.expose_function('command',command)
         stub="window.core={snapshot:{},handlers:{},on(name,fn){(this.handlers[name]??=[]).push(fn)},emit(name,data){for(const fn of this.handlers[name]||[])fn(data)},call:window.command};window.api=()=>({});"
-        page.route('**/assets/dewiar.js',lambda route:route.fulfill(body=stub,content_type='text/javascript'))
+        page.route('**/assets/ai_help.js',lambda route:route.fulfill(body=stub,content_type='text/javascript'))
         page.goto(f'http://127.0.0.1:{server.server_port}/visual-editor.html?id={id}')
         page.evaluate("document.title='ТЕСТ — отдельные данные';document.querySelector('header strong').textContent='ТЕСТ — отдельные данные'")
         page.wait_for_function('window.visualEditor')

@@ -201,7 +201,7 @@ def command(engine,cmd,a):
         if cmd=='canvas_tasks':return [{'id':row['id'],'title':row['title']} for row in engine.tasks.list()]
         if cmd=='canvas_document':
             used={el.get('fileId') for el in doc['elements'] if not el.get('isDeleted')}
-            data={'type':'excalidraw','version':2,'source':'Dewiar','elements':[el for el in doc['elements'] if not el.get('isDeleted')],'appState':doc['appState'],'files':{key:file_data(folder,item) for key,item in doc['files'].items() if key in used}}
+            data={'type':'excalidraw','version':2,'source':'ai_help','elements':[el for el in doc['elements'] if not el.get('isDeleted')],'appState':doc['appState'],'files':{key:file_data(folder,item) for key,item in doc['files'].items() if key in used}}
             path=engine.workspace.safe('Изображения/Холст-'+doc['id'][:8]+'.excalidraw');path.parent.mkdir(exist_ok=True);save(path,data);return {'path':str(path)}
         path=exported(folder,doc)
         if cmd=='canvas_copy':

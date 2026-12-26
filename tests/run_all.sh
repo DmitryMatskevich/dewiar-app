@@ -1,5 +1,5 @@
 #!/bin/bash
-# Все проверки подряд. Использование: tests/run_all.sh [python]   (DEWIAR_ROOT=/opt/dewiar — проверить установленный пакет)
+# Все проверки подряд. Использование: tests/run_all.sh [python]   (DEWIAR_ROOT=/opt/ai_help — проверить установленный пакет)
 TMPROOT=$(mktemp -d); export TMPDIR="$TMPROOT"; trap 'rm -rf "$TMPROOT"' EXIT   # временные папки тестов — убрать за собой
 PY=${1:-python3}; T="$(cd "$(dirname "$0")" && pwd)"; A=${DEWIAR_TEST_AUDIO:-/tmp/dewiar-test-audio}
 $PY "$T/make_audio.py" >/dev/null
@@ -51,7 +51,7 @@ run "папка ассистента, обработка голоса" $PY "$T/w
 run "задачи и режим кода"             $PY "$T/tasks_test.py"
 run "долгие задачи до конца"            $PY "$T/long_task_test.py"
 run "сервер: ядро без звука, задачи"     $PY "$T/server_mode_test.py"
-run "сервер: dewiar-server setup"       $PY "$T/server_setup_test.py"
+run "сервер: ai_help-server setup"       $PY "$T/server_setup_test.py"
 run "задачи: части одновременно, без предела 400" $PY "$T/task_parts_test.py"
 run "задачи: вызовы голым JSON"      $PY "$T/bare_calls_test.py"
 run "Windows: сторож виджета"           $PY "$T/ui_probe_test.py"
@@ -87,7 +87,7 @@ run "вложения и почта"                  $PY "$T/mail_test.py"
 run "запуск: почта не читает Keychain до открытия" $PY "$T/mail_activation_test.py"
 run "студия: почта загружается только в своём разделе" $PY "$T/mail_activation_ui_test.py"
 run "почта: Связка ключей без окон macOS"   $PY "$T/mail_keychain_test.py"
-run "студия: ящик просит пароль в Dewiar" $PY "$T/mail_password_ui_test.py"
+run "студия: ящик просит пароль в ai_help" $PY "$T/mail_password_ui_test.py"
 run "студия: скопировать, удалить и переслать письмо" $PY "$T/mail_message_actions_ui_test.py"
 run "радио, вложения, YouTube"          $PY "$T/radio_test.py"
 run "граф памяти"                      $PY "$T/graph_test.py"
@@ -122,8 +122,8 @@ run "окно голосом: «спрячься», «покажись», «от
 run "антивирус и сбой запуска (Windows)" $PY "$T/winav_test.py"
 run "Ollama: вызовы текстом, рассуждения" $PY "$T/ollama_glm_test.py"
 run "радио, когда ffmpeg сломан"        $PY "$T/radio_ffmpeg_test.py"
-run "прокси для серверов Dewiar"          $PY "$T/net_proxy_test.py"
-run "телефон: прокси для серверов Dewiar" $PY "$T/android_proxy_test.py"
+run "прокси для серверов ai_help"          $PY "$T/net_proxy_test.py"
+run "телефон: прокси для серверов ai_help" $PY "$T/android_proxy_test.py"
 run "телефон: кому звонить (имена контактов)" $PY "$T/android_names_test.py"
 run "телефон: экзамен способностей в песочнице" $PY "$T/android_exam_test.py"
 run "телефон: камера, позвать персонажа" $PY "$T/android_phone_test.py"
@@ -156,7 +156,7 @@ run "суфлёр вживую: голос, «замешкались», пауз
 run "суфлёр: «Закончить встречу?» внутри окна" $PY "$T/prompter_end_test.py"
 run "телефон на планшете: облик, ответ и панель в одной полосе" $PY "$T/android_tablet_test.py"
 run "нехватка памяти — подсказка"      $PY "$T/memory_pressure_test.py"
-run "потолки памяти Dewiar"         $PY "$T/memcap_test.py"
+run "потолки памяти ai_help"         $PY "$T/memcap_test.py"
 run "сигнал «ваша очередь»"         $PY "$T/turn_cue_test.py"
 run "телефон: подключение, фото, ответ в рамке" $PY "$T/android_attach_test.py"
 run "виджет: картинка из буфера обмена"   $PY "$T/hud_paste_test.py"
@@ -256,7 +256,7 @@ run "Карточка «Я»: студия — фото Ctrl+V/перетащи�
 run "«Сейф паролей»: поиск, копирование со стиранием, правка; плагины на «Главной»" $PY "$T/vault_app1025_test.py"
 run "Окно напоминания — над виджетом и блокнотом" $PY "$T/alarm_top1025_test.py"
 run "Блокнот: шаг назад и шаг вперёд (Ctrl+Z, Ctrl+Y, кнопки)" $PY "$T/pad_undo1025_test.py"
-run "Телефон: распознавание не по-русски — сервер Dewiar; «Каляка» только на компьютере" $PY "$T/phone1025b_test.py"
+run "Телефон: распознавание не по-русски — сервер ai_help; «Каляка» только на компьютере" $PY "$T/phone1025b_test.py"
 run "Иероглифы посреди русского ответа — прочь" $PY "$T/cjk1025_test.py"
 run "Слепок знаний: открытый .zip и закрытый .dwr, «Добавить недостающее», пароль на компьютере" $PY "$T/snapshot1025_test.py"
 run "Слепок знаний в студии: кнопка на «Главной», меню, восстановление" $PY "$T/snapshot_ui1025_test.py"
@@ -301,7 +301,7 @@ run "экзамен — песочница: не берёт provision.json и н
 run "следы экзамена: находятся, убирается только отмеченное, карточка в студии" $PY "$T/examtrace_test.py"
 run "экзамены 16.10: погода на компьютере, адрес страницы на телефоне, испытания с чистого листа" $PY "$T/exam1016_test.py"
 run "телефон 17.10: правка напоминаний руками, фото к жалобе, «[Действие: …]», граница на грубость" $PY "$T/phone1017_test.py"
-run "к видео 17.10: удалить переписку с близкими и итог встречи, «Сервер Dewiar» в «Слухе», свои шрифты окон" $PY "$T/studio1017_test.py"
+run "к видео 17.10: удалить переписку с близкими и итог встречи, «Сервер ai_help» в «Слухе», свои шрифты окон" $PY "$T/studio1017_test.py"
 run "творческие просьбы смелее: температура и ремесло рифмы (компьютер и телефон)" $PY "$T/creative1017_test.py"
 run "виджет 17.10: без шарика, подсказки внутри карточки" $PY "$T/hud1017_test.py"
 run "микрофон после OBS: нули — переоткрыть самим, подсказка туда, где выбирают микрофон" $PY "$T/mic_heal_test.py"

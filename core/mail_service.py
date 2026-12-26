@@ -415,7 +415,7 @@ class MailService:
             raise MailError("Сначала подключите хотя бы один ящик в Студия → Подключение → Почта.")
         return self._accounts[configured[0]["id"]]
 
-    # Backward-compatible transport API for existing Dewiar tools.
+    # Backward-compatible transport API for existing ai_help tools.
     def configured(self):
         # Tool catalogs and the initial UI handshake query this before Mail opens.
         # accounts() calls Mail.public(), which may require an interactive Keychain grant.
@@ -432,9 +432,9 @@ class MailService:
 
     def send_test(self, account_id):
         box = self.account_get(account_id)
-        return box.send("", "Dewiar: проверка почты",
-                        "Здравствуйте!\n\nЭто проверочное письмо от голосового ассистента Dewiar. "
-                        "Подключение почты работает.\n\n— Dewiar")
+        return box.send("", "ai_help: проверка почты",
+                        "Здравствуйте!\n\nЭто проверочное письмо от голосового ассистента ai_help. "
+                        "Подключение почты работает.\n\n— ai_help")
 
     def save(self, patch):
         address = str((patch or {}).get("address") or "").lower()

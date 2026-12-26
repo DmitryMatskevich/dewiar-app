@@ -60,7 +60,7 @@ def _rpc(data,headers,ident):
 
 def discover(client):
     headers={'Accept':'application/json, text/event-stream','Content-Type':'application/json'}
-    status,response,data=_request(client,'POST',ENDPOINT,headers=headers,json={'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':PROTOCOL,'capabilities':{},'clientInfo':{'name':'Dewiar-content-diagnostic','version':'1'}}})
+    status,response,data=_request(client,'POST',ENDPOINT,headers=headers,json={'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':PROTOCOL,'capabilities':{},'clientInfo':{'name':'ai_help-content-diagnostic','version':'1'}}})
     base={'provider':'higgsfield','endpoint':ENDPOINT,'checked_at':now(),'can_generate':False,
           'auth_connected':False,'api_fallback':False,'tools':[],'models_verified':False,'cost_verified':False}
     if status==401:

@@ -1,4 +1,4 @@
-"""Official installed Strata CLI in its mock-engine mode; source/frozen Dewiar API client. No weights loaded."""
+"""Official installed Strata CLI in its mock-engine mode; source/frozen ai_help API client. No weights loaded."""
 import asyncio
 import subprocess
 import sys
@@ -22,7 +22,7 @@ async def main():
         original=subprocess.Popen
         def spawn(command,*args,**kwargs):
             if '--bundle' in sys.argv and str(ROOT/'core/main.py') in command:
-                command=[str(ROOT/'dist/Dewiar.app/Contents/MacOS/Dewiar'),'--core','--server']
+                command=[str(ROOT/'dist/ai_help.app/Contents/MacOS/ai_help'),'--core','--server']
             elif any(str(x).endswith('/strata.py') for x in command):
                 command=list(command)+['--engine','mock']
             return original(command,*args,**kwargs)
@@ -46,9 +46,9 @@ async def main():
             assert profile['model'] in models
             result=await core.call('llm_test',profile=profile)
             assert result['ok'] and 'mock engine' in result['reply'].lower(), result
-            # Querying metadata must not start a second model in the Dewiar core.
+            # Querying metadata must not start a second model in the ai_help core.
             assert (await core.call('strata_status'))['state']=='stopped'
-            print('OK: official Strata CLI headless mock, authenticated API, streaming through Dewiar, model list; no heavy weights or downloads')
+            print('OK: official Strata CLI headless mock, authenticated API, streaming through ai_help, model list; no heavy weights or downloads')
         finally:
             if core:await core.stop()
             manager.stop()

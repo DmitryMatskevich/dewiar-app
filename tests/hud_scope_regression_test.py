@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
  ui=Path(td)/'ui';shutil.copytree(ROOT/'ui',ui)
- (ui/'assets/dewiar.js').write_text('''
+ (ui/'assets/ai_help.js').write_text('''
  window.calls=[];window.moves=[];window.permission='not_determined';window.scopeMode='general';
  window.pywebview={api:{async microphone_permission(){return {state:permission,granted:permission==='authorized'}},async request_microphone_access(){calls.push('ALLOW');permission='authorized';return {state:permission,granted:true}},async open_microphone_settings(){calls.push('SETTINGS')},async get_pos(){return [100,100]},async move_to(...a){moves.push(a)}}};window.api=()=>pywebview.api;
  window.core={connected:true,on(){return this},async call(cmd,a={}){calls.push(cmd);if(cmd==='audio_state')return {audio_mode:'text'};if(cmd==='canvas_scope_mode')scopeMode=a.mode;if(cmd.startsWith('canvas_scope_'))return {mode:scopeMode,canvas_id:null,messages:[]};if(cmd==='dictation_start')return {session:1};return {}},async sendLater(){return {}}};

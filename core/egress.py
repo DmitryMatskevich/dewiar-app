@@ -1,10 +1,10 @@
 """Безопасность: стоп-кран «Ничего не уходит в интернет» и журнал «Что уходило наружу» (21.10, студия → «Безопасность»).
 
-Одно место на весь процесс ядра — сокет: socket.socket.connect. Всё сетевое в Dewiar (httpx — модели, облако, синхронизация,
+Одно место на весь процесс ядра — сокет: socket.socket.connect. Всё сетевое в ai_help (httpx — модели, облако, синхронизация,
 «Близкие», поиск, Telegram, MAX; почта smtplib/imaplib; yt-dlp; urllib) открывает соединение через него. Поэтому:
 - стоп-кран включён (privacy.local_only) — соединение с адресом вне компьютера и домашней сети не открывается вовсе
   (LocalOnlyError), какая бы часть программы его ни просила; домашняя сеть (своя модель на соседнем компьютере, свой
-  сервер Dewiar дома) — можно: это не интернет;
+  сервер ai_help дома) — можно: это не интернет;
 - каждое соединение наружу записывается в журнал: куда (имя узла — из getaddrinfo), что это (по узлу и пути запроса —
   httpx сообщает путь и объём), сколько раз и сколько байт. Журнал — за сегодня и вчера, в памяти и в STATE_DIR/egress.json;
   тексты разговоров, ключи и адреса страниц целиком в него не пишутся — только узел и вид.
@@ -76,7 +76,7 @@ def check_dewiar_host(host):
     host = (host.decode() if isinstance(host, bytes) else str(host or "")).lower().rstrip(".")
     if not dewiar_services_enabled() and any(host == domain or host.endswith("." + domain)
                                            for domain in ("dewiar.pro", "dewiar.ru")):
-        raise DewiarServicesDisabled("Сервисы Dewiar отключены: " + host)
+        raise DewiarServicesDisabled("Сервисы ai_help отключены: " + host)
 
 
 # ---------- журнал ----------
@@ -88,11 +88,11 @@ def _kind(host, path=""):
         return "Вопрос модели", "amber"
     if "dewiar" in h or "/dwrapp/" in p or "cloud.php" in p:
         if "audio/transcriptions" in p:
-            return "Распознавание речи — облако Dewiar", "amber"
+            return "Распознавание речи — облако ai_help", "amber"
         if "audio/speech" in p:
-            return "Голос — облако Dewiar", "amber"
+            return "Голос — облако ai_help", "amber"
         if "chat/completions" in p:
-            return "Вопрос модели — Dewiar Облако", "amber"
+            return "Вопрос модели — ai_help Облако", "amber"
         if "/sync" in p:
             try:
                 e2e = bool(_state["settings"] and _state["settings"].get("sync", "e2e"))
@@ -108,8 +108,8 @@ def _kind(host, path=""):
         if "latest.json" in p or "/download" in p or "/models/" in p:
             return "Проверка и загрузка обновлений", "grey"
         if "/search" in p or "/web" in p or "/fetch" in p:
-            return "Поиск в интернете — через сервер Dewiar", "amber"
-        return "Сервер Dewiar", "grey"
+            return "Поиск в интернете — через сервер ai_help", "amber"
+        return "Сервер ai_help", "grey"
     if "telegram" in h:
         return "Telegram-бот", "amber"
     if "max.ru" in h or "oneme" in h:
@@ -261,7 +261,7 @@ def _hook_httpx():
                 size_in = int(r.headers.get("content-length") or 0)
             except (ValueError, TypeError):
                 size_out = size_in = 0
-            try:                                   # путь с запросом: у облака Dewiar вид — в ?p=… (cloud.php?p=chat/completions)
+            try:                                   # путь с запросом: у облака ai_help вид — в ?p=… (cloud.php?p=chat/completions)
                 path = request.url.raw_path.decode("ascii", "replace")
             except Exception:  # noqa: BLE001
                 path = request.url.path

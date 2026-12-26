@@ -1,10 +1,10 @@
 """Подключение одним адресом, импорт и экспорт настроек.
 
-Файл-описание (манифест) Dewiar — JSON:
+Файл-описание (манифест) ai_help — JSON:
 {
   "dewiar": 1,
-  "name": "Dewiar Cloud",                          # как показать пользователю
-  "url": "https://dewiar.ru/.well-known/dewiar.json",  # откуда обновлять (подставляется сам)
+  "name": "ai_help Cloud",                          # как показать пользователю
+  "url": "https://dewiar.ru/.well-known/ai_help.json",  # откуда обновлять (подставляется сам)
   "key": {"required": true, "hint": "Код из личного кабинета"},   # необязательно
   "llm": {"active": "dewiar", "profiles": {"dewiar": {"name": "...", "kind": "openai",
           "base_url": "https://dewiar.ru/v1", "api_key": "${KEY}", "model": ""}}},
@@ -17,10 +17,10 @@
 ${KEY} заменяется кодом доступа пользователя.
 
 Откуда берётся:
-  • адрес сервера → https://<адрес>/.well-known/dewiar.json (или /dewiar.json);
+  • адрес сервера → https://<адрес>/.well-known/ai_help.json (или /ai_help.json);
   • файл .dewiar (экспорт/импорт, двойной клик);
   • ссылка dewiar://connect?server=<адрес>;
-  • /opt/dewiar/data/provision.json в пакете — применяется сам при первом запуске (is_fresh).
+  • /opt/ai_help/data/provision.json в пакете — применяется сам при первом запуске (is_fresh).
 
 Порядок: fetch_manifest → preview (показать человеку, с предупреждениями) → to_patch → apply_patch.
 Безопасность: экспорт по умолчанию стирает ключи и пароли; MCP-серверы stdio и run_command из чужого манифеста
@@ -70,7 +70,7 @@ def fill_key(obj, key):
 def export_settings(snapshot, include_secrets=False, extra=None):
     """Снимок настроек -> содержимое файла .dewiar (разделы SECTIONS + extra). Ключи и пароли — только по явной
     просьбе (include_secrets): такой файл легко переслать."""
-    data ={"dewiar": 1, "name": "Мои настройки Dewiar", "exported": time.strftime("%Y-%m-%d %H:%M")}
+    data ={"dewiar": 1, "name": "Мои настройки ai_help", "exported": time.strftime("%Y-%m-%d %H:%M")}
     for k in SECTIONS:
         if k in snapshot:
             data[k] = copy.deepcopy(snapshot[k])
@@ -100,10 +100,10 @@ def normalize_address(addr):
 
 
 def fetch_manifest(addr, timeout=8):
-    """Адрес сервера → манифест. Адрес на .json — берётся как есть, иначе пробуем /.well-known/dewiar.json
-    и /dewiar.json. В манифест записывается url, откуда он взят, — по нему потом обновляться."""
+    """Адрес сервера → манифест. Адрес на .json — берётся как есть, иначе пробуем /.well-known/ai_help.json
+    и /ai_help.json. В манифест записывается url, откуда он взят, — по нему потом обновляться."""
     base = normalize_address(addr)
-    cands = [base] if base.endswith(".json") else [base + "/.well-known/dewiar.json", base + "/dewiar.json"]
+    cands = [base] if base.endswith(".json") else [base + "/.well-known/ai_help.json", base + "/ai_help.json"]
     last = None
     for url in cands:
         try:
@@ -116,13 +116,13 @@ def fetch_manifest(addr, timeout=8):
             last = f"{url}: HTTP {r.status_code}"
         except (httpx.HTTPError, ValueError) as e:
             last = f"{url}: {e}"
-    raise ProvisionError(f"не нашёл настройки Dewiar на {base} ({last})")
+    raise ProvisionError(f"не нашёл настройки ai_help на {base} ({last})")
 
 
 def validate(data):
-    """Проверить, что это манифест Dewiar ("dewiar": 1) и разделы-словари не испорчены -> data."""
+    """Проверить, что это манифест ai_help ("dewiar": 1) и разделы-словари не испорчены -> data."""
     if not isinstance(data, dict) or data.get("dewiar") != 1:
-        raise ProvisionError("это не файл настроек Dewiar")
+        raise ProvisionError("это не файл настроек ai_help")
     for k in ("llm", "stt", "tts", "audio", "tools", "mcp"):
         if k in data and not isinstance(data[k], dict):
             raise ProvisionError(f"раздел «{k}» повреждён")
@@ -162,7 +162,7 @@ def preview(data, current):
     if data.get("persona"):
         lines.append(f"Персонаж по умолчанию: {data['persona']}")
     need_key = bool((data.get("key") or {}).get("required")) and "${KEY}" in json.dumps(data)
-    return {"name": data.get("name") or "Настройки Dewiar", "lines": lines, "warnings": warnings,
+    return {"name": data.get("name") or "Настройки ai_help", "lines": lines, "warnings": warnings,
             "need_key": need_key, "key_hint": (data.get("key") or {}).get("hint", ""), "source": data.get("url", "")}
 
 

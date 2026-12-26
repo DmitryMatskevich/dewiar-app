@@ -51,7 +51,7 @@ res = e._use_tool(turn, {"name": "show_images", "args": {}}, [])
 q = e.toolbox.args.get("query", "")
 ok("сгенер" not in q and "картинк" not in q and "Жека-пулемет" in q, f"ищем саму тему, без «сгенерь картинку»: {q!r}")
 ok(isinstance(res, dict) and "найденные в интернете" in res["text"] and "не умеет" in res["text"],
-   "модели сказано честно: это найденное, рисовать Dewiar не умеет")
+   "модели сказано честно: это найденное, рисовать ai_help не умеет")
 res2 = e._use_tool(SimpleNamespace(asked="покажи картинки танка Тигр"), {"name": "show_images", "args": {"query": "танк Тигр"}}, [])
 ok("не умеет" not in res2["text"], "обычное «покажи картинки» — без оговорки")
 

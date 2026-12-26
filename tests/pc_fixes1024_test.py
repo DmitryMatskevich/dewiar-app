@@ -1,7 +1,7 @@
 """№226 (24.10, Windows) — подробный список от человека:
 1. длинный рассказ без имени после ответа отбрасывался жёстким порогом — теперь можно включить audio.follow_long;
 2. подстройка паузы росла до +900 мс и почти не таяла — потолок +600, тает вдвое быстрее (pause_learn_test), «Вернуть обычную»;
-3. «Обновить» на Windows ставил новую версию в %LOCALAPPDATA%\\Programs\\Dewiar, даже если Dewiar в другой папке — /D=папка;
+3. «Обновить» на Windows ставил новую версию в %LOCALAPPDATA%\\Programs\\ai_help, даже если ai_help в другой папке — /D=папка;
 5. OpenAI напрямую, GPT-5: 400 — нужен max_completion_tokens и без temperature (и повтор так, если сервер сам попросил)."""
 import ast, json, os, re, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -65,11 +65,11 @@ ok("except OSError as e:" in (ROOT / "core/tasks.py").read_text(encoding="utf-8"
 app = (ROOT / "ui/app.py").read_text(encoding="utf-8")
 src = ast.get_source_segment(app, next(n for n in ast.parse(app).body if isinstance(n, ast.FunctionDef) and n.name == "_update_cmd"))
 ns = {"Path": Path, "winshell": None}; exec(src, ns)
-d = Path(tempfile.mkdtemp()) / "Мои программы" / "Dewiar"; (d / "app/ui").mkdir(parents=True); (d / "app/ui/app.py").write_text("")
-cmd = ns["_update_cmd"](Path("C:/t/Dewiar-Setup.exe"), d)
+d = Path(tempfile.mkdtemp()) / "Мои программы" / "ai_help"; (d / "app/ui").mkdir(parents=True); (d / "app/ui/app.py").write_text("")
+cmd = ns["_update_cmd"](Path("C:/t/ai_help-Setup.exe"), d)
 ok(isinstance(cmd, str) and cmd.endswith(f" /S /UPDATE /D={d}") and '"/D=' not in cmd, f"установщик получает папку /D= последней и без кавычек: {cmd}")
 c2 = ns["_update_cmd"](Path("C:/t/x.exe"), Path(tempfile.mkdtemp()))
-ok(isinstance(c2, list) and c2[1:] == ["/S", "/UPDATE"], f"не установка Dewiar (запуск из исходников) — без /D: {c2}")
+ok(isinstance(c2, list) and c2[1:] == ["/S", "/UPDATE"], f"не установка ai_help (запуск из исходников) — без /D: {c2}")
 ok("Popen(_update_cmd(p)" in app, "_install_update_win запускает установщик так")
 
 # 5. GPT-5 напрямую

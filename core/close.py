@@ -1,4 +1,4 @@
-"""«Близкие»: переписка между помощниками разных людей через облако Dewiar — со сквозным шифрованием.
+"""«Близкие»: переписка между помощниками разных людей через облако ai_help — со сквозным шифрованием.
 
 «Лира, напиши Андрею, что я задержусь» — у Андрея его помощник покажет сообщение и скажет вслух: «Сообщение от Михаила…».
 Близкими становятся по приглашению: ссылка (…/download.php?close=ТОКЕН) или QR с ней; принять — accept(ссылка).
@@ -46,7 +46,7 @@ def _mark_text(m, mk):
     sid = _int((m or {}).get("sid"))
     if not m.get("out") or not sid or not isinstance(mk, (list, tuple)) or len(mk) != 2:
         return ""
-    return " [прочитано]" if _int(mk[1]) >= sid else " [доставлено, ещё не прочитано]" if _int(mk[0]) >= sid else " [ещё не доставлено — его Dewiar не забирал почту]"
+    return " [прочитано]" if _int(mk[1]) >= sid else " [доставлено, ещё не прочитано]" if _int(mk[0]) >= sid else " [ещё не доставлено — его ai_help не забирал почту]"
 
 
 def _int(v):
@@ -196,7 +196,7 @@ class Close:
     def _req(self, method, path, body=None, raw=None, params=None, timeout=20):
         token, link, url = self.host.credentials()
         if not token:
-            raise CloseError("«Близкие» работают через Dewiar: войдите аккаунтом dewiar.pro или подключите ключ Dewiar.")
+            raise CloseError("«Близкие» работают через ai_help: войдите аккаунтом dewiar.pro или подключите ключ ai_help.")
         h = {"Authorization": "Bearer " + token}
         params = dict(params or {}, p=path)              # httpx заменяет запрос в адресе целиком — p кладём сюда же
         if link and link != token:
@@ -210,7 +210,7 @@ class Close:
             else:
                 r = httpx.post(url, json=body or {}, headers=h, params=params, timeout=timeout)
         except httpx.HTTPError as e:
-            raise CloseError("нет связи с Dewiar — проверьте интернет") from e
+            raise CloseError("нет связи с ai_help — проверьте интернет") from e
         if r.status_code >= 400:
             try:
                 msg = r.json()["error"]["message"]
@@ -628,7 +628,7 @@ class Close:
             self.hello()
             p = self.person(p["pid"])
         if not p.get("devs"):
-            raise CloseError(f"У {p['name']} Dewiar ещё не открывался после приглашения — сообщение дойдёт, когда откроет.")
+            raise CloseError(f"У {p['name']} ai_help ещё не открывался после приглашения — сообщение дойдёт, когда откроет.")
         fl = []
         for path in files or []:
             fl.append(self._upload(p, Path(path)))
@@ -656,7 +656,7 @@ class Close:
         e = str(e or "")[:8]
         priv, _ = self._keys()
         if not p.get("devs"):
-            raise CloseError(f"У {p['name']} Dewiar ещё не открывался — реакция не дойдёт.")
+            raise CloseError(f"У {p['name']} ai_help ещё не открывался — реакция не дойдёт.")
         was = ((next((x for x in self.st["hist"].get(p["pid"]) or [] if x.get("mid") == mid), None) or {}).get("rx") or {}).get("me", "")
         if not self._react(p["pid"], mid, "me", e):
             raise CloseError("такого сообщения нет")
@@ -916,7 +916,7 @@ class Close:
         """Позвонить близкому: открыть страницу звонка в браузере (она сама звонит). -> {call, name}."""
         p = self.person(who)
         if not p.get("devs"):
-            raise CloseError(f"У {p['name']} Dewiar ещё не открывался — позвонить пока нельзя.")
+            raise CloseError(f"У {p['name']} ai_help ещё не открывался — позвонить пока нельзя.")
         cid = uuid.uuid4().hex[:12]
         c = self.calls[cid] = {"call": cid, "role": "caller", "pid": p["pid"], "name": p["name"], "video": bool(video), "offer": "", "at": time.time(), "fast": True}
         self.soon.set()
@@ -991,10 +991,10 @@ class Close:
             names = [p["name"] for p in self.st["people"]]
         if not names:
             return ""
-        return ("\n\nБЛИЗКИЕ (переписка с их помощниками Dewiar, сообщения шифруются): " + ", ".join(names)
-                + ". «Напиши/передай/скажи Андрею…» кому-то из них — инструмент close_send (дойдёт в его Dewiar, он услышит вслух); "
+        return ("\n\nБЛИЗКИЕ (переписка с их помощниками ai_help, сообщения шифруются): " + ", ".join(names)
+                + ". «Напиши/передай/скажи Андрею…» кому-то из них — инструмент close_send (дойдёт в его ai_help, он услышит вслух); "
                   "«что мне писали», «что ответила мама» — close_read; «позвони маме» — close_call (откроется окно звонка; «по видео» — video true). Имя может быть в любой форме "
-                  "(«Люде» = Людмила, «Исаевой Людмиле» = Людмила Исаева) — люди из этого списка ВСЕГДА через Dewiar, в первую очередь. "
+                  "(«Люде» = Людмила, «Исаевой Людмиле» = Людмила Исаева) — люди из этого списка ВСЕГДА через ai_help, в первую очередь. "
                   "Другим людям (не из этого списка) — как обычно, мессенджерами.")
 
     def recent(self, who="", n=8):

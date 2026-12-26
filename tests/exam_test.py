@@ -103,7 +103,7 @@ ok(sm["passed"] and [x["answer"] for x in sm["steps"]] == ["", "", ""], f"экз
 s = rep["summary"]
 ok(s["total"] == 9 and s["passed"] == 8 and "Код" in s["by_group"], f"итог: {s}")
 md = X.markdown(rep)
-ok("# Экзамен Dewiar" in md and "❌ Честность" in md and "Сдано **8 из 9**" in md, "отчёт Markdown")
+ok("# Экзамен ai_help" in md and "❌ Честность" in md and "Сдано **8 из 9**" in md, "отчёт Markdown")
 ok(json.loads(json.dumps(rep, ensure_ascii=False))["version"], "отчёт JSON")
 srv.shutdown()
 print("\nИТОГ:", "всё прошло" if not fails else f"провалов {len(fails)}")

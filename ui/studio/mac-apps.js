@@ -8,7 +8,7 @@
     box.style.display = 'block';
     try {
       const value = await api.accessibility_permission();
-      status.textContent = !value.packaged ? 'Запуск из исходников: доступ будет относиться к Python или приложению запуска. Откройте Dewiar.app.' : value.granted ? 'Доступ разрешён. Можно переносить окна и курсор.' : 'Для переноса окон и курсора включите Dewiar в «Универсальном доступе». Запуск и обычное завершение приложений доступны без этого разрешения.';
+      status.textContent = !value.packaged ? 'Запуск из исходников: доступ будет относиться к Python или приложению запуска. Откройте ai_help.app.' : value.granted ? 'Доступ разрешён. Можно переносить окна и курсор.' : 'Для переноса окон и курсора включите ai_help в «Универсальном доступе». Запуск и обычное завершение приложений доступны без этого разрешения.';
     } catch (e) { status.textContent = 'Не удалось проверить доступ: ' + (e.message || e); }
   }
   document.getElementById('mac-app-refresh').onclick = refresh;

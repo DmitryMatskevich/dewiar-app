@@ -121,7 +121,7 @@ async function refresh() {
     P.tabs = r.tabs; if (!P.active || !P.tabs.some(t => t.name === P.active)) P.active = r.active;
     drawTabs();
     if (!P.loaded) await openTab(P.active, true);
-  } catch (e) { status("Нет связи с Dewiar — " + e.message, "bad"); }
+  } catch (e) { status("Нет связи с ai_help — " + e.message, "bad"); }
 }
 async function openTab(name, first) {
   if (!first) await saveNow();
@@ -152,7 +152,7 @@ function rename(el, name) {
 }
 let askFn = null;
 function askDelete(name) {
-  $("#ask-t").textContent = P.tabs.length > 1 ? `Удалить вкладку «${name}»? Она уйдёт в корзину Dewiar.` : `Очистить «${name}»? Последнюю вкладку не удаляю.`;
+  $("#ask-t").textContent = P.tabs.length > 1 ? `Удалить вкладку «${name}»? Она уйдёт в корзину ai_help.` : `Очистить «${name}»? Последнюю вкладку не удаляю.`;
   $("#ask").classList.add("on"); $("#ask-yes").focus();
   askFn = async () => { $("#ask").classList.remove("on");
     try { const r = await core.call("pad_delete", { name }); P.tabs = r.tabs; if (P.active === name || !P.tabs.some(t => t.name === P.active)) { P.loaded = false; P.active = r.active; } drawTabs();
@@ -592,7 +592,7 @@ textSize(1, true);
   g.addEventListener("dblclick", (ev) => { ev.stopPropagation(); const a = api(); if (a && a.pad_resize) a.pad_resize(0, 0, true).then(save).catch(() => { }); });
 })();
 
-/* ---------- потянуть блокнот за пустое место наверху (вкладки, панель) — едет весь Dewiar ----------
+/* ---------- потянуть блокнот за пустое место наверху (вкладки, панель) — едет весь ai_help ----------
    22.10, владелец: «можно всё перетягивать за виджет, но не за окошко блокнота, а интуитивно хочется». Двигаем карточку
    виджета (Api.move_to / на Windows drag_step — окно за курсором), блокнот едет за ней сам (_pad_follow_at). */
 (() => {

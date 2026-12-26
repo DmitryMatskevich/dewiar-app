@@ -181,7 +181,7 @@ def _audio(url, directory, cancel):
     ffmpeg = ffmpeg_path()
     if ffmpeg:
         opts['ffmpeg_location'] = ffmpeg
-    # Decode with Dewiar's existing transcribe_file; no lossy MP3 conversion needed.
+    # Decode with ai_help's existing transcribe_file; no lossy MP3 conversion needed.
     with yt_dlp.YoutubeDL(opts) as y:
         info = y.extract_info(url, download=True) or {}
         if info.get('_type') in ('playlist', 'multi_video'):

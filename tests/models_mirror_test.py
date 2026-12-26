@@ -22,7 +22,7 @@ base = f"http://127.0.0.1:{srv.server_port}"
 
 # «исходные сайты»
 alpha = www / "alpha"; alpha.mkdir(parents=True)
-real_vosk = next((p for p in [Path("/opt/dewiar/data/vosk-model-small-ru-0.22.zip"), SRC / "data/vosk-model-small-ru-0.22.zip"] if p.exists()), None)
+real_vosk = next((p for p in [Path("/opt/ai_help/data/vosk-model-small-ru-0.22.zip"), SRC / "data/vosk-model-small-ru-0.22.zip"] if p.exists()), None)
 if real_vosk:
     shutil.copy(real_vosk, alpha / "vosk-model-small-ru-0.22.zip")
 (alpha / "model-list.json").write_text(json.dumps([{"name": "vosk-model-tts-ru-0.9-multi"}, {"name": "vosk-model-tts-ru-0.10-multi"},
@@ -44,7 +44,7 @@ for vid in ["ru_RU-denis-medium", "ru_RU-dmitri-medium", "ru_RU-ruslan-medium", 
     (d / f"{vid}.onnx").write_bytes(vid.encode() * 1000); (d / f"{vid}.onnx.json").write_text("{}")
 
 site = www / "dwrapp"
-deb = tmp / "dewiar-assistant_99.2.0_all.deb"; deb.write_bytes(b"!<arch>\n" + os.urandom(3000))
+deb = tmp / "ai-help-assistant_99.2.0_all.deb"; deb.write_bytes(b"!<arch>\n" + os.urandom(3000))
 env = dict(os.environ, DEWIAR_SRC_ALPHACEPHEI=f"{base}/alpha", DEWIAR_SRC_HF=f"{base}/hf")
 r = subprocess.run([sys.executable, str(SRC / "tools/publish_update.py"), str(deb), str(site), "--models"], capture_output=True, text=True, env=env)
 man = json.loads((site / "latest.json").read_text())

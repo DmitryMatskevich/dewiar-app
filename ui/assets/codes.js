@@ -1,5 +1,5 @@
-/* Коды Dewiar: «печать» — дизайнерский Aztec (приглашения в «Близкие») и сканер кодов камерой (телефон).
-   Aztec — стандартный код (его читают Google Lens, сканеры ZXing и сам Dewiar): строгие квадратные модули, почти чёрный,
+/* Коды ai_help: «печать» — дизайнерский Aztec (приглашения в «Близкие») и сканер кодов камерой (телефон).
+   Aztec — стандартный код (его читают Google Lens, сканеры ZXing и сам ai_help): строгие квадратные модули, почти чёрный,
    на белой скруглённой плашке со скруглённой рамкой. Сканер читает и QR, Data Matrix, штрихкоды товаров (EAN/UPC, Code 128…). Кодирование и чтение — @zxing/library (assets/vendor/zxing.min.js, Apache-2.0).
    DewiarCodes.seal(text, {ink}) -> SVG;  DewiarCodes.scan({onResult(text, format), title}) -> закрыть();  decodeCanvas(canvas) -> текст|null. */
 (function (root) {
@@ -94,7 +94,7 @@
     const el = document.createElement("div"); el.className = "dwq";
     // poster — прозрачная точка: иначе Android WebView до первого кадра камеры рисует свою серую кнопку «play» на весь экран
     el.innerHTML = `<video playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="fr"></div>
-      <div class="hd"><b>${o.title || "Наведите на код"}</b><span>${o.sub || "QR, Aztec и печати Dewiar"}</span></div>
+      <div class="hd"><b>${o.title || "Наведите на код"}</b><span>${o.sub || "QR, Aztec и печати ai_help"}</span></div>
       <button class="x" title="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
     document.body.appendChild(el);
     const v = el.querySelector("video"), cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true }),

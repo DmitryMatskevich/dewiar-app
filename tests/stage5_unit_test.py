@@ -46,8 +46,8 @@ check("удалённые из настроек серверы отключаю�
 m.close(); [p.terminate() for p in hp]
 
 # ---- подключение по адресу ----
-MAN = {"dewiar": 1, "name": "Dewiar Cloud", "key": {"required": True, "hint": "Код из кабинета"},
-       "llm": {"active": "cloud", "profiles": {"cloud": {"name": "Dewiar Cloud", "kind": "openai", "base_url": "http://127.0.0.1:8153/v1", "api_key": "${KEY}"}}},
+MAN = {"dewiar": 1, "name": "ai_help Cloud", "key": {"required": True, "hint": "Код из кабинета"},
+       "llm": {"active": "cloud", "profiles": {"cloud": {"name": "ai_help Cloud", "kind": "openai", "base_url": "http://127.0.0.1:8153/v1", "api_key": "${KEY}"}}},
        "stt": {"engine": "remote", "remote": {"base_url": "http://127.0.0.1:8153/v1", "api_key": "${KEY}"}},
        "tts": {"engine": "remote", "remote": {"base_url": "http://127.0.0.1:8153/v1", "model": "qwen3-tts", "sample_rate": 24000}},
        "skills": [{"name": "hello", "url": "http://127.0.0.1:8153/skills/hello.zip"}],
@@ -58,7 +58,7 @@ z.writestr("hello/references/extra.md", "дополнительно"); z.close()
 class S(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        if self.path == "/.well-known/dewiar.json":
+        if self.path == "/.well-known/ai_help.json":
             b = json.dumps(MAN).encode(); self.send_response(200); self.send_header("Content-Type", "application/json")
         elif self.path == "/skills/hello.zip":
             b = ZIP; self.send_response(200); self.send_header("Content-Type", "application/zip")
@@ -71,7 +71,7 @@ check("адрес: dewiar.ru → https://…", provision.normalize_address("dewi
 check("ссылка dewiar://connect?server=…", provision.normalize_address("dewiar://connect?server=https%3A%2F%2Fa.ru") == "https://a.ru")
 man = provision.fetch_manifest("127.0.0.1:8153")
 pv = provision.preview(man, s.snapshot())
-check("нашёл /.well-known/dewiar.json", man["url"].endswith("/.well-known/dewiar.json"))
+check("нашёл /.well-known/ai_help.json", man["url"].endswith("/.well-known/ai_help.json"))
 check("предпросмотр: просит код и предупреждает о программе MCP", pv["need_key"] and any("npx" in w for w in pv["warnings"]))
 try:
     provision.to_patch(man, ""); check("без кода — отказ", False)
@@ -83,7 +83,7 @@ provision.apply_patch(s, patch)
 snap = s.snapshot()
 check("код подставлен в адреса", snap["llm"]["profiles"]["cloud"]["api_key"] == "SECRET-42" and snap["stt"]["remote"]["api_key"] == "SECRET-42")
 check("свой vLLM не потерялся", "home" in snap["llm"]["profiles"] and snap["llm"]["active"] == "cloud")
-check("запомнил, откуда обновляться", snap["provision"]["url"].endswith("dewiar.json"))
+check("запомнил, откуда обновляться", snap["provision"]["url"].endswith("ai_help.json"))
 exp = provision.export_settings(snap)
 check("экспорт без ключей", exp["llm"]["profiles"]["cloud"]["api_key"] == "" and "ui" not in exp)
 check("экспорт с ключами", provision.export_settings(snap, True)["llm"]["profiles"]["cloud"]["api_key"] == "SECRET-42")

@@ -132,7 +132,7 @@ async def run():
     R["light"] = (await call("radio_status"))["data"]
     events.clear()
     await call("say", text="Что в этом документе?", files=[{"name": "Договор.docx", "b64": docx("Срок поставки — 14 дней с даты оплаты.")}],
-               images=["data:image/png;base64," + base64.b64encode(open(ROOT / "icons/dewiar-48.png", "rb").read()).decode()])
+               images=["data:image/png;base64," + base64.b64encode(open(ROOT / "icons/ai_help-48.png", "rb").read()).decode()])
     R["doc"] = await wait_for(lambda e: e["type"] == "answer" and e.get("done"), 20)
     R["doc_text"] = next((e["text"] for e in events if e["type"] == "answer" and e.get("done")), "")
     events.clear()

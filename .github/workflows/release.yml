@@ -30,13 +30,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "Dewiar"
+          git config user.name "ai_help"
           git config user.email "dev@dewiar.pro"
 
           notes() {   # раздел версии из CHANGELOG.md (заголовок «## 0.28.6 …» или «### 0.28.2 …») + где скачать
             python3 tools/release_refresh.py --section "$1"
             # прямые ссылки (папка dwrapp сайта не открывается списком — 403): последние версии; старые — в кабинете → «Обновления»
-            printf '\n**Скачать:** файлы для компьютера (Linux — .deb, Windows — Setup-…-online.exe) — ниже, в «Assets». Телефон — [Dewiar.apk](https://dewiar.pro/dwrapp/Dewiar.apk) (с управлением приложениями — [Dewiar-hands.apk](https://dewiar.pro/dwrapp/Dewiar-hands.apk)); компьютер обновляется сам («Доступна версия…»).\n'
+            printf '\n**Скачать:** файлы для компьютера (Linux — .deb, Windows — Setup-…-online.exe) — ниже, в «Assets». Телефон — [ai_help.apk](https://dewiar.pro/dwrapp/Dewiar.apk) (с управлением приложениями — [ai_help-hands.apk](https://dewiar.pro/dwrapp/Dewiar-hands.apk)); компьютер обновляется сам («Доступна версия…»).\n'
           }
 
           release() {   # release <версия> <запись> — пропускает, если метка уже есть
@@ -46,11 +46,11 @@ jobs:
               return
             fi
             title=$(grep -m1 -E "^##+ $v([ ·/]|$)" CHANGELOG.md | sed -E 's/^#+ //; s/ — [0-9]{4}-[0-9]{2}-[0-9]{2}$//')
-            git tag -a "v$v" "$sha" -m "Dewiar ${title:-$v}"
+            git tag -a "v$v" "$sha" -m "ai_help ${title:-$v}"
             git push origin "v$v"
             notes "$v" > notes.md
             # текущая версия — черновиком: люди увидят выпуск, когда задание files приложит все файлы и таблицу «Скачать»
-            gh release create "v$v" --title "Dewiar ${title:-$v}" --notes-file notes.md --verify-tag \
+            gh release create "v$v" --title "ai_help ${title:-$v}" --notes-file notes.md --verify-tag \
               $( [ "$v" = "$CURRENT" ] && echo --draft || echo --latest=false )
             echo "v$v → $sha"
           }
@@ -99,12 +99,12 @@ jobs:
         run: |
           cd dist
           shopt -s nullglob                               # телефона может не быть (нет ключа) — пустые маски не ошибка
-          cp dewiar-assistant_*_all.deb dewiar-assistant_all.deb
-          cp Dewiar-Setup-*-online.exe Dewiar-Setup-online.exe
-          for f in Dewiar-Setup-[0-9]*.exe; do case "$f" in *-online.exe) ;; *) cp "$f" Dewiar-Setup.exe;; esac; done
+          cp ai-help-assistant_*_all.deb ai-help-assistant_all.deb
+          cp ai_help-Setup-*-online.exe ai_help-Setup-online.exe
+          for f in ai_help-Setup-[0-9]*.exe; do case "$f" in *-online.exe) ;; *) cp "$f" ai_help-Setup.exe;; esac; done
           cp dewiar-notes-*.txt dewiar-notes.txt
-          for f in Dewiar-[0-9]*-hands.apk; do [ -f "$f" ] && cp "$f" Dewiar-hands.apk; done
-          for f in Dewiar-[0-9]*.apk; do case "$f" in *-hands.apk) ;; *) cp "$f" Dewiar.apk;; esac; done
+          for f in ai_help-[0-9]*-hands.apk; do [ -f "$f" ] && cp "$f" ai_help-hands.apk; done
+          for f in ai_help-[0-9]*.apk; do case "$f" in *-hands.apk) ;; *) cp "$f" ai_help.apk;; esac; done
           ls -la
 
       - name: Приложить к выпуску и написать, где что скачать
@@ -118,22 +118,22 @@ jobs:
           R="https://github.com/$GITHUB_REPOSITORY/releases/download/v$V"
           L="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
           {
-            echo "<img src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/img/banner.webp\" width=\"880\" alt=\"Dewiar\">"
+            echo "<img src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/img/banner.webp\" width=\"880\" alt=\"ai_help\">"
             echo
-            echo "## Скачать — Dewiar $V · телефон $PH"
+            echo "## Скачать — ai_help $V · телефон $PH"
             echo
             echo "Проще всего — страница **[dewiar.pro/dwrapp/download.php](https://dewiar.pro/dwrapp/download.php)**: сама узнаёт устройство и даёт свежую версию."
             echo
             echo "| Где | Файл этой версии | Всегда самая свежая |"
             echo "|---|---|---|"
-            echo "| **Windows 10 / 11** | [Dewiar-Setup-$V-online.exe]($R/Dewiar-Setup-$V-online.exe) | [Dewiar-Setup-online.exe]($L/Dewiar-Setup-online.exe) |"
-            echo "| **Windows, полный** (ничего не скачивает при установке) | [Dewiar-Setup-$V.exe]($R/Dewiar-Setup-$V.exe) | [Dewiar-Setup.exe]($L/Dewiar-Setup.exe) |"
-            echo "| **Ubuntu 22.04 / 24.04** | [dewiar-assistant_${V}_all.deb]($R/dewiar-assistant_${V}_all.deb) | [dewiar-assistant_all.deb]($L/dewiar-assistant_all.deb) |"
-            if ls dist/Dewiar-[0-9]*.apk >/dev/null 2>&1; then
-              echo "| **Android** | [Dewiar-$PH.apk]($R/Dewiar-$PH.apk) | [Dewiar.apk]($L/Dewiar.apk) |"
-              echo "| **Android, с управлением приложениями** | [Dewiar-$PH-hands.apk]($R/Dewiar-$PH-hands.apk) | [Dewiar-hands.apk]($L/Dewiar-hands.apk) |"
+            echo "| **Windows 10 / 11** | [ai_help-Setup-$V-online.exe]($R/ai_help-Setup-$V-online.exe) | [ai_help-Setup-online.exe]($L/ai_help-Setup-online.exe) |"
+            echo "| **Windows, полный** (ничего не скачивает при установке) | [ai_help-Setup-$V.exe]($R/ai_help-Setup-$V.exe) | [ai_help-Setup.exe]($L/ai_help-Setup.exe) |"
+            echo "| **Ubuntu 22.04 / 24.04** | [ai-help-assistant_${V}_all.deb]($R/ai-help-assistant_${V}_all.deb) | [ai-help-assistant_all.deb]($L/ai-help-assistant_all.deb) |"
+            if ls dist/ai_help-[0-9]*.apk >/dev/null 2>&1; then
+              echo "| **Android** | [ai_help-$PH.apk]($R/ai_help-$PH.apk) | [ai_help.apk]($L/ai_help.apk) |"
+              echo "| **Android, с управлением приложениями** | [ai_help-$PH-hands.apk]($R/ai_help-$PH-hands.apk) | [ai_help-hands.apk]($L/ai_help-hands.apk) |"
             else
-              echo "| **Android** | [Dewiar.apk](https://dewiar.pro/dwrapp/Dewiar.apk) — с сайта | |"
+              echo "| **Android** | [ai_help.apk](https://dewiar.pro/dwrapp/Dewiar.apk) — с сайта | |"
             fi
             echo
             echo "Все последние версии одним списком: https://github.com/$GITHUB_REPOSITORY/releases/latest"

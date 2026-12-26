@@ -135,7 +135,7 @@ async def session():
             if "Запуск: слух готов" in (tmp / "core.log").read_text(encoding="utf-8", errors="replace"):
                 break
             await asyncio.sleep(0.2)
-        price = "Прайс Dewiar для компаний.\nВнедрение на 30 мест — 4800 талеров, срок две недели.\nГодовой договор — скидка 10%."
+        price = "Прайс ai_help для компаний.\nВнедрение на 30 мест — 4800 талеров, срок две недели.\nГодовой договор — скидка 10%."
         R["bad_file"] = await call("prompter_file", name="фото.jpg", data=base64.b64encode(b"x").decode())
         R["file"] = await call("prompter_file", name="прайс.txt", data="data:text/plain;base64," + base64.b64encode(price.encode()).decode())
         R["start"] = await call("prompter_start", title="Переговоры с «Альфа»", goal="Продать внедрение на 30 мест", mode="auto")

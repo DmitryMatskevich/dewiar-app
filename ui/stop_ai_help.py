@@ -1,7 +1,7 @@
-"""Остановить Dewiar перед установкой обновления: все его python/pythonw из папки установки (кроме себя).
-Запускает установщик (packaging/windows/dewiar.nsi, STOP_DEWIAR) своим же Python из папки Dewiar. Раньше это делал
+"""Остановить ai_help перед установкой обновления: все его python/pythonw из папки установки (кроме себя).
+Запускает установщик (packaging/windows/ai_help.nsi, STOP_DEWIAR) своим же Python из папки ai_help. Раньше это делал
 PowerShell с -ExecutionPolicy Bypass — антивирусы (Kaspersky, PDM:Trojan.Win32.Generic) видели в этом поведение вируса
-и убирали Dewiar (комментарии к ролику, 20.10). Только стандартная библиотека и psutil, если он есть."""
+и убирали ai_help (комментарии к ролику, 20.10). Только стандартная библиотека и psutil, если он есть."""
 import os
 import sys
 import time

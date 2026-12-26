@@ -18,7 +18,7 @@ class MacContacts:
     def fetch(self,query=None,identifiers=None):
         import os
         if os.environ.get('DEWIAR_EXAM_LAUNCH') or os.environ.get('DEWIAR_DRY_TOOLS'):return []
-        if not permission()['granted']:raise PermissionError('Разрешите Dewiar доступ к Контактам macOS в системных настройках.')
+        if not permission()['granted']:raise PermissionError('Разрешите ai_help доступ к Контактам macOS в системных настройках.')
         import Contacts as C
         keys=[C.CNContactIdentifierKey,C.CNContactGivenNameKey,C.CNContactMiddleNameKey,C.CNContactFamilyNameKey,
               C.CNContactOrganizationNameKey,C.CNContactJobTitleKey,

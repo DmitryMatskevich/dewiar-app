@@ -372,7 +372,7 @@ try:
     st, _, _ = req("POST", "/v1/audio/speech", {"input": "Привет", "voice": "serena", "response_format": "wav"})
     ok(st == 200, "очередь разошлась — снова говорит")
     js = (ROOT / "android/assets/www/app.js").read_text(encoding="utf-8")
-    ok('persona: persona().id || ""' in js, "телефон тоже передаёт персонажа в «Голос Dewiar»")
+    ok('persona: persona().id || ""' in js, "телефон тоже передаёт персонажа в «Голос ai_help»")
     # файлы для сервера на месте
     V = ROOT / "server/voices"
     ok((V / "Dockerfile").is_file() and "qwen-tts" in (V / "Dockerfile").read_text(encoding="utf-8"), "Dockerfile ставит qwen-tts")

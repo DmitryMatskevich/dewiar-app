@@ -413,7 +413,7 @@ class Knowledge:
         return dst.relative_to(self.root).as_posix()
 
     def remove(self, rel):
-        """Документ — в корзину (как всё удаление в Dewiar, см. workspace.remove); путь проверяется — только внутри
+        """Документ — в корзину (как всё удаление в ai_help, см. workspace.remove); путь проверяется — только внутри
         «Знаний». Не удалось отправить в корзину — ValueError, файл остаётся на месте."""
         p = (self.root / str(rel)).resolve()
         if self.root.resolve() not in p.parents or not p.is_file():

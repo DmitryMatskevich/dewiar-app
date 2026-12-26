@@ -233,7 +233,7 @@ def single_instance(name):
     """True — мы первые. Именованный мьютекс сеанса (Local\\): живёт, пока жив процесс (дескриптор держим в _MUTEX).
     Второй запуск получает False и просит первый показаться через файл signal_path()."""
     kernel32.CreateMutexW.restype = wintypes.HANDLE
-    h = kernel32.CreateMutexW(None, False, f"Local\\Dewiar-{name}")
+    h = kernel32.CreateMutexW(None, False, f"Local\\ai_help-{name}")
     if not h:
         return True
     if ctypes.get_last_error() == 183:          # ERROR_ALREADY_EXISTS
@@ -243,7 +243,7 @@ def single_instance(name):
     return True
 
 
-def message_box(text, title="Dewiar", wait=False):
+def message_box(text, title="ai_help", wait=False):
     """Обычное окно-сообщение Windows поверх всех (не держит программу: в отдельном потоке; wait — дождаться «ОК»)."""
     show = lambda: user32.MessageBoxW(None, str(text), str(title), 0x40 | 0x40000 | 0x10000)  # noqa: E731
     if wait:
@@ -252,7 +252,7 @@ def message_box(text, title="Dewiar", wait=False):
     threading.Thread(target=show, daemon=True).start()
 
 
-def ask_yes_no(text, title="Dewiar"):
+def ask_yes_no(text, title="ai_help"):
     """Вопрос «Да / Нет» поверх всех окон (ждёт ответа) → True, если «Да»."""
     return user32.MessageBoxW(None, str(text), str(title), 0x4 | 0x30 | 0x40000 | 0x10000) == 6       # MB_YESNO, IDYES
 
@@ -274,7 +274,7 @@ def kill_pid(pid):
 
 def signal_path():
     """Файл-сигнал «покажись» для уже запущенного интерфейса (пишет второй запуск, читает main_win в app.py)."""
-    return Path(tempfile.gettempdir()) / f"dewiar-show-{os.environ.get('USERNAME', 'user')}"
+    return Path(tempfile.gettempdir()) / f"ai_help-show-{os.environ.get('USERNAME', 'user')}"
 
 
 # ---------- ядро ----------
@@ -295,14 +295,14 @@ def log_dir():
 
 def start_core(root):
     """Ядро — отдельный процесс без окна, который переживает интерфейс; журнал —
-    %LOCALAPPDATA%\\Dewiar\\logs\\core.log. -> Popen (по нему сторож в app.py видит, что ядро упало)."""
+    %LOCALAPPDATA%\\ai_help\\logs\\core.log. -> Popen (по нему сторож в app.py видит, что ядро упало)."""
     return subprocess.Popen([pythonw(), "-X", "utf8", str(root / "core" / "main.py"), "--log", str(log_dir() / "core.log")],
                             cwd=str(root), creationflags=DETACHED | NO_WINDOW, close_fds=True,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def core_call(port, token, cmd, args=None, timeout=4):
-    """Одна команда ядру через WebSocket по тому же протоколу, что у страниц (assets/dewiar.js): hello с токеном,
+    """Одна команда ядру через WebSocket по тому же протоколу, что у страниц (assets/ai_help.js): hello с токеном,
     затем {id, cmd, args} -> data из ответа или None. Ошибки связи и таймауты — исключением."""
     import json
     from websockets.sync.client import connect
@@ -384,7 +384,7 @@ class Tray:
     def __init__(self, icon_path, on_show, on_studio, on_quit, on_capture=None, fix=None):
         """fix — (подпись, действие): «Окна чёрные? Перерисовать проще» (комментарии 19.10 — студия и виджет чёрные)."""
         self.icon_path, self.hwnd, self.ok = str(icon_path), None, False
-        self.items = [(1, "Показать Dewiar", on_show)] + ([(4, "Закинуть идею", on_capture)] if on_capture else []) + \
+        self.items = [(1, "Показать ai_help", on_show)] + ([(4, "Закинуть идею", on_capture)] if on_capture else []) + \
                      [(2, "Студия", on_studio)] + ([(0, None, None), (5, fix[0], fix[1])] if fix else []) + \
                      [(0, None, None), (3, "Выход", on_quit)]
         self._ready = threading.Event()
@@ -400,7 +400,7 @@ class Tray:
     def _add(self):
         n = self._nid()
         n.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
-        n.uCallbackMessage, n.hIcon, n.szTip = TRAY_MSG, self.hicon, "Dewiar — голосовой ассистент"
+        n.uCallbackMessage, n.hIcon, n.szTip = TRAY_MSG, self.hicon, "ai_help — голосовой ассистент"
         return bool(self.s.Shell_NotifyIconW(NIM_ADD, ctypes.byref(n)))
 
     def _menu(self):
@@ -461,7 +461,7 @@ class Tray:
                 raise ctypes.WinError()
             self.taskbar_created = self.u.RegisterWindowMessageW("TaskbarCreated")
             # обычное скрытое окно верхнего уровня: только такие получают TaskbarCreated
-            self.hwnd = self.u.CreateWindowExW(0, wc.lpszClassName, "Dewiar tray", 0, 0, 0, 0, 0, None, None, hinst, None)
+            self.hwnd = self.u.CreateWindowExW(0, wc.lpszClassName, "ai_help tray", 0, 0, 0, 0, 0, None, None, hinst, None)
             if not self.hwnd:
                 raise ctypes.WinError()
             self.hicon = self.u.LoadImageW(None, self.icon_path, IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE)
@@ -497,7 +497,7 @@ class Tray:
         finally:
             done.set()
 
-    def notify(self, text, title="Dewiar"):
+    def notify(self, text, title="ai_help"):
         """Всплывающее сообщение от значка (в Windows 10/11 — уведомление). Длины обрезаем под поля NOTIFYICONDATAW."""
         if not (self.ok and self.hwnd):
             return False

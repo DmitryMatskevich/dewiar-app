@@ -23,7 +23,7 @@ fixture = """(() => {
     window.fixtureState = {supported:true, show_hidden_files:false, keep_awake:false, keep_display_awake:false};
   window.fixtureApps = {supported:true, accessibility:true, applications:[
     {name:'Safari', pid:123, active:true, memory_gib:1.25, window_count:2, windows:[{title:'Встреча', minimized:false},{title:'Вторая рабочая область', minimized:true}], closable:true, protected:false},
-    {name:'Dewiar', pid:456, active:false, memory_gib:0.42, window_count:1, windows:[{title:'Студия', minimized:false}], closable:false, protected:true}
+    {name:'ai_help', pid:456, active:false, memory_gib:0.42, window_count:1, windows:[{title:'Студия', minimized:false}], closable:false, protected:true}
   ]};
     const copy = () => JSON.parse(JSON.stringify(fixtureState));
     core.call = async (cmd, args = {}) => {
@@ -72,11 +72,11 @@ with sync_playwright() as pw:
     assert 'ОЗУ 1.25 ГБ' in page.locator('#macbook-apps-list').inner_text()
     assert 'Вторая рабочая область' in page.locator('#macbook-apps-list').inner_text()
     page.locator('#macbook-sort-name').click()
-    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Dewiar')
+    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('ai_help')
     page.locator('#macbook-sort-name').click()
     assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Safari')
     page.locator('#macbook-sort-memory').click()
-    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Dewiar')
+    assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('ai_help')
     page.locator('#macbook-sort-memory').click()
     assert page.locator('#macbook-apps-list .macbook-app-row').first.inner_text().startswith('Safari')
     page.locator('#macbook-app-filter').fill('Safari')

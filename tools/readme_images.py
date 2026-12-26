@@ -141,7 +141,7 @@ def page(ps):
     banner = f"""<div class="scene" id="banner">
   <div class="left">
     <div class="chips"><span>Windows</span><span>Ubuntu</span><span>Android</span></div>
-    <h1>Dewiar</h1>
+    <h1>ai_help</h1>
     <div class="sub">Голосовая помощница, с которой просто разговаривают</div>
     <div class="talk"><span class="b you">Лира, что у меня в среду?</span><span class="b her">В 15:00 — встреча с подрядчиком. Напомнить за час?</span></div>
   </div>
@@ -181,8 +181,8 @@ def page(ps):
   {node(40, 122, "#78DBFF", "pc", "Компьютер", "Виджет и студия: слух, голос, руки, большие задачи и код.")}
   {node(40, 264, "#B78CFF", "phone", "Телефон", "Android: голос, напоминания, деньги, радио, руки в приложениях.")}
   {node(40, 406, "#4BE3A1", "server", "Свой сервер", "Тот же пакет — помощник на связи круглосуточно.")}
-  <div class="glass n hub" style="left:326px; top:252px; --c:#FF7AC6"><div class="t"><i>{ICON['cloud']}</i>dewiar.pro</div><p>Аккаунт и синхронизация. Модели Dewiar, если своей нет. Задачи с телефона, когда компьютер выключен.</p></div>
-  {node(612, 152, "#FFB547", "brain", "Любая модель", "Своя: vLLM, Ollama, LM Studio. Облачная: OpenAI, Claude, OpenRouter, Dewiar.")}
+  <div class="glass n hub" style="left:326px; top:252px; --c:#FF7AC6"><div class="t"><i>{ICON['cloud']}</i>dewiar.pro</div><p>Аккаунт и синхронизация. Модели ai_help, если своей нет. Задачи с телефона, когда компьютер выключен.</p></div>
+  {node(612, 152, "#FFB547", "brain", "Любая модель", "Своя: vLLM, Ollama, LM Studio. Облачная: OpenAI, Claude, OpenRouter, ai_help.")}
   {node(612, 392, "#60A5FA", "chat", "Мессенджеры", "Telegram и MAX — ещё один способ поговорить с ней.")}
   <span class="lbl" style="left:250px; top:236px">синхронизация</span>
   <span class="lbl" style="left:556px; top:262px">думает</span>

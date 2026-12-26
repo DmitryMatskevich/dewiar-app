@@ -1,4 +1,4 @@
-"""Движок Dewiar: Telegram и MAX (в том числе обмен с сервером, который отвечает, пока компьютер выключен),
+"""Движок ai_help: Telegram и MAX (в том числе обмен с сервером, который отвечает, пока компьютер выключен),
 уведомления и речь — озвучка ответа (_speak_worker), выбор голоса, перебивание.
 Примесь класса Engine (core/engine.py): методы смешиваются в него, self — это Engine.
 Связи: telegram.py (бот и обмен с сервером), server/dwrapp/tg.php (поля _tg_sync_payload и ответа tg_sync —
@@ -276,7 +276,7 @@ class RemoteMixin:
         if getattr(self, "server", False) or getattr(getattr(self, "prompter", None), "on", False):
             # сервер: сказать некому; идёт встреча с суфлёром — вслух нельзя: текстом в окна, телефон и Telegram
             self.emit("answer", text=text, done=True)
-            self.push("Dewiar", text)
+            self.push("ai_help", text)
             return
         def run():
             for _ in range(120):
@@ -291,7 +291,7 @@ class RemoteMixin:
                 self.stopping.wait(0.5)
             else:
                 if not self.stopping.is_set():
-                    self.push("Dewiar", text)
+                    self.push("ai_help", text)
                 return
             q = queue.Queue()
             q.put(text)

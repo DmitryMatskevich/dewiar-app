@@ -1,4 +1,4 @@
-"""Исполнитель задач в облаке Dewiar: служба на сервере сайта, которая делает задачи с телефона, когда компьютера нет.
+"""Исполнитель задач в облаке ai_help: служба на сервере сайта, которая делает задачи с телефона, когда компьютера нет.
 
 Поток работы:
 1. Телефон кладёт задачу (taskreq с cloud=true) в синхронизацию; облако (cloud.php) запоминает доверенность — удостоверение
@@ -73,7 +73,7 @@ try:
     from version import VERSION
 except ImportError:
     VERSION = ""
-NAME = "Облако Dewiar"
+NAME = "Облако ai_help"
 FILE_MAX = 10 * 1024 * 1024
 FINAL = ("done", "failed", "stopped")
 # в облаке нельзя: запуск кода и скачивание на сервере сайта, расшифровка (нет моделей слуха), вопросы к человеку
@@ -87,7 +87,7 @@ _skills = []
 
 
 def skills():
-    """Встроенные навыки Dewiar (data/skills) — одни на всех людей."""
+    """Встроенные навыки ai_help (data/skills) — одни на всех людей."""
     if not _skills:
         from skills import Skills
         _skills.append(Skills(_NoSettings()))
@@ -177,7 +177,7 @@ class ExamJob(threading.Thread):
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
         rep_f = out / "report.json"
-        prof = {"name": "Dewiar Облако", "kind": "openai", "base_url": f"{URL}?p=", "api_key": _cred(j["grant"]),
+        prof = {"name": "ai_help Облако", "kind": "openai", "base_url": f"{URL}?p=", "api_key": _cred(j["grant"]),
                 "model": j.get("model") or MODEL, "cloud": True, "title": j.get("title") or j.get("model") or MODEL}
         env = {k: v for k, v in os.environ.items() if k not in ("DEWIAR_RUNNER_KEY",)}
         env.update(DEWIAR_EXAM_LLM=json.dumps(prof, ensure_ascii=False), PYTHONUNBUFFERED="1", HOME=str(self.home))
@@ -268,7 +268,7 @@ class CloudToolbox:
 
 
 class SpaceWorkspace(Workspace):
-    """Папка ассистента одного человека на сервере: RUNNER_DIR/<пространство>/Dewiar."""
+    """Папка ассистента одного человека на сервере: RUNNER_DIR/<пространство>/ai_help."""
 
     def __init__(self, path):
         super().__init__(None)
@@ -510,7 +510,7 @@ class Runner:
             sp.flush()
 
     def run(self):
-        log.info("Исполнитель задач Dewiar: %s, папки %s, одновременно %d", URL, DIR, PARALLEL)
+        log.info("Исполнитель задач ai_help: %s, папки %s, одновременно %d", URL, DIR, PARALLEL)
         while not self.stopping.is_set():
             try:
                 self.once()

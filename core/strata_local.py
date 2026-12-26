@@ -188,7 +188,7 @@ class StrataLocal:
             raise ValueError('Контекст Strata: от 1024 до 32768 токенов')
         with self.lock:
             if self.worker and self.worker.is_alive() or self.proc and self.proc.poll() is None:
-                raise ValueError('Движок Dewiar уже запускается или работает; сначала остановите его')
+                raise ValueError('Движок ai_help уже запускается или работает; сначала остановите его')
             rt=runtime(self.home)
             if not rt:raise ValueError('Не найден CLI Strata. Установите Strata или её официальный CLI; модели повторно скачивать не нужно')
             item=next((x for x in self._catalog() if x['id']==model_id),None)

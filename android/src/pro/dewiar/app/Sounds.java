@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Звук напоминаний и будильников. Выбор — в настройках интерфейса («Ещё» → «Звук напоминаний», Bridge.alarmSound*),
  *  хранится в SharedPreferences "dewiar" под ключом alarm_sound:
- *    signature (фирменный: «Струна», 24.10) | chasha | kolodec | hor | glubina (tools/brand_sounds.py) | motif (прежний мотив Dewiar) |
+ *    signature (фирменный: «Струна», 24.10) | chasha | kolodec | hor | glubina (tools/brand_sounds.py) | motif (прежний мотив ai_help) |
  *    drops | orbit | chime | marimba | harp | dawn — свои мелодии (res/raw/alarm_*.ogg, синтез — tools/alarm_sounds.py);
  *    system — системный звук будильника; custom — свой файл (files/alarm_custom, отдаёт SoundProvider).
  *  Канал уведомлений Android запоминает звук при создании, поэтому у каждого звука свой канал alarm_<звук> (у своего

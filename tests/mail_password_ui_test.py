@@ -1,4 +1,4 @@
-"""Studio → Почта: ящик без рабочего пароля просит пароль в самом окне Dewiar (как Apple Mail), а не окном macOS."""
+"""Studio → Почта: ящик без рабочего пароля просит пароль в самом окне ai_help (как Apple Mail), а не окном macOS."""
 import os
 import re
 import tempfile
@@ -49,4 +49,4 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.locator('#ml-unlock').is_visible()
     assert not errors, errors
     browser.close()
-print('OK: mailbox without a working password asks inside Dewiar, rejected password is not saved, unlock is one action')
+print('OK: mailbox without a working password asks inside ai_help, rejected password is not saved, unlock is one action')

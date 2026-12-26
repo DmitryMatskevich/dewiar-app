@@ -1,6 +1,6 @@
-"""Dewiar Облако: модели сервера Dewiar по ключу (dw-…) и «заряд» в талерах.
+"""ai_help Облако: модели сервера ai_help по ключу (dw-…) и «заряд» в талерах.
 
-Ключ выдаёт администратор Dewiar и пополняет его баланс; вместо ключа можно войти аккаунтом сайта (connect(account=True)).
+Ключ выдаёт администратор ai_help и пополняет его баланс; вместо ключа можно войти аккаунтом сайта (connect(account=True)).
 Программа ходит к моделям через cloud.php на сайте как к обычному OpenAI-совместимому серверу (адрес …/cloud.php?p= —
 к нему приписывается /chat/completions): профиль модели "dewiar-cloud" в настройках llm. Человек видит не деньги,
 а полосу заряда и сколько примерно ответов осталось. Серверная часть — server/dwrapp/cloud.php."""
@@ -39,7 +39,7 @@ def api_base(url):
 
 
 def is_cloud(profile):
-    """Профиль модели ведёт в облако Dewiar? (флаг cloud или адрес вида cloud.php?p=)"""
+    """Профиль модели ведёт в облако ai_help? (флаг cloud или адрес вида cloud.php?p=)"""
     return bool(profile and (profile.get("cloud") or "cloud.php?p=" in (profile.get("base_url") or "")))
 
 
@@ -58,10 +58,10 @@ def fetch(url, key, path, timeout=10, body=None):
             httpx.get(api_base(url) + path, headers=h, timeout=timeout)
     except httpx.ConnectError as e:
         from net import blocked_hint
-        raise CloudError("нет связи с облаком Dewiar — проверьте интернет." + blocked_hint()) from e
+        raise CloudError("нет связи с облаком ai_help — проверьте интернет." + blocked_hint()) from e
     except httpx.TimeoutException as e:
         from net import blocked_hint
-        raise CloudError("облако Dewiar не ответило вовремя." + blocked_hint()) from e
+        raise CloudError("облако ai_help не ответило вовремя." + blocked_hint()) from e
     try:
         d = r.json()
     except ValueError:
@@ -79,7 +79,7 @@ def public(url, path, body=None, timeout=20):
         r = httpx.post(api_base(url) + path, json=body, timeout=timeout) if body is not None else httpx.get(api_base(url) + path, timeout=timeout)
     except httpx.HTTPError as e:
         from net import blocked_hint
-        raise CloudError("нет связи с облаком Dewiar — проверьте интернет." + blocked_hint()) from e
+        raise CloudError("нет связи с облаком ai_help — проверьте интернет." + blocked_hint()) from e
     try:
         d = r.json()
     except ValueError:
@@ -92,7 +92,7 @@ def public(url, path, body=None, timeout=20):
 
 
 def join_send(url, name, contact, note="", device="компьютер"):
-    """Заявка на модели Dewiar без регистрации (cloud.php ?p=/join) -> {id, secret, status: new|ok, key?, text}."""
+    """Заявка на модели ai_help без регистрации (cloud.php ?p=/join) -> {id, secret, status: new|ok, key?, text}."""
     return public(url, "/join", {"name": name, "contact": contact, "note": note, "device": device})
 
 
@@ -140,16 +140,16 @@ class Cloud:
         активным -> status() + выбранная модель. Ответ /models заодно говорит, есть ли в облаке распознавание речи."""
         key, url = norm_key(key), (url or "").strip() or self.url
         if not account and key and key == norm_key(self.key) and self.s.get("cloud", "account"):
-            account = True                     # переподключение тем же входом аккаунтом («Отвечать моделями Dewiar»)
+            account = True                     # переподключение тем же входом аккаунтом («Отвечать моделями ai_help»)
         if not account and not key.startswith("dw-"):
-            raise CloudError("это не ключ Dewiar: он начинается с dw-. Вошли аккаунтом dewiar.pro — ключ не нужен")
+            raise CloudError("это не ключ ai_help: он начинается с dw-. Вошли аккаунтом dewiar.pro — ключ не нужен")
         info = fetch(url, key, "/balance")
         md = fetch(url, key, "/models")
         models = md.get("data") or []
         if not models:
             raise CloudError("в облаке пока нет доступных моделей — напишите администратору")
         m = models[0]
-        prof = {"name": "Dewiar Облако", "kind": "openai", "base_url": api_base(url), "api_key": key, "model": m["id"],
+        prof = {"name": "ai_help Облако", "kind": "openai", "base_url": api_base(url), "api_key": key, "model": m["id"],
                 "cloud": True, "title": m.get("title") or m["id"]}
         profiles = dict(self.s.get("llm", "profiles") or {})
         profiles[PROFILE_ID] = prof
@@ -158,7 +158,7 @@ class Cloud:
             llm["active"] = PROFILE_ID
         self.s.update({"llm": llm, "cloud": {"key": key, "url": base_of(url), "account": bool(account), "stt_ok": bool(md.get("stt")), "tts_ok": bool(md.get("tts"))}})
         self._set(info)
-        log.info("☁ Подключён ключ Dewiar Облака …%s (%s): заряд %s%%", key[-4:], info.get("label"), info.get("percent"))
+        log.info("☁ Подключён ключ ai_help Облака …%s (%s): заряд %s%%", key[-4:], info.get("label"), info.get("percent"))
         return dict(self.status(), model=m["id"], title=prof["title"], profile=PROFILE_ID)
 
     def stt_is_cloud(self):
@@ -209,7 +209,7 @@ class Cloud:
     def topup_request(self, amount=0, note="", image=""):
         """Заявка «я оплатил»: сумма, комментарий, снимок оплаты (data:image/…;base64,…). Администратор проверит и зачислит."""
         if not self.key:
-            raise CloudError("сначала подключите ключ Dewiar")
+            raise CloudError("сначала подключите ключ ai_help")
         r = fetch(self.url, self.key, "/topup", timeout=40, body={"amount": amount, "note": note, "image": image})
         log.info("☁ Заявка на пополнение №%s отправлена", r.get("id"))
         return r
@@ -233,7 +233,7 @@ class Cloud:
         """Распознавание речи через облако (для слабых компьютеров) — или снова своё (GigaAM)."""
         if on:
             if not self.key:
-                raise CloudError("сначала подключите ключ Dewiar")
+                raise CloudError("сначала подключите ключ ai_help")
             self.s.update({"stt": {"engine": "remote", "remote": {"base_url": api_base(self.url), "api_key": self.key, "model": "gigaam",
                                                                   "language": "ru", "cloud": True}}})
         else:
@@ -241,12 +241,12 @@ class Cloud:
         return self.s.get("stt")
 
     def set_tts(self, on, local="vosk"):
-        """«Голос Dewiar»: говорит облако — те же голоса, что у телефона («Голос Dewiar»), у каждого персонажа свой
+        """«Голос ai_help»: говорит облако — те же голоса, что у телефона («Голос ai_help»), у каждого персонажа свой
         (voice.remote: serena, aiden…). Облако отдаёт WAV целиком (cloud.php proxy_tts), поэтому extra — wav без потока.
         Выключить — снова свой голос (local)."""
         if on:
             if not self.key:
-                raise CloudError("сначала подключите ключ Dewiar или войдите аккаунтом")
+                raise CloudError("сначала подключите ключ ai_help или войдите аккаунтом")
             self.s.update({"tts": {"engine": "remote", "remote": {"base_url": api_base(self.url), "api_key": self.key, "model": "tts-1",
                                                                   "sample_rate": 24000, "voice_f": "", "voice_m": "",
                                                                   "extra": {"response_format": "wav", "stream": False},

@@ -1,4 +1,4 @@
-"""Движок Dewiar: слушает, думает, говорит, действует. Класс Engine собран из частей-примесей по темам:
+"""Движок ai_help: слушает, думает, говорит, действует. Класс Engine собран из частей-примесей по темам:
   engine_base.py — общие импорты и помощники; engine_audio.py — слух и голос; engine_answer.py — ответ и отчёты;
   engine_tools.py — инструменты, напоминания, синхронизация, деньги; engine_music.py — дела и музыка;
   engine_brain.py — лёгкий режим, сеть, облако, «мозг»; engine_remote.py — Telegram и MAX без компьютера;
@@ -203,7 +203,7 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         self.money = Money(_CFG / "money.json", self.workspace, self._default_currency)
         self.toolbox.hooks["money"] = self.money
         from sync import Sync
-        self.sync = Sync(self)                         # телефон ↔ компьютер через облако Dewiar
+        self.sync = Sync(self)                         # телефон ↔ компьютер через облако ai_help
         from close import Close
         self.close = Close(self)                       # «Близкие»: переписка с помощниками других людей (сквозное шифрование)
         self.money.on_change = self.sync.soon.set
@@ -239,12 +239,12 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         lan = self.s.get("net", "lan") or {}
         net.set_lan(lan.get("public", ""), lan.get("base", ""), lan.get("id", ""))   # дома — напрямую с первого запроса
         self.cloud.on_low = lambda c: self.chat.notify(
-            ("Заряд Dewiar Облака закончился — ассистент не сможет отвечать, пока вы не пополните. " if c.get("empty") else
-             f"Заряд Dewiar Облака: {c.get('percent')}% — хватит примерно на {c.get('turns')} ответов. ")
+            ("Заряд ai_help Облака закончился — ассистент не сможет отвечать, пока вы не пополните. " if c.get("empty") else
+             f"Заряд ai_help Облака: {c.get('percent')}% — хватит примерно на {c.get('turns')} ответов. ")
             + (c.get("topup") or "") + "\nПополнить: студия → «Модели» → «Пополнить».")
         self.cloud.on_key_gone = self._cloud_key_gone
         self.toolbox.hooks["calendars"] = self.calendars
-        self.toolbox.hooks["dewiar_web"] = self._dewiar_web          # поиск и страницы через сервер Dewiar, если сеть режет
+        self.toolbox.hooks["dewiar_web"] = self._dewiar_web          # поиск и страницы через сервер ai_help, если сеть режет
         import browserpage
         self.toolbox.hooks["browser"] = browserpage                  # страницы с защитой от ботов — через настоящий браузер
         from backup import Backup
@@ -459,7 +459,7 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         rev = int((m or {}).get("revision") or 0)
         done_rev = int((snap.get("provision") or {}).get("packaged_rev") or 0)
         if m and not provision.is_fresh(snap) and m.get("apply_on_upgrade") and rev > done_rev:
-            # Обновление пакета принесло сервер Dewiar. Уже настроенному пользователю включаем его,
+            # Обновление пакета принесло сервер ai_help. Уже настроенному пользователю включаем его,
             # только если сервер реально отвечает, — иначе рабочая модель сменилась бы на недоступную.
             self.s.update({"provision": {"packaged_rev": rev}})
             threading.Thread(target=self._upgrade_provision, args=(m,), daemon=True).start()
@@ -500,7 +500,7 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
             patch.pop("persona", None)
         provision.apply_patch(self.s, patch)
         self._install_skills(skills)
-        name = m.get("name", "сервер Dewiar")
+        name = m.get("name", "сервер ai_help")
         self.note(f"Подключён {name}. Прежние модели — в студии, раздел «Модели»." if reachable else
                   f"{name} сейчас недоступен — он добавлен в студию, раздел «Модели»; включите, когда будет связь.")
         log.info("Обновление: %s %s", name, "подключён" if reachable else "добавлен, но не включён (не отвечает)")
@@ -586,7 +586,7 @@ class Engine(AudioMixin, AnswerMixin, ToolsMixin, MusicMixin, BrainMixin, Remote
         if len(idea.strip()) < 8:
             raise ValueError("опишите подробнее, что должен уметь навык")
         tools = ", ".join(f"{t['name']} ({t['description'][:60]})" for t in self.toolbox.specs() if not t["name"].startswith("mcp_"))
-        system = ("Ты составляешь навык для голосового ассистента Dewiar в формате Agent Skills (SKILL.md). "
+        system = ("Ты составляешь навык для голосового ассистента ai_help в формате Agent Skills (SKILL.md). "
                   "Ответь ТОЛЬКО JSON-объектом без пояснений: {\"name\": \"латиница-через-дефис\", "
                   "\"description\": \"одна-две фразы: что делает и КОГДА применять (какими словами просят)\", "
                   "\"body\": \"пошаговые инструкции ассистенту на русском, markdown\"}. "

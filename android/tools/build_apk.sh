@@ -1,5 +1,5 @@
 #!/bin/bash
-# Сборка Dewiar для Android без Gradle и Google Maven: инструменты из пакетов Ubuntu
+# Сборка ai_help для Android без Gradle и Google Maven: инструменты из пакетов Ubuntu
 #   sudo apt install android-sdk android-sdk-platform-23 android-framework-res dalvik-exchange
 # Ресурсы линкуются с framework-res из пакетов (атрибуты манифеста до Android 11; новее — fgs_type.py), Java — против android.jar API 23
 # (новые API — отражением, см. Compat.java). Подпись — ключом DEWIAR_KEYSTORE (по умолчанию ~/dewiar-keys).
@@ -18,14 +18,14 @@ VER=$(sed -n 's/.*static final String VERSION = "\([0-9.]*\)".*/\1/p' "$HERE/src
 CODE=$(echo "$VER" | awk -F. '{print $1*10000+$2*100+$3}')
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 mkdir -p "$B/gen" "$B/classes" "$B/assets/www"
-# интерфейс: свои файлы + облики персонажей из настольного Dewiar
+# интерфейс: свои файлы + облики персонажей из настольного ai_help
 bash "$HERE/tools/www_assemble.sh" "$B/assets/www"             # интерфейс: тот же набор, что у веб-версии (tools/build_web.sh)
 
 "$BT/aapt2" compile --dir "$HERE/res" -o "$B/res.zip"
 # Две сборки из одного кода, одной подписью (ставятся друг поверх друга, данные сохраняются):
-#   Dewiar-X.Y.Z.apk        — основная, без службы специальных возможностей: Android и Play Защита ставят её без
+#   ai_help-X.Y.Z.apk        — основная, без службы специальных возможностей: Android и Play Защита ставят её без
 #                             блокировок (приложение не из магазина со службой спец. возможностей — «опасное»);
-#   Dewiar-X.Y.Z-hands.apk  — с «руками» (Hands.java) для тех, кто хочет управление другими приложениями.
+#   ai_help-X.Y.Z-hands.apk  — с «руками» (Hands.java) для тех, кто хочет управление другими приложениями.
 python3 - "$HERE/AndroidManifest.xml" "$B/AndroidManifest-base.xml" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()
@@ -48,7 +48,7 @@ dalvik-exchange --dex --min-sdk-version=24 --output="$B/classes.dex" "$B/classes
 for V in base hands; do
   cp "$B/base-$V.apk" "$B/u.apk"; (cd "$B" && zip -q u.apk classes.dex)
   "$BT/zipalign" -f -p 4 "$B/u.apk" "$B/a.apk"
-  APK="$OUT/Dewiar-$VER.apk"; [ "$V" = hands ] && APK="$OUT/Dewiar-$VER-hands.apk"
+  APK="$OUT/ai_help-$VER.apk"; [ "$V" = hands ] && APK="$OUT/ai_help-$VER-hands.apk"
   "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KP" --ks-key-alias dewiar --out "$APK" "$B/a.apk" 2>&1 | grep -v JAVA_TOOL_OPTIONS || true
   "$BT/apksigner" verify "$APK" >/dev/null 2>&1 || { echo "подпись $APK не прошла проверку" >&2; exit 1; }   # неподписанный файл в выпуск не уходит
   ls -la "$APK"

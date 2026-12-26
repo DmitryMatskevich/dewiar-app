@@ -11,7 +11,7 @@ import org.json.JSONObject;
 /** Напоминания, будильники, таймеры: список — JSON в SharedPreferences "alarms" (items), каждое ставится в AlarmManager
  *  (звонит и при выключенном экране; после перезагрузки BootReceiver и запуск MainActivity ставят всё заново).
  *  Срабатывание приходит в AlarmReceiver → fired(): повтор переставляется, разовое убирается, всё пишется в журнал (log).
- *  Ставит и снимает интерфейс: Dewiar.alarmSet / alarmCancel (Bridge.java) по инструменту set_reminder в app.js.
+ *  Ставит и снимает интерфейс: ai_help.alarmSet / alarmCancel (Bridge.java) по инструменту set_reminder в app.js.
  *  Сигнал опознаётся по id: requestCode = id.hashCode() — тот же id заменяет прежний сигнал, а не добавляет второй. */
 public final class Alarms {
     private static final String P = "alarms";
@@ -126,7 +126,7 @@ public final class Alarms {
         return x;
     }
 
-    /** Журнал сработавших (последние 300) — для Dewiar.alarmHistory. */
+    /** Журнал сработавших (последние 300) — для ai_help.alarmHistory. */
     static void log(Context c, JSONObject x) {
         try {
             JSONArray h = new JSONArray(sp(c).getString("log", "[]"));

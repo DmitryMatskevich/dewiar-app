@@ -31,7 +31,7 @@ def _host(url):
 
 
 def _where(url, cloud=False):
-    """-> here (этот компьютер) | home (домашняя сеть) | dewiar (серверы Dewiar) | service (чужой сервис) | none."""
+    """-> here (этот компьютер) | home (домашняя сеть) | dewiar (серверы ai_help) | service (чужой сервис) | none."""
     if cloud:
         return "dewiar"
     h = _host(url)
@@ -47,7 +47,7 @@ def _where(url, cloud=False):
 
 
 def local_profiles(s):
-    """Свои модели: профили раздела «Модели» на этом компьютере или в домашней сети (не облако Dewiar). -> [(id, профиль)]."""
+    """Свои модели: профили раздела «Модели» на этом компьютере или в домашней сети (не облако ai_help). -> [(id, профиль)]."""
     from cloud import is_cloud
     out = []
     for pid, p in (s.get("llm", "profiles") or {}).items():
@@ -63,7 +63,7 @@ def _brain(s):
     w = "service" if p.get("kind") in ("codex_subscription", "claude_subscription") else (_where(p.get("base_url"), is_cloud(p)) if p else "none")
     name = p.get("name") or ""
     if w == "dewiar":
-        name = "Dewiar Облако"
+        name = "ai_help Облако"
     elif w == "service":
         name = p.get("name") or _host(p.get("base_url"))
     return {"where": w, "name": name, "host": _host(p.get("base_url")) if w in ("service",) else ""}
@@ -75,7 +75,7 @@ def _stt(s, lo):
         w = _where(st["remote"]["base_url"])
         if lo and w in ("dewiar", "service"):
             return {"where": "here", "name": "свой (на время стоп-крана)"}
-        return {"where": w, "name": "сервер Dewiar" if w == "dewiar" else _host(st["remote"]["base_url"])}
+        return {"where": w, "name": "сервер ai_help" if w == "dewiar" else _host(st["remote"]["base_url"])}
     return {"where": "here", "name": "GigaAM" if st.get("engine") == "gigaam" else "Vosk"}
 
 
@@ -90,7 +90,7 @@ def _tts(s, lo):
         w = _where(tt["remote"]["base_url"])
         if lo and w in ("dewiar", "service"):
             return {"where": "here", "name": "свой (на время стоп-крана)"}
-        return {"where": w, "name": "сервер Dewiar" if w == "dewiar" else _host(tt["remote"]["base_url"])}
+        return {"where": w, "name": "сервер ai_help" if w == "dewiar" else _host(tt["remote"]["base_url"])}
     return {"where": "here", "name": {"piper": "Piper", "espeak": "eSpeak"}.get(e, "Vosk TTS")}
 
 

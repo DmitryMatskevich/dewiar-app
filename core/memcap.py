@@ -1,16 +1,16 @@
-"""Чтобы Dewiar не мог «положить» компьютер (Linux).
+"""Чтобы ai_help не мог «положить» компьютер (Linux).
 
 Если программе не хватает памяти, Linux начинает выгружать всё подряд в подкачку — и тогда замирает весь
-рабочий стол: курсор, окна, звук, иногда так, что спасает только перезагрузка. Поэтому у каждой части Dewiar
+рабочий стол: курсор, окна, звук, иногда так, что спасает только перезагрузка. Поэтому у каждой части ai_help
 есть свой потолок памяти — отдельная «коробка» systemd (cgroup):
 
-* ядро (слух, голос, мысли) — служба dewiar-core с потолком из caps("core");
+* ядро (слух, голос, мысли) — служба ai_help-core с потолком из caps("core");
 * окна (виджет, студия) — своя коробка из caps("ui"), запуск — scope_cmd(..., "ui");
 * программы, которые открыла Лира (браузер, проигрыватель), — в свою коробку без потолка: они не должны ни
-  упираться в потолок Dewiar, ни закрываться вместе с ним при перезапуске ядра.
+  упираться в потолок ai_help, ни закрываться вместе с ним при перезапуске ядра.
 
-Упёрлась часть Dewiar в мягкий потолок (MemoryHigh) — замедляется только она сама, а не весь компьютер; в жёсткий
-(MemoryMax) — система закрывает только её, служба поднимается снова. dewiar_memory() — сколько Dewiar занимает
+Упёрлась часть ai_help в мягкий потолок (MemoryHigh) — замедляется только она сама, а не весь компьютер; в жёсткий
+(MemoryMax) — система закрывает только её, служба поднимается снова. dewiar_memory() — сколько ai_help занимает
 сейчас (для журнала и отчётов). Без systemd (Windows, macOS, контейнер) всё работает как раньше, без потолков.
 Для проверки: DEWIAR_FAKE_RAM_GB (сколько памяти у «компьютера»), DEWIAR_NO_SCOPE=1 — не использовать systemd-run.
 """
@@ -39,7 +39,7 @@ def ram_total_gb():
 
 
 def caps(part, total=None):
-    """(мягкий, жёсткий) потолок части Dewiar в ГБ; part — "core" или "ui". Памяти не узнать — нижние значения."""
+    """(мягкий, жёсткий) потолок части ai_help в ГБ; part — "core" или "ui". Памяти не узнать — нижние значения."""
     share, lo, hi, share2, lo2, hi2 = CAPS[part]
     t = ram_total_gb() if total is None else total
     hard = round(min(hi2, max(lo2, t * share2)), 1)
@@ -96,7 +96,7 @@ def scope_cmd(cmd, part=None, what=""):
     return pre + cmd
 
 
-# ---------- сколько занимает сам Dewiar ----------
+# ---------- сколько занимает сам ai_help ----------
 
 def _procs():
     """{pid: (ppid, rss в байтах, имя)} по /proc."""
@@ -159,7 +159,7 @@ def dewiar_memory(core_pid=None):
             core_ids = {member.pid for member in core_members}
             ui_root_pid = None
             # In the bundled Mac app the WebKit window is the parent process
-            # and the core runs as ``Dewiar --core`` below it.  Include that
+            # and the core runs as ``ai_help --core`` below it.  Include that
             # parent in the total and report it as UI memory; on source runs
             # where the UI is a child, the older ui/app.py detection below is
             # still used.
@@ -171,7 +171,7 @@ def dewiar_memory(core_pid=None):
                         name = str(parent.name() or "").lower()
                     except (psutil.Error, OSError):
                         break
-                    if name == "dewiar" or "/dewiar.app/" in exe:
+                    if name == "ai_help" or "/ai_help.app/" in exe:
                         parent_members = [parent] + parent.children(recursive=True)
                         members = list({m.pid: m for m in members + parent_members}.values())
                         ui_root_pid = parent.pid

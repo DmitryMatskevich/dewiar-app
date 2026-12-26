@@ -33,7 +33,7 @@ _FF = {}                 # проверенный ffmpeg: {"path"} и слома
 
 
 def _bundled_ffmpeg():
-    """ffmpeg из пакета imageio-ffmpeg (едет с Dewiar) или None."""
+    """ffmpeg из пакета imageio-ffmpeg (едет с ai_help) или None."""
     try:
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()
@@ -237,7 +237,7 @@ def capture_camera(device="/dev/video0"):
         src = ["-f", "v4l2", "-i", device]
     ff = ffmpeg_path()
     if not ff:
-        raise EyesError("для камеры нужен ffmpeg — переустановите Dewiar или поставьте: sudo apt install ffmpeg")
+        raise EyesError("для камеры нужен ffmpeg — переустановите ai_help или поставьте: sudo apt install ffmpeg")
     r = subprocess.run([ff, "-loglevel", "error"] + src + ["-vf", "select=gte(n\\,8)", "-frames:v", "1",
                                                                  "-f", "image2", "-vcodec", "mjpeg", "-"],
                        capture_output=True, timeout=20, creationflags=NO_WINDOW)

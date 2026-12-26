@@ -1,4 +1,4 @@
-/* Студия Dewiar, раздел «Папка»: дерево папки ассистента и просмотр файла в его виде (страница, картинка, таблица,
+/* Студия ai_help, раздел «Папка»: дерево папки ассистента и просмотр файла в его виде (страница, картинка, таблица,
    Markdown, звук, видео, текст документа), удаление в корзину, «Скачать» и PDF.
    Здесь же escH и md() — общие для всей студии: ими рисуют задачи, заметки, справку, обновления.
    Команды ядра: ws_tree, ws_read (текст до 300 000 знаков, PDF/Word — извлечённым текстом), ws_open, ws_export,
@@ -173,7 +173,7 @@ async function fSave() {
 async function fSaveAs() {
   if (!fEdit) return;
   const a = window.api && window.api();
-  if (!a || typeof a.save_file !== "function") return toast("«Сохранить как» доступно в приложении Dewiar", 4000);
+  if (!a || typeof a.save_file !== "function") return toast("«Сохранить как» доступно в приложении ai_help", 4000);
   const name = fEdit.path.split("/").pop();
   try {
     const where = await a.save_file(fEdit.text, name, "Текст и HTML (*.md;*.markdown;*.txt;*.text;*.html;*.htm)");
@@ -223,7 +223,7 @@ async function loadFolder() {
 }
 async function changeWorkspaceFolder() {
   const a = window.api && window.api();
-  if (!a || typeof a.pick_folder !== "function") return toast("Выбор папки доступен в приложении Dewiar", 5000);
+  if (!a || typeof a.pick_folder !== "function") return toast("Выбор папки доступен в приложении ai_help", 5000);
   const b = $("#f-change");
   const oldText = $("#f-root").textContent;
   if (b) { b.disabled = true; b.textContent = "Выбираю…"; }
@@ -243,7 +243,7 @@ async function changeWorkspaceFolder() {
 $("#f-change").onclick = changeWorkspaceFolder;
 async function openMarkdownFile() {
   const a = window.api && window.api();
-  if (!a || typeof a.pick_markdown_file !== "function") return toast("Выбор файла Markdown доступен в приложении Dewiar", 4000);
+  if (!a || typeof a.pick_markdown_file !== "function") return toast("Выбор файла Markdown доступен в приложении ai_help", 4000);
   try {
     const f = await a.pick_markdown_file();
     if (f) await openFile(f.path, { external: true, loaded: f });

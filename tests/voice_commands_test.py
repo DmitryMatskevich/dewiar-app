@@ -19,7 +19,7 @@ class VoiceCommandsTest(unittest.TestCase):
     def test_requested_aliases(self):
         for target, words in {
             'Claude': ['Клод', 'клод код'], 'com.openai.codex': ['кодекс', 'чатджипити', 'джипити'],
-            'Dewiar': ['агент', 'ассистент', 'помощник'], 'Cursor': ['курсор', 'редактор код'],
+            'ai_help': ['агент', 'ассистент', 'помощник'], 'Cursor': ['курсор', 'редактор код'],
             'ru.yandex.desktop.music': ['музыка', 'песни'], 'WhatsApp': ['WhatsApp'], 'DeepSeek Harness': ['дипсиик'],
             'Code': ['вскод', 'вс код'],
             'com.apple.iWork.Numbers': ['таблица', 'таблицу', 'таблицы', 'Numbers'],
@@ -373,9 +373,9 @@ class VoiceCommandsTest(unittest.TestCase):
         import macsys
         import plistlib
         with tempfile.TemporaryDirectory() as tmp:
-            bundle = Path(tmp) / 'Dewiar.app'; (bundle / 'Contents').mkdir(parents=True)
-            (bundle / 'Contents/Info.plist').write_bytes(plistlib.dumps({'CFBundleName': 'Dewiar', 'CFBundleIdentifier': 'pro.dewiar.macos'}))
-            with patch.object(sys, 'frozen', True, create=True), patch.object(sys, 'executable', str(bundle / 'Contents/MacOS/Dewiar')), \
+            bundle = Path(tmp) / 'ai_help.app'; (bundle / 'Contents').mkdir(parents=True)
+            (bundle / 'Contents/Info.plist').write_bytes(plistlib.dumps({'CFBundleName': 'ai_help', 'CFBundleIdentifier': 'pro.ai-help.macos'}))
+            with patch.object(sys, 'frozen', True, create=True), patch.object(sys, 'executable', str(bundle / 'Contents/MacOS/ai_help')), \
                  patch.object(Path, 'glob', return_value=[]):
                 rows = macsys.applications()
             self.assertEqual(rows[0]['path'], str(bundle))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Проверка подключения Яндекс Музыки для Dewiar: вход по коду и текст песни с метками времени (LRC).
+"""Проверка подключения Яндекс Музыки для ai_help: вход по коду и текст песни с метками времени (LRC).
 
 План: plan/song-lyrics-chords-plan.md, раздел 6.4. Нужен только Python 3.8+, ничего не устанавливает.
 
@@ -35,7 +35,7 @@ CLIENT_ID = "23cabbbdc6cd418abb4b39c32c41195d"
 CLIENT_SECRET = "53bc75238f0c4d08a118e51fe9203300"
 SIGN_KEY = b"p93jhgh689SBReK6ghtw62"          # подпись запроса текста (yandex_music/utils/sign_request.py)
 MUSIC_CLIENT = "YandexMusicAndroid/24023621"   # заголовок X-Yandex-Music-Client, как в библиотеке
-USER_AGENT = "Dewiar-check/1.0"
+USER_AGENT = "ai_help-check/1.0"
 DEFAULT_QUERY = "Кино Кукушка"
 LRC_LINE = re.compile(r"^\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]")
 SLEEP = time.sleep                             # в тестах подменяется
@@ -138,7 +138,7 @@ def token_kind(token):
         return "новый вид y0_…"
     if token.startswith("AQAAAA"):
         return "прежний вид AQAAAA…"
-    return "незнакомый вид — проверить, что Dewiar его принимает"
+    return "незнакомый вид — проверить, что ai_help его принимает"
 
 
 def parse_pasted(text):
@@ -167,7 +167,7 @@ def track_id_from(value):
 
 def request_code(http, oauth_url, device_id):
     status, js = http.call("POST", oauth_url + "/device/code",
-                           data={"client_id": CLIENT_ID, "device_id": device_id, "device_name": "Dewiar check"})
+                           data={"client_id": CLIENT_ID, "device_id": device_id, "device_name": "ai_help check"})
     if status != 200 or not isinstance(js, dict) or not js.get("device_code"):
         raise Fail(f"сервер ответил {status}: {short(js)}")
     return js
@@ -372,7 +372,7 @@ def run(args, rep, http):
 
 
 def main(argv=None, out=None):
-    p = argparse.ArgumentParser(description="Проверка подключения Яндекс Музыки для Dewiar (вход по коду, тексты LRC).")
+    p = argparse.ArgumentParser(description="Проверка подключения Яндекс Музыки для ai_help (вход по коду, тексты LRC).")
     p.add_argument("--paste", action="store_true", help="проверить готовый токен (запасной способ) вместо входа по коду")
     p.add_argument("--track", help="ссылка на трек или его номер для проверки текста")
     p.add_argument("--query", default=DEFAULT_QUERY, help=f"поиск трека, если --track не задан (по умолчанию «{DEFAULT_QUERY}»)")
@@ -383,13 +383,13 @@ def main(argv=None, out=None):
     p.add_argument("--api-url", default=API_URL, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     rep = Report(out)
-    rep.say("Проверка подключения Яндекс Музыки для Dewiar\n")
+    rep.say("Проверка подключения Яндекс Музыки для ai_help\n")
     try:
         run(args, rep, Http(args.timeout))
     except KeyboardInterrupt:
         rep.step("fail", "Проверка", "отменена")
     rep.say("")
-    rep.say("Токен нигде не сохранён. В Dewiar он будет получен заново кнопкой «Подключить Яндекс Музыку».")
+    rep.say("Токен нигде не сохранён. В ai_help он будет получен заново кнопкой «Подключить Яндекс Музыку».")
     if rep.failed:
         rep.say(f"Итог: есть ошибки ({len(rep.failed)}). Пришлите этот отчёт — токена в нём нет.")
         return 1

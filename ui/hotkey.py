@@ -20,7 +20,7 @@ DEFAULT = "Ctrl+Alt+N"
 GN_SCHEMA = "org.gnome.settings-daemon.plugins.media-keys"
 GN_ONE = "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding"
 GN_PATH = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/dewiar-capture/"
-NAME = "Dewiar — закинуть идею"
+NAME = "ai_help — закинуть идею"
 _MODS = {"ctrl": ("<Control>", 0x2), "control": ("<Control>", 0x2), "alt": ("<Alt>", 0x1), "shift": ("<Shift>", 0x4),
          "super": ("<Super>", 0x8), "win": ("<Super>", 0x8)}
 _KEYS = {"space": ("space", 0x20), "пробел": ("space", 0x20), "enter": ("Return", 0x0D)}
@@ -59,8 +59,8 @@ def to_win(combo):
 
 
 def command(root):
-    """Команда для сочетания: тот же Python и ui/app.py, что у работающей программы (установленная — /opt/dewiar/venv…),
-    без /usr/bin/dewiar: тот сперва донастраивает службу — лишние полсекунды до окна."""
+    """Команда для сочетания: тот же Python и ui/app.py, что у работающей программы (установленная — /opt/ai_help/venv…),
+    без /usr/bin/ai_help: тот сперва донастраивает службу — лишние полсекунды до окна."""
     return f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(root) / 'ui' / 'app.py'))} --capture"
 
 

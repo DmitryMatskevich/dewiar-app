@@ -32,13 +32,13 @@ class Win:
     def set_keep_above(self, v): self.calls.append(v); self.gdw.above = v
 
 
-wins = [Win("Dewiar", False), Win("Dewiar — блокнот", True), Win("Dewiar — значок", False, visible=False), Win("Nautilus", False)]
+wins = [Win("ai_help", False), Win("ai_help — блокнот", True), Win("ai_help — значок", False, visible=False), Win("Nautilus", False)]
 gi = types.ModuleType("gi"); rep = types.ModuleType("gi.repository")
 rep.Gdk = types.SimpleNamespace(WindowState=types.SimpleNamespace(ABOVE=4))
 rep.Gtk = types.SimpleNamespace(Window=types.SimpleNamespace(list_toplevels=lambda: wins))
 rep.GdkX11 = types.SimpleNamespace(X11Window=X11Window)
 gi.repository = rep; sys.modules["gi"] = gi; sys.modules["gi.repository"] = rep
-ns = {"TITLES": {"card": "Dewiar", "mini": "Dewiar — значок"}, "PAD_TITLE": "Dewiar — блокнот", "ABOVE_TITLES": None, "sys": sys}
+ns = {"TITLES": {"card": "ai_help", "mini": "ai_help — значок"}, "PAD_TITLE": "ai_help — блокнот", "ABOVE_TITLES": None, "sys": sys}
 exec(ast.get_source_segment(src, fn), ns)
 r = ns["keep_above_guard"]()
 ok(r is True and wins[0].calls == [False, True], f"виджет потерял «поверх» — поставлен снова: {wins[0].calls}")

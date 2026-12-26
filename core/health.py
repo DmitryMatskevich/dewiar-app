@@ -534,7 +534,7 @@ class HealthMixin:
         if c["status"] == "fixed":
             return (f"Ваша жалоба №{c['id']} исправлена",
                     f"{what} — исправлено{(' в версии ' + c['fixed']) if c.get('fixed') else ''}.{reply}{reward} "
-                    "Спасибо, что помогаете делать Dewiar лучше!")
+                    "Спасибо, что помогаете делать ai_help лучше!")
         if c["status"] == "work":
             return f"Жалоба №{c['id']} — в работе", f"{what}: разработчик подтвердил и чинит.{reply}{reward} Спасибо!"
         if c["status"] == "no":

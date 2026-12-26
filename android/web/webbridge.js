@@ -1,14 +1,14 @@
-/* Dewiar в браузере (веб-версия, dewiar.pro/dwrapp/web/): тот же интерфейс, что у Android (android/assets/www/app.js),
+/* ai_help в браузере (веб-версия, dewiar.pro/dwrapp/web/): тот же интерфейс, что у Android (android/assets/www/app.js),
    а вместо Bridge.java — возможности браузера. 19.10: «iPhone», «MacBook», «не хочу ставить на каждый компьютер» —
    один путь для всех. Загружается ДО app.js: app.js берёт заглушку браузера и отдаёт её сюда (window.DewiarWeb) —
    здесь настоящие слух (Web Speech или запись для сервера), голос (speechSynthesis и голос сервера по очереди),
    напоминания (пока вкладка открыта + уведомление), радио (<audio>), ссылки. Чего браузер не умеет (звонки, SMS,
    фонарик, громкость, чужие приложения) — честно «нет»: app.js убирает эти инструменты у модели (D.web).
-   Настройки и файлы — в localStorage этого сайта (у каждого браузера свои; общие — через синхронизацию Dewiar). */
+   Настройки и файлы — в localStorage этого сайта (у каждого браузера свои; общие — через синхронизацию ai_help). */
 (function () {
   "use strict";
   const ev = (o) => setTimeout(() => { if (window.N) window.N.ev(JSON.stringify(o)); }, 0);
-  // распознавание браузера — только где оно надёжно (Chrome, Edge; на iPhone и в Safari — слушает сервер Dewiar)
+  // распознавание браузера — только где оно надёжно (Chrome, Edge; на iPhone и в Safari — слушает сервер ai_help)
   const SR0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   const SR = SR0 && /Chrome\/|Edg\//.test(navigator.userAgent) && !/iPhone|iPad|iPod|CriOS|EdgiOS/.test(navigator.userAgent) ? SR0 : null;
   const synth = window.speechSynthesis;
@@ -102,7 +102,7 @@
     };
     // «network», «service-not-allowed», «audio-capture», «language-not-supported»: распознавания у браузера на деле нет
     // (Chrome и Chromium на Linux — без сервиса Google; 21.10: «нажимаю — через секунду сбрасывает»). Код 13 — app.js
-    // переводит слух на сервер Dewiar насовсем (или честно говорит, что слуха нет), а не молча гасит кнопку как «отменено» (5)
+    // переводит слух на сервер ai_help насовсем (или честно говорит, что слуха нет), а не молча гасит кнопку как «отменено» (5)
     r.onerror = (e) => { said = true; const er = String(e.error || "");
       ev({ type: "stt_error", g, code: er === "no-speech" ? 6 : er === "not-allowed" ? 9 : er === "aborted" ? 5
         : /network|service-not-allowed|audio-capture|language-not-supported|bad-grammar/.test(er) ? 13 : 5, msg: er || "ошибка" }); };

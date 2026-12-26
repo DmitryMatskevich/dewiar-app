@@ -114,7 +114,7 @@ class ArchivesTests(unittest.TestCase):
             with self.subTest(change=change):
                 path=self.rewrite(saved,change)
                 with self.assertRaises((ValueError,sqlite3.Error)):self.restore(path)
-                self.assertFalse(list(self.out.glob('Dewiar-restored-*')));self.assertFalse(list(self.out.glob('.dewiar-restore-*')))
+                self.assertFalse(list(self.out.glob('ai_help-restored-*')));self.assertFalse(list(self.out.glob('.dewiar-restore-*')))
                 self.assertEqual(self.store.get(self.article['id']),original)
         duplicate=self.out/'duplicate.zip'
         with zipfile.ZipFile(saved) as src,zipfile.ZipFile(duplicate,'w') as z:
@@ -174,7 +174,7 @@ class ArchivesTests(unittest.TestCase):
             f.seek(offset+26);name_len,extra_len=struct.unpack('<HH',f.read(4))
             f.seek(offset+30+name_len+extra_len);first=f.read(1);f.seek(-1,1);f.write(bytes([first[0]^1]))
         with self.assertRaises(zipfile.BadZipFile):self.restore(path)
-        self.assertFalse(list(self.out.glob('Dewiar-restored-*')))
+        self.assertFalse(list(self.out.glob('ai_help-restored-*')))
         clean=Path(self.create()['path']);linked=self.out/'linked.zip'
         with zipfile.ZipFile(clean) as src,zipfile.ZipFile(linked,'w') as dest:
             for entry in src.infolist():

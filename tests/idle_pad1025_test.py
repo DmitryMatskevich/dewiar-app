@@ -173,7 +173,7 @@ with sync_playwright() as p:
         ok(n == 1 and not bad, f"«Что нового», тема {skin}: «Попробовать…» читается: {bad[:2]}")
         if skin == "neusky":       # №241: Лира спросила «…?» — слушание включилось само; ответ остаётся на экране
             pg.evaluate("closeSheets()")
-            long = "Давай так: открой Dewiar на телефоне, нажми «Ещё» и поищи там пункт «Сообщить об ошибке». " * 3 + "Нашёл?"
+            long = "Давай так: открой ai_help на телефоне, нажми «Ещё» и поищи там пункт «Сообщить об ошибке». " * 3 + "Нашёл?"
             pg.evaluate("(t) => { showBot(t); frameAnswer(t); }", long); pg.wait_for_timeout(200)
             pg.evaluate("D.recognizer = () => true; D.has = () => true; D.listen = () => {}; listen()"); pg.wait_for_timeout(400)
             ok("Сообщить об ошибке" in pg.inner_text("#bot") and pg.evaluate("$('#bot').classList.contains('framed')"),

@@ -22,13 +22,13 @@ class MacPlatform(unittest.TestCase):
             (root / "alias").symlink_to(actual, target_is_directory=True)
             with patch.dict(os.environ, {"DEWIAR_WORKSPACE": str(root / "alias")}):
                 ws = Workspace(None)
-                rel = ws.diary("Тестовая запись", "Dewiar")
+                rel = ws.diary("Тестовая запись", "ai_help")
                 self.assertTrue((actual / rel).is_file())
 
     def test_persistent_paths(self):
         with patch.object(platform_info, "WIN", False), patch.object(platform_info, "MAC", True):
             config, state = platform_info.data_paths("/example")
-        self.assertEqual(str(config), "/example/Library/Application Support/Dewiar")
+        self.assertEqual(str(config), "/example/Library/Application Support/ai_help")
         self.assertEqual(state, config / "state")
         self.assertNotIn("Caches", state.parts)
 

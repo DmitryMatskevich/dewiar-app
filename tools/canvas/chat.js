@@ -135,7 +135,7 @@ export function installCanvasChat(host){
  document.querySelectorAll('[data-canvas-example]').forEach(button=>button.onclick=()=>{$('canvas-chat-input').value=button.dataset.canvasExample;$('canvas-chat-input').focus();});
  $('canvas-stop').onclick=()=>{stopped=true;pending=null;$('canvas-chat-proposal').hidden=true;host.call('canvas_scope_stop').catch(()=>{});host.call('canvas_chat_pending',{pending:null}).catch(()=>{});};
  $('canvas-recalculate').onclick=async()=>{if(!running&&lastText){await host.call('canvas_scope_done');pending=null;scopeRequest=null;await host.call('canvas_chat_pending',{pending:null});$('canvas-chat-input').value=lastText;execute();}};
- $('canvas-model-settings').onclick=()=>{const native=window.api?.();if(native?.open_settings)native.open_settings('models');else line('assistant','Откройте настройки Dewiar → Модели → назначение «Изображения».');};
+ $('canvas-model-settings').onclick=()=>{const native=window.api?.();if(native?.open_settings)native.open_settings('models');else line('assistant','Откройте настройки ai_help → Модели → назначение «Изображения».');};
  window.addEventListener('pagehide',()=>{if(host.doc)host.call('canvas_scope_closed').catch(()=>{});});
  return {
   selectionChanged(state){const ids=state.selectedElementIds||{};for(const button of document.querySelectorAll('.canvas-object'))button.setAttribute('aria-pressed',String(!!ids[button.dataset.elementId]));},

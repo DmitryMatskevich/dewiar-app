@@ -27,7 +27,7 @@ class InstallTests(unittest.TestCase):
                                     env={**os.environ, 'DEWIAR_STATE_DIR': str(state)},
                                     capture_output=True, text=True, timeout=10)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('Dewiar запущен', result.stderr)
+        self.assertIn('ai_help запущен', result.stderr)
         self.assertEqual((self.target / 'Contents/payload').read_text(), 'old')
 
     def test_implicit_adhoc_requirement_has_comment_prefix(self):
@@ -40,7 +40,7 @@ class InstallTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
-        self.source, self.target = root / "build/Dewiar.app", root / "installed/Dewiar.app"
+        self.source, self.target = root / "build/ai_help.app", root / "installed/ai_help.app"
         for bundle, value in ((self.source, "new"), (self.target, "old")):
             (bundle / "Contents").mkdir(parents=True)
             (bundle / "Contents/Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": installer.BUNDLE_ID}))
@@ -65,16 +65,16 @@ class InstallTests(unittest.TestCase):
         self.assertEqual((self.target / "Contents/payload").read_text(), "new")
         self.assertEqual(self.target.stat().st_ino, inode)
         self.assertFalse((self.target / "Contents/obsolete").exists())
-        backups = list(self.target.parent.glob(".dewiar-install-*/previous.zip"))
+        backups = list(self.target.parent.glob(".ai_help-install-*/previous.zip"))
         self.assertEqual(len(backups), 1)
         with zipfile.ZipFile(backups[0]) as archive:
-            self.assertEqual(archive.read('Dewiar.app/Contents/payload'), b'old')
-        self.assertEqual(list(self.target.parent.glob('.dewiar-install-*/*.app')), [])
+            self.assertEqual(archive.read('ai_help.app/Contents/payload'), b'old')
+        self.assertEqual(list(self.target.parent.glob('.ai_help-install-*/*.app')), [])
 
     def test_failed_final_rename_restores_previous_app(self):
         rename = Path.rename
         def fail_new(path, target):
-            if path.parent.name == "Dewiar.app" and path.parent.parent.name.startswith(".dewiar-install-"):
+            if path.parent.name == "ai_help.app" and path.parent.parent.name.startswith(".ai_help-install-"):
                 raise OSError("injected install failure")
             return rename(path, target)
         with patch.object(installer, "signing", return_value='designated => cdhash H"same"'), \

@@ -1,4 +1,4 @@
-"""Local email cleanup rules shared by the CLI cleaner and Dewiar Studio.
+"""Local email cleanup rules shared by the CLI cleaner and ai_help Studio.
 
 Rules identify only the categories explicitly requested by the user. The caller
 decides whether to omit matches from a derived archive or create a filtered copy;

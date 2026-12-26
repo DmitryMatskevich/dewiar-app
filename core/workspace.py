@@ -1,4 +1,4 @@
-"""Рабочая папка ассистента (~/Dewiar, в Windows — «Документы\\Dewiar»): всё, что он делает, лежит обычными файлами.
+"""Рабочая папка ассистента (~/ai_help, в Windows — «Документы\\ai_help»): всё, что он делает, лежит обычными файлами.
 
     Заметки/        — заметки и списки в Markdown (синхронизируются с телефоном — sync.py, и с Obsidian — obsidian.py)
     Знания/, Навыки/ — документы для поиска (knowledge.py) и навыки; Задачи/ — папки задач (tasks.py)
@@ -19,17 +19,17 @@ from pathlib import Path
 
 log = logging.getLogger("dewiar.workspace")
 
-if os.name == "nt":          # Windows: «Документы\Dewiar» (с учётом переноса «Документов» в OneDrive)
+if os.name == "nt":          # Windows: «Документы\ai_help» (с учётом переноса «Документов» в OneDrive)
     try:
         import winsys
-        DEFAULT_DIR = winsys.known_folder("Documents") / "Dewiar"
+        DEFAULT_DIR = winsys.known_folder("Documents") / "ai_help"
     except Exception:  # noqa: BLE001
-        DEFAULT_DIR = Path.home() / "Documents" / "Dewiar"
+        DEFAULT_DIR = Path.home() / "Documents" / "ai_help"
 else:
-    DEFAULT_DIR = Path.home() / "Dewiar"
+    DEFAULT_DIR = Path.home() / "ai_help"
 if os.environ.get("DEWIAR_WORKSPACE_DIR"):     # проверки и переносные установки — своя папка по умолчанию
     DEFAULT_DIR = Path(os.environ["DEWIAR_WORKSPACE_DIR"])
-FALLBACK_DIR = Path(os.environ.get("DEWIAR_WORKSPACE_FALLBACK") or (Path.home() / "Dewiar"))
+FALLBACK_DIR = Path(os.environ.get("DEWIAR_WORKSPACE_FALLBACK") or (Path.home() / "ai_help"))
 FOLDERS = ("Заметки", "Знания", "Навыки", "Лаборатория", "Дневник", "Память")
 MEMORY = Path("Память") / "Обо мне.md"
 TEXT_EXT = {".md", ".markdown", ".txt", ".text", ".py", ".sh", ".log", ".json", ".csv", ".yaml", ".yml", ".html", ".js", ".toml", ".ini", ".htm", ".svg",
@@ -41,7 +41,7 @@ EDITABLE_EXT = {".md", ".markdown", ".txt", ".text", ".html", ".htm"}
 MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября",
           "декабря"]
 
-README = """# Папка Dewiar
+README = """# Папка ai_help
 
 Здесь ассистент хранит то, что делает для вас. Это обычные файлы — открывайте, правьте, удаляйте.
 
@@ -83,7 +83,7 @@ _DEFAULT_OK = []
 def default_dir():
     """Папка по умолчанию, в которую правда можно писать. «Документы» бывают сломаны: перенесены на отключённый диск,
     удалены чистильщиком, ссылка в никуда — тогда FileNotFoundError на каждом шаге (19.10: 342 сбоя синхронизации
-    за сутки у одного человека, дневник не пишется). Тогда — ~/Dewiar; один раз сказать в журнале."""
+    за сутки у одного человека, дневник не пишется). Тогда — ~/ai_help; один раз сказать в журнале."""
     if _DEFAULT_OK:
         return _DEFAULT_OK[0]
     for i, cand in enumerate((DEFAULT_DIR, FALLBACK_DIR)):
@@ -91,7 +91,7 @@ def default_dir():
             cand.mkdir(parents=True, exist_ok=True)
             if cand.is_dir():
                 if i:
-                    log.warning("Папка «%s» недоступна — рабочая папка Dewiar: %s (сменить — студия → «Папка»)", DEFAULT_DIR, cand)
+                    log.warning("Папка «%s» недоступна — рабочая папка ai_help: %s (сменить — студия → «Папка»)", DEFAULT_DIR, cand)
                 _DEFAULT_OK.append(cand)
                 return cand
         except OSError as e:
@@ -399,7 +399,7 @@ class Workspace:
         return q.relative_to(self.ensure()).as_posix()
 
     def remove(self, rel):
-        """Заметку — в корзину (как всё удаление в Dewiar). «Обо мне» и README не удаляются: без них ломается память."""
+        """Заметку — в корзину (как всё удаление в ai_help). «Обо мне» и README не удаляются: без них ломается память."""
         p = self.safe(rel)
         if not p.is_file():
             raise WorkspaceError("файла нет")

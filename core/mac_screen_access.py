@@ -11,7 +11,7 @@ def build_id():
         return ''
     try:
         info = Path(sys.executable).resolve().parents[1] / 'Info.plist'
-        return str(plistlib.loads(info.read_bytes()).get('DewiarBuildID') or '')
+        return str(plistlib.loads(info.read_bytes()).get('AIHelpBuildID') or '')
     except (OSError, ValueError, plistlib.InvalidFileException):
         return ''
 

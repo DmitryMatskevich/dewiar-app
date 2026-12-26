@@ -5,7 +5,7 @@
   const panel=document.createElement('div');panel.id='p-sites';panel.hidden=true;
   const note=document.createElement('p');note.className='hint';note.textContent='Сайты проверяются отдельной фоновой службой. Закрытие вкладки не останавливает наблюдение.';
   const open=document.createElement('button');open.className='btn';open.textContent='Открыть в отдельном окне';
-  const frame=document.createElement('iframe');frame.title='Сайты — мониторинг Dewiar';frame.style.cssText='width:100%;height:calc(100vh - 210px);min-height:600px;border:0;border-radius:14px;margin-top:14px';
+  const frame=document.createElement('iframe');frame.title='Сайты — мониторинг ai_help';frame.style.cssText='width:100%;height:calc(100vh - 210px);min-height:600px;border:0;border-radius:14px;margin-top:14px';
   panel.append(note,open,frame);tasks.append(panel);let url='';
   let requestedFilter=new URLSearchParams(location.search).get('sites');
   function withRequestedFilter(value){

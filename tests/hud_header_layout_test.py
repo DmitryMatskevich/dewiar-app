@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
  ui=Path(td)/'ui';shutil.copytree(ROOT/'ui',ui)
- (ui/'assets/dewiar.js').write_text('''window.api=()=>({});window.core={connected:true,on(){return this},async call(cmd){if(cmd==='canvas_scope_state')return {mode:'general',messages:[]};return {}},async sendLater(){return {}}};''')
+ (ui/'assets/ai_help.js').write_text('''window.api=()=>({});window.core={connected:true,on(){return this},async call(cmd){if(cmd==='canvas_scope_state')return {mode:'general',messages:[]};return {}},async sendLater(){return {}}};''')
  b=getattr(pw,os.environ.get('DEWIAR_TEST_BROWSER','chromium')).launch();page=b.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto((ui/'hud.html').as_uri());page.wait_for_selector('#assistant-topbar')
  assert page.locator('#assistant-topbar select').count()==0

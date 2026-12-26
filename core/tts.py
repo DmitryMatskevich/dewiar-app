@@ -602,7 +602,7 @@ class RemoteTTS:
             text = speech_norm(text, latin=False) or text
         body = {"model": c.get("model") or "tts-1", "input": text, "voice": own or voice_cfg.get("remote") or "alloy",
                 "response_format": "pcm", "stream": True, "speed": speed}
-        if voice_cfg.get("_pid"):                         # служба голосов Dewiar даёт персонажу его собственный голос
+        if voice_cfg.get("_pid"):                         # служба голосов ai_help даёт персонажу его собственный голос
             body["persona"] = voice_cfg["_pid"]
         body.update(c.get("extra") or {})
         headers = {"Content-Type": "application/json"}

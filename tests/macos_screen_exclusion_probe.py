@@ -17,7 +17,7 @@ import numpy as np
 app=NSApplication.sharedApplication()
 app.setActivationPolicy_(1);app.finishLaunching();app.activateIgnoringOtherApps_(True)
 windows=[]
-for title,rgb in [('OCR fixture',(0.11,0.79,0.27)),('Dewiar',(0.93,0.07,0.69))]:
+for title,rgb in [('OCR fixture',(0.11,0.79,0.27)),('ai_help',(0.93,0.07,0.69))]:
     window=NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(NSMakeRect(250,250,360,220),0,2,False)
     window.setReleasedWhenClosed_(False);window.setTitle_(title);window.setOpaque_(True)
     window.setBackgroundColor_(NSColor.colorWithCalibratedRed_green_blue_alpha_(*rgb,1))

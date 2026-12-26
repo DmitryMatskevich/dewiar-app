@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     ui=Path(folder)/'ui';shutil.copytree(ROOT/'ui',ui)
-    (ui/'assets/dewiar.js').write_text('''window.opens=[];window.calls=[];window.failOpen=false;window.failFile=false;
+    (ui/'assets/ai_help.js').write_text('''window.opens=[];window.calls=[];window.failOpen=false;window.failFile=false;
       window.api=()=>({async open_settings(...args){if(failOpen)throw new Error('Нет окна');opens.push(args);return true;}});
       window.core={_on:{},on(k,f){(this._on[k]??=[]).push(f);return this},async call(cmd,args){calls.push([cmd,args]);if(cmd==='ws_open'&&failFile)throw new Error('Не открылось');return {}}};
       window.fire=(type,data)=>(core._on[type]||[]).forEach(fn=>fn(data));''')

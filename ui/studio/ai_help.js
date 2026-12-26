@@ -1,4 +1,4 @@
-/* Студия Dewiar: раздел «Dewiar.pro» (сводка по сервису карточками), Dewiar Облако по ключу (карточка в разделе «Модели», заряд,
+/* Студия ai_help: раздел «Dewiar.pro» (сводка по сервису карточками), ai_help Облако по ключу (карточка в разделе «Модели», заряд,
    пополнение, расход), подключение своего сервера моделей — и запуск студии: обработчик события hello.
    Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область; этот файл последний, поэтому
    всё, что нужно всем разделам при старте, — здесь: core.on("hello") раздаёт снимок состояния ядра (S, personas,
@@ -14,7 +14,7 @@ function dwSyncRender() {
   const s = DW.sync; if (!s) return;
   const t = s.at ? new Date(s.at * 1000) : null, devs = (s.devices || []).map(d => d.name).filter(Boolean);
   $("#dw-sync-on").checked = !!s.on; $("#dw-sync-on").disabled = !s.available;
-  $("#dw-sync-via").textContent = s.available ? "по " + s.via : "нужен вход аккаунтом или ключ Dewiar (карточки выше)";
+  $("#dw-sync-via").textContent = s.available ? "по " + s.via : "нужен вход аккаунтом или ключ ai_help (карточки выше)";
   $("#dw-sync-now").disabled = !s.available || !s.on;
   $("#dw-sync-st").textContent = !s.available ? "" : !s.on ? "выключено" : s.ok === false ? s.error
     : t ? `в ${t.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}` + (devs.length ? ` · ещё: ${devs.join(", ")}` : " · других устройств пока нет") : "первая — в течение минуты";
@@ -56,7 +56,7 @@ function dwRender() {
     $("#dw-pct").textContent = err ? "—" : c.site ? bal : pct + "%"; $("#dw-fill").style.width = (err ? 0 : Math.max(pct, c.empty ? 0 : 2)) + "%";
     $("#dw-turns").textContent = err ? c.error : c.empty ? (c.site ? "на счёте закончились ИИ-талеры" : "заряд закончился")
       : c.site ? "общий счёт с сайтом" + (c.turns ? ` · примерно на ${c.turns.toLocaleString("ru-RU")} ${turnsWord(c.turns)}` : "") : `хватит примерно на ${(c.turns || 0).toLocaleString("ru-RU")} ${turnsWord(c.turns || 0)}`;
-    $("#dw-cloud-who").textContent = (c.site ? "Счёт dewiar.pro" : c.account ? "По аккаунту dewiar.pro" : "Ключ …" + (c.tail || "")) + (c.active ? " · сейчас отвечают модели Dewiar" : " · сейчас отвечает ваша модель");
+    $("#dw-cloud-who").textContent = (c.site ? "Счёт dewiar.pro" : c.account ? "По аккаунту dewiar.pro" : "Ключ …" + (c.tail || "")) + (c.active ? " · сейчас отвечают модели ai_help" : " · сейчас отвечает ваша модель");
     $("#dw-cloud-use").style.display = c.active ? "none" : "";
     dwSet("cloud", err || c.frozen || c.empty ? "bad" : c.low ? "warn" : "ok", err ? "нет связи" : c.frozen ? "приостановлен" : c.empty ? "заряд 0" : c.low ? "мало заряда" : c.active ? "отвечают" : "в запасе");
   } else dwSet("cloud", a.logged_in ? "warn" : "", "не подключены");
@@ -66,8 +66,8 @@ function dwRender() {
   const canStt = !!(d && (d.cloud_stt || d.account_stt)), ttsSrv = tt.engine === "remote" && tt.remote && tt.remote.from_account;
   $("#dw-stt").checked = !!sttSrv; $("#dw-stt").disabled = !canStt && !sttSrv;
   $("#dw-stt-why").textContent = canStt || sttSrv ? "Быстро и точно даже на слабом компьютере; немного расходует заряд."
-    : a.logged_in || (DW.cloud && DW.cloud.connected) ? "На сервере Dewiar распознавание речи сейчас не включено — компьютер распознаёт сам. Появится — переключатель станет доступен."
-    : "Станет доступно после входа в аккаунт (или с ключом Dewiar).";
+    : a.logged_in || (DW.cloud && DW.cloud.connected) ? "На сервере ai_help распознавание речи сейчас не включено — компьютер распознаёт сам. Появится — переключатель станет доступен."
+    : "Станет доступно после входа в аккаунт (или с ключом ai_help).";
   const canTts = !!(a.logged_in && a.services && a.services.tts) || !!(d && d.cloud_tts);
   $("#dw-tts-row").style.display = canTts || ttsSrv ? "" : "none"; $("#dw-tts").checked = !!ttsSrv;
   dwSet("speech", sttSrv ? "ok" : canStt ? "" : "", sttSrv ? (ttsSrv ? "слух и голос" : "слух на сервере") : canStt ? "выключено"
@@ -100,7 +100,7 @@ function dwRender() {
     if (tight && !weak) $("#dw-weak").innerHTML = `<b>Сейчас не хватает памяти</b><p>${escH(d.mem.text || "Открыто много других программ — окна и голос могут тормозить. Закройте лишнее.")}</p>`;
     if (tight) dwSet("pc", "warn", "мало свободной памяти");
     if (weak) $("#dw-weak").innerHTML = `<b>На этом компьютере мало мощности (${escH(d.why)})</b><p>${d.light ? "Включён лёгкий режим — ассистент работает, но распознаёт речь попроще." : "Ассистент может тормозить."}
-      Чтобы стало быстро и точно, пусть думает и слушает сервер Dewiar:</p>
+      Чтобы стало быстро и точно, пусть думает и слушает сервер ai_help:</p>
       <ol>${a.logged_in || d.cloud ? `<li>Включите ниже «Распознавать речь на сервере» — и всё.</li>` : `<li><a href="#" data-free>«Подключить бесплатно»</a> — без регистрации, за минуту (или войдите в аккаунт dewiar.pro ниже, если он у вас есть).</li><li>Готово: модели и распознавание речи включатся на сервере сами.</li>`}</ol>`;
     $("#dw-dot").classList.toggle("on", weak || tight);
   }
@@ -109,14 +109,14 @@ function dwRender() {
   $("#dwc-av").style.display = av && av.supported ? "" : "none";
   if (av && av.supported) {
     const m = av.main || {}, adv = av.advice || {};
-    $("#dw-av-text").textContent = (av.products || []).length ? `Установлен: ${(av.products || []).map(p => p.name + (p.on ? "" : " (выключен)")).join(", ")}.` + (av.missing.length ? " Часть файлов Dewiar пропала — похоже, антивирус убрал их в карантин." : " Если он мешает Dewiar (ложная тревога), добавьте папку в исключения:")
-      : "Если антивирус мешает Dewiar (ложная тревога), добавьте папку в исключения:";
+    $("#dw-av-text").textContent = (av.products || []).length ? `Установлен: ${(av.products || []).map(p => p.name + (p.on ? "" : " (выключен)")).join(", ")}.` + (av.missing.length ? " Часть файлов ai_help пропала — похоже, антивирус убрал их в карантин." : " Если он мешает ai_help (ложная тревога), добавьте папку в исключения:")
+      : "Если антивирус мешает ai_help (ложная тревога), добавьте папку в исключения:";
     $("#dw-av-path").textContent = (av.paths || [])[0] || "";
     $("#dw-av-steps").innerHTML = (adv.steps || []).slice(0, 3).map(x => `<li>${escH(x)}</li>`).join("");
     $("#dw-av-ex").style.display = adv.auto ? "" : "none";
     dwSet("av", av.missing.length ? "bad" : "ok", av.missing.length ? "убрал файлы" : (m.name || "в порядке"));
   }
-  // сеть: если dewiar.pro не открывается напрямую — свой прокси или прокси Dewiar; px.dataset.dirty — поле правят, не перетираем
+  // сеть: если dewiar.pro не открывается напрямую — свой прокси или прокси ai_help; px.dataset.dirty — поле правят, не перетираем
   const n = DW.net;
   if (n) {
     const px = $("#dw-px");
@@ -126,13 +126,13 @@ function dwRender() {
     const ck = n.check, viaOk = ck && ck.proxy && ck.proxy[0], dirOk = ck && ck.direct[0];
     if (ck) { $("#dw-net-res").className = "res " + (dirOk || viaOk ? "ok" : "bad"); $("#dw-net-res").textContent = ck.advice; }
     if (ck) dwSet("net", ck.proxy ? (viaOk ? "ok" : "bad") : (dirOk ? "ok" : "bad"), ck.proxy ? (viaOk ? "через прокси" : "прокси не работает") : (dirOk ? "напрямую" : "сайт не открывается"));
-    else dwSet("net", n.on ? "ok" : "", n.on ? (n.via === "dewiar" ? "прокси Dewiar" : "через прокси") : "напрямую");
-    if (n.dewiar_error) { $("#dw-net-res").className = "res bad"; $("#dw-net-res").textContent = "Прокси Dewiar: " + n.dewiar_error; }
+    else dwSet("net", n.on ? "ok" : "", n.on ? (n.via === "dewiar" ? "прокси ai_help" : "через прокси") : "напрямую");
+    if (n.dewiar_error) { $("#dw-net-res").className = "res bad"; $("#dw-net-res").textContent = "Прокси ai_help: " + n.dewiar_error; }
   }
   // обновления
   const u = DW.upd;
   if (u) {
-    $("#dw-upd-text").textContent = u.available ? `Доступна версия ${u.available.version} — уже скачана.` : `Dewiar ${u.current}` + (u.error ? ` · не проверилось: ${u.error}` : u.checked ? " — последняя версия." : "");
+    $("#dw-upd-text").textContent = u.available ? `Доступна версия ${u.available.version} — уже скачана.` : `ai_help ${u.current}` + (u.error ? ` · не проверилось: ${u.error}` : u.checked ? " — последняя версия." : "");
     $("#dw-upd-open").style.display = u.available ? "" : "none";
     const sourceApi = window.api && window.api();
     const sourceMode = !!(sourceApi && typeof sourceApi.update_from_source === "function");
@@ -155,11 +155,11 @@ function dwRender() {
 const refTal = (x) => String(Math.round((+x || 0) * 100) / 100).replace(".", ",");
 async function dwRef() {
   let d;
-  try { d = await core.call("ref_info"); } catch (e) { dwSet("ref", "", "нужен вход"); $("#dw-ref-text").textContent = "Поделитесь Dewiar — подарки талерами и вам, и другу. Сначала войдите аккаунтом или подключите ключ Dewiar."; return; }
+  try { d = await core.call("ref_info"); } catch (e) { dwSet("ref", "", "нужен вход"); $("#dw-ref-text").textContent = "Поделитесь ai_help — подарки талерами и вам, и другу. Сначала войдите аккаунтом или подключите ключ ai_help."; return; }
   const list = d.invited || [];
   dwSet("ref", list.some(x => x.paid) ? "ok" : list.length ? "run" : "", list.length ? `приглашено ${list.length}` : "никого");
   $("#dw-ref-text").textContent = `Ваш код — ${d.code}.` + (list.length ? ` Приглашено ${list.length}, засчитано ${list.filter(x => x.paid).length}` + (d.earned > 0 ? `, получено ${refTal(d.earned)} тал.` : ".")
-    : d.bonus > 0 ? ` Вам +${refTal(d.bonus)} тал. за каждого друга, который попользуется Dewiar ${d.days} дн.` : "");
+    : d.bonus > 0 ? ` Вам +${refTal(d.bonus)} тал. за каждого друга, который попользуется ai_help ${d.days} дн.` : "");
 }
 $("#dw-ref-open").onclick = () => $('nav button[data-p="ref"]').click();
 async function dwLoad(full) {
@@ -205,7 +205,7 @@ $("#dw-check").onclick = async (ev) => {
     await core.call("update_check").then(x => DW.upd = x).catch(() => {});
     await dwLoad(true);
     const c = DW.cloud || {};
-    if (c.connected && c.active) {                      // модели Dewiar действительно отвечают? (профиль облака ядро ведёт под id "dewiar-cloud")
+    if (c.connected && c.active) {                      // модели ai_help действительно отвечают? (профиль облака ядро ведёт под id "dewiar-cloud")
       dwSet("cloud", "run", "спрашиваю модель…");
       const r = await core.call("llm_test", { profile: S.llm.profiles["dewiar-cloud"] }).catch(e => ({ error: e.message }));
       if (!r || r.error || r.ok === false) { dwSet("cloud", "bad", "не отвечают"); $("#dw-cloud-res").className = "res bad"; $("#dw-cloud-res").textContent = (r && r.error) || "модель не ответила"; }
@@ -240,7 +240,7 @@ $("#dw-pass").onkeydown = (e) => { if (e.key === "Enter") $("#dw-go").click(); }
 $("#dw-out").onclick = async () => { if (await ask("Выйти из аккаунта dewiar.pro? Модели и Знания по аккаунту отключатся.")) core.call("account_logout").then(a => { renderAccount(a); DW.acc = a; DW.kb = null; $("#dw-acc-res").textContent = ""; dwLoad(); }).catch(e => toast(e.message)); };
 $("#dw-cloud-use").onclick = () => $("#cc-use").click();
 $("#dw-cloud-go").onclick = async (ev) => { const r = $("#dw-cloud-res"); ev.target.disabled = true; r.className = "res"; r.textContent = "подключаю по аккаунту…";
-  try { await cloudUse(); r.className = "res ok"; r.textContent = "Модели Dewiar подключены — отвечают они."; dwLoad(); } catch (e) { r.className = "res bad"; r.textContent = e.message; } ev.target.disabled = false; };
+  try { await cloudUse(); r.className = "res ok"; r.textContent = "Модели ai_help подключены — отвечают они."; dwLoad(); } catch (e) { r.className = "res bad"; r.textContent = e.message; } ev.target.disabled = false; };
 $("#dw-topup").onclick = () => { $('nav button[data-p="brain"]').click(); setTimeout(() => { $("#cc-top").click(); $("#cloud-card").scrollIntoView({ behavior: "smooth" }); }, 200); };
 $("#dw-key-go").onclick = async () => { const r = $("#dw-cloud-res"), key = $("#dw-key").value.trim(); if (!key) return; r.className = "res"; r.textContent = "проверяю ключ…";
   try { const c = await core.call("cloud_connect", { key }); DW.cloud = c; cloudFill(c); renderProfiles(); $("#dw-key").value = ""; r.className = "res ok"; r.textContent = "Ключ подключён."; dwLoad(); } catch (e) { r.className = "res bad"; r.textContent = e.message; } };
@@ -249,13 +249,13 @@ $("#dw-stt").onchange = async (e) => {
   try {
     if (on) await core.call(d.cloud_stt ? "cloud_stt" : "account_stt", { on: true });
     else await core.call((S.stt.remote || {}).cloud ? "cloud_stt" : "account_stt", { on: false });
-    r.className = "res ok"; r.textContent = on ? "Речь распознаёт сервер Dewiar." : "Речь распознаёт этот компьютер.";
+    r.className = "res ok"; r.textContent = on ? "Речь распознаёт сервер ai_help." : "Речь распознаёт этот компьютер.";
   } catch (x) { e.target.checked = !on; r.className = "res bad"; r.textContent = x.message; }
   dwLoad();
 };
 $("#dw-tts").onchange = async (e) => { const on = e.target.checked;
   const d = DW.dev || {}, how = on ? (d.account_tts ? "account_tts" : "cloud_tts") : (S.tts.remote || {}).cloud ? "cloud_tts" : "account_tts";
-  try { await core.call(how, { on }); $("#dw-speech-res").className = "res ok"; $("#dw-speech-res").textContent = on ? "Голос — с сервера Dewiar." : "Голос — этого компьютера."; }
+  try { await core.call(how, { on }); $("#dw-speech-res").className = "res ok"; $("#dw-speech-res").textContent = on ? "Голос — с сервера ai_help." : "Голос — этого компьютера."; }
   catch (x) { e.target.checked = !on; toast(x.message); } dwLoad(); };
 $("#dw-light").onchange = async (e) => { const on = e.target.checked;
   try { const r = await core.call("device_light", { on }); DW.dev = r; toast(on ? "Лёгкий режим включён" : "Лёгкий режим выключен" + (r.done && r.done.length ? ": " + r.done.join(", ") : "")); }
@@ -287,7 +287,7 @@ $("#dw-upd-source").onclick = async () => {
   try {
     const r = await a.update_from_source();
     if (r && r.error) { result.textContent = r.error; dwSet("upd", "bad", "не обновлено"); button.disabled = false; return; }
-    result.textContent = "Обновление запущено. Dewiar покажет статус в окне агента и перезапустится после fast-forward.";
+    result.textContent = "Обновление запущено. ai_help покажет статус в окне агента и перезапустится после fast-forward.";
     dwSet("upd", "run", "перезапуск…");
   } catch (e) { result.textContent = e.message || "не удалось запустить обновление"; dwSet("upd", "bad", "ошибка"); button.disabled = false; }
 };
@@ -295,7 +295,7 @@ async function dwQr() {
   try { const c = await core.call("phone_config"); $("#dw-qr").innerHTML = qrSvg(c.apk); } catch (e) { $("#dwc-phone").style.display = "none"; }
 }
 
-/* ---------- Dewiar Облако по ключу ----------
+/* ---------- ai_help Облако по ключу ----------
    Карточка в разделе «Модели» и значок заряда в меню (#nav-cloud); данные — cloud_status и событие cloud. */
 const turnsWord = (n) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "ответ" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "ответа" : "ответов"; };
 function cloudFill(c) {
@@ -321,7 +321,7 @@ function cloudFill(c) {
   DW.cloud = Object.assign({}, DW.cloud, c); dkAccFill();
   $("i b", chip).style.width = (err ? 0 : pct) + "%"; $("em", chip).textContent = err ? "?" : c.site ? bal : pct + "%";
   chip.title = c.site ? `ИИ-баланс — ваш счёт на dewiar.pro: ${bal}. Нажмите — подробности и пополнение`
-    : `ИИ-баланс: заряд моделей Dewiar ${pct}%` + (c.turns ? `, примерно на ${c.turns} ${turnsWord(c.turns)}` : "") + ". Нажмите — подробности и пополнение";
+    : `ИИ-баланс: заряд моделей ai_help ${pct}%` + (c.turns ? `, примерно на ${c.turns} ${turnsWord(c.turns)}` : "") + ". Нажмите — подробности и пополнение";
   $("#cc-top").textContent = c.pending ? `Пополнить · заявка на проверке` : "Пополнить";
   // расход и список моделей — отдельные запросы к сайту: при открытом «Мозге» не чаще раза в 15 с
   if ($("#p-brain").classList.contains("cur") && Date.now() - (cloudFill._t || 0) > 15000) { cloudFill._t = Date.now(); ccUsage(); ccOpts(); }
@@ -381,13 +381,13 @@ async function ccUsage() {
       <div class="ud">${days.map(d => `<span>${wd(d.date)}</span>`).join("")}</div>${ccParts(u.parts)}`;
   } catch (e) { $("#cc-usage").innerHTML = ""; }
 }
-/* на что ушёл заряд (№145, 20.10: «подключил свои мозги, а баланс Dewiar всё равно тает» — это речь и голос Dewiar) */
+/* на что ушёл заряд (№145, 20.10: «подключил свои мозги, а баланс ai_help всё равно тает» — это речь и голос ai_help) */
 function ccParts(p) {
   if (!p || !(p.chat + p.stt + p.tts)) return "";
   const own = !((S.llm.profiles || {})[S.llm.active] || {}).cloud, sttC = S.stt.engine === "remote" && !!(S.stt.remote || {}).cloud,
     ttsC = S.tts.engine === "remote" && !!(S.tts.remote || {}).cloud;
-  const bits = [["ответы модели", p.chat], ["распознавание речи", p.stt], ["голос Dewiar", p.tts]].filter(x => x[1] > 0).map(x => `${x[0]} — ${x[1]} %`);
-  const why = own && (sttC || ttsC) ? `<p class="hint" style="margin:6px 0 0">Отвечает ваша модель — это бесплатно. С заряда сейчас ${[sttC && "распознавание речи (\u00abСлух\u00bb)", ttsC && "голос Dewiar (\u00abГолос\u00bb)"].filter(Boolean).join(" и ")} — их можно переключить на этот компьютер.</p>` : "";
+  const bits = [["ответы модели", p.chat], ["распознавание речи", p.stt], ["голос ai_help", p.tts]].filter(x => x[1] > 0).map(x => `${x[0]} — ${x[1]} %`);
+  const why = own && (sttC || ttsC) ? `<p class="hint" style="margin:6px 0 0">Отвечает ваша модель — это бесплатно. С заряда сейчас ${[sttC && "распознавание речи (\u00abСлух\u00bb)", ttsC && "голос ai_help (\u00abГолос\u00bb)"].filter(Boolean).join(" и ")} — их можно переключить на этот компьютер.</p>` : "";
   return `<div class="uparts">На что ушёл заряд: ${bits.join(", ")}.</div>${why}`;
 }
 /* модель облака, запасной мозг, распознавание в облаке */
@@ -411,16 +411,16 @@ $("#cc-fb").onchange = () => core.call("cloud_fallback", { id: $("#cc-fb").value
 $("#cc-stt").onchange = (e) => core.call("cloud_stt", { on: e.target.checked }).then(() => toast(e.target.checked ? "Речь распознаёт облако" : "Речь распознаёт этот компьютер")).catch(x => { toast(x.message); e.target.checked = !e.target.checked; });
 $("#cc-ref").onclick = () => core.call("cloud_status", { refresh: true }).then(c => { cloudFill(c);       // «Обновить» — заметно, что сейчас на счёте
   toast(c.error ? "Не обновилось: " + c.error : "Обновлено: " + (c.site ? (c.balance_text || c.balance + " тал.") + " на счёте dewiar.pro" : "заряд " + (c.percent ?? 0) + "%")); }).catch(e => toast(e.message));
-$("#cc-off").onclick = async () => { if (await ask("Убрать ключ Dewiar Облака с этого компьютера? Баланс на сервере сохранится — ключ можно вставить снова.")) core.call("cloud_forget").then(c => { cloudFill(c); renderProfiles(); }).catch(e => toast(e.message)); };
+$("#cc-off").onclick = async () => { if (await ask("Убрать ключ ai_help Облака с этого компьютера? Баланс на сервере сохранится — ключ можно вставить снова.")) core.call("cloud_forget").then(c => { cloudFill(c); renderProfiles(); }).catch(e => toast(e.message)); };
 // «Пусть отвечает облако»: переподключение сохранённым ключом снова делает профиль облака активным
 // своим ключом dw-… или входом аккаунтом — ядро знает, чем (cloud_connect use); профиль облака снова активный
 async function cloudUse() { const r = await core.call("cloud_connect", { use: true }); DW.cloud = r; cloudFill(r); renderProfiles(); if ($("#p-dw").classList.contains("cur")) dwRender(); return r; }
-$("#cc-use").onclick = async () => { try { await cloudUse(); toast("Отвечают модели Dewiar"); } catch (e) { toast(e.message); } };
+$("#cc-use").onclick = async () => { try { await cloudUse(); toast("Отвечают модели ai_help"); } catch (e) { toast(e.message); } };
 /* «Добавить устройство»: код из 6 цифр на 10 минут — тот же ключ на другом компьютере или телефоне */
 $("#cc-pair").onclick = async (ev) => { const r = $("#cc-pair-res"); ev.target.disabled = true; r.className = "res"; r.textContent = "получаю код…";
   try { const d = await core.call("pair_new");
     if (!d.code) { r.textContent = d.text || "Код не выдан."; return; }
-    r.className = "res ok"; r.innerHTML = `Код: <b style="font-size:20px;letter-spacing:3px">${escH(d.code.slice(0, 3) + " " + d.code.slice(3))}</b> — на другом устройстве: «Модели» → «Подключить бесплатно» (на телефоне — «Код или ключ Dewiar») → введите код. Действует 10 минут.`; }
+    r.className = "res ok"; r.innerHTML = `Код: <b style="font-size:20px;letter-spacing:3px">${escH(d.code.slice(0, 3) + " " + d.code.slice(3))}</b> — на другом устройстве: «Модели» → «Подключить бесплатно» (на телефоне — «Код или ключ ai_help») → введите код. Действует 10 минут.`; }
   catch (e) { r.className = "res bad"; r.textContent = e.message; } finally { ev.target.disabled = false; } };
 /* «Попробовать без регистрации»: заявка — ключ придёт сам (ядро спрашивает раз в минуту, _join_loop) */
 function joinFill() {
@@ -435,10 +435,10 @@ $("#jn-go").onclick = async (ev) => {
   const r = $("#jn-res"); ev.target.disabled = true; r.className = "res"; r.textContent = "отправляю…";
   try { const d = await core.call("join_send", { name: $("#jn-name").value, contact: $("#jn-contact").value, note: $("#jn-note").value });
     r.className = "res ok"; r.textContent = d.text || "Заявка отправлена — ключ придёт сам.";
-    if (d.status === "ok") toast("Dewiar подключён"); }
+    if (d.status === "ok") toast("ai_help подключён"); }
   catch (e) { r.className = "res bad"; r.textContent = e.message; ev.target.disabled = false; }
 };
-/* «Модели» → «Модели Dewiar»: вошли аккаунтом — одна кнопка, ключ не нужен; не вошли — войти (раздел Dewiar.pro) */
+/* «Модели» → «Модели ai_help»: вошли аккаунтом — одна кнопка, ключ не нужен; не вошли — войти (раздел Dewiar.pro) */
 function dkAccFill() {
   const a = DW.acc || {}, c = DW.cloud || {}, box = $("#dk-acc"); if (!box) return;
   joinFill();
@@ -446,8 +446,8 @@ function dkAccFill() {
   box.className = "dk-acc" + (on ? " ok" : "");
   if (a.logged_in) {
     box.innerHTML = `<div>Вы вошли в аккаунт dewiar.pro как <b>${escH(a.user && a.user.login || a.login || "")}</b> — ключ не нужен.<br>`
-      + (on ? "Сейчас отвечают модели Dewiar по вашему аккаунту." : "Модели Dewiar подключаются по этому входу одной кнопкой.") + `<span class="res" id="dk-acc-res"></span></div>`
-      + (on ? "" : `<button class="btn primary" id="dk-acc-go">Думать моделями Dewiar</button>`);
+      + (on ? "Сейчас отвечают модели ai_help по вашему аккаунту." : "Модели ai_help подключаются по этому входу одной кнопкой.") + `<span class="res" id="dk-acc-res"></span></div>`
+      + (on ? "" : `<button class="btn primary" id="dk-acc-go">Думать моделями ai_help</button>`);
     if (!on) $("#dk-acc-go").onclick = async (ev) => {
       const r = $("#dk-acc-res"); ev.target.disabled = true; r.className = "res"; r.textContent = "подключаю…";
       try { const c2 = await cloudUse(); r.className = "res ok"; r.textContent = "Готово."; await wizardCheck(c2.profile); dkAccFill(); }
@@ -559,6 +559,6 @@ document.addEventListener("click", (e) => {
   setTimeout(() => { const t = $('#wz [data-w="dwkey"]'); if (t) { t.click(); t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 80);
 });
 
-/* «Dewiar уже есть на другом устройстве?» (№216, 23.10: компьютер и телефон — каждый со своей заявкой «Подключить
+/* «ai_help уже есть на другом устройстве?» (№216, 23.10: компьютер и телефон — каждый со своей заявкой «Подключить
    бесплатно», два ключа — и ни заметок, ни блокнота друг у друга): не новая заявка, а код с того устройства */
 if ($("#dk-have-go")) $("#dk-have-go").onclick = () => { const k = $("#dk-key"); if (k) { k.scrollIntoView({ block: "center" }); k.focus(); } };

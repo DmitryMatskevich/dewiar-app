@@ -29,7 +29,7 @@ def folder_access(workspace, target="", selected=""):
             next(entries, None)
         return dict(result, state="authorized", readable=True, writable_hint=os.access(path, os.W_OK))
     except PermissionError:
-        return dict(result, state="denied", error="macOS не разрешила ядру Dewiar читать эту папку")
+        return dict(result, state="denied", error="macOS не разрешила ядру ai_help читать эту папку")
     except FileNotFoundError:
         return dict(result, state="missing", error="Папка не найдена; проверьте путь или подключение диска/iCloud")
     except (OSError, ValueError) as error:

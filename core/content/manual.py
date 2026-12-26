@@ -84,9 +84,9 @@ def export(store,ident):
                 track=caption_in(c,ref)
                 if track:
                     for fmt in ('srt','vtt'):files['media/captions.'+fmt]=render(track,fmt).encode()
-    files['README.txt']='Ручной пакет Dewiar. Ничего не опубликовано.\nПеред отправкой проверьте точный аккаунт, группу, текст и правила площадки.\nОтчёт пользователя о публикации хранится отдельно от проверки сервисом.\n'.encode()
+    files['README.txt']='Ручной пакет ai_help. Ничего не опубликовано.\nПеред отправкой проверьте точный аккаунт, группу, текст и правила площадки.\nОтчёт пользователя о публикации хранится отдельно от проверки сервисом.\n'.encode()
     if manifest.get('media_delivery'):
-        files['README.txt']+='\nВидеофайл скачивается отдельно кнопкой «Просмотр и скачивание видео» в задании Dewiar. В ZIP его нет: это позволяет передавать файлы больше лимита моста. Сверьте имя, размер и SHA256 с media/video.json.\nДорожка SRT/VTT приложена отдельно, она не вшита в кадры. Если площадка не принимает отдельную дорожку, подготовьте render с титрами и снова выполните приёмку.\n'.encode()
+        files['README.txt']+='\nВидеофайл скачивается отдельно кнопкой «Просмотр и скачивание видео» в задании ai_help. В ZIP его нет: это позволяет передавать файлы больше лимита моста. Сверьте имя, размер и SHA256 с media/video.json.\nДорожка SRT/VTT приложена отдельно, она не вшита в кадры. Если площадка не принимает отдельную дорожку, подготовьте render с титрами и снова выполните приёмку.\n'.encode()
     manifest['files']={name:hashlib.sha256(data).hexdigest() for name,data in files.items()};files['manifest.json']=dump(manifest).encode()
     buf=io.BytesIO()
     with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:

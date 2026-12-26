@@ -45,7 +45,7 @@ class BackupTests(unittest.TestCase):
     def test_both_restore_modes_ignore_local_only_even_in_old_archive(self):
         path=self.root/'old.zip'
         with zipfile.ZipFile(path,'w') as z:
-            z.writestr('manifest.json',json.dumps({'app':'Dewiar','time':'2026-11-08T00:00:00','host':self.backup.host}))
+            z.writestr('manifest.json',json.dumps({'app':'ai_help','time':'2026-11-08T00:00:00','host':self.backup.host}))
             for name in ['content-oauth-vault/test.bin','./runtimes/content-mcp/2.3.0/bin/python','runtimes\\foreign\\file','./vault.key']:
                 z.writestr('config/'+name,b'IMPORTED-LOCAL')
             z.writestr('workspace/Note.md','ordinary note')

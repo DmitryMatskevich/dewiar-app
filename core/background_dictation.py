@@ -75,18 +75,18 @@ def parse(text, aliases):
     return text, None
 
 
-DEWIAR_BUNDLE = 'pro.dewiar.macos'
+DEWIAR_BUNDLE = 'pro.ai-help.macos'
 # Physical V and left Command. Russian layouts keep the Latin layer for ⌘
 # shortcuts, so this is ⌘V there as well.
 V_KEY, COMMAND_KEY = 9, 55
 # Ordinary-level windows of these processes are never a paste target.
 SYSTEM_OWNERS = {'window server', 'dock', 'control center', 'notification center', 'systemuiserver'}
-ACCESS_HINT = ('Нет разрешения «Универсальный доступ»: macOS не даёт Dewiar нажать ⌘V. '
+ACCESS_HINT = ('Нет разрешения «Универсальный доступ»: macOS не даёт ai_help нажать ⌘V. '
                'Настройки → Конфиденциальность и безопасность → Универсальный доступ. '
-               'Если Dewiar там уже включён, удалите запись (−) и добавьте Dewiar.app заново (+): '
+               'Если ai_help там уже включён, удалите запись (−) и добавьте ai_help.app заново (+): '
                'после пересборки macOS считает его новым приложением.')
 NOT_DELIVERED = ('⌘V отправлено в «{}», но текст в поле не появился. Если так в любом приложении, '
-                 'полностью закройте Dewiar (меню Dewiar → Завершить) и откройте снова: после выдачи '
+                 'полностью закройте ai_help (меню ai_help → Завершить) и откройте снова: после выдачи '
                  '«Универсального доступа» macOS пропускает нажатия только перезапущенному приложению.')
 _prompted = False
 
@@ -121,7 +121,7 @@ def paste_into_focus():
     """Press ⌘V in the field that has the text cursor; returns the application name.
 
     The text must already be on the clipboard. Only ⌘V is pressed, never Enter.
-    If Dewiar itself is active (its window was clicked or shown), the user's
+    If ai_help itself is active (its window was clicked or shown), the user's
     application right behind it is activated first, and the paste goes to the
     field that was focused there."""
     import ApplicationServices as ax
@@ -161,7 +161,7 @@ def paste_target(ax):
     pid = _focused_pid(ax) or (owners[0][0] if owners else 0)
     if pid and pid not in own:
         return pid, next((n for p, n in owners if p == pid), ''), False
-    for p, n in owners:  # front to back: the window right behind Dewiar
+    for p, n in owners:  # front to back: the window right behind ai_help
         if p not in own and n.casefold() != 'dewiar':
             return p, n, True
     raise RuntimeError('Не вижу окна, куда вставить. Щёлкните в нужное поле и повторите команду «вставить».')
@@ -220,7 +220,7 @@ def _window_owners():
 
 
 def _ui_pid():
-    """The Dewiar window process publishes its pid (in a source run it is a generic Python)."""
+    """The ai_help window process publishes its pid (in a source run it is a generic Python)."""
     try:
         import json
         from settings import STATE_DIR, WS_PORT

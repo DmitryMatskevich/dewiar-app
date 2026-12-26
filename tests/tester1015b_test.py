@@ -46,15 +46,15 @@ ok('self.toolbox.hooks["chatlog"] = self.chatlog' in (ROOT / "core/engine.py").r
 # ── 2. Windows: обновление не встало ──
 import updater as U  # noqa: E402
 ud = tmp / "upd"; (ud / "updates").mkdir(parents=True)
-(ud / "updates/Dewiar-Setup-0.38.47.exe").write_bytes(b"MZ")
-(ud / "updates/pending.json").write_text(json.dumps({"file": "Dewiar-Setup-0.38.47.exe", "ts": time.time()}))
+(ud / "updates/ai_help-Setup-0.38.47.exe").write_bytes(b"MZ")
+(ud / "updates/pending.json").write_text(json.dumps({"file": "ai_help-Setup-0.38.47.exe", "ts": time.time()}))
 u = U.Updater(None, "0.38.40", ud)
 f = u.public()["failed"]
-ok(f and f["version"] == "0.38.47" and f["path"].endswith("Dewiar-Setup-0.38.47.exe") and not (ud / "updates/pending.json").exists(),
+ok(f and f["version"] == "0.38.47" and f["path"].endswith("ai_help-Setup-0.38.47.exe") and not (ud / "updates/pending.json").exists(),
    f"после «обновить» запустилась прежняя версия — ядро это знает: {f}")
-(ud / "updates/pending.json").write_text(json.dumps({"file": "Dewiar-Setup-0.38.47.exe", "ts": time.time()}))
+(ud / "updates/pending.json").write_text(json.dumps({"file": "ai_help-Setup-0.38.47.exe", "ts": time.time()}))
 ok(U.Updater(None, "0.38.47", ud).public()["failed"] is None, "встала — тишина")
-(ud / "updates/pending.json").write_text(json.dumps({"file": "Dewiar-Setup-0.38.47.exe", "ts": time.time() - 10 * 86400}))
+(ud / "updates/pending.json").write_text(json.dumps({"file": "ai_help-Setup-0.38.47.exe", "ts": time.time() - 10 * 86400}))
 ok(U.Updater(None, "0.38.40", ud).public()["failed"] is None, "метка давняя (больше недели) — не вспоминаем")
 app_src = (ROOT / "ui/app.py").read_text(encoding="utf-8")
 ok('(allowed / "pending.json").write_text' in app_src and "def run_installer(self, path)" in app_src and "os.startfile(str(p))" in app_src,
@@ -93,13 +93,13 @@ with sync_playwright() as p:
                        " install_update: () => Promise.resolve({ ok: true }), save_pos: () => Promise.resolve([0, 0]), get_pos: () => Promise.resolve([0, 0]),"
                        " set_mode: () => Promise.resolve(null), set_zoom: () => Promise.resolve(null) } };")
     hw.goto((ROOT / "ui/hud.html").as_uri() + "?token=x&port=9&mode=card"); hw.wait_for_timeout(1200)
-    hw.evaluate("() => showUpd({ current: '0.38.40', failed: { version: '0.38.47', path: 'C:/Users/a/AppData/Local/Dewiar/updates/Dewiar-Setup-0.38.47.exe' },"
+    hw.evaluate("() => showUpd({ current: '0.38.40', failed: { version: '0.38.47', path: 'C:/Users/a/AppData/Local/ai_help/updates/ai_help-Setup-0.38.47.exe' },"
                 " available: { version: '0.38.47', path: 'C:/x.exe' } })")
     t1 = hw.evaluate("() => [document.getElementById('upd').classList.contains('on'), document.getElementById('upd').textContent]")
     ok(t1[0] and "0.38.47 не установилось" in t1[1] and "установщик" in t1[1], f"виджет говорит, что обновление не встало: {t1}")
     hw.click("#upd"); hw.wait_for_timeout(300)
     t2 = hw.evaluate("() => [window.__inst, document.getElementById('upd').textContent]")
-    ok(t2[0] == ["C:/Users/a/AppData/Local/Dewiar/updates/Dewiar-Setup-0.38.47.exe"] and "Установщик открыт" in t2[1],
+    ok(t2[0] == ["C:/Users/a/AppData/Local/ai_help/updates/ai_help-Setup-0.38.47.exe"] and "Установщик открыт" in t2[1],
        f"нажали — открыт скачанный установщик (не тихая установка заново): {t2}")
     hw.evaluate("() => showUpd({ current: '0.38.40', available: { version: '0.38.48', path: 'C:/y.exe' } })")
     ok("Доступна версия 0.38.48" in hw.evaluate("() => document.getElementById('upd').textContent"), "обычное обновление — как раньше")

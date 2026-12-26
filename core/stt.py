@@ -1,5 +1,5 @@
 """Распознавание речи (фразы целиком, 16 кГц int16): GigaAM v3 локально (onnx-asr), любой OpenAI-совместимый
-/audio/transcriptions удалённо (свой сервер или Dewiar Облако), Vosk — запасной: его маленькая модель уже есть
+/audio/transcriptions удалённо (свой сервер или ai_help Облако), Vosk — запасной: его маленькая модель уже есть
 для слова запуска (listen.py), поэтому работает сразу. Выбор движка и зеркала моделей — engine_audio.py.
 У всех классов одно лицо: name, transcribe(pcm) -> текст; у GigaAM и удалённого — ещё ready."""
 
@@ -288,7 +288,7 @@ class RemoteSTT:
 
     def __init__(self, cfg: dict):
         self.cfg = cfg
-        self.name = "Dewiar Облако" if cfg.get("cloud") else f"Удалённый ({cfg.get('base_url', '')})"
+        self.name = "ai_help Облако" if cfg.get("cloud") else f"Удалённый ({cfg.get('base_url', '')})"
 
     @property
     def ready(self):

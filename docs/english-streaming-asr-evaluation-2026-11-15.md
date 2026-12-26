@@ -7,7 +7,7 @@
 - SHA-256: `78e2b79fcf7271553a74402a76b771b09ea40117a39566a79f52235b23db6358`.
 - Runtime: installed project venv `sherpa-onnx` 2.0.1; CPU provider; Apple M5 Max; 4 inference threads.
 - License shown on the NVIDIA English model card: NVIDIA Open Model License Agreement. Verify the exact exported package and notices before redistribution; this trial does not add model weights to the repository or application bundle.
-- Local test copy: `~/Library/Application Support/Dewiar/model-tests/nemotron-en/`.
+- Local test copy: `~/Library/Application Support/ai_help/model-tests/nemotron-en/`.
 
 ## Results
 
@@ -24,6 +24,6 @@ A local macOS voice generated a 3.44 s PCM/16 kHz mono test phrase: “Good morn
 
 This is a smoke test on two bundled reference utterances and one synthetic phrase, not a quality benchmark for the user's microphone. It supports trying this model as the English streaming candidate on the Mac; it does not justify replacing the current recognizer yet.
 
-The Dewiar microphone path currently buffers phrases and calls a whole-phrase recognizer. It does not forward live partial hypotheses to assistant messages. Integrating true streaming therefore requires a separate English stream lifecycle, partial/commit handling, language-profile routing shared by assistant voice input and meeting audio, and an explicit assistant-message mode for English-to-Russian translation. Keep the active GigaAM selection and meeting/archive paths unchanged until the integrated path passes golden audio and live microphone tests.
+The ai_help microphone path currently buffers phrases and calls a whole-phrase recognizer. It does not forward live partial hypotheses to assistant messages. Integrating true streaming therefore requires a separate English stream lifecycle, partial/commit handling, language-profile routing shared by assistant voice input and meeting audio, and an explicit assistant-message mode for English-to-Russian translation. Keep the active GigaAM selection and meeting/archive paths unchanged until the integrated path passes golden audio and live microphone tests.
 
 The model files, generated audio, and test WAVs remain outside the repository. No production settings, models, or installed app were changed in this trial.

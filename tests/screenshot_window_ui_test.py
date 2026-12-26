@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     for name in ['screenshot-picker.js','screenshot-picker.css']:
         shutil.copy(ROOT/'ui/assets'/name,ui/'assets'/name)
     (ui/'assets/fonts.css').write_text('')
-    (ui/'assets/dewiar.js').write_text('''
+    (ui/'assets/ai_help.js').write_text('''
       window.calls=[];window.screenshotClosed=false;
       window.api=()=>({async close_screenshot_window(){window.screenshotClosed=true;}});
       window.core={snapshot:{},on(){return this;},async call(cmd,args={}){

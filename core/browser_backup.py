@@ -2,8 +2,8 @@
 
 The API uploaders remain the preferred path.  This module is deliberately a
 small, optional fallback for installations where OAuth credentials are not in
-the Dewiar vault.  It uses a persistent Chromium profile so the user logs in
-once through the normal web UI; Dewiar never handles the password.
+the ai_help vault.  It uses a persistent Chromium profile so the user logs in
+once through the normal web UI; ai_help never handles the password.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ class BrowserBackupError(RuntimeError):
 
 
 _BROWSER_LOCK = threading.RLock()
-_DEFAULT_PROFILE = Path.home() / "Library/Application Support/Dewiar/BackupBrowser"
+_DEFAULT_PROFILE = Path.home() / "Library/Application Support/ai_help/BackupBrowser"
 _POLL_SECONDS = 2.0
 _UPLOAD_TIMEOUT = 30 * 60
 
@@ -230,7 +230,7 @@ def upload_backup_pair(provider: str, archive: Path, manifest: Path, target: str
             from playwright.sync_api import sync_playwright
         except ImportError as exc:
             raise BrowserBackupError(
-                "Браузерный fallback требует пакет Playwright. Установите зависимости Dewiar."
+                "Браузерный fallback требует пакет Playwright. Установите зависимости ai_help."
             ) from exc
         with sync_playwright() as playwright:
             browser, context, owned = _launch_context(playwright)

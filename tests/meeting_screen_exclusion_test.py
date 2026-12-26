@@ -1,4 +1,4 @@
-"""Meeting frames exclude Dewiar and crop retina regions in display coordinates."""
+"""Meeting frames exclude ai_help and crop retina regions in display coordinates."""
 import io
 import sys
 import unittest

@@ -41,7 +41,7 @@ public final class Compat {
             } catch (Throwable ignored) { }
         }
         if (b == null) b = new Notification.Builder(c);
-        // знак Dewiar в уведомлениях — чёрно-белый, как логотип (без цвета система красила его в синий акцент темы)
+        // знак ai_help в уведомлениях — чёрно-белый, как логотип (без цвета система красила его в синий акцент темы)
         b.setColor(BRAND);
         return b;
     }

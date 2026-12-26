@@ -14,7 +14,7 @@ def _https_json(url):
     """Fetch a small public JSON response, validating every HTTPS redirect destination."""
     client = httpx.Client(timeout=httpx.Timeout(5.0, connect=3.0), follow_redirects=False,
                           trust_env=False, headers={"Accept": "application/rdap+json, application/json",
-                                                    "User-Agent": "Dewiar-SiteDiscovery/1.0"})
+                                                    "User-Agent": "ai_help-SiteDiscovery/1.0"})
     try:
         for _ in range(4):
             guard()

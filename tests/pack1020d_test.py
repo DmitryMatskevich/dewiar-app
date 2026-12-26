@@ -41,7 +41,7 @@ u = Up({"version": "0.38.96"})
 r = fn({}, {"engine": types.SimpleNamespace(updater=u)})
 ok(u.calls == 1 and "0.38.96" in r and "нажмите, чтобы обновить" in r and "сама не ставь" in r, f"есть новая — проверила сейчас же и сказала, как поставить: {r[:90]}")
 r = fn({}, {"engine": types.SimpleNamespace(updater=Up())})
-ok("последняя версия Dewiar 0.38.95" in r, f"нового нет — так и говорит: {r}")
+ok("последняя версия ai_help 0.38.95" in r, f"нового нет — так и говорит: {r}")
 r = fn({}, {"engine": types.SimpleNamespace(updater=Up(err="dewiar.pro: timeout"))})
 ok("не получилось" in r and "«Проверить обновления»" in r, f"сайт недоступен — честно и где проверить руками: {r[:80]}")
 import engine_answer as EA  # noqa: E402

@@ -1,4 +1,4 @@
-"""Движок Dewiar — ответ: ask() (быстрые пути без модели, передача специалисту), ход разговора с моделью
+"""Движок ai_help — ответ: ask() (быстрые пути без модели, передача специалисту), ход разговора с моделью
 (_run_turn: поток событий модели → фразы → озвучка, вызовы инструментов, запасные пути при ошибках), история
 и системная подсказка, «Проверить всё», отчёты разработчику, связь с фоновыми задачами (TaskManager.host).
 Часть класса Engine (core/engine.py): методы смешиваются в него, self — это Engine.
@@ -183,7 +183,7 @@ class AnswerMixin:
         log.warning("Своя модель %s отвечает медленно: первые слова через %.0f с", prof.get("model") or url, sec)
         self.note(f"Модель на этом компьютере начала отвечать только через {round(sec)} с — ей не хватает мощности (нужна "
                   "видеокарта или модель полегче). Возьмите лёгкую (в Ollama: qwen3:1.7b или qwen2.5:3b) или подключите облако "
-                  "Dewiar — студия → «Модели».")
+                  "ai_help — студия → «Модели».")
 
     def ask(self, text, images=None, quiet=False, via=None, raw=False, shown=None, report=None):
         """Вопрос → ответ. Сначала быстрые пути без модели (будильник, «спрячься»/«отключись», команды компьютера, сейф, умный дом, деньги,
@@ -212,7 +212,7 @@ class AnswerMixin:
                 r"(?:(?:раздел|вкладку)\s+)?(?:соцсет\w*|социальн\w*\s+сет\w*)[.!?]*", text, re.I):
             enabled, needs_confirm = self.toolbox.policy("open_social_section")
             if not enabled:
-                self._say_quick("Инструмент открытия раздела соцсетей выключен в настройках Dewiar.", text)
+                self._say_quick("Инструмент открытия раздела соцсетей выключен в настройках ai_help.", text)
                 return
             if not needs_confirm:
                 try:
@@ -243,7 +243,7 @@ class AnswerMixin:
             if projects:
                 tool = 'backup_project' if len(projects) == 1 else 'backup_projects'
                 if not self.toolbox.policy(tool)[0]:
-                    self._say_quick('Резервирование проектов отключено в настройках Dewiar.', text)
+                    self._say_quick('Резервирование проектов отключено в настройках ai_help.', text)
                     return
                 try:
                     task = (self.tasks.create_project_backup(projects[0]) if len(projects) == 1
@@ -330,7 +330,7 @@ class AnswerMixin:
                             reply=('Нашёл контакт для изменения. Открываю результаты в «Контактах»; просмотрите запись и подтвердите действие.' if intent=='edit' else 'Нашёл контакт для удаления. Открываю результаты в «Контактах»; выберите запись и подтвердите удаление.')
                             self.emit('contact_show',proposal_id=proposal['id'],action=intent)
                             self._say_quick(reply,text);return
-                        reply='Ищу совпадения в Контактах macOS. Найденные карточки появятся в предложении контакта; создание или копирование нужно подтвердить.' if proposal.get('searching') else 'Эта карточка уже есть в Dewiar. Открыть её?' if proposal['local'] else 'Нашёл карточку. Скопировать её в Dewiar? Проверьте предложение контакта.' if proposal['mac'] else 'Создать контакт? Откройте предложенную карточку, проверьте ФИО и укажите телефон или почту при необходимости.'
+                        reply='Ищу совпадения в Контактах macOS. Найденные карточки появятся в предложении контакта; создание или копирование нужно подтвердить.' if proposal.get('searching') else 'Эта карточка уже есть в ai_help. Открыть её?' if proposal['local'] else 'Нашёл карточку. Скопировать её в ai_help? Проверьте предложение контакта.' if proposal['mac'] else 'Создать контакт? Откройте предложенную карточку, проверьте ФИО и укажите телефон или почту при необходимости.'
                         self._contact_direct={'scope':scope,'id':proposal['id'],'at':time.monotonic()}
                         self._say_quick(reply,text);return
                 elif explicit_contact:
@@ -618,8 +618,8 @@ class AnswerMixin:
             log.debug("конфиденциальность: подсказка", exc_info=True)
         # сами фразы ловит _window_cmd без модели; это — чтобы ассистент мог подсказать их, если спросят
         base += ("\n\nЕсли спросят, как тебя спрятать или выключить: «спрячься» — виджет уходит в трей, а ты слушаешь и "
-                 "появляешься на имя; «покажись» — вернуть виджет; «отключись» — выйти из Dewiar совсем (включить снова — "
-                 "Dewiar в меню приложений).")
+                 "появляешься на имя; «покажись» — вернуть виджет; «отключись» — выйти из ai_help совсем (включить снова — "
+                 "ai_help в меню приложений).")
         if with_tools:
             base += self.skills.prompt_lean() if self.s.get("llm", "lean_prompt") else self.skills.prompt()
             base += self.toolbox.off_note()            # выключенные человеком умения — «выключено», а не «не умею»
@@ -701,7 +701,7 @@ class AnswerMixin:
                      "командами, которые ничего не меняют (run_command), объясни, что нашёл, и предложи исправление; "
                      "каждую команду пользователь подтверждает."
                      # OS_NAME на Windows — «Windows 10»/«Windows 11», поэтому систему узнаём по os.name, не по строке
-                     + (" Нужны права администратора — пиши sudo как обычно: Dewiar сам покажет окно для пароля. Никогда "
+                     + (" Нужны права администратора — пиши sudo как обычно: ai_help сам покажет окно для пароля. Никогда "
                         "не проси пароль в разговоре и не вставляй его в команды (echo … | sudo -S)." if os.name != "nt" else ""))
             if self.servers.items:
                 base += ("\n\nСЕРВЕРЫ пользователя (команды — server_run, по SSH): " + self.servers.names() +
@@ -828,10 +828,10 @@ class AnswerMixin:
 
     @staticmethod
     def _cloud_said(prof, e):
-        """Ошибка, которую облако Dewiar объяснило само («заряд закончился», «лимит на сегодня») -> True.
+        """Ошибка, которую облако ai_help объяснило само («заряд закончился», «лимит на сегодня») -> True.
         Такую ошибку говорим как есть и не повторяем запрос без инструментов. Тексты — от сервера облака (cloud.php)."""
         from cloud import is_cloud
-        return is_cloud(prof) and bool(re.match(r"(Заряд|Ключ) Dewiar|На сегодня лимит|Слишком много|Сейчас у Dewiar много людей", str(e)))
+        return is_cloud(prof) and bool(re.match(r"(Заряд|Ключ) ai_help|На сегодня лимит|Слишком много|Сейчас у ai_help много людей", str(e)))
 
     def _cloud_fallback(self, prof, e):
         """Запасной мозг для облака: «Модели» → карточка облака → «Если облако не отвечает» -> профиль или None
@@ -879,9 +879,9 @@ class AnswerMixin:
         if self.cloud.key:
             c = self.cloud.refresh()
             if c.get("error") and c.get("percent") is None:
-                add("Заряд Dewiar Облака", False, c["error"], "Проверьте интернет или ключ в разделе «Модели».", "brain")
+                add("Заряд ai_help Облака", False, c["error"], "Проверьте интернет или ключ в разделе «Модели».", "brain")
             else:
-                add("Заряд Dewiar Облака", not c.get("low") and not c.get("empty") and not c.get("frozen"),
+                add("Заряд ai_help Облака", not c.get("low") and not c.get("empty") and not c.get("frozen"),
                     f"{c.get('percent', 0)}% · хватит примерно на {c.get('turns', 0)} ответов", c.get("topup") or "Пополните заряд.", "brain",
                     warn=not c.get("empty") and not c.get("frozen"))
         add("Распознавание речи", st.get("stt_ready"), (st.get("stt") or "—") + ("" if st.get("stt_ready") else " — ещё загружается"),
@@ -890,9 +890,9 @@ class AnswerMixin:
         try:
             t0 = time.monotonic()
             r = httpx.get(self.updater.url, timeout=6)
-            add("Интернет и сайт Dewiar", r.status_code < 500, f"на связи, {int((time.monotonic() - t0) * 1000)} мс")
+            add("Интернет и сайт ai_help", r.status_code < 500, f"на связи, {int((time.monotonic() - t0) * 1000)} мс")
         except Exception as e:  # noqa: BLE001
-            add("Интернет и сайт Dewiar", False, f"нет связи ({type(e).__name__})",
+            add("Интернет и сайт ai_help", False, f"нет связи ({type(e).__name__})",
                 "Без интернета работают локальные модели; обновления и облако — нет.", "", warn=True)
         try:
             free = _sh.disk_usage(str(STATE_DIR)).free / 2 ** 30
@@ -900,7 +900,7 @@ class AnswerMixin:
         except OSError:
             pass
         u = self.updater.public()
-        add("Версия", not u.get("available"), f"Dewiar {VERSION}" + (f" — есть {u['available']}" if u.get("available") else " — последняя"),
+        add("Версия", not u.get("available"), f"ai_help {VERSION}" + (f" — есть {u['available']}" if u.get("available") else " — последняя"),
             "Обновите: «О программе» → «Обновить».", "about", warn=True)
         if st.get("meeting"):
             add("Созвон", False, "идёт созвон: " + ", ".join(st["meeting"].get("apps") or []), "Пока идёт созвон, ассистент слушает тише — так задумано.",
@@ -921,7 +921,7 @@ class AnswerMixin:
             if isinstance(x, list):
                 return [clean(v) for v in x]
             return x
-        lines = [f"Dewiar {VERSION} — отчёт {datetime.now():%Y-%m-%d %H:%M}", f"Система: {OS_NAME}; Python {platform.python_version()}; "
+        lines = [f"ai_help {VERSION} — отчёт {datetime.now():%Y-%m-%d %H:%M}", f"Система: {OS_NAME}; Python {platform.python_version()}; "
                  f"{platform.machine()}; ядер: {os.cpu_count()}", ""]
         if note:
             lines += ["== Со слов человека", note, ""]
@@ -1043,7 +1043,7 @@ class AnswerMixin:
                 pass
         if not desk.is_dir():
             desk = Path.home()
-        out = desk / f"Dewiar — отчёт {datetime.now():%Y-%m-%d %H-%M}.txt"
+        out = desk / f"ai_help — отчёт {datetime.now():%Y-%m-%d %H-%M}.txt"
         out.write_text(text, encoding="utf-8")
         log.info("Отчёт сохранён: %s", out)
         return str(out)
@@ -1062,7 +1062,7 @@ class AnswerMixin:
         """Own report endpoint, then SMTP fallback; an unsent report stays locally pending."""
         import platform
         note = (note or "").strip()[:2000]
-        text = (f"Dewiar {VERSION} — {OS_NAME} {platform.machine()}\n\n{note}" if plain
+        text = (f"ai_help {VERSION} — {OS_NAME} {platform.machine()}\n\n{note}" if plain
                 else self.build_report(note, tail_lines=600 if auto else 1500, fresh=not shot and not who))
         body = {"kind": "auto" if auto else "manual", "app": "desktop", "version": VERSION, "os": f"{OS_NAME} {platform.machine()}",
                 "device": platform.node()[:60], "summary": (summary or self._report_summary())[:500], "note": note, "text": text}
@@ -1164,7 +1164,7 @@ class AnswerMixin:
         key = self._tools_key(prof)
         modes = self.s.get("llm", "tools_modes") or {}
         # tools_probe_v 2: проверка первой версии ошибочно записывала «думающие» модели в «не умеет» (none);
-        # v3 (22.10): облако Dewiar отклоняло проверку из-за chat_template_kwargs, и модель записывалась в «описанием
+        # v3 (22.10): облако ai_help отклоняло проверку из-за chat_template_kwargs, и модель записывалась в «описанием
         # в тексте» (prompt) — такие записи один раз сбрасываем, чтобы проверить заново; найденные native остаются
         # v4 (22.10, вечер): настоящая причина — сайт превращал пустой объект {} в схеме функции в [] (cloud.php
         # chat_schema_fix); после обновления сайта — проверить ещё раз
@@ -1380,7 +1380,7 @@ class AnswerMixin:
                 self._say_quick("Для ElevenLabs сначала добавьте ключ в разделе «Голос».", text)
                 return True
             patch["tts"]["engine"] = engine
-            replies.append({"espeak": "системный голос", "vosk": "голос Vosk", "piper": "голос Piper", "remote": "голос Dewiar", "elevenlabs": "голос ElevenLabs"}[engine].capitalize() + ".")
+            replies.append({"espeak": "системный голос", "vosk": "голос Vosk", "piper": "голос Piper", "remote": "голос ai_help", "elevenlabs": "голос ElevenLabs"}[engine].capitalize() + ".")
         if text_only:
             patch["tts"]["text_only"] = True
             replies.append("Оставляю ответы только текстом.")
@@ -1765,7 +1765,7 @@ class AnswerMixin:
                                 self._tools_slow[slow_key] = time.monotonic()
                                 self.note("Модель на этом компьютере не успевает отвечать с действиями — 20 минут отвечаю без "
                                           "них, так быстрее. Действия (музыка, программы, напоминания) — с моделью полегче "
-                                          "или облаком Dewiar (студия → «Модели»).")
+                                          "или облаком ai_help (студия → «Модели»).")
                             from llm import CTX_TEXT, _ctx_cut, ctx_full
                             if ctx_full(e) or CTX_TEXT in str(e):  # окно контекста мало (LM Studio 4096): короче и без функций
                                 msgs = _ctx_cut(msgs)

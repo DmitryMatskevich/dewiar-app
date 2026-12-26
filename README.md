@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/img/banner.webp" width="880" alt="Dewiar — Лира и Патрик">
+<img src="docs/img/banner.webp" width="880" alt="ai_help — Лира и Патрик">
 
 ### Голосовая помощница с командой персонажей — на компьютере, телефоне и вашем сервере
 
 Зовёте по имени и разговариваете голосом. Перебиваете на полуслове, передаёте слово другому персонажу,
 поручаете большую задачу — и она делается в фоне, пока вы заняты своим. Думает любой моделью: вашей
-(vLLM, Ollama, llama.cpp, LM Studio) или облачной (Dewiar, OpenRouter, OpenAI, Claude).
+(vLLM, Ollama, llama.cpp, LM Studio) или облачной (ai_help, OpenRouter, OpenAI, Claude).
 
 <a href="https://github.com/dwr-git/dewiar-app/releases/latest/download/Dewiar-Setup-online.exe"><img src="https://img.shields.io/badge/Windows-%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-667eea?style=for-the-badge&logo=windows&logoColor=white" alt="Windows — скачать"></a>
-<a href="https://github.com/dwr-git/dewiar-app/releases/latest/download/dewiar-assistant_all.deb"><img src="https://img.shields.io/badge/Ubuntu-%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-764ba2?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu — скачать"></a>
+<a href="https://github.com/dwr-git/dewiar-app/releases/latest/download/ai-help-assistant_all.deb"><img src="https://img.shields.io/badge/Ubuntu-%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-764ba2?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu — скачать"></a>
 <a href="https://dewiar.pro/dwrapp/Dewiar.apk"><img src="https://img.shields.io/badge/Android-%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Android — скачать"></a>
 <a href="https://dewiar.pro/dwrapp/web/"><img src="https://img.shields.io/badge/%D0%92%20%D0%B1%D1%80%D0%B0%D1%83%D0%B7%D0%B5%D1%80%D0%B5-%D0%B1%D0%B5%D0%B7%20%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B8-4BE3A1?style=for-the-badge&logo=safari&logoColor=white" alt="В браузере — без установки"></a>
 <a href="https://dewiar.pro/dwrapp/download.php"><img src="https://img.shields.io/badge/%D0%92%D1%81%D0%B5%20%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0-dewiar.pro-FF7AC6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Все устройства — dewiar.pro"></a>
@@ -23,7 +23,7 @@
 
 </div>
 
-> **In English.** Dewiar is a voice assistant with a team of AI characters for Windows, Ubuntu and Android. Call it
+> **In English.** ai_help is a voice assistant with a team of AI characters for Windows, Ubuntu and Android. Call it
 > by name and talk: it sets reminders (with screenshots attached), calls and messages your people, builds walking
 > routes, reads receipts from a photo, remembers what you told it — and how that changed, runs big tasks (even code
 > fixes against tests) in the background. Risky actions need your "yes". Any model works: your own (vLLM, Ollama,
@@ -54,7 +54,7 @@
 отвечает по вашим документам (PDF, Word, Markdown) и заметкам Obsidian — офлайн, с поиском по формам слов.
 
 **Везде одно.** Компьютер, телефон и сервер синхронизируются через аккаунт dewiar.pro; Telegram и MAX — ещё один
-способ поговорить. Компьютер выключен — отвечает телефон, а большие задачи делает облако Dewiar.
+способ поговорить. Компьютер выключен — отвечает телефон, а большие задачи делает облако ai_help.
 
 **Ваше остаётся вашим.** Работает с моделью на вашем сервере без облака. Опасные действия — только после «да»,
 пароли — в сейфе, отчёт разработчику — без ключей и паролей.
@@ -68,8 +68,8 @@
 ### Близкие
 
 Переписка между помощниками разных людей: «Лира, напиши маме, что я задержусь» — у мамы её помощница покажет
-сообщение и прочитает вслух. Файлы, аудио- и видеозвонки, приглашение печатью Dewiar (строгий чёрный Aztec — его
-читает сканер Dewiar и Google Lens), обычным QR или ссылкой. Сообщения и файлы шифруются на устройствах
+сообщение и прочитает вслух. Файлы, аудио- и видеозвонки, приглашение печатью ai_help (строгий чёрный Aztec — его
+читает сканер ai_help и Google Lens), обычным QR или ссылкой. Сообщения и файлы шифруются на устройствах
 (X25519 + HMAC-SHA256, `core/closecrypto.py` и `ui/assets/closecrypto.js`), звонки идут напрямую между устройствами
 (WebRTC).
 
@@ -102,11 +102,11 @@
 ## Что нужно и что бесплатно
 
 - **Программа — бесплатно**, целиком: без подписок и рекламы.
-- **Кто думает — выбираете вы.** Облако Dewiar (кнопка «Подключить бесплатно»; расход — в ИИ-талерах, на старте они
+- **Кто думает — выбираете вы.** Облако ai_help (кнопка «Подключить бесплатно»; расход — в ИИ-талерах, на старте они
   уже есть), ваш компьютер (Ollama или LM Studio — бесплатно и без интернета, нужна видеокарта) или ключ сервиса
   (OpenAI, DeepSeek, OpenRouter и другие — платите им по их тарифу).
 - **Компьютер.** С облаком или ключом — Windows 10–11 или Linux, память от 8 ГБ (удобнее 16); слабому компьютеру
-  Dewiar сам включит лёгкий режим. Для своей модели — видеокарта от 8 ГБ для лёгких моделей, для моделей уровня
+  ai_help сам включит лёгкий режим. Для своей модели — видеокарта от 8 ГБ для лёгких моделей, для моделей уровня
   Qwen 27B — от 24 ГБ или две по 16.
 - **Телефон** — Android 7 и новее. **iPhone, iPad и Mac** — [в браузере](https://dewiar.pro/dwrapp/web/), без установки;
   на iPhone: Safari → «Поделиться» → «На экран Домой».
@@ -121,19 +121,19 @@
 
 | Где | Файл |
 |---|---|
-| **Windows 10 / 11** | [Dewiar-Setup-online.exe](https://github.com/dwr-git/dewiar-app/releases/latest/download/Dewiar-Setup-online.exe) |
-| **Ubuntu 22.04 / 24.04** | [dewiar-assistant_all.deb](https://github.com/dwr-git/dewiar-app/releases/latest/download/dewiar-assistant_all.deb) |
-| **Android** | [Dewiar.apk](https://dewiar.pro/dwrapp/Dewiar.apk) · с управлением приложениями — [Dewiar-hands.apk](https://dewiar.pro/dwrapp/Dewiar-hands.apk) — с сайта, подписаны ключом выпуска |
+| **Windows 10 / 11** | [ai_help-Setup-online.exe](https://github.com/dwr-git/dewiar-app/releases/latest/download/Dewiar-Setup-online.exe) |
+| **Ubuntu 22.04 / 24.04** | [ai-help-assistant_all.deb](https://github.com/dwr-git/dewiar-app/releases/latest/download/ai-help-assistant_all.deb) |
+| **Android** | [ai_help.apk](https://dewiar.pro/dwrapp/Dewiar.apk) · с управлением приложениями — [ai_help-hands.apk](https://dewiar.pro/dwrapp/Dewiar-hands.apk) — с сайта, подписаны ключом выпуска |
 
 ## Установка
 
 | Где | Как |
 |---|---|
-| **Ubuntu 22.04 / 24.04** | `sudo apt install ./dewiar-assistant_X.Y.Z_all.deb` — дальше обновляется сам |
-| **Другой Linux** (Arch, Manjaro, Omarchy, Fedora, openSUSE, ALT, Void, Debian…) | `curl -fsSL https://raw.githubusercontent.com/dwr-git/dewiar-app/main/install.sh \| bash` — поставит библиотеки окна и звука вашим менеджером пакетов и сам Dewiar; удалить — `bash install.sh --remove` |
-| **Windows 10 / 11** | `Dewiar-Setup-X.Y.Z-online.exe` (< 30 МБ) или полный `Dewiar-Setup-X.Y.Z.exe`; права администратора не нужны |
-| **Android** | [`Dewiar.apk`](https://dewiar.pro/dwrapp/Dewiar.apk) или QR-код в студии → «Подключение» → «Dewiar на телефоне» |
-| **Сервер, круглосуточно** | тот же `.deb`, затем `sudo dewiar-server setup` — [подробнее](docs/self-hosting.md#ассистент-круглосуточно-dewiar-server) |
+| **Ubuntu 22.04 / 24.04** | `sudo apt install ./ai-help-assistant_X.Y.Z_all.deb` — дальше обновляется сам |
+| **Другой Linux** (Arch, Manjaro, Omarchy, Fedora, openSUSE, ALT, Void, Debian…) | `curl -fsSL https://raw.githubusercontent.com/dwr-git/dewiar-app/main/install.sh \| bash` — поставит библиотеки окна и звука вашим менеджером пакетов и сам ai_help; удалить — `bash install.sh --remove` |
+| **Windows 10 / 11** | `ai_help-Setup-X.Y.Z-online.exe` (< 30 МБ) или полный `ai_help-Setup-X.Y.Z.exe`; права администратора не нужны |
+| **Android** | [`ai_help.apk`](https://dewiar.pro/dwrapp/Dewiar.apk) или QR-код в студии → «Подключение» → «ai_help на телефоне» |
+| **Сервер, круглосуточно** | тот же `.deb`, затем `sudo ai_help-server setup` — [подробнее](docs/self-hosting.md#ассистент-круглосуточно-ai_help-server) |
 
 ### macOS из исходников
 
@@ -157,11 +157,11 @@ python3.12 -m venv .venv
 Настройки, ключи, история и загруженные голосовые модели остаются на старом компьютере.
 
 Для локальной сборки используйте только `tools/rebuild_mac_app.command`. Скрипт собирает
-`dist/Dewiar.app`, встраивает манифест свежести исходников, проверяет подпись и устанавливает
-единственную рабочую копию в `/Applications/Dewiar.app`, после чего запускает именно её.
+`dist/ai_help.app`, встраивает манифест свежести исходников, проверяет подпись и устанавливает
+единственную рабочую копию в `/Applications/ai_help.app`, после чего запускает именно её.
 `tools/install_mac_app.py` откажется устанавливать старый или собранный из другого состояния
-`dist/Dewiar.app` (в том числе сборку без манифеста), поэтому старую сборку нельзя случайно
-выдать за новую. Открывать `dist/Dewiar.app` вручную и копировать `.app` в `/Applications`
+`dist/ai_help.app` (в том числе сборку без манифеста), поэтому старую сборку нельзя случайно
+выдать за новую. Открывать `dist/ai_help.app` вручную и копировать `.app` в `/Applications`
 не следует. Предыдущая версия сохраняется только как архив отката, а не как второй запускаемый
 пакет.
 
@@ -171,7 +171,7 @@ python3.12 -m venv .venv
 ### Markdown в Finder
 
 После установки выберите в Finder файл `.md` или `.markdown` и нажмите
-«Открыть в программе» → Dewiar. Файл откроется в Студии в разделе «Папка».
+«Открыть в программе» → ai_help. Файл откроется в Студии в разделе «Папка».
 Редактор открывается в режиме «Рядом». Слева доступен исходный текст с подсветкой
 и номерами строк, справа обновляется предпросмотр. Кнопки «Код» и «Просмотр»
 разворачивают нужную панель. Для поиска нажмите ⌘F, для сохранения — ⌘S.
@@ -179,10 +179,10 @@ python3.12 -m venv .venv
 как текст. Поддерживаются внешние файлы UTF-8 размером до 2 МиБ.
 Если файл изменился в другой программе, сохраните свою версию через «Сохранить как».
 
-Чтобы назначить Dewiar редактором Markdown для текущего пользователя, после установки
+Чтобы назначить ai_help редактором Markdown для текущего пользователя, после установки
 выполните `.venv/bin/python tools/set_default_markdown.py` из каталога проекта
 и подтвердите выбор, если macOS покажет запрос. Также можно выбрать файл в Finder,
-нажать ⌘I, выбрать Dewiar в разделе «Открывать в приложении» и нажать «Настроить…»
+нажать ⌘I, выбрать ai_help в разделе «Открывать в приложении» и нажать «Настроить…»
 или «Изменить всё». Установка сама по себе сохраняет прежний выбор редактора.
 
 ## Как устроено
@@ -204,7 +204,7 @@ flowchart LR
     Core --- Tasks["Задачи · руки · навыки · MCP"]
   end
   Phone["Телефон<br/>android/ · WebView + Java"]
-  Server["Ядро на сервере<br/>dewiar-server"]
+  Server["Ядро на сервере<br/>ai_help-server"]
   Site["dewiar.pro<br/>аккаунт, синхронизация, модели"]
   LLM["Модели<br/>vLLM · Ollama · облако"]
   Core <--> LLM
@@ -241,15 +241,15 @@ tools/build_deb.sh dist         # пакет Linux;  tools/build_win.sh — Wind
 
 ## Поддержать
 
-Понравилось — поставьте ⭐ репозиторию: так Dewiar находят другие. Нашли ошибку или есть идея —
+Понравилось — поставьте ⭐ репозиторию: так ai_help находят другие. Нашли ошибку или есть идея —
 [откройте issue](https://github.com/dwr-git/dewiar-app/issues/new/choose), отвечаем быстро.
 
 ## Авторы
 
-Dewiar придумал и ведёт [dewiar.pro](https://dewiar.pro). Код пишется вместе с Claude (Anthropic) — соавтором
+ai_help придумал и ведёт [dewiar.pro](https://dewiar.pro). Код пишется вместе с Claude (Anthropic) — соавтором
 проекта: его записи в истории помечены строкой `Co-Authored-By: Claude`.
 
 ## Лицензия
 
-© 2026 Dewiar. Все права защищены — см. [LICENSE](LICENSE). Сторонние библиотеки, модели и шрифты —
+© 2026 ai_help. Все права защищены — см. [LICENSE](LICENSE). Сторонние библиотеки, модели и шрифты —
 на условиях своих лицензий.

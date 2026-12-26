@@ -10,7 +10,7 @@
   actions.append(open,dismiss);box.append(text,actions);document.body.append(box);
   document.querySelectorAll('nav button[data-p]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p==='contacts')box.hidden=true;else refresh();}));
   function show(p){if(!p?.name||!Array.isArray(p.local)||!Array.isArray(p.mac))p=null;proposal=p;box.hidden=!p||!!document.querySelector('#p-contacts.cur');if(!p)return;
-    text.textContent=p.searching?`${p.name}: ищу совпадения в Контактах macOS…`:p.local.length?`${p.name}: контакт уже есть в Dewiar. Открыть карточку?`:p.mac.length?`${p.name}: найдено в Контактах macOS — ${p.mac.length}. Скопировать карточку в Dewiar?`:`Упомянут ${p.name}. Создать контакт или проверить совпадения в Контактах macOS?`;
+    text.textContent=p.searching?`${p.name}: ищу совпадения в Контактах macOS…`:p.local.length?`${p.name}: контакт уже есть в ai_help. Открыть карточку?`:p.mac.length?`${p.name}: найдено в Контактах macOS — ${p.mac.length}. Скопировать карточку в ai_help?`:`Упомянут ${p.name}. Создать контакт или проверить совпадения в Контактах macOS?`;
   }
   async function refresh(){try{show(await core.call('contacts_pending'));}catch{} }
   open.onclick=async()=>{const nav=document.querySelector('nav button[data-p=contacts]');if(nav)nav.click();else{const api=window.api?.();if(api?.open_settings)await api.open_settings('contacts');}box.hidden=true;};

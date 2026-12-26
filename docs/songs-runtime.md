@@ -6,11 +6,11 @@
 
 В отдельном окружении установить `requirements-songs.txt`. Рабочий путь:
 
-`~/Library/Application Support/Dewiar/runtimes/songs/bin/python`
+`~/Library/Application Support/ai_help/runtimes/songs/bin/python`
 
-Явный установщик весов: `tools/install_song_models.py`. Он сохраняет ревизии и пути в `work/song-verification/model-install.json`; для установленной `.app` манифест копируется в `~/Library/Application Support/Dewiar/runtimes/songs-models.json`.
+Явный установщик весов: `tools/install_song_models.py`. Он сохраняет ревизии и пути в `work/song-verification/model-install.json`; для установленной `.app` манифест копируется в `~/Library/Application Support/ai_help/runtimes/songs-models.json`.
 
-Установлены Whisper large-v2 MLX, Qwen3-ASR 0.6B и Qwen3 ForcedAligner 0.6B. GigaAM использует существующие файлы Dewiar. Worker работает с offline-флагами и запретом записи bytecode в подписанную `.app`. Установка весов не является частью открытия вкладки/распознавания.
+Установлены Whisper large-v2 MLX, Qwen3-ASR 0.6B и Qwen3 ForcedAligner 0.6B. GigaAM использует существующие файлы ai_help. Worker работает с offline-флагами и запретом записи bytecode в подписанную `.app`. Установка весов не является частью открытия вкладки/распознавания.
 
 Для Chordino выполнить `tools/install_song_chordino.py` Python 3.12 после установки инструментов clang++, cmake, Homebrew boost и libsndfile. Это отдельный явный шаг. Скрипт проверяет закреплённые Git revisions, собирает CLI и сохраняет исходники с лицензиями в `runtimes/chordino/sources`. Исполняемый файл — `runtimes/chordino/bin/chordextract`, манифест содержит SHA256. Применяется встроенный словарь Chordino; произвольный системный chord.dict не подхватывается.
 
@@ -30,7 +30,7 @@ HTDemucs проверялся отдельно в `.songs-separation-venv` с с
 
 UI без моделей/настроек: `.venv/bin/python tools/songs_ui_preview.py`. Он создаёт временное хранилище и маркирует тестовые данные.
 
-После установки: проверить список, открыть карточку, выполнить реальный разбор, прослушать, сверить настройки и `codesign --verify --deep --strict /Applications/Dewiar.app`. Проверка только исходников не заменяет проверку установленного приложения.
+После установки: проверить список, открыть карточку, выполнить реальный разбор, прослушать, сверить настройки и `codesign --verify --deep --strict /Applications/ai_help.app`. Проверка только исходников не заменяет проверку установленного приложения.
 
 ## Итоговый лист и воспроизведение
 

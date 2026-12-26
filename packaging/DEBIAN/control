@@ -1,4 +1,4 @@
-Package: dewiar-assistant
+Package: ai-help-assistant
 Version: 0.45.3
 Section: utils
 Priority: optional
@@ -8,8 +8,8 @@ Recommends: pipewire-pulse | pulseaudio, libnotify-bin, playerctl, openssh-clien
 Suggests: ffmpeg, espeak-ng, pulseaudio-utils
 Conflicts: cortex-assistant, patrik-assistant
 Replaces: cortex-assistant, patrik-assistant
-Maintainer: Dewiar Project <dewiar@localhost>
-Description: Dewiar — голосовой ИИ-ассистент с персонажами (Девиар, Патрик, Агент, Джарвис, Лира, Эва)
+Maintainer: ai_help Project <ai_help@localhost>
+Description: ai_help — голосовой ИИ-ассистент с персонажами (Девиар, Патрик, Агент, Джарвис, Лира, Эва)
  Слушает имя персонажа, распознаёт речь (GigaAM), отвечает голосом через
  любую языковую модель: свой vLLM, Ollama, llama.cpp, LM Studio, OpenRouter,
  OpenAI или Anthropic Claude. Эхоподавление, перебивание голосом, живой

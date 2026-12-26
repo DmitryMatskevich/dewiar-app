@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Dewiar Speech — распознавание речи GigaAM и русские голоса Vosk TTS с API как у OpenAI для своего сервера (FastAPI).
+"""ai_help Speech — распознавание речи GigaAM и русские голоса Vosk TTS с API как у OpenAI для своего сервера (FastAPI).
 
-Ставится server/install-server.sh как служба dewiar-speech, настройки — /etc/dewiar-server.env. Это не server/stt:
+Ставится server/install-server.sh как служба dewiar-speech, настройки — /etc/ai_help-server.env. Это не server/stt:
 там вход по токену сайта, здесь — один общий ключ.
 
     POST /v1/audio/transcriptions   (multipart: file, model, language, response_format) — model и language не влияют
     POST /v1/audio/speech           (JSON: input, voice, speed, response_format wav|mp3|opus|pcm) — голос Vosk TTS на CPU:
-                                    голоса персонажей Dewiar (serena, aiden…) — разные дикторы модели по полу; «vosk:N» — диктор N
+                                    голоса персонажей ai_help (serena, aiden…) — разные дикторы модели по полу; «vosk:N» — диктор N
     GET  /v1/models
     GET  /health                    (без ключа)
-    GET  /.well-known/dewiar.json   описание сервера для клиентов (файл DEWIAR_MANIFEST от install-server.sh)
+    GET  /.well-known/ai_help.json   описание сервера для клиентов (файл DEWIAR_MANIFEST от install-server.sh)
 
 Работает на GPU (onnxruntime-gpu), если он есть, иначе на CPU. Модель грузится в фоне при запуске.
 Окружение: DEWIAR_SPEECH_KEY — ключ доступа (пусто = без ключа, только для доверенной сети);
@@ -37,7 +37,7 @@ CHUNK_S = 22                         # GigaAM рассчитан на фразы
 log = logging.getLogger("dewiar.speech")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-app = FastAPI(title="Dewiar Speech")
+app = FastAPI(title="ai_help Speech")
 _model, _lock = None, threading.Lock()
 
 
@@ -83,13 +83,13 @@ def auth(authorization: str = Header(default="")):
         raise HTTPException(401, "неверный ключ")
 
 
-MANIFEST = os.environ.get("DEWIAR_MANIFEST", "/etc/dewiar-server/dewiar.json")
+MANIFEST = os.environ.get("DEWIAR_MANIFEST", "/etc/ai_help-server/ai_help.json")
 
 
-@app.get("/.well-known/dewiar.json")
-@app.get("/dewiar.json")
+@app.get("/.well-known/ai_help.json")
+@app.get("/ai_help.json")
 def manifest():
-    """Описание сервера для клиентов Dewiar: ввёл адрес — всё настроилось.
+    """Описание сервера для клиентов ai_help: ввёл адрес — всё настроилось.
     Секретов тут нет: ключ пользователь вводит сам, в файле — заглушка ${KEY}."""
     try:
         with open(MANIFEST, encoding="utf-8") as f:
@@ -142,7 +142,7 @@ def _recognize(raw):
     return " ".join(str(p).strip() for p in parts if str(p).strip()), len(audio) / 16000
 
 
-# ---------- голос: Vosk TTS (Alpha Cephei, Apache 2.0) — та же модель, что у Dewiar на компьютере (core/tts.py) ----------
+# ---------- голос: Vosk TTS (Alpha Cephei, Apache 2.0) — та же модель, что у ai_help на компьютере (core/tts.py) ----------
 
 TTS_EXTERNAL_MODEL = os.path.expanduser(os.environ.get("RU_VOSK_TTS_MODEL", "").strip())
 TTS_MODEL = os.environ.get("DEWIAR_SPEECH_TTS", "vosk-model-tts-ru-0.9-multi")
@@ -150,7 +150,7 @@ TTS_ON = TTS_MODEL not in ("", "0", "off")
 TTS_DIR = os.path.dirname(TTS_EXTERNAL_MODEL) if TTS_EXTERNAL_MODEL else (os.environ.get("DEWIAR_SPEECH_TTS_DIR") or os.path.join(os.environ.get("HF_HOME") or os.path.expanduser("~"), "vosk-tts"))
 TTS_URLS = ["https://dewiar.pro/dwrapp/models/{name}.zip", "https://alphacephei.com/vosk/models/{name}.zip"]
 TTS_RATE = 22050
-# Голоса персонажей Dewiar названы по Qwen3-TTS (core/personas.py, voice.remote). Здесь — дикторы модели 0.9-multi:
+# Голоса персонажей ai_help названы по Qwen3-TTS (core/personas.py, voice.remote). Здесь — дикторы модели 0.9-multi:
 # 0–2 женские, 3–4 мужские; разным персонажам одного пола — по возможности разные дикторы.
 VOICES = {"serena": 0, "vivian": 1, "ono_anna": 2, "sohee": 2, "dylan": 3, "ryan": 4, "eric": 3, "aiden": 4, "uncle_fu": 3,
           "alloy": 0, "nova": 1, "shimmer": 2, "echo": 3, "onyx": 4, "fable": 3}
@@ -214,7 +214,7 @@ def tts():
 
 
 def _speech_norm(text):
-    """Числа словами, латиница русскими буквами — speechnorm.py от Dewiar (install-server.sh кладёт его рядом)."""
+    """Числа словами, латиница русскими буквами — speechnorm.py от ai_help (install-server.sh кладёт его рядом)."""
     try:
         from speechnorm import speech_norm
         return speech_norm(text) or text

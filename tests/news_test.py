@@ -41,7 +41,7 @@ ok(news.releases(VERSION, VERSION) == [], "всё увидено — пусто"
 f = news.say_fact(news.releases("0.38.20", VERSION, "pc", 3))
 p = presence.plan(3600, __import__("datetime").datetime.now().replace(hour=12) - __import__("datetime").timedelta(hours=1), [], [], None,
                   now=__import__("datetime").datetime.now().replace(hour=12), news=f)
-ok(p and f in p["facts"] and f.startswith(f"Dewiar обновился до {PC_RELS[0]}") and "Что нового" not in f.split("Скажи")[0], f"приветствие: скажет, что нового: {f[:80]}")
+ok(p and f in p["facts"] and f.startswith(f"ai_help обновился до {PC_RELS[0]}") and "Что нового" not in f.split("Скажи")[0], f"приветствие: скажет, что нового: {f[:80]}")
 ok("whatsnew.json" in (ROOT / "android/tools/www_assemble.sh").read_text(encoding="utf-8") and 'src="whatsnew.js"' in (ROOT / "android/assets/www/index.html").read_text(),
    "телефон: сборка кладёт whatsnew.js")
 
@@ -110,7 +110,7 @@ with sync_playwright() as pw:
     r = pg.evaluate("""(v) => { D.info = () => JSON.stringify({ version: v }); prefSet("news_seen", "0.6.18"); S.llm.base_url = "http://x/v1"; window._asked = []; ask = (t) => _asked.push(t);
         const shown = newsCheck(); return { shown, items: [...document.querySelectorAll('#news-body .nwi b')].map(x => x.textContent), sub: document.querySelector('.nwsub').textContent,
           seen: prefGet("news_seen"), tries: document.querySelectorAll('.nwtry').length }; }""", v)
-    ok(r["shown"] and r["seen"] == v and f"Dewiar {v}" in r["sub"] and r["items"] == PH_WANT and "Отмечайте сделанное — получайте достижения" not in r["items"],
+    ok(r["shown"] and r["seen"] == v and f"ai_help {v}" in r["sub"] and r["items"] == PH_WANT and "Отмечайте сделанное — получайте достижения" not in r["items"],
        f"телефон после обновления с 0.6.18: лист — только новее увиденного: {r}")
     if os.environ.get("NEWS_SHOT"):
         pg.screenshot(path=os.environ["NEWS_SHOT"])

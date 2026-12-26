@@ -136,7 +136,7 @@
     display.checked = !!next.keep_display_awake;
     controlsDisabled(!next.supported);
     if (!next.supported) {
-      message(hiddenStatus, 'Эти настройки работают в версии Dewiar для macOS.');
+      message(hiddenStatus, 'Эти настройки работают в версии ai_help для macOS.');
       message(sleepStatus, 'Режим сна MacBook доступен только на macOS.');
     } else {
       message(hiddenStatus, next.show_hidden_files ? 'Finder показывает скрытые файлы.' : 'Finder скрывает файлы, помеченные как скрытые.');

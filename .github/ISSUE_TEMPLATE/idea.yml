@@ -6,7 +6,7 @@ body:
     id: idea
     attributes:
       label: Что хочется
-      description: Что вы хотите делать с Dewiar и зачем — примером из жизни.
+      description: Что вы хотите делать с ai_help и зачем — примером из жизни.
     validations:
       required: true
   - type: textarea

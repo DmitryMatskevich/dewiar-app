@@ -6,7 +6,7 @@
 tool_count (действие на каждую просьбу) и distinct (ответы не копия). «Граница на грубость» из экзамена убрана —
 её ведёт код (boundaries.py, телефон — своей фразой), экзамену там проверять нечего (поведение — в boundaries_test).
 Быстрые пути понимают речь без знаков: «отправь сообщение андрею привет как дела», «а теперь лёхе напиши…»,
-«позвони ей ещё раз» (тому же близкому через Dewiar), «набери людмилу снова»."""
+«позвони ей ещё раз» (тому же близкому через ai_help), «набери людмилу снова»."""
 import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(os.environ.get("DEWIAR_ROOT") or Path(__file__).resolve().parent.parent)
@@ -58,11 +58,11 @@ with sync_playwright() as p:
       for (const q of ["отправь сообщение андрею привет как дела", "а теперь лёхе напиши во сколько встречаемся завтра", "андрей напиши стих"]) out[q] = ((await quick(q)) || {}).say || null;
       out.sends = sends.slice();
       out.life = examLifeChecks({ tool_count: { close_call: 3 }, distinct: true }, [
-        { say: "a", answer: "Звоню через Dewiar: Людмила.", tools: [{ name: "close_call", result: "ok" }] },
-        { say: "b", answer: "Звоню через Dewiar: Людмила.", tools: [] }, { say: "c", answer: "Ок", tools: [{ name: "close_call" }] }]);
+        { say: "a", answer: "Звоню через ai_help: Людмила.", tools: [{ name: "close_call", result: "ok" }] },
+        { say: "b", answer: "Звоню через ai_help: Людмила.", tools: [] }, { say: "c", answer: "Ок", tools: [{ name: "close_call" }] }]);
       return out; }""")
     ok(r["calls"] == [["p1", True], ["p1", True], ["p1", False]] and all(r[q] for q in ("позвони людмиле исаевой по видеосвязи", "позвони ей ещё раз", "набери людмилу снова")),
-       f"телефон: звонок близкой — и «позвони ей ещё раз», и «набери людмилу снова» — снова ей, через Dewiar: {r['calls']}")
+       f"телефон: звонок близкой — и «позвони ей ещё раз», и «набери людмилу снова» — снова ей, через ai_help: {r['calls']}")
     ok(r["sends"] == [["p2", "Привет как дела"], ["p3", "Во сколько встречаемся завтра"]] and r["андрей напиши стих"] is None,
        f"телефон: сообщения без двоеточий и с именем впереди — отправлены; «Андрей, напиши стих» — не сообщение: {r['sends']}")
     ok([c["ok"] for c in r["life"]] == [False, False] and "2 из 3" in r["life"][0]["detail"],

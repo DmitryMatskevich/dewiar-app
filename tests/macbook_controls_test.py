@@ -101,9 +101,9 @@ class MacBookControlsTest(unittest.TestCase):
         runner = Mock()
         manager = MacBookControls(self.settings, platform='linux', run=runner, popen=FakeProcess)
         self.assertFalse(manager.state()['supported'])
-        with self.assertRaisesRegex(RuntimeError, 'только в приложении Dewiar'):
+        with self.assertRaisesRegex(RuntimeError, 'только в приложении ai_help'):
             manager.set_hidden_files(True)
-        with self.assertRaisesRegex(RuntimeError, 'только в приложении Dewiar'):
+        with self.assertRaisesRegex(RuntimeError, 'только в приложении ai_help'):
             manager.set_sleep_prevention(True, False)
         runner.assert_not_called()
 

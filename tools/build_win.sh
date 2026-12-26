@@ -1,7 +1,7 @@
 #!/bin/bash
 # Сборка установщика Windows:
-#   tools/build_win.sh            → dist/Dewiar-Setup-X.Y.Z.exe          полный (~150 МБ), при установке ничего не качает
-#   tools/build_win.sh --online   → dist/Dewiar-Setup-X.Y.Z-online.exe   компактный (<30 МБ): Python и программа внутри,
+#   tools/build_win.sh            → dist/ai_help-Setup-X.Y.Z.exe          полный (~150 МБ), при установке ничего не качает
+#   tools/build_win.sh --online   → dist/ai_help-Setup-X.Y.Z-online.exe   компактный (<30 МБ): Python и программа внутри,
 #                                   библиотеки (~100 МБ) скачиваются с PyPI при установке по requirements-win.lock
 # Нужно: makensis (apt install nsis), uv, ImageMagick не обязателен (иконка лежит готовой).
 # Python для Windows — python-build-standalone (скачивается один раз в кэш), библиотеки — колёса win_amd64.
@@ -16,7 +16,7 @@ TAR="cpython-${PYVER}+${PYREL}-x86_64-pc-windows-msvc-install_only_stripped.tar.
 # Контрольная сумма архива Python — сверяется при скачивании и перед каждой сборкой (подменённый архив в кэше или по пути
 # не попадёт в установщик). Сменили PYREL/PYVER — впишите сумму нового архива из SHA256SUMS выпуска python-build-standalone.
 PYSHA=${DEWIAR_WIN_PYSHA:-f38e68f4d612ade6dd50c894fc80b14c0be0c3b5201145d6fff5f20b9323204d}
-UV=$(command -v uv || echo /opt/dewiar/bin/uv)
+UV=$(command -v uv || echo /opt/ai_help/bin/uv)
 STAGE=$(mktemp -d); trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$CACHE" "$ROOT/dist"
 
@@ -51,7 +51,7 @@ mkdir -p "$STAGE/app"
 cp -r "$ROOT/core" "$ROOT/ui" "$ROOT/data" "$ROOT/icons" "$STAGE/app/"
 find "$STAGE" -name __pycache__ -type d -prune -exec rm -rf {} +
 rm -rf "$STAGE/python/Lib/test" "$STAGE/python/Lib/idlelib" "$STAGE/python/Lib/tkinter" "$STAGE/python/tcl" 2>/dev/null || true
-cp "$ROOT/packaging/windows/dewiar.ico" "$ROOT/packaging/windows/welcome.bmp" "$ROOT/packaging/windows/header.bmp" "$STAGE/"
+cp "$ROOT/packaging/windows/ai_help.ico" "$ROOT/packaging/windows/welcome.bmp" "$ROOT/packaging/windows/header.bmp" "$STAGE/"
 cp "$ROOT/requirements-win.lock" "$STAGE/app/"
 
 if [ "$ONLINE" = 1 ]; then
@@ -59,10 +59,10 @@ if [ "$ONLINE" = 1 ]; then
   # на PyPI у двух крошечных библиотек нет готовых колёс (только исходники) — везём колёса с собой,
   # чтобы установка ничего не собирала (packaging/windows/wheels, сделаны `uv build --wheel`)
   cp -r "$ROOT/packaging/windows/wheels" "$STAGE/app/wheels"
-  OUT="$ROOT/dist/Dewiar-Setup-$VERSION-online.exe"
-  makensis -V2 -DVERSION="$VERSION" -DSTAGE="$STAGE" -DOUT="$OUT" -DONLINE=1 "$ROOT/packaging/windows/dewiar.nsi"
+  OUT="$ROOT/dist/ai_help-Setup-$VERSION-online.exe"
+  makensis -V2 -DVERSION="$VERSION" -DSTAGE="$STAGE" -DOUT="$OUT" -DONLINE=1 "$ROOT/packaging/windows/ai_help.nsi"
 else
-  OUT="$ROOT/dist/Dewiar-Setup-$VERSION.exe"
-  makensis -V2 -DVERSION="$VERSION" -DSTAGE="$STAGE" -DOUT="$OUT" "$ROOT/packaging/windows/dewiar.nsi"
+  OUT="$ROOT/dist/ai_help-Setup-$VERSION.exe"
+  makensis -V2 -DVERSION="$VERSION" -DSTAGE="$STAGE" -DOUT="$OUT" "$ROOT/packaging/windows/ai_help.nsi"
 fi
 ls -la "$OUT"

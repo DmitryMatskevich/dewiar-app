@@ -114,7 +114,7 @@ WORK_TOOLS = {
              S({"path": {"type": "string"}, "title": {"type": "string"}}, ["path"])),
     "transcribe": ("Получить полный текст видео: сначала готовые субтитры, иначе скачать звук и распознать. "
                    "path — файл или ссылка; urls — пакет ссылок; urls_file — список в файле задачи. "
-                   "Русская речь (language=ru по умолчанию) — GigaAM v3 Dewiar. Сохраняет TXT, SRT, чистовой Markdown, краткое резюме и подробный тематический конспект без выступающих в outputs/transcripts/. Для тематического анализа используй отдельную очередь моделей «Аналитика»; если она не настроена — очередь «Планирование». "
+                   "Русская речь (language=ru по умолчанию) — GigaAM v3 ai_help. Сохраняет TXT, SRT, чистовой Markdown, краткое резюме и подробный тематический конспект без выступающих в outputs/transcripts/. Для тематического анализа используй отдельную очередь моделей «Аналитика»; если она не настроена — очередь «Планирование». "
                    "Ошибки отдельных роликов не прерывают пакет; force=true повторяет готовые результаты.",
                    S({"path": {"type": "string"}, "urls": {"type": "array", "items": {"type": "string"}},
                       "urls_file": {"type": "string"}, "language": {"type": "string"}, "force": {"type": "boolean"}})),
@@ -433,7 +433,7 @@ class TaskManager:
         from project_backups import configured_projects, resolve_projects
 
         if self.host.s.get('privacy', 'files') == 'folder':
-            raise ValueError('Бэкап проектов недоступен при настройке «Файлы: только папка Dewiar».')
+            raise ValueError('Бэкап проектов недоступен при настройке «Файлы: только папка ai_help».')
         available = configured_projects(self.host.s)
         ids = resolve_projects(project_ids, available)
         profiles = {key: available[key] for key in ids}
@@ -477,7 +477,7 @@ class TaskManager:
             failed = False
             try:
                 if self.host.s.get('privacy', 'files') == 'folder':
-                    raise ValueError('Файлы ограничены папкой Dewiar.')
+                    raise ValueError('Файлы ограничены папкой ai_help.')
                 if not profile:
                     raise ValueError('Настройки проекта не найдены.')
                 show(f'{title} ({index + 1}/{len(ids)}): создаю ZIP…')
@@ -666,7 +666,7 @@ class TaskManager:
             if not data:
                 raise ValueError(f'Файл «{name}» пуст')
             if len(data) > 11 * 1024 * 1024:
-                raise ValueError(f'«{name}» больше 11 МБ; пока преобразуйте его из папки Dewiar')
+                raise ValueError(f'«{name}» больше 11 МБ; пока преобразуйте его из папки ai_help')
             total += len(raw)
             prepared.append((name[:160], data))
         if total > 14_000_000:
@@ -1323,7 +1323,7 @@ class TaskManager:
                             with p.open('rb') as probe: probe.read(1)
                             return p
                         except PermissionError as error:
-                            raise PermissionError(f'Нет доступа к файлу {p}. Выберите его через кнопку добавления файла в Dewiar.') from error
+                            raise PermissionError(f'Нет доступа к файлу {p}. Выберите его через кнопку добавления файла в ai_help.') from error
                 raise FileNotFoundError(f'Файл не найден: {src}')
 
             def recognize(path, language):
@@ -2304,7 +2304,7 @@ class TaskManager:
                     v = guard.check_command(cmd, cwd=str(c.work))
                     if v["level"] == "block":
                         t.journal(f"🛡 Защита не дала: {cmd} — {v['reason']}")
-                        return f"Защита Dewiar запретила эту команду: {v['reason']}. Найди другой путь."
+                        return f"Защита ai_help запретила эту команду: {v['reason']}. Найди другой путь."
                     warn = guard.describe_warn(v) + " " if v["level"] == "warn" else ""
                     if warn or not self.host.code_auto_run():
                         okd, why = self._permit(t, "code_run", f"Задача «{t.title}»: {warn}выполнить в проекте «{cmd}»?")
@@ -2324,7 +2324,7 @@ class TaskManager:
         blocked, force, warn_q = self.host.toolbox.guard(name, args)
         if blocked:
             t.journal(f"🛡 Защита не дала: {name} — {blocked}")
-            return f"Защита Dewiar запретила это: {blocked}. Так делать нельзя — найди другой путь или спроси пользователя."
+            return f"Защита ai_help запретила это: {blocked}. Так делать нельзя — найди другой путь или спроси пользователя."
         if need or force:
             okd, why = self._permit(t, name, f"Задача «{t.title}»: {warn_q or self.host.toolbox.describe(name, args)}")
             if not okd:
@@ -2428,7 +2428,7 @@ class TaskManager:
                             probe.read(1)
                         return p
                     except PermissionError as error:
-                        raise PermissionError(f'Нет доступа к файлу {p}. Выберите его через кнопку добавления файла в Dewiar. Если macOS отказала в доступе, проверьте «Конфиденциальность и безопасность → Файлы и папки».') from error
+                        raise PermissionError(f'Нет доступа к файлу {p}. Выберите его через кнопку добавления файла в ai_help. Если macOS отказала в доступе, проверьте «Конфиденциальность и безопасность → Файлы и папки».') from error
                 raise FileNotFoundError(f'Файл не найден: {src}')
 
             def recognize(path, language):
@@ -2656,7 +2656,7 @@ class TaskManager:
             dst.parent.mkdir(parents=True, exist_ok=True)
             got = 0
             with httpx.stream("GET", url, follow_redirects=True, timeout=httpx.Timeout(20, read=120),
-                              headers={"User-Agent": "Mozilla/5.0 (Dewiar)"}) as r:
+                              headers={"User-Agent": "Mozilla/5.0 (ai_help)"}) as r:
                 r.raise_for_status()
                 with open(dst, "wb") as f:
                     for b_ in r.iter_bytes(1 << 16):
@@ -3119,7 +3119,7 @@ class TaskManager:
                     r = self._tool(t, c["name"], c.get("args") or {})
                     self._beat(t)
                     q["tools"][c["name"]] = q["tools"].get(c["name"], 0) + 1
-                    if isinstance(r, str) and r.startswith(("Ошибка", "Защита Dewiar")):
+                    if isinstance(r, str) and r.startswith(("Ошибка", "Защита ai_help")):
                         q["errors"] = (q["errors"] + [{"tool": c["name"], "text": r[:240]}])[-10:]
                     loop = guard.observe(c["name"], c.get("args") or {}, r)
                     if loop == "warn":
@@ -3138,7 +3138,7 @@ class TaskManager:
                     results.append(r)
                     if t.data.get("looped"):
                         break
-                    if c["name"] in PROGRESS_TOOLS and isinstance(r, str) and not r.startswith(("Ошибка", "Защита Dewiar")):
+                    if c["name"] in PROGRESS_TOOLS and isinstance(r, str) and not r.startswith(("Ошибка", "Защита ai_help")):
                         prog_step = int(t.data["steps"])
                     if t.data.get("finished") or t.cancel.is_set() or t.data.get("sleep_now") or t.data.get("pause_now"):
                         break

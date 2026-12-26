@@ -122,7 +122,7 @@ with sync_playwright() as p:
         ok(wide and not ge and bx["width"] > 640, f"«{gid}» в широком окне: своя раскладка 1280×720, поле {int(bx['width'])} px шириной, без ошибок {ge[:1]}")
         gp.close()
     # 24.10, владелец: «игра должна занимать ширину блока», «окна белые размытые» — поле в широком окне «разлито» цветами
-    # своих краёв, экраны меню — в тон игры (тёмная Бип — тёмное стекло и в светлой теме Dewiar)
+    # своих краёв, экраны меню — в тон игры (тёмная Бип — тёмное стекло и в светлой теме ai_help)
     gp = b.new_page(viewport={"width": 727, "height": 560}); ge = []; gp.on("pageerror", lambda e, ge=ge: ge.append(str(e)))
     gp.goto((ARC / "sudoku/index.html").as_uri() + "?light=1"); gp.wait_for_timeout(700); gp.click("#aGo"); gp.wait_for_timeout(2200)
     ok(gp.evaluate("document.getElementById('aWrap').classList.contains('tinted')") and "gradient" in gp.evaluate("getComputedStyle(document.getElementById('aWrap')).backgroundImage")

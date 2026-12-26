@@ -10,7 +10,7 @@ from types import SimpleNamespace
 def start(tmp):
     # --- сертификаты: свой центр и «dewiar.pro» ---
     sh = lambda *a: subprocess.run(a, cwd=tmp, check=True, capture_output=True)
-    sh("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem", "-days", "2", "-subj", "/CN=Dewiar Test CA")
+    sh("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem", "-days", "2", "-subj", "/CN=ai_help Test CA")
     (tmp / "ext.cnf").write_text("subjectAltName=DNS:dewiar.pro,DNS:*.dewiar.pro,DNS:my.site.test\nbasicConstraints=CA:FALSE\n")
     sh("openssl", "req", "-newkey", "rsa:2048", "-nodes", "-keyout", "site.key", "-out", "site.csr", "-subj", "/CN=dewiar.pro")
     sh("openssl", "x509", "-req", "-in", "site.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial", "-out", "site.pem", "-days", "2", "-extfile", "ext.cnf")
@@ -18,7 +18,7 @@ def start(tmp):
 
 
     class Site(BaseHTTPRequestHandler):
-        """Сайт Dewiar: обновления и вход для приложения."""
+        """Сайт ai_help: обновления и вход для приложения."""
         def log_message(self, *a): pass
 
         def _out(self, code, obj):
@@ -29,7 +29,7 @@ def start(tmp):
         def do_GET(self):
             SEEN["site"].append(self.headers.get("Host", "") + self.path)
             if self.path.startswith("/dwrapp/latest.json"):
-                return self._out(200, {"name": "Dewiar", "version": "0.0.1", "deb": "x.deb", "sha256": "0" * 64, "size": 1, "notes": "", "mirrors": {}})
+                return self._out(200, {"name": "ai_help", "version": "0.0.1", "deb": "x.deb", "sha256": "0" * 64, "size": 1, "notes": "", "mirrors": {}})
             if self.path.startswith("/dwrapp/login.php"):
                 ok_ = self.headers.get("Authorization") == "Bearer tok-123"
                 return self._out(200 if ok_ else 401, {"ok": ok_, "user": {"login": "anna"}, "rag_url": "/synapbase/api_rag", "services": {}})
@@ -61,7 +61,7 @@ def start(tmp):
 
 
     def target(host, port):
-        """Прокси «видит» интернет: адреса Dewiar → наш сайт; остальное — как есть (127.0.0.1)."""
+        """Прокси «видит» интернет: адреса ai_help → наш сайт; остальное — как есть (127.0.0.1)."""
         if host in ("dewiar.pro", "cdn.dewiar.pro", "my.site.test"):
             return ("127.0.0.1", TLS if port == 443 else PLAIN)
         return (host, port)

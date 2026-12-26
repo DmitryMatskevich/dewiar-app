@@ -14,10 +14,10 @@ class MacMenu(unittest.TestCase):
 
         api = Mock()
         menus = make_macos_menu(api)
-        self.assertEqual([menu.title for menu in menus], ["__app__", "Агент Dewiar"])
+        self.assertEqual([menu.title for menu in menus], ["__app__", "Агент ai_help"])
         self.assertEqual(
             [item.title for item in menus[0].items[1:]],
-            ["Показать агента", "Открыть настройки", "Доступы macOS", "Модели", "Обновить и перезапустить Dewiar"],
+            ["Показать агента", "Открыть настройки", "Доступы macOS", "Модели", "Обновить и перезапустить ai_help"],
         )
         for item in menus[0].items[1:]:
             item.function()

@@ -35,7 +35,7 @@ async def authorize(on_url,inner=None,*,callback_timeout=300):
         async def resource_guard(server,advertised):
             if server!=RESOURCE or advertised!=RESOURCE:raise ContractError()
         auth=OAuthClientProvider(server_url=RESOURCE,storage=storage,
-            client_metadata=OAuthClientMetadata(redirect_uris=[listener.redirect_uri],client_name='Dewiar',
+            client_metadata=OAuthClientMetadata(redirect_uris=[listener.redirect_uri],client_name='ai_help',
                 token_endpoint_auth_method='none',grant_types=['authorization_code','refresh_token']),
             redirect_handler=redirect,callback_handler=callback,validate_resource_url=resource_guard)
         async with httpx2.AsyncClient(auth=auth,transport=GuardedTransport(policy,inner),follow_redirects=False,
@@ -64,7 +64,7 @@ async def refresh(bundle,inner=None):
     async def resource_guard(server,advertised):
         if server!=RESOURCE or advertised!=RESOURCE:raise ContractError()
     auth=OAuthClientProvider(server_url=RESOURCE,storage=storage,
-        client_metadata=OAuthClientMetadata(redirect_uris=storage.client.redirect_uris,client_name='Dewiar',
+        client_metadata=OAuthClientMetadata(redirect_uris=storage.client.redirect_uris,client_name='ai_help',
             token_endpoint_auth_method='none',grant_types=['authorization_code','refresh_token'],scope=storage.tokens.scope),
         redirect_handler=no_login,callback_handler=no_login,validate_resource_url=resource_guard)
     async with httpx2.AsyncClient(transport=GuardedTransport(policy,inner),follow_redirects=False,

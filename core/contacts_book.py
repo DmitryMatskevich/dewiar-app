@@ -93,8 +93,8 @@ class ContactBook:
         self.path=Path(path);self.native=native;self.lock=threading.RLock();self.preview=None;self.proposals={};self.last_scope=None
         try:self.data=json.loads(self.path.read_text())
         except FileNotFoundError:self.data={}
-        except (OSError,ValueError):raise ValueError('Не удалось прочитать адресную книгу Dewiar. Сохраните файл contacts.json для восстановления; автоматически не перезаписываю.') from None
-        if not isinstance(self.data,dict) or not isinstance(self.data.get('records',{}),dict):raise ValueError('Неверный формат адресной книги Dewiar')
+        except (OSError,ValueError):raise ValueError('Не удалось прочитать адресную книгу ai_help. Сохраните файл contacts.json для восстановления; автоматически не перезаписываю.') from None
+        if not isinstance(self.data,dict) or not isinstance(self.data.get('records',{}),dict):raise ValueError('Неверный формат адресной книги ai_help')
         self.data.setdefault('records',{});self.data.setdefault('operations',{});self.data.setdefault('suggest',True)
         self.data.setdefault('dismissed',{})
 
@@ -187,7 +187,7 @@ class ContactBook:
                 raise ValueError('Предыдущая попытка могла создать карточку в macOS. Проверьте Контакты и импортируйте найденную карточку; автоматически повторно не создаю.')
             identical_local=[(rid,r) for rid,r in self.data['records'].items() if fingerprint(r)==fingerprint(row)]
             if to_mac:
-                if not self.native or not self.native.status().get('granted'):raise PermissionError('Сначала разрешите доступ к Контактам macOS либо явно выберите сохранение только в Dewiar.')
+                if not self.native or not self.native.status().get('granted'):raise PermissionError('Сначала разрешите доступ к Контактам macOS либо явно выберите сохранение только в ai_help.')
                 # Exact-card duplicate check; homonyms with different details remain distinct.
                 candidates=self.native.fetch(query=row['family_name'] or row['given_name'] or row['organization'])
                 identical=[r for r in candidates if fingerprint(clean(r,imported=True))==fingerprint(row)]
@@ -212,7 +212,7 @@ class ContactBook:
             try:self.save()
             except OSError:
                 self.data=prior
-                raise ValueError('Карточка не сохранена в Dewiar. Если включена запись в macOS, проверьте Контакты перед повтором.') from None
+                raise ValueError('Карточка не сохранена в ai_help. Если включена запись в macOS, проверьте Контакты перед повтором.') from None
             return result
 
     def delete(self,rid,to_mac=False):
@@ -226,14 +226,14 @@ class ContactBook:
                     self.data=prior
                     try:self.save()
                     except OSError:pass
-                    raise ValueError('Нет доступной связанной карточки macOS. Контакт Dewiar восстановлен.')
+                    raise ValueError('Нет доступной связанной карточки macOS. Контакт ai_help восстановлен.')
                 try:self.native.delete(record['source_ids'][0])
                 except Exception as exc:
                     self.data=prior
                     try:self.save()
                     except OSError:raise ValueError('macOS не подтвердила удаление, и локальную карточку не удалось восстановить. Проверьте оба списка.') from None
                     if isinstance(exc,(PermissionError,ValueError)):raise
-                    raise ValueError('macOS не подтвердила удаление. Карточка Dewiar восстановлена.') from None
+                    raise ValueError('macOS не подтвердила удаление. Карточка ai_help восстановлена.') from None
             return {'deleted':True,'mac_unchanged':not to_mac,'deleted_mac':bool(to_mac)}
 
     def update(self,rid,payload,to_mac=False):

@@ -84,12 +84,12 @@ def handoff(store, args):
         files = {'handoff.json': dump(payload).encode(), 'video.json': dump(row).encode(),
                  'brief.md': (f"# {row['title']}\n\n{row['brief']}\n\n## Сценарий\n\n{row['script']}\n").encode(),
                  'README.md': ('# Передача видеозадачи в OpenMontage\n\n'
-                               'Это пакет исходных материалов Dewiar, не нативный проект OpenMontage.\n'
+                               'Это пакет исходных материалов ai_help, не нативный проект OpenMontage.\n'
                                'Следуйте AGENT_GUIDE и выбранному pipeline в вашей установке OpenMontage. '
                                'Не считайте наличие ZIP завершением стадий или разрешением платной генерации/публикации.\n\n'
                                'video.json хранит неизменяемую версию; handoff.json — плановые интервалы [start_us,end_us). '
                                'Это не таймкоды записанной речи. Медиа, голос и монтаж ещё нужно подготовить. '
-                               'При импорте результата в Dewiar выберите этот hash:\n\n' + digest + '\n').encode()}
+                               'При импорте результата в ai_help выберите этот hash:\n\n' + digest + '\n').encode()}
         if source_row:
             files['source.json'] = source_row['snapshot'].encode()
         files.update(provenance_files)

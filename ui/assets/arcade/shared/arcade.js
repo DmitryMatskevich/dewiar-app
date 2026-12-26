@@ -31,13 +31,13 @@ A.isTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints
 A.reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
 A.shot = params.has('shot');
-/* Внутри Dewiar (блокнот у виджета на компьютере, «Досуг» на телефоне) игра — во фрейме: «Назад» и «В аркаду» не
+/* Внутри ai_help (блокнот у виджета на компьютере, «Досуг» на телефоне) игра — во фрейме: «Назад» и «В аркаду» не
    уходят со страницы, а просят хозяина показать полку игр (postMessage {arcade: 'home'}); «во весь экран» — тоже просьба хозяину (лист «Досуг» на весь экран, pad.js padFull; 24.10). */
 if (params.get('light') === '1') document.documentElement.classList.add('light');
 /* в приложении на телефоне (app.js gameOpen: ?phone=1): поле без скруглений и полей — экран маленький; «во весь экран» —
    просьба хозяину спрятать панели системы (24.10, владелец: «на телефоне скругления излишни», «не хватает „во весь экран“») */
 A.phone = params.get('phone') === '1';
-if (A.phone) document.documentElement.classList.add('phone');   // светлая тема Dewiar — arcade.css :root.light
+if (A.phone) document.documentElement.classList.add('phone');   // светлая тема ai_help — arcade.css :root.light
 A.framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 /* сбой игры — хозяину (телефон пишет его в свой журнал: так он попадёт в отчёт «Сообщить о проблеме») */
 A.report = (text) => { if (A.framed) { try { window.parent.postMessage({ arcade: 'log', text: String(text).slice(0, 300) }, '*'); } catch (e) { /* хозяина нет */ } } };
@@ -344,7 +344,7 @@ A.game = function (cfg) {
   const wrap = $('aWrap'), stage = $('aStage'), canvas = $('aCanvas'), overlay = $('aOverlay'), padEl = $('aPad'), tip = $('aTip');
   const btnPause = $('aPause'), btnMusic = $('aMusic'), btnFs = $('aFs');
   // тон поля (24.10, владелец: «окна не подходят, белые размытые»): на тёмной игре экраны меню — тёмное стекло,
-  // на светлой — светлое; не от темы Dewiar, а от самой игры (cfg.tone: 'dark' | 'light', по умолчанию — как тема)
+  // на светлой — светлое; не от темы ai_help, а от самой игры (cfg.tone: 'dark' | 'light', по умолчанию — как тема)
   document.documentElement.classList.add('tone-' + (cfg.tone || (document.documentElement.classList.contains('light') ? 'light' : 'dark')));
   // телефон: тёмная игра (Бип, Огонёк) — и панель сверху тёмная, во весь экран одним цветом (на компьютере панель — в тон листа)
   if (A.phone && cfg.tone === 'dark') document.documentElement.classList.remove('light');

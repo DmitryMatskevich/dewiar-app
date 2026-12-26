@@ -2,7 +2,7 @@
    что у меня лежат бэкапы и в любой момент можно восстановить без перетирания данных»; макет утверждён 25.10).
    Кнопка справа от приветствия: когда был последний слепок (зелёная точка; старше недели — янтарная). Меню: закрытый
    .dwr (пароль; можно запомнить на этом компьютере — тогда и автокопия раз в неделю закрытая, с сейфом) или открытый
-   .zip (Markdown и JSON — откроется без Dewiar); «Восстановить…» — окно: что внутри и как — «Добавить недостающее»
+   .zip (Markdown и JSON — откроется без ai_help); «Восстановить…» — окно: что внутри и как — «Добавить недостающее»
    (бережно, по умолчанию) или «Вернуть всё как было» (перед этим — слепок текущего). Ядро — core/backup.py,
    команды backup_info / backup_make / backup_inspect / backup_restore / backup_forget_pw / backup_open. */
 const SN = { info: null, fmt: "dwr", open: false, pick: null, mode: "merge" };
@@ -56,14 +56,14 @@ function snPop() {
   const p = $("#sn-pop"); if (!p) return;
   const i = SN.info || {}, x = snLast(), old = snOld(x), dwr = SN.fmt === "dwr", typing = p.contains(document.activeElement) && document.activeElement.id === "sn-pw";
   if (typing) return;                                  // пароль вписывают — не перерисовываем под рукой
-  const dir = i.dir || "", folder = dir.split(/[\\/]/).filter(Boolean).pop() || "Dewiar — копии";
+  const dir = i.dir || "", folder = dir.split(/[\\/]/).filter(Boolean).pop() || "ai_help — копии";
   p.innerHTML = `<h3 class="sn-h">Слепок знаний<button class="hbtn" id="sn-help" title="Как работают слепки" aria-label="Как работают слепки">?</button></h3>
     <p class="sn-lead">Всё, что знает Лира, одним файлом: заметки, платежи, дела, календарь, память, персонажи и настройки.</p>
     <div class="sn-last${old ? " old" : ""}"><i></i><div><b>${x ? "Последний — " + snEsc(snWhen(x.time)) : "Слепков ещё не было"}</b>
       <small>${x ? snEsc(x.size_text) + " · " : ""}${i.auto === false ? "автокопия выключена" : "сам — раз в неделю, хранятся 4 последних"}</small></div></div>
     <div class="sn-kind" role="radiogroup" aria-label="Какой слепок">
       <button role="radio" aria-checked="${dwr}" class="${dwr ? "on" : ""}" data-f="dwr"><b>${SN_I.lock}Закрытый .dwr</b><small>под паролем, со всем — и с сейфом паролей</small></button>
-      <button role="radio" aria-checked="${!dwr}" class="${!dwr ? "on" : ""}" data-f="zip"><b>${SN_I.open}Открытый .zip</b><small>заметки — Markdown, данные — JSON; откроется без Dewiar</small></button></div>
+      <button role="radio" aria-checked="${!dwr}" class="${!dwr ? "on" : ""}" data-f="zip"><b>${SN_I.open}Открытый .zip</b><small>заметки — Markdown, данные — JSON; откроется без ai_help</small></button></div>
     ${dwr ? (i.pw ? `<div class="sn-saved">${SN_I.lock}<span>Пароль запомнен на этом компьютере</span><button class="sn-link" id="sn-forget">Забыть</button></div>`
       : `<label class="sn-pw"><input type="password" id="sn-pw" placeholder="пароль слепка" autocomplete="new-password" aria-label="Пароль слепка">
          <span class="sn-rem"><input type="checkbox" id="sn-rem" checked> запомнить на этом компьютере — и автокопия будет закрытой</span>
@@ -124,7 +124,7 @@ async function snRestore() {
   $("#sn-other").onclick = async () => {
     const a = window.pywebview && window.pywebview.api;
     if (!a || !a.pick_file) { toast("Выбор файла доступен в окне студии"); return; }
-    const p = await a.pick_file("Слепок Dewiar (*.dwr;*.zip;*.dwbak)"); if (!p) return;
+    const p = await a.pick_file("Слепок ai_help (*.dwr;*.zip;*.dwbak)"); if (!p) return;
     try { snShow(await core.call("backup_inspect", { path: p })); } catch (e) { toast(e.message, 4000); }
   };
   if (!d.open) d.showModal();
@@ -136,7 +136,7 @@ function snShow(x) {
     needPw = x.encrypted && !(SN.info && SN.info.pw);
   d.innerHTML = `<h3>Восстановить из слепка</h3>
     <div class="sn-file big"><i class="sn-ic${x.encrypted ? "" : " op"}">${x.format === "zip" ? SN_I.open : SN_I.arch}</i><span><b>${snEsc(x.name)}</b>
-      <small>${snEsc(snWhen(x.time))}${x.host ? ` · компьютер «${snEsc(x.host)}»` : ""}${x.version ? " · Dewiar " + snEsc(x.version) : ""} · ${x.format === "zip" ? "открытый" : x.encrypted ? "закрытый" : "без пароля"}</small></span></div>
+      <small>${snEsc(snWhen(x.time))}${x.host ? ` · компьютер «${snEsc(x.host)}»` : ""}${x.version ? " · ai_help " + snEsc(x.version) : ""} · ${x.format === "zip" ? "открытый" : x.encrypted ? "закрытый" : "без пароля"}</small></span></div>
     <div class="sn-has">${snHas(x).map(t => `<span>${snEsc(t)}</span>`).join("")}</div>
     ${x.stats?.content?'<p class="sn-note">При добавлении в существующую рабочую папку каталог контента сохранится в отдельной рабочей папке рядом. При замене восстановится каталог из слепка. Автоматические отправки останутся остановленными; потребуется проверка аккаунтов и медиа.</p>':''}
     ${x.encrypted ? (needPw ? `<label class="sn-pw"><input type="password" id="sn-rpw" placeholder="пароль этого слепка" aria-label="Пароль слепка"></label>`

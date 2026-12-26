@@ -92,11 +92,11 @@ with sync_playwright() as p:
     ok("Включить" in card and "Специальные возможности" in card, f"карточка «Управлять приложениями» в настройках: {card[:90]}")
     opened = pg.evaluate("() => { let w = ''; D.openSettings = (x) => { w = x; return true; }; document.querySelector('#hands-go').click(); return w; }")
     ok(opened == "accessibility", "кнопка открывает «Специальные возможности»")
-    # основная сборка без «рук» (Dewiar.apk ставится без предупреждений Android) — карточка ведёт к версии с руками
+    # основная сборка без «рук» (ai_help.apk ставится без предупреждений Android) — карточка ведёт к версии с руками
     url = pg.evaluate("""() => { D.handsState = () => "none"; let u = ""; D.openUrl = (x) => { u = x; return true; };
         renderSettings(); const b = document.querySelector('#hands-dl'); if (b) b.click(); return u; }""")
     card2 = pg.evaluate("() => { const c = document.querySelector('#hands-card'); return c ? c.innerText : ''; }")
-    ok(url.endswith("/Dewiar-hands.apk") and "расширенная версия" in card2, f"в основной сборке — «Скачать версию с «руками»»: {url}")
+    ok(url.endswith("/ai_help-hands.apk") and "расширенная версия" in card2, f"в основной сборке — «Скачать версию с «руками»»: {url}")
     ok(not errors, f"без ошибок страницы {errors[:2]}")
     b.close()
 print("ALL OK" if not fails else f"ошибок: {len(fails)}")

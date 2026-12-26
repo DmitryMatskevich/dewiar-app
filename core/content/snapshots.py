@@ -20,11 +20,11 @@ FORMAT='dewiar-content-snapshot/1'
 def check(c):
     c.execute('PRAGMA trusted_schema=OFF')
     version=c.execute('PRAGMA user_version').fetchone()[0]
-    if not 1<=version<=SCHEMA_VERSION:raise ValueError('Версия каталога в копии не поддерживается этим Dewiar')
+    if not 1<=version<=SCHEMA_VERSION:raise ValueError('Версия каталога в копии не поддерживается этим ai_help')
     if c.execute('PRAGMA quick_check').fetchall()!=[('ok',)]:raise ValueError('Каталог в копии повреждён')
     if c.execute('PRAGMA foreign_key_check').fetchone():raise ValueError('Связи каталога в копии повреждены')
     tables={r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    if not {'materials','revisions','site_profiles','request_keys'}<=tables:raise ValueError('В копии нет каталога контента Dewiar')
+    if not {'materials','revisions','site_profiles','request_keys'}<=tables:raise ValueError('В копии нет каталога контента ai_help')
     return version,tables
 
 

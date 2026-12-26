@@ -1,7 +1,7 @@
-# Dewiar на своём сервере и сайте
+# ai_help на своём сервере и сайте
 
 Для владельца сайта и администратора: как выпускать обновления, раздавать модели и готовые настройки, поднять
-сервер речи и держать Dewiar включённым круглосуточно. Сайт dewiar.pro (облако, вход, боты Telegram и MAX) в эту
+сервер речи и держать ai_help включённым круглосуточно. Сайт dewiar.pro (облако, вход, боты Telegram и MAX) в эту
 копию не входит.
 
 ## Выпуск версии одной командой
@@ -14,19 +14,19 @@ android/tools/build_apk.sh                       # приложение Android 
 
 Клиенты видят новую версию сами («Доступна версия…»), текст «Что нового» берётся из `RELEASE_NOTES.md`.
 
-## Ассистент круглосуточно: `dewiar-server`
+## Ассистент круглосуточно: `ai_help-server`
 
 Тот же пакет на сервере (Ubuntu/Debian, без экрана и звука) берёт большие задачи с телефона, отвечает в Telegram,
 ведёт напоминания и календари, даже когда домашний компьютер выключен. Для телефона это ещё один компьютер в
 вашем аккаунте.
 
 ```bash
-sudo apt install ./dewiar-assistant_X.Y.Z_all.deb
-sudo dewiar-server setup      # логин dewiar.pro, адрес и имя модели (пусто — модели Dewiar по аккаунту)
-sudo dewiar-server status     # log — журнал, restart | stop | remove
+sudo apt install ./ai-help-assistant_X.Y.Z_all.deb
+sudo ai_help-server setup      # логин dewiar.pro, адрес и имя модели (пусто — модели ai_help по аккаунту)
+sudo ai_help-server status     # log — журнал, restart | stop | remove
 ```
 
-Служба `dewiar-server.service` работает от пользователя `dewiar-assistant`, данные — в `/var/lib/dewiar-assistant`.
+Служба `ai_help-server.service` работает от пользователя `ai-help-assistant`, данные — в `/var/lib/ai-help-assistant`.
 Пароль никуда не записывается — только токен входа. Есть Ollama или vLLM рядом — укажите его адрес
 (`http://127.0.0.1:11434/v1`), и задачи будут думать своей моделью.
 
@@ -43,13 +43,13 @@ sudo dewiar-server status     # log — журнал, restart | stop | remove
 **Как выложить на сервер.** Первый раз выполните команду, она скачает на сервер все модели (≈0,7 ГБ) и положит пакет:
 
 ```bash
-python3 tools/publish_update.py dewiar-assistant_X.Y.Z_all.deb /var/www/dewiar.pro/dwrapp --models
+python3 tools/publish_update.py ai-help-assistant_X.Y.Z_all.deb /var/www/dewiar.pro/dwrapp --models
 ```
 
 Для каждой следующей версии достаточно так:
 
 ```bash
-python3 tools/publish_update.py dewiar-assistant_X.Y.Z_all.deb /var/www/dewiar.pro/dwrapp --notes "Что нового"
+python3 tools/publish_update.py ai-help-assistant_X.Y.Z_all.deb /var/www/dewiar.pro/dwrapp --notes "Что нового"
 ```
 
 Путь к папке укажите свой. Главное — чтобы сайт отдавал её как `https://dewiar.pro/dwrapp/`. Нужен только Python 3,
@@ -68,13 +68,13 @@ location /dwrapp/ { alias /var/www/dewiar.pro/dwrapp/; location ~ /\. { deny all
 
 Три способа, от простого к «ноль кликов»:
 
-1. **Файл.** Настройте Dewiar у себя → «Подключение» → «Экспортировать» (ключи по умолчанию не
+1. **Файл.** Настройте ai_help у себя → «Подключение» → «Экспортировать» (ключи по умолчанию не
    попадают в файл). Отправьте файл `.dewiar` — у пользователя он откроется двойным щелчком.
-2. **Адрес сервера.** `server/install-server.sh` сам создаёт `/etc/dewiar-server/dewiar.json`
-   и отдаёт его по адресу `http://сервер:8090/.well-known/dewiar.json`. Пользователь вводит
+2. **Адрес сервера.** `server/install-server.sh` сам создаёт `/etc/ai_help-server/ai_help.json`
+   и отдаёт его по адресу `http://сервер:8090/.well-known/ai_help.json`. Пользователь вводит
    `сервер:8090` и код доступа — всё. Если перенесёте файл на свой домен
-   (`https://dewiar.ru/.well-known/dewiar.json`), достаточно ввести `dewiar.ru`.
-   Кнопка для сайта: `<a href="dewiar://connect?server=dewiar.ru">Подключить Dewiar</a>`.
+   (`https://dewiar.ru/.well-known/ai_help.json`), достаточно ввести `dewiar.ru`.
+   Кнопка для сайта: `<a href="dewiar://connect?server=dewiar.ru">Подключить ai_help</a>`.
    Клиенты при каждом запуске тихо обновляют с этого адреса модель, распознавание, голос и навыки.
    Программы MCP и разрешения так не меняются — для них нужно согласие пользователя.
 3. **Свой пакет.** Положите свой `provision.json` (пример — `server/dewiar.example.json`) и соберите:
@@ -84,7 +84,7 @@ location /dwrapp/ { alias /var/www/dewiar.pro/dwrapp/; location ~ /\. { deny all
 В описании можно попросить код доступа: `"key": {"required": true, "hint": "…"}`, а в адресах
 и ключах написать `${KEY}` — туда подставится код, который введёт пользователь.
 
-## Сервер речи и моделей: Dewiar Server
+## Сервер речи и моделей: ai_help Server
 
 Папка `server/` ставится на машину с GPU (там же, где vLLM):
 

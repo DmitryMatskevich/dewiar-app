@@ -2,7 +2,7 @@
 говорит»). Ищем как обычный поисковик картинок — так находится что угодно, от рун до новой модели телефона:
   1. свой SearXNG, если задан (Настройки → tools.search_url; categories=images);
   2. DuckDuckGo Картинки (тот же поисковик, что у web_search; безопасный поиск включён);
-  3. то же через сервер Dewiar (?p=/images), если поисковик из сети пользователя не открывается;
+  3. то же через сервер ai_help (?p=/images), если поисковик из сети пользователя не открывается;
   4. Wikimedia Commons — запасной путь: свободные изображения с автором и лицензией.
 Миниатюры поисковика идут с его же прокси (их можно показывать), крупно — оригинал с сайта, не открылся — миниатюра.
 Адреса подменяются переменными DEWIAR_DDG_URL и DEWIAR_COMMONS_API (тесты, зеркала)."""
@@ -17,7 +17,7 @@ import httpx
 log = logging.getLogger("dewiar.images")
 API = os.environ.get("DEWIAR_COMMONS_API") or "https://commons.wikimedia.org/w/api.php"
 DDG = (os.environ.get("DEWIAR_DDG_URL") or "https://duckduckgo.com").rstrip("/")
-UA = {"User-Agent": "Dewiar/0.38 (voice assistant; https://dewiar.pro)"}
+UA = {"User-Agent": "ai_help/0.38 (voice assistant; https://dewiar.pro)"}
 BROWSER = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
            "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.6"}
 SKIP = re.compile(r"\b(?:logo|icon|flag of|coat of arms|map of|locator|signature|svg)\b", re.I)
@@ -117,14 +117,14 @@ def commons(query, n=4, width=480):
 
 
 def search(query, n=4, searx_url="", via=None):
-    """Картинки по запросу: SearXNG → DuckDuckGo → сервер Dewiar → Commons; первый, кто нашёл. -> [items]
+    """Картинки по запросу: SearXNG → DuckDuckGo → сервер ai_help → Commons; первый, кто нашёл. -> [items]
     (ошибки путей — в журнал; не ответил никто — последняя ошибка)."""
     q = (query or "").strip()
     if not q:
         return []
     ways = ([("SearXNG", lambda: searx(searx_url, q, n))] if searx_url else []) + [("DuckDuckGo", lambda: ddg(q, n))]
     if via:
-        ways.append(("сервер Dewiar", lambda: [_web_item(x.get("src", ""), x.get("full", ""), x.get("page", ""), x.get("title", ""))
+        ways.append(("сервер ai_help", lambda: [_web_item(x.get("src", ""), x.get("full", ""), x.get("page", ""), x.get("title", ""))
                                               for x in via("images", q) if x.get("src")][:n]))
     ways.append(("Wikimedia Commons", lambda: commons(q, n)))
     err, answered = None, False

@@ -2,7 +2,7 @@
 
 Два режима, оба без токенов и без Hugging Face:
 
-1) Синтетическая русская встреча (проверка всего пути Dewiar: распознавание со временем слов → отдельный процесс
+1) Синтетическая русская встреча (проверка всего пути ai_help: распознавание со временем слов → отдельный процесс
    sherpa-onnx → выравнивание → «Вы» по профилю голоса):
      python -B tools/diar_bench.py synthetic --models ~/diar-models
    В папке моделей (всё — релизы k2-fsa/sherpa-onnx на GitHub):
@@ -11,7 +11,7 @@
      vits-piper-ru_RU-{dmitri,irina,denis,ruslan}-medium-int8/   (tts-models, голоса Piper; нужен pip piper-tts)
      sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16/   (asr-models, GigaAM v3 с пунктуацией)
    GigaAM здесь подключён через sherpa-onnx с тем же интерфейсом, что onnx-asr (recognize / with_timestamps):
-   в стенде нет кэша Hugging Face, а код Dewiar (stt.tokens_to_words, pipeline, speaker) — настоящий.
+   в стенде нет кэша Hugging Face, а код ai_help (stt.tokens_to_words, pipeline, speaker) — настоящий.
 
 2) Свои записи с эталоном (DER, число говорящих, время):
      python -B tools/diar_bench.py der --models ~/diar-models --wav встреча.wav --rttm эталон.rttm [--threshold 0.4:0.8:0.1]
@@ -40,7 +40,7 @@ RATE = 16000
 # ---------- модели и окружение ----------
 
 def setup_state(models):
-    """Отдельный STATE_DIR: модель голоса для speaker.py — копия из папки стенда; рабочие данные Dewiar не трогаем."""
+    """Отдельный STATE_DIR: модель голоса для speaker.py — копия из папки стенда; рабочие данные ai_help не трогаем."""
     state = Path(tempfile.mkdtemp(prefix="dewiar-diar-bench-"))
     os.environ["DEWIAR_STATE_DIR"] = str(state)
     from speaker import MODEL_NAME

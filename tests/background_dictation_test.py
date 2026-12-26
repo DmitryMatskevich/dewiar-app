@@ -365,24 +365,24 @@ class Background(unittest.TestCase):
     PASTE = [(55, True, 8), (9, True, 8), (9, False, 8), (55, False, 0)]
 
     def test_paste_goes_to_the_active_application(self):
-        state, keys = self.mac(42, [(100, 'Dewiar', 3), (42, 'Заметки', 0)])
+        state, keys = self.mac(42, [(100, 'ai_help', 3), (42, 'Заметки', 0)])
         self.assertEqual(paste_into_focus(), 'Заметки')
         self.assertEqual(keys, self.PASTE)
         self.assertEqual(state.raised, [])
 
     def test_dewiar_active_returns_to_the_application_behind_it(self):
-        state, keys = self.mac(100, [(100, 'Dewiar', 0), (1, 'Window Server', 0), (77, 'Telegram', 0), (42, 'Заметки', 0)])
+        state, keys = self.mac(100, [(100, 'ai_help', 0), (1, 'Window Server', 0), (77, 'Telegram', 0), (42, 'Заметки', 0)])
         self.assertEqual(paste_into_focus(), 'Telegram')
         self.assertEqual(state.raised, [(('app', 77), 'AXFrontmost', True)])
         self.assertEqual(keys, self.PASTE)
 
     def test_no_keys_when_switch_fails_or_field_is_secret(self):
-        state, keys = self.mac(100, [(100, 'Dewiar', 0), (77, 'Telegram', 0)], switches=False)
+        state, keys = self.mac(100, [(100, 'ai_help', 0), (77, 'Telegram', 0)], switches=False)
         with self.assertRaisesRegex(RuntimeError, 'перейти в «Telegram»'):paste_into_focus()
         state2, keys2 = self.mac(77, [(77, 'Safari', 0)], subrole='AXSecureTextField')
         with self.assertRaisesRegex(RuntimeError, 'пароля'):paste_into_focus()
         self.assertEqual(keys + keys2, [])
-        state3, keys3 = self.mac(0, [(100, 'Dewiar', 0)])
+        state3, keys3 = self.mac(0, [(100, 'ai_help', 0)])
         with self.assertRaisesRegex(RuntimeError, 'куда вставить'):paste_into_focus()
         self.assertEqual(keys3, [])
 
@@ -407,7 +407,7 @@ class Background(unittest.TestCase):
         self.assertEqual(keys, [])
 
     def test_unknown_active_application_uses_the_topmost_window(self):
-        state, keys = self.mac(0, [(77, 'Telegram', 0), (100, 'Dewiar', 0)])
+        state, keys = self.mac(0, [(77, 'Telegram', 0), (100, 'ai_help', 0)])
         self.assertEqual(paste_into_focus(), 'Telegram')
         self.assertEqual(state.raised, [])
         self.assertEqual(keys, self.PASTE)

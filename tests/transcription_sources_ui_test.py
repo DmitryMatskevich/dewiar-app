@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
     ui = Path(folder)/'ui'; shutil.copytree(ROOT/'ui',ui)
-    (ui/'assets/dewiar.js').write_text('''
+    (ui/'assets/ai_help.js').write_text('''
 window.__clip='';window.__browserCalls=[];window.__browserResult={url:'https://youtu.be/from-tab'};
 window.__browsers=[{id:'safari',name:'Safari'},{id:'yandex',name:'Яндекс Браузер'}];
 window.api=()=>({clipboard_text:async()=>__clip,transcription_browsers:async()=>__browsers,

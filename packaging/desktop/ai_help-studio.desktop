@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Dewiar — студия
+Name=ai_help — студия
 Comment=Персонажи, модели, голос и микрофон
-Exec=/usr/bin/dewiar --settings
-Icon=dewiar
+Exec=/usr/bin/ai_help --settings
+Icon=ai_help
 Terminal=false
 Categories=Utility;Settings;
-StartupWMClass=Dewiar
+StartupWMClass=ai_help

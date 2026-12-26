@@ -144,7 +144,7 @@ class Pad:
         return self.tabs()
 
     def delete(self, name):
-        """В корзину (как всё удаление в Dewiar); последняя вкладка не удаляется — очищается."""
+        """В корзину (как всё удаление в ai_help); последняя вкладка не удаляется — очищается."""
         p = self._path(name)
         if not p.is_file():
             return self.tabs()

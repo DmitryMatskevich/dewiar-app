@@ -39,10 +39,10 @@ function clRender() {
   if (!CL.cur && people.length && !$("#cl-invite").offsetParent) clOpen((people.find(p => p.unread) || people[0]).pid);   // пришли по строке «💌» виджета — сразу та переписка
   else clHead();
 }
-/* Зовут в «Близкие» из «Рефералов» (тот, кто пригласил вас в Dewiar, или кого пригласили вы) — согласие здесь */
+/* Зовут в «Близкие» из «Рефералов» (тот, кто пригласил вас в ai_help, или кого пригласили вы) — согласие здесь */
 function clOffers(list) {
   $("#cl-offers").innerHTML = list.map(o => `<div class="cl-of"><b>${clEsc(o.name)} зовёт вас в «Близкие»</b>
-      <span>Вы связаны приглашением в Dewiar. Согласитесь — помощники смогут передавать друг другу сообщения, можно будет созваниваться.</span>
+      <span>Вы связаны приглашением в ai_help. Согласитесь — помощники смогут передавать друг другу сообщения, можно будет созваниваться.</span>
       <div class="actions" style="margin:8px 0 0"><button class="btn primary small" data-y="${clEsc(o.pid)}">Принять</button><button class="btn small" data-n="${clEsc(o.pid)}">Не сейчас</button></div></div>`).join("");
   $$("#cl-offers [data-y], #cl-offers [data-n]").forEach(b => b.onclick = async () => {
     const pid = b.dataset.y || b.dataset.n, yes = !!b.dataset.y; b.disabled = true;
@@ -57,7 +57,7 @@ function clHead() {
   if (!p) { $("#cl-msgs").innerHTML = ""; return; }
   clAva($("#cl-ava"), p.pid, p.name, p.face);
   $("#cl-who").textContent = p.name;
-  $("#cl-devs").textContent = (p.about ? p.about + " · " : "") + ((p.devs || []).length ? "устройств: " + p.devs.length + " · сообщения шифруются" : "ещё не открывал Dewiar после приглашения");
+  $("#cl-devs").textContent = (p.about ? p.about + " · " : "") + ((p.devs || []).length ? "устройств: " + p.devs.length + " · сообщения шифруются" : "ещё не открывал ai_help после приглашения");
   $("#cl-devs").title = p.about || "";
   $("#cl-call").style.display = $("#cl-vcall").style.display = (p.devs || []).length ? "" : "none";
   $("#cl-pick").textContent = CL.pick ? "Готово" : "Удалить сообщения";
@@ -71,8 +71,8 @@ async function clOpen(pid) {
   clMsgs();
 }
 /* «Отправлено» ✓, «Доставлено» ✓✓, «Прочитано» ✓✓ цветом (24.10, владелец: «не понятно, прочитал ли человек сообщение,
-   дошло ли оно»). sid — номер письма в ящике близкого; marks — до какого номера его Dewiar забрал и открыл переписку. */
-const CL_TICK = { sent: ["Отправлено — его Dewiar ещё не забирал почту", "M5 12.5l4 4 9-9"],
+   дошло ли оно»). sid — номер письма в ящике близкого; marks — до какого номера его ai_help забрал и открыл переписку. */
+const CL_TICK = { sent: ["Отправлено — его ai_help ещё не забирал почту", "M5 12.5l4 4 9-9"],
   dlv: ["Доставлено — ещё не прочитано", "M2.5 12.5l4 4 9-9M10.5 15.5l1 1 9-9"],
   read: ["Прочитано", "M2.5 12.5l4 4 9-9M10.5 15.5l1 1 9-9"] };
 function clMark(m) {
@@ -225,8 +225,8 @@ async function clInvite(renew) {
     $("#cl-invite").style.display = ""; $("#cl-qr").innerHTML = seal || qrSvg(code); $("#cl-qr").classList.toggle("seal", !!seal); $("#cl-inv-link").textContent = d.link;
     $("#cl-inv-qr").textContent = seal ? "Показать обычный QR" : "";
     $("#cl-inv-qr").onclick = (e) => { e.preventDefault(); const isSeal = $("#cl-qr").classList.contains("seal");
-      $("#cl-qr").innerHTML = isSeal ? qrSvg(code) : seal; $("#cl-qr").classList.toggle("seal", !isSeal); $("#cl-inv-qr").textContent = isSeal ? "Показать печать Dewiar" : "Показать обычный QR"; };
-    $("#cl-inv-copy").onclick = () => navigator.clipboard.writeText(`Добавь меня в «Близкие» в Dewiar — наши помощники смогут передавать друг другу сообщения: ${d.link}`)
+      $("#cl-qr").innerHTML = isSeal ? qrSvg(code) : seal; $("#cl-qr").classList.toggle("seal", !isSeal); $("#cl-inv-qr").textContent = isSeal ? "Показать печать ai_help" : "Показать обычный QR"; };
+    $("#cl-inv-copy").onclick = () => navigator.clipboard.writeText(`Добавь меня в «Близкие» в ai_help — наши помощники смогут передавать друг другу сообщения: ${d.link}`)
       .then(() => toast("Ссылка скопирована"), () => toast(d.link));
     r.className = "res"; r.textContent = "";
   } catch (e) { r.className = "res bad"; r.textContent = e.message; }

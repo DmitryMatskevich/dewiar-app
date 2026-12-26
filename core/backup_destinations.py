@@ -35,7 +35,7 @@ def _web_destination_url(provider, target):
 
     The URL contains only a user-supplied folder path/ID, never a token or a
     credential.  Opening the default browser preserves the user's existing
-    Yandex/Google session and therefore deliberately does not use Dewiar's
+    Yandex/Google session and therefore deliberately does not use ai_help's
     isolated browser profile.
     """
     if provider == "yandex":

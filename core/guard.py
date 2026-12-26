@@ -59,7 +59,7 @@ def _win_system():
 
 def protected():
     """-> (точные пути, которые трогать нельзя; корни, внутри которых нельзя ничего).
-    /home, /tmp, /media, /mnt, /opt, /run защищены только сами — внутри них работать можно (кроме /opt/dewiar).
+    /home, /tmp, /media, /mnt, /opt, /run защищены только сами — внутри них работать можно (кроме /opt/ai_help).
     Считается при каждом вызове: WORKSPACE и папки ассистента могут меняться."""
     home = _home()
     exact = {home} | {_norm(home / f) for f in HOME_FOLDERS}
@@ -72,7 +72,7 @@ def protected():
     else:
         exact |= {Path("/")} | {Path(p) for p in SYSTEM_UNIX}
         inside |= {Path(p) for p in SYSTEM_UNIX if p not in ("/home", "/tmp", "/media", "/mnt", "/opt", "/run")}
-        inside.add(Path("/opt/dewiar"))
+        inside.add(Path("/opt/ai_help"))
         if MAC:
             # /etc и /var на Mac — ссылки. Обе стороны сравнения должны быть каноническими.
             exact = {_norm(p) for p in exact}
@@ -411,7 +411,7 @@ def _ok(p):
 def _wrap(f, name):
     def g(p, *a, **k):
         if k.get("dir_fd") is None and not _ok(p):     # dir_fd — изнутри rmtree, корень уже проверен
-            raise PermissionError(f"Dewiar: удалять можно только в папке задачи и во временной папке, а не «{p}». "
+            raise PermissionError(f"ai_help: удалять можно только в папке задачи и во временной папке, а не «{p}». "
                                   "Если нужно удалить что-то другое — попроси пользователя.")
         return f(p, *a, **k)
     g.__name__ = name

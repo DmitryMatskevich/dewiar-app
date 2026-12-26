@@ -14,7 +14,7 @@ def main():
     parser.add_argument('--live',action='store_true',required=True)
     parser.add_argument('--report',type=Path,required=True)
     args=parser.parse_args()
-    config=Path.home()/'Library/Application Support/Dewiar'
+    config=Path.home()/'Library/Application Support/ai_help'
     meta=json.loads((config/'state/core-port.json').read_text())
     token=(config/'token').read_text().strip()
     with connect(f"ws://127.0.0.1:{meta['port']}",proxy=None) as ws:

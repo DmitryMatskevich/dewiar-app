@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ядро Dewiar: настройки, персонажи, Engine (слух, мозг, голос) и Bridge — WebSocket для интерфейса на 127.0.0.1.
+"""Ядро ai_help: настройки, персонажи, Engine (слух, мозг, голос) и Bridge — WebSocket для интерфейса на 127.0.0.1.
 Linux: служба пользователя (systemd --user); Windows: ядро запускает интерфейс (ui/app.py), без консоли.
 
     python3 core/main.py              # обычный запуск
@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--log", help="писать журнал в файл (Windows: без консоли)")
     ap.add_argument("--server", action="store_true",
                     help="режим сервера: без микрофона и звука — задачи с телефона, синхронизация, Telegram, напоминания "
-                         "круглосуточно (packaging/dewiar-server.service)")
+                         "круглосуточно (packaging/ai_help-server.service)")
     args = ap.parse_args()
     owner_pid = int(os.environ.pop("DEWIAR_CORE_OWNER_PID", "0"))
     if owner_pid and os.getppid() != owner_pid:
@@ -90,12 +90,12 @@ def main():
     fail = STATE_DIR / "core.fail"            # почему ядро не запустилось — интерфейс прочтёт и объяснит (антивирус?); удачный запуск его стирает
     try:
         import net
-        net.install()                          # прокси для серверов Dewiar — во всех запросах программы
+        net.install()                          # прокси для серверов ai_help — во всех запросах программы
         from bridge import Bridge
         from engine import Engine
         from personas import Personas
 
-        log.info("Dewiar %s — запуск ядра", VERSION)
+        log.info("ai_help %s — запуск ядра", VERSION)
         migrate_from_cortex()
         settings = Settings()
         import egress                                       # стоп-кран и журнал «что уходило наружу» — до первых соединений
@@ -145,7 +145,7 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     while not done.wait(0.5):                   # ждём по 0,5 с, а не бесконечно: так Python успевает обработать Ctrl+C
         if owner_pid and os.getppid() != owner_pid:
-            log.info("Окно Dewiar завершилось — останавливаю его ядро")
+            log.info("Окно ai_help завершилось — останавливаю его ядро")
             break
     engine.shutdown()
 

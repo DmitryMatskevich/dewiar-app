@@ -1,6 +1,6 @@
 """Отдельный процесс разбиения по участникам: sherpa-onnx живёт только здесь, ядро его не импортирует.
 
-Запуск: собранное приложение — «Dewiar --diarize-worker» (tools/macos_entry.py), из исходников —
+Запуск: собранное приложение — «ai_help --diarize-worker» (tools/macos_entry.py), из исходников —
 «python -B core/diarization/worker.py». На stdin — задача JSON:
   {"wav", "segmentation", "embedding", "num_speakers": 0, "max_speakers": 0, "threshold": 0.5,
    "num_threads": 2, "min_duration_on": 0.3, "min_duration_off": 0.5}

@@ -19,7 +19,7 @@ for a in "$@"; do
 done
 mkdir -p "$DEST"; DEST="$(cd "$DEST" && pwd)"
 VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' "$ROOT/core/version.py")
-echo "== Dewiar $VERSION → $DEST"
+echo "== ai_help $VERSION → $DEST"
 
 if [ "$DOCKER" = 1 ]; then
   command -v docker >/dev/null || { echo "Нет docker"; exit 1; }
@@ -42,14 +42,14 @@ else
   echo "== Компактный установщик Windows (<30 МБ, библиотеки скачивает при установке)"; "$ROOT/tools/build_win.sh" --online
 fi
 
-DEB="$ROOT/dist/dewiar-assistant_${VERSION}_all.deb"
-EXE="$ROOT/dist/Dewiar-Setup-$VERSION.exe"
+DEB="$ROOT/dist/ai-help-assistant_${VERSION}_all.deb"
+EXE="$ROOT/dist/ai_help-Setup-$VERSION.exe"
 [ -f "$DEB" ] && [ -f "$EXE" ] || { echo "Сборка не получилась — пакетов нет в dist/"; exit 1; }
 NOTES=()
 [ -f "$ROOT/RELEASE_NOTES.md" ] && NOTES=(--notes "$(cat "$ROOT/RELEASE_NOTES.md")")
 echo "== Выкладываю на сайт"
 python3 "$ROOT/tools/publish_update.py" "$EXE" "$DEB" "$DEST" "${NOTES[@]}" "${EXTRA[@]}"
-ONL="$ROOT/dist/Dewiar-Setup-$VERSION-online.exe"
+ONL="$ROOT/dist/ai_help-Setup-$VERSION-online.exe"
 [ -f "$ONL" ] && cp "$ONL" "$DEST/" && echo "Компактный установщик: $(basename "$ONL")"
 echo
 echo "Готово. Ссылки для скачивания (если папка отдаётся как https://dewiar.pro/dwrapp/):"

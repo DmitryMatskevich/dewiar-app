@@ -1,4 +1,4 @@
-"""Obsidian: подключение хранилища — заметки ассистента в папке «Dewiar» хранилища, правки с обеих сторон,
+"""Obsidian: подключение хранилища — заметки ассистента в папке «ai_help» хранилища, правки с обеих сторон,
 удаления — в корзину, конфликт — обе версии; поиск по всему хранилищу; чтение «obsidian:…» только внутри хранилища;
 найденные на компьютере хранилища Obsidian."""
 import json, os, sys, tempfile, time
@@ -92,22 +92,22 @@ ok(not any(h["kind"] == "obsidian" for h in rc.search("Тбилиси отель
 pub = ob.forget()
 ok(not pub["connected"] and (mir / "Заметки/Идеи.md").is_file(), "отключили — папка DEWIAR в хранилище осталась")
 
-# Хранилище с прежней папкой «Dewiar»: заметка, положенная туда в Obsidian, доходит до ассистента; папка становится
+# Хранилище с прежней папкой «ai_help»: заметка, положенная туда в Obsidian, доходит до ассистента; папка становится
 # заметной «DEWIAR»; служебные файлы ассистента в хранилище не выносятся
 v2 = tmp / "Хранилище 2"
 (v2 / ".obsidian").mkdir(parents=True)
 (v2 / ".obsidian/appearance.json").write_text(json.dumps({"cssTheme": "Minimal", "enabledCssSnippets": ["мой"]}), encoding="utf-8")
-(v2 / "Dewiar/Память").mkdir(parents=True)
-(v2 / "Dewiar/Память/Обо мне.md").write_text((root / "Память/Обо мне.md").read_text(encoding="utf-8"), encoding="utf-8")
-(v2 / "Dewiar/Запомнить на будущее.md").write_text("# Запомнить\n\nКривая забывания Эббингауза — эффект сбережения.\n", encoding="utf-8")
-(v2 / "Dewiar/Идеи").mkdir()
-(v2 / "Dewiar/Идеи/Сад.md").write_text("# Сад\n\nтеплица из поликарбоната\n", encoding="utf-8")
+(v2 / "ai_help/Память").mkdir(parents=True)
+(v2 / "ai_help/Память/Обо мне.md").write_text((root / "Память/Обо мне.md").read_text(encoding="utf-8"), encoding="utf-8")
+(v2 / "ai_help/Запомнить на будущее.md").write_text("# Запомнить\n\nКривая забывания Эббингауза — эффект сбережения.\n", encoding="utf-8")
+(v2 / "ai_help/Идеи").mkdir()
+(v2 / "ai_help/Идеи/Сад.md").write_text("# Сад\n\nтеплица из поликарбоната\n", encoding="utf-8")
 (root / "Память/Уроки задач.md").write_text("# Уроки задач\n\n- служебное\n", encoding="utf-8")
-s.update({"obsidian": {"folder": "Dewiar"}})
+s.update({"obsidian": {"folder": "ai_help"}})
 ob.index_info = lambda: {"name": "Лира", "days": [{"day": "2026-10-03", "label": "3 октября 2026", "title": "День, когда получилось", "mood": "🌿"}]}
 st = ob.connect(str(v2))
 m2 = v2 / "DEWIAR"
-ok(m2.is_dir() and "Dewiar" not in os.listdir(v2) and ob.public()["folder"] == "DEWIAR", "прежняя папка «Dewiar» стала заметной «DEWIAR»")
+ok(m2.is_dir() and "ai_help" not in os.listdir(v2) and ob.public()["folder"] == "DEWIAR", "прежняя папка «ai_help» стала заметной «DEWIAR»")
 ok((root / "Заметки/Запомнить на будущее.md").is_file() and "Эббингауза" in (root / "Заметки/Запомнить на будущее.md").read_text(encoding="utf-8")
    and (root / "Заметки/Идеи/Сад.md").is_file(), "заметка, положенная прямо в DEWIAR (и в свою подпапку), — у ассистента в «Заметках»")
 ok((m2 / "Запомнить на будущее.md").is_file() and not (m2 / "Заметки/Запомнить на будущее.md").exists() and not (m2 / "Заметки/Идеи/Сад.md").exists(),

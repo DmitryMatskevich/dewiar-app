@@ -121,7 +121,7 @@ class ScreenshotSourcesTest(unittest.TestCase):
             {'kCGWindowNumber':1,'kCGWindowOwnerName':'Front','kCGWindowBounds':{'X':0,'Y':0,'Width':100,'Height':100}},
             {'kCGWindowNumber':2,'kCGWindowOwnerName':'Covered','kCGWindowBounds':{'X':10,'Y':10,'Width':80,'Height':80}},
             {'kCGWindowNumber':3,'kCGWindowOwnerName':'Side','kCGWindowBounds':{'X':100,'Y':0,'Width':100,'Height':100}},
-            {'kCGWindowNumber':4,'kCGWindowOwnerName':'Dewiar','kCGWindowBounds':{'X':200,'Y':0,'Width':100,'Height':100}},
+            {'kCGWindowNumber':4,'kCGWindowOwnerName':'ai_help','kCGWindowBounds':{'X':200,'Y':0,'Width':100,'Height':100}},
             {'kCGWindowNumber':5,'kCGWindowOwnerName':'Hidden','kCGWindowIsOnscreen':False},
             {'kCGWindowNumber':6,'kCGWindowOwnerName':'Overlay','kCGWindowLayer':3},
         ]

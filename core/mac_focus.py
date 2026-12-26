@@ -2,7 +2,7 @@
 import subprocess
 import threading
 
-SHORTCUTS = {True: 'Dewiar — Не беспокоить — Вкл', False: 'Dewiar — Не беспокоить — Выкл'}
+SHORTCUTS = {True: 'ai_help — Не беспокоить — Вкл', False: 'ai_help — Не беспокоить — Выкл'}
 _lock = threading.Lock()
 
 

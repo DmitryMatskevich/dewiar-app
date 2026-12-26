@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Звонок — Dewiar</title>
+<title>Звонок — ai_help</title>
 <link rel="icon" href="assets/logo-white.png">
 <style>
   html, body { margin: 0; height: 100%; background: #0a0b10; color: #fff; font: 15px/1.4 "Manrope", "Ubuntu", system-ui, sans-serif; }
@@ -11,8 +11,8 @@
 </style>
 </head>
 <body>
-<div id="wait">Подключаюсь к Dewiar…</div>
-<script src="assets/dewiar.js"></script>
+<div id="wait">Подключаюсь к ai_help…</div>
+<script src="assets/ai_help.js"></script>
 <script src="assets/call.js"></script>
 <script>
 /* Звонок «Близким» на компьютере (открывает ядро: core/close.py → callpage.py). Ядро даёт данные звонка (call_info),
@@ -25,7 +25,7 @@ core.on("hello", async () => {
   let info;
   try { info = await core.call("call_info", { call: CALL }); } catch (e) { document.getElementById("wait").textContent = "Звонок не найден — " + e.message; return; }
   document.getElementById("wait").remove();
-  document.title = (info.role === "caller" ? "Звонок: " : "Звонит: ") + info.peer.name + " — Dewiar";
+  document.title = (info.role === "caller" ? "Звонок: " : "Звонит: ") + info.peer.name + " — ai_help";
   DewiarCall.start({ role: info.role, peer: info.peer, video: !!info.video, call: info.call, offer: info.offer || "",
     transport: {
       send: (s) => core.call("call_sig", { call: CALL, s }),
@@ -39,7 +39,7 @@ core.on("hello", async () => {
 // перестаёт опрашивать сервер каждую секунду и снова принимает звонки
 setInterval(() => { if (DewiarCall.active()) core.call("call_fast", { call: CALL, on: true }).catch(() => {}); }, 20000);
 core.on("close_sig", e => { if (e.sig && e.sig.s) DewiarCall.signal(e.peer, e.sig.s, {}); });
-core.on("offline", () => { if (!DewiarCall.active()) document.title = "Dewiar — нет связи"; });
+core.on("offline", () => { if (!DewiarCall.active()) document.title = "ai_help — нет связи"; });
 </script>
 </body>
 </html>

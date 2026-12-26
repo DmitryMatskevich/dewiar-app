@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1]
 folder = Path(tempfile.mkdtemp(prefix="meeting-video-ui-"))
 try:
     shutil.copytree(root / "ui", folder / "ui")
-    (folder / "ui/assets/dewiar.js").write_text("""
+    (folder / "ui/assets/ai_help.js").write_text("""
 window.CALLS = [];
 window.api = () => ({open_settings:async page=>CALLS.push(['open_settings',page])});
 window.STATE = {on:false, brain:true, meeting:{}, files:[], lines:[], hints:[], voice:{},

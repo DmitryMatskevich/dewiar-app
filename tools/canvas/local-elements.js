@@ -1,4 +1,4 @@
-// Dewiar's local scene element factory.
+// ai_help's local scene element factory.
 //
 // This is deliberately independent of Excalidraw.  The objects it returns
 // currently use the same persisted scene shape so the renderer can be

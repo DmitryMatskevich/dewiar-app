@@ -39,18 +39,18 @@ with sync_playwright() as p:
     page.wait_for_selector("#f-change", state="visible")
     page.evaluate("""() => {
       window.__folderCalls = [];
-      window.api = () => ({pick_folder: async () => "/tmp/New Dewiar"});
+      window.api = () => ({pick_folder: async () => "/tmp/New ai_help"});
       window.core.call = async (cmd, args) => {
         window.__folderCalls.push([cmd, args]);
-        if (cmd === "ws_set_path") return "/tmp/New Dewiar";
-        if (cmd === "ws_tree") return {root: "/tmp/New Dewiar", items: [], obsidian: {connected: false}};
+        if (cmd === "ws_set_path") return "/tmp/New ai_help";
+        if (cmd === "ws_tree") return {root: "/tmp/New ai_help", items: [], obsidian: {connected: false}};
         return {};
       };
     }""")
     page.locator("#f-change").click()
-    page.wait_for_function("document.querySelector('#f-root').textContent === '/tmp/New Dewiar'")
+    page.wait_for_function("document.querySelector('#f-root').textContent === '/tmp/New ai_help'")
     calls = page.evaluate("window.__folderCalls")
-    check(any(c[0] == "ws_set_path" and c[1]["path"] == "/tmp/New Dewiar" for c in calls),
+    check(any(c[0] == "ws_set_path" and c[1]["path"] == "/tmp/New ai_help" for c in calls),
           "кнопка реально передаёт выбранную папку ядру")
     check(page.locator("#f-change").is_enabled(), "после выбора кнопка снова доступна")
     page.evaluate("""() => {

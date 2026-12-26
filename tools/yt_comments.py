@@ -4,7 +4,7 @@
 
     python3 tools/yt_comments.py https://www.youtube.com/watch?v=lXRiHj9j9Pk > комментарии.md
 
-из папки исходников (архив dewiar-source-X.zip). Нужен yt-dlp: с 0.38.79 он ставится вместе с Dewiar — тогда /opt/dewiar/venv/bin/python
+из папки исходников (архив dewiar-source-X.zip). Нужен yt-dlp: с 0.38.79 он ставится вместе с ai_help — тогда /opt/ai_help/venv/bin/python
 вместо python3, — или pip install --user yt-dlp. На выходе — Markdown: автор, время, лайки, текст, ответы
 под своим комментарием, новые сверху. Файл можно отдать Claude — разобрать по частотности и написать черновики ответов.
 --json — то же в JSON."""
@@ -67,7 +67,7 @@ def main():
     try:
         info = fetch(a.url, a.limit)
     except ImportError:
-        sys.exit("нужен yt-dlp: pip install yt-dlp (или запустите питоном Dewiar: /opt/dewiar/venv/bin/python)")
+        sys.exit("нужен yt-dlp: pip install yt-dlp (или запустите питоном ai_help: /opt/ai_help/venv/bin/python)")
     top = thread(info)
     print(json.dumps({"title": info.get("title"), "url": info.get("webpage_url"), "comments": top}, ensure_ascii=False, indent=1)
           if a.json else markdown(info, top))

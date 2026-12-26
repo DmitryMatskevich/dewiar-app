@@ -52,7 +52,7 @@ DEFAULT = {
     'applications': [
         {'name': 'Claude', 'target': 'Claude', 'aliases': ['клод', 'клод код']},
         {'name': 'Codex', 'target': 'com.openai.codex', 'aliases': ['codex', 'кодекс', 'чатджипити', 'джипити']},
-        {'name': 'Dewiar', 'target': 'Dewiar', 'aliases': ['девиар', 'агент', 'ассистент', 'помощник']},
+        {'name': 'ai_help', 'target': 'ai_help', 'aliases': ['девиар', 'агент', 'ассистент', 'помощник']},
         {'name': 'Cursor', 'target': 'Cursor', 'aliases': ['курсор', 'редактор код']},
         {'name': 'Yandex Music', 'target': 'ru.yandex.desktop.music', 'aliases': ['yandex music', 'яндекс музыка', 'яндекс музыку', 'музыка', 'музыку', 'песни']},
         {'name': 'WhatsApp', 'target': 'WhatsApp', 'aliases': ['WhatsApp']},

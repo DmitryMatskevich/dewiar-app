@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix="dewiar-file-converter-ui-") as folder, sync_playwright() as pw:
     ui = Path(folder) / "ui"
     shutil.copytree(ROOT / "ui", ui)
-    (ui / "assets/dewiar.js").write_text('''
+    (ui / "assets/ai_help.js").write_text('''
       window.calls=[];window.api=()=>({});window.core={connected:true,_on:{},snapshot:null,
         on(k,f){(this._on[k]??=[]).push(f);return this},
         async call(cmd,args){calls.push([cmd,args]);

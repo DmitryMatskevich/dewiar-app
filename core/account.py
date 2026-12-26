@@ -1,4 +1,4 @@
-"""Аккаунт сайта Dewiar: вход логином и паролем, вопросы к Знаниям пользователя.
+"""Аккаунт сайта ai_help: вход логином и паролем, вопросы к Знаниям пользователя.
 
 Сервер (см. server/dwrapp/login.php):
   POST {сервер}/dwrapp/login.php  {"login", "password"}  → {"ok", "token", "user", "rag_url", "services"}
@@ -6,7 +6,7 @@
 services — адреса сервисов сайта для этого входа (stt, tts, tg, cloud, rag). Знания — api_rag (Bearer = api_token
 пользователя), ответ в формате chat.completion + rag_meta; список баз — api_scope рядом с ним.
 
-Храним в ~/.config/dewiar/account.json (%APPDATA%\\Dewiar на Windows, права 0600) только адрес, логин и токен;
+Храним в ~/.config/ai_help/account.json (%APPDATA%\\ai_help на Windows, права 0600) только адрес, логин и токен;
 пароль не сохраняется. Токен в студию не отдаётся. Если dewiar.pro блокирует провайдер — запросы идут через прокси net.py.
 """
 
@@ -233,7 +233,7 @@ class Account:
         """Что можно подключить: свои папки, публичные библиотеки целиком и их разделы →
         {"bases": [{kind, id, label, docs, group…}], "docs": число документов}. Кэш на 5 минут (force — обойти)."""
         if not self.logged_in():
-            raise AccountError("не выполнен вход в аккаунт Dewiar (студия → «Dewiar.pro» → «Аккаунт dewiar.pro»)")
+            raise AccountError("не выполнен вход в аккаунт ai_help (студия → «Dewiar.pro» → «Аккаунт dewiar.pro»)")
         c = getattr(self, "_scope_cache", None)
         if c and not force and time.time() - c[0] < 300:
             return c[1]
@@ -287,7 +287,7 @@ class Account:
         → {"context", "sources", "images": [{url, title}…], "found": bool}. Для уточняющих вопросов сайту уходят
         4 последние реплики. Ничего не найдено — сайт пишет в ответе «ДАННЫЕ_НЕ_НАЙДЕНЫ»."""
         if not self.logged_in():
-            raise AccountError("не выполнен вход в аккаунт Dewiar")
+            raise AccountError("не выполнен вход в аккаунт ai_help")
         msgs = [m for m in (history or []) if m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str)][-4:]
         msgs.append({"role": "user", "content": question})
         body = {"messages": msgs, "stream": False, "_sid": APP_ID,
@@ -359,7 +359,7 @@ class Account:
         """Вопрос к Знаниям пользователя на сайте → {"answer", "sources"}: здесь отвечает сам сайт (в отличие от retrieve).
         401 отмечается в problem, чтобы студия предложила войти заново."""
         if not self.logged_in():
-            raise AccountError("не выполнен вход в аккаунт Dewiar (студия → «Аккаунт»)")
+            raise AccountError("не выполнен вход в аккаунт ai_help (студия → «Аккаунт»)")
         question = (question or "").strip()
         if not question:
             raise AccountError("пустой вопрос")

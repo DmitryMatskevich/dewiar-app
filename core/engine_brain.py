@@ -1,4 +1,4 @@
-"""Движок Dewiar: лёгкий режим для слабого компьютера, прокси к серверам Dewiar, облако Dewiar и автоматический выбор
+"""Движок ai_help: лёгкий режим для слабого компьютера, прокси к серверам ai_help, облако ai_help и автоматический выбор
 «мозга», базы знаний персонажа, распознавание аудиофайлов и голосовых из Telegram, голосовой ответ в Telegram.
 Примесь класса Engine (core/engine.py): методы смешиваются в него, self — это Engine.
 Связи: net.py (прокси), cloud.py и cloud.php (облако, /netcfg, /models), device.py (мощность, план лёгкого режима),
@@ -24,11 +24,11 @@ class BrainMixin:
         return "piper" if self.s.get("device", "light") else "vosk"
 
     def _cloud_stt_ok(self):
-        """Есть ключ Dewiar и облако умеет распознавать речь (stt_ok узнаём в _ensure_brain по /models)."""
+        """Есть ключ ai_help и облако умеет распознавать речь (stt_ok узнаём в _ensure_brain по /models)."""
         return bool(self.s.get("cloud", "key") and self.s.get("cloud", "stt_ok"))
 
     def _net_conf(self):
-        """Для net.py: -> (прокси, [адреса серверов Dewiar]). Прокси — свой из настроек, иначе выданный Dewiar
+        """Для net.py: -> (прокси, [адреса серверов ai_help]). Прокси — свой из настроек, иначе выданный ai_help
         (если включён). Адреса — сайт аккаунта, облако, обновления, преднастройка и сайт, на который входим сейчас:
         через прокси ходят только к ним."""
         acc = getattr(self, "account", None)
@@ -61,7 +61,7 @@ class BrainMixin:
         net.set_lan(lan.get("public", ""), lan.get("base", ""), lan.get("id", ""))
 
     def _dewiar_proxy_fetch(self, force=False):
-        """«Использовать прокси Dewiar»: прокси выдаёт cloud.php (/netcfg) тем, у кого есть ключ или вход аккаунтом.
+        """«Использовать прокси ai_help»: прокси выдаёт cloud.php (/netcfg) тем, у кого есть ключ или вход аккаунтом.
         Получаем и сохраняем заранее, пока сайт открывается: если провайдер потом закроет сайт, прокси уже будет.
         Обновляем не чаще раза в 6 часов (force — сейчас). -> текст ошибки или ""."""
         if not self.s.get("net", "dewiar"):
@@ -71,13 +71,13 @@ class BrainMixin:
         from cloud import CloudError, fetch
         key = (self.s.get("cloud", "key") or "").strip() or (self.account.token() if self.account.logged_in() else "")
         if not key:
-            return "прокси Dewiar выдаётся тем, кто вошёл аккаунтом dewiar.pro или подключил ключ Dewiar"
+            return "прокси ai_help выдаётся тем, кто вошёл аккаунтом dewiar.pro или подключил ключ ai_help"
         server = (self.account.data.get("server") or "").rstrip("/")
         url = self.s.get("cloud", "url") or self.account.service_url("cloud") or (server + "/dwrapp/cloud.php" if server else "")
         try:
             d = fetch(url, key, "/netcfg", timeout=15)
         except CloudError as e:
-            log.info("🌐 Прокси Dewiar не получен: %s", e)
+            log.info("🌐 Прокси ai_help не получен: %s", e)
             return str(e)
         import net
         try:
@@ -85,15 +85,15 @@ class BrainMixin:
         except net.NetError as e:
             return str(e)
         self.s.update({"net": {"dewiar_secret": px, "dewiar_at": time.time()}})
-        log.info("🌐 Прокси Dewiar получен: %s", net.hide(px))
+        log.info("🌐 Прокси ai_help получен: %s", net.hide(px))
         return ""
 
     def net_cmd(self, cmd, a):
         """Команды студии «Сеть»: net (состояние), net_proxy (свой прокси — сохраняем, только если через него открывается
-        сервер обновлений), net_dewiar (галочка прокси Dewiar). -> состояние для окна, с проверкой связи."""
+        сервер обновлений), net_dewiar (галочка прокси ai_help). -> состояние для окна, с проверкой связи."""
         import net
         from updater import DEFAULT_URL
-        url = self.s.get("updates", "url") or DEFAULT_URL           # latest.json — лёгкий публичный файл на сервере Dewiar
+        url = self.s.get("updates", "url") or DEFAULT_URL           # latest.json — лёгкий публичный файл на сервере ai_help
         cur = self.s.get("net", "proxy") or ""
         if cmd == "net_proxy":
             try:
@@ -107,15 +107,15 @@ class BrainMixin:
                 if not r["proxy"][0]:
                     raise ValueError(f"через этот прокси {net.host_of(url)} не открывается ({r['proxy'][1]}) — не сохраняю")
             self.s.update({"net": {"proxy": px}})
-            log.info("🌐 Прокси для серверов Dewiar: %s", net.hide(px) or "выключен")
+            log.info("🌐 Прокси для серверов ai_help: %s", net.hide(px) or "выключен")
             self.emit("settings", settings=self.s.snapshot())
             cur = px
         err = ""
-        if cmd == "net_dewiar":                                  # галочка «Использовать прокси Dewiar»
+        if cmd == "net_dewiar":                                  # галочка «Использовать прокси ai_help»
             on = bool(a.get("on"))
             self.s.update({"net": {"dewiar": on}})
             err = self._dewiar_proxy_fetch(force=True) if on else ""
-            log.info("🌐 Прокси Dewiar: %s", ("включён" if not err else f"включён, но не получен: {err}") if on else "выключен")
+            log.info("🌐 Прокси ai_help: %s", ("включён" if not err else f"включён, но не получен: {err}") if on else "выключен")
             self.emit("settings", settings=self.s.snapshot())
         eff = self._net_conf()[0]
         r = {"proxy": net.hide(cur), "on": bool(eff), "hosts": list(net.current()[1]), "check_url": url,
@@ -156,15 +156,15 @@ class BrainMixin:
         return d
 
     def _device_advice(self, d):
-        """Совет слабому компьютеру: как переложить распознавание речи на сервер Dewiar. Мощности хватает — ""."""
+        """Совет слабому компьютеру: как переложить распознавание речи на сервер ai_help. Мощности хватает — ""."""
         if d["level"] == "ok":
             return ""
         if d["stt_server"]:
-            return "Речь распознаёт сервер Dewiar — компьютеру легко."
+            return "Речь распознаёт сервер ai_help — компьютеру легко."
         if d["logged_in"] or d["cloud"]:
-            return "Включите «Распознавать речь на сервере Dewiar» — компьютеру станет совсем легко."
-        return ("Совет: войдите аккаунтом dewiar.pro (студия → «Dewiar» → «Войти») — думать и распознавать речь "
-                "будет сервер Dewiar, а компьютеру останутся только микрофон и динамики.")
+            return "Включите «Распознавать речь на сервере ai_help» — компьютеру станет совсем легко."
+        return ("Совет: войдите аккаунтом dewiar.pro (студия → «ai_help» → «Войти») — думать и распознавать речь "
+                "будет сервер ai_help, а компьютеру останутся только микрофон и динамики.")
 
     def _device_check(self):
         """При запуске: слабый компьютер, а лёгкий режим ещё не решали для этого «железа» (device.sig — отпечаток
@@ -201,7 +201,7 @@ class BrainMixin:
         """Фоновый поток: раз в минуту — хватает ли памяти (device.pressure). Тесно две проверки подряд — один раз
         объяснить, кто занимает память и что сделать (не чаще раза в 6 часов; выключается настройкой device.mem_warn).
         Состояние — в self.mem (для студии). Опасно (critical: ещё чуть-чуть, и рабочий стол замрёт) — разгружаемся
-        сразу, без второй проверки, а пока тесно, проверяем каждые 10 с. Сколько занимает сам Dewiar (ядро и окна,
+        сразу, без второй проверки, а пока тесно, проверяем каждые 10 с. Сколько занимает сам ai_help (ядро и окна,
         memcap.dewiar_memory) — в self.mem["dewiar"] и в журнале при заметном росте: отчёты несут цифры."""
         from device import pressure, pressure_text, top_memory
         from memcap import dewiar_memory
@@ -219,7 +219,7 @@ class BrainMixin:
                 if (abs(own["core"] - said[0]) >= 0.5 or abs(own["ui"] - said[1]) >= 0.5
                         or time.monotonic() - said[2] > 3600):
                     said = (own["core"], own["ui"], time.monotonic())
-                    log.info("🧠 Dewiar занимает: ядро %.1f ГБ, окна %.1f ГБ (больше всех — %s, %.1f ГБ); свободно %.1f ГБ из %.1f",
+                    log.info("🧠 ai_help занимает: ядро %.1f ГБ, окна %.1f ГБ (больше всех — %s, %.1f ГБ); свободно %.1f ГБ из %.1f",
                              own["core"], own["ui"], own["biggest"][0] or "—", own["biggest"][1], p["free"], p["total"])
                 prev = getattr(self, "mem", None) or {}
                 self.mem = dict(p, streak=streak, dewiar=own,
@@ -306,7 +306,7 @@ class BrainMixin:
             self.s.update({"stt": {"engine": "vosk"}})
 
     def _light_upgrade(self):
-        """Слабый компьютер распознаёт речь лёгким Vosk, а появился вход или ключ Dewiar — отдаём речь серверу."""
+        """Слабый компьютер распознаёт речь лёгким Vosk, а появился вход или ключ ai_help — отдаём речь серверу."""
         if not self.s.get("device", "light") or self.s.get("stt", "engine") != "vosk":
             return
         how = "cloud" if self._cloud_stt_ok() else "account" if self.account.service_url("stt") else ""
@@ -317,7 +317,7 @@ class BrainMixin:
         self.s.update({"device": {"notice": ""}})
         self.emit("settings", settings=self.s.snapshot())
         self.emit("device", **self.device_status())
-        self.push("Речь распознаёт сервер Dewiar", "Компьютер слабый — теперь распознаёт сервер: быстрее и точнее.", telegram=False)
+        self.push("Речь распознаёт сервер ai_help", "Компьютер слабый — теперь распознаёт сервер: быстрее и точнее.", telegram=False)
 
     def _cloud_key_gone(self):
         """Ключ dw- удалили или перевыпустили на сайте. Вошли аккаунтом — переходим на облако по аккаунту (один раз,
@@ -333,20 +333,20 @@ class BrainMixin:
             self._account_cloud(force_active=was_active, quiet=True)
             if not self.s.get("cloud", "account"):
                 return False
-        log.info("☁ Ключ Dewiar …%s больше не действует — думаю по аккаунту dewiar.pro", old)
-        self.push("Ключ Dewiar больше не действует", "Его удалили на сайте — теперь думаю по аккаунту dewiar.pro, ничего делать не нужно.",
+        log.info("☁ Ключ ai_help …%s больше не действует — думаю по аккаунту dewiar.pro", old)
+        self.push("Ключ ai_help больше не действует", "Его удалили на сайте — теперь думаю по аккаунту dewiar.pro, ничего делать не нужно.",
                   telegram=False)
         return True
 
     def _ensure_brain(self, why="start"):
-        """Рабочий «мозг» сам, без настроек. Есть вход dewiar.pro или ключ Dewiar, а модель не выбрана или не отвечает
-        (например, домашний сервер из преднастроенной сборки вне дома) — переключаемся на модели Dewiar и помним
+        """Рабочий «мозг» сам, без настроек. Есть вход dewiar.pro или ключ ai_help, а модель не выбрана или не отвечает
+        (например, домашний сервер из преднастроенной сборки вне дома) — переключаемся на модели ai_help и помним
         прежнюю в llm.auto_from; она снова ответила — возвращаемся к ней. Ручной выбор за последний час не трогаем.
-        Речь: свой GigaAM не загрузился, а облако умеет распознавать — отдаём речь серверу Dewiar (тот же GigaAM).
+        Речь: свой GigaAM не загрузился, а облако умеет распознавать — отдаём речь серверу ai_help (тот же GigaAM).
         Вызывается при запуске, после входа, после подключения ключа и раз в 10 минут (_brain_watch). Ходит в сеть."""
         from cloud import CloudError, PROFILE_ID, fetch
         import egress
-        if egress.local_only():                                # стоп-кран: в модели Dewiar сами не переключаемся
+        if egress.local_only():                                # стоп-кран: в модели ai_help сами не переключаемся
             return
         if not (self.account.logged_in() or self.s.get("cloud", "key")):
             return
@@ -394,49 +394,49 @@ class BrainMixin:
                 elif self.s.get("cloud", "key") and PROFILE_ID in profiles:
                     self.s.update({"llm": {"active": PROFILE_ID}})
                 elif self.s.get("cloud", "key"):
-                    # ключ есть, а моделей Dewiar в разделе «Модели» нет (например, восстановили копию настроек, сделанную до
+                    # ключ есть, а моделей ai_help в разделе «Модели» нет (например, восстановили копию настроек, сделанную до
                     # подключения: ключ остался, список моделей старый) — подключаем заново тем же ключом
                     key = self.s.get("cloud", "key")
                     try:
                         self.cloud.connect(key, self.cloud.url, account=bool(self.s.get("cloud", "account")) or not key.lower().startswith("dw-"))
-                        log.info("☁ Ключ Dewiar был, а моделей в разделе «Модели» не было — подключил заново")
+                        log.info("☁ Ключ ai_help был, а моделей в разделе «Модели» не было — подключил заново")
                     except CloudError as e:
-                        log.info("☁ Ключ Dewiar есть, моделей нет, подключить не вышло: %s", e)
+                        log.info("☁ Ключ ai_help есть, моделей нет, подключить не вышло: %s", e)
                 if self.s.get("llm", "active") == PROFILE_ID:
                     if active:
                         self.s.update({"llm": {"auto_from": active}})
-                    log.info("🧠 %s — думают модели Dewiar (%s)", f"«{was}» не отвечает" if was else "модель не выбрана", why)
-                    self.push("Думают модели Dewiar", (f"«{was}» сейчас не отвечает — " if was else "") + "подключил модели Dewiar"
+                    log.info("🧠 %s — думают модели ai_help (%s)", f"«{was}» не отвечает" if was else "модель не выбрана", why)
+                    self.push("Думают модели ai_help", (f"«{was}» сейчас не отвечает — " if was else "") + "подключил модели ai_help"
                               + (" по вашему аккаунту." if self.s.get("cloud", "account") else " по ключу.")
                               + (" Когда ваш сервер ответит, вернусь к нему сам." if was else ""), telegram=False)
                     self.probe_tools_bg()
                     self.emit("settings", settings=self.s.snapshot())
                     self.emit("cloud", **self.cloud.status())
-            # подключено (ключ или вход аккаунтом), а моделей Dewiar в разделе «Модели» нет, хотя думает своя модель — возвращаем их
+            # подключено (ключ или вход аккаунтом), а моделей ai_help в разделе «Модели» нет, хотя думает своя модель — возвращаем их
             # в список запасным вариантом, не перебивая выбор
             if self.s.get("cloud", "key") and PROFILE_ID not in (self.s.get("llm", "profiles") or {}):
                 key = self.s.get("cloud", "key")
                 try:
                     self.cloud.connect(key, self.cloud.url, account=bool(self.s.get("cloud", "account")) or not key.lower().startswith("dw-"),
                                        activate=not self.s.get("llm", "active"))
-                    log.info("☁ Модели Dewiar вернулись в «Модели» (%s)", "по аккаунту" if self.s.get("cloud", "account") else "по ключу")
+                    log.info("☁ Модели ai_help вернулись в «Модели» (%s)", "по аккаунту" if self.s.get("cloud", "account") else "по ключу")
                     self.emit("settings", settings=self.s.snapshot())
                 except CloudError as e:
-                    log.info("☁ Вернуть модели Dewiar в «Модели» не вышло: %s", e)
+                    log.info("☁ Вернуть модели ai_help в «Модели» не вышло: %s", e)
             # распознавание: умеет ли облако речь — спрашиваем у сервера каждый раз; свой GigaAM не загрузился — речь серверу
             self._cloud_caps()
             st = self.s.get("stt") or {}
             if st.get("engine") in ("gigaam", "vosk") and self.status.get("stt_ready") is False and self._cloud_stt_ok():
                 self._apply_light_stt("cloud")
                 self.apply_engines()
-                log.info("🎤 Свой GigaAM не загрузился — речь распознаёт сервер Dewiar")
-                self.push("Речь распознаёт сервер Dewiar", "Своя модель распознавания не загрузилась — теперь речь распознаёт "
-                          "сервер Dewiar (тот же GigaAM). Вернуть — в «Слухе».", telegram=False)
+                log.info("🎤 Свой GigaAM не загрузился — речь распознаёт сервер ai_help")
+                self.push("Речь распознаёт сервер ai_help", "Своя модель распознавания не загрузилась — теперь речь распознаёт "
+                          "сервер ai_help (тот же GigaAM). Вернуть — в «Слухе».", telegram=False)
                 self.emit("settings", settings=self.s.snapshot())
 
     def _brain_watch(self):
         """Фоновый поток: через 20 с после запуска (сеть и вход уже есть) и затем раз в 10 минут — проверить «мозг»
-        и освежить прокси Dewiar. Сроки меняются переменными DEWIAR_BRAIN_WAIT/DEWIAR_BRAIN_EVERY (для проверок)."""
+        и освежить прокси ai_help. Сроки меняются переменными DEWIAR_BRAIN_WAIT/DEWIAR_BRAIN_EVERY (для проверок)."""
         if self.stopping.wait(20 if not self.wav_input else float(os.environ.get("DEWIAR_BRAIN_WAIT") or 86400)):
             return
         why = "запуск"                                         # причина в журнале: первый раз — запуск, дальше — проверка раз в 10 минут
@@ -451,14 +451,14 @@ class BrainMixin:
                 log.exception("мозг: проверка")
             why = "проверка"
             try:
-                self._dewiar_proxy_fetch()                     # прокси Dewiar (если включён) — свежий, пока сайт открывается
+                self._dewiar_proxy_fetch()                     # прокси ai_help (если включён) — свежий, пока сайт открывается
             except Exception:  # noqa: BLE001
-                log.exception("прокси Dewiar")
+                log.exception("прокси ai_help")
 
             if self.stopping.wait(float(os.environ.get("DEWIAR_BRAIN_EVERY") or 600)):
                 return
 
-    # ---------- заявка на Dewiar из программы и перенос кодом ----------
+    # ---------- заявка на ai_help из программы и перенос кодом ----------
 
     def _cloud_connected(self, r, why):
         """После подключения ключа: студия видит профиль, модель проверяется на инструменты, мозг — в порядке."""
@@ -470,7 +470,7 @@ class BrainMixin:
         return r
 
     def join_send(self, name, contact, note=""):
-        """Заявка на модели Dewiar: одобрят (или само) — ключ подключится сам (_join_loop). -> ответ облака без секрета."""
+        """Заявка на модели ai_help: одобрят (или само) — ключ подключится сам (_join_loop). -> ответ облака без секрета."""
         import cloud as C
         url = self.s.get("cloud", "url") or C.DEFAULT_URL
         d = C.join_send(url, (name or "").strip(), (contact or "").strip(), (note or "").strip())
@@ -504,10 +504,10 @@ class BrainMixin:
         r = self.cloud.connect(key, j.get("url", ""))
         self.s.update({"cloud": {"join": {"id": 0, "secret": "", "url": ""}}})
         self._cloud_connected(r, "заявка одобрена")
-        text = "Готово — Dewiar подключён" + (f" («{d.get('reply')}»)" if d.get("reply") else "") + ". Спроси меня что-нибудь!"
-        log.info("☁ Заявка на Dewiar одобрена — ключ подключён")
+        text = "Готово — ai_help подключён" + (f" («{d.get('reply')}»)" if d.get("reply") else "") + ". Спроси меня что-нибудь!"
+        log.info("☁ Заявка на ai_help одобрена — ключ подключён")
         self.emit("cloud", **self.cloud.status())
-        self.push("Dewiar подключён", "Заявку одобрили — модели Dewiar работают.", telegram=False)
+        self.push("ai_help подключён", "Заявку одобрили — модели ai_help работают.", telegram=False)
         try:
             self.announce(text)
         except Exception:  # noqa: BLE001
@@ -523,7 +523,7 @@ class BrainMixin:
                 try:
                     self.join_check()
                 except Exception as e:  # noqa: BLE001
-                    log.debug("заявка на Dewiar: %s", e)
+                    log.debug("заявка на ai_help: %s", e)
             if self.stopping.wait(float(os.environ.get("DEWIAR_JOIN_EVERY") or 60)):
                 return
 
@@ -532,7 +532,7 @@ class BrainMixin:
         import cloud as C
         key = self.cloud.key
         if not key:
-            raise C.CloudError("ключа Dewiar здесь нет — на другом устройстве войдите тем же аккаунтом dewiar.pro")
+            raise C.CloudError("ключа ai_help здесь нет — на другом устройстве войдите тем же аккаунтом dewiar.pro")
         return C.fetch(self.cloud.url, key, "/pair/new", body={})
 
     def pair_claim(self, code, url=""):
@@ -546,7 +546,7 @@ class BrainMixin:
         return self._cloud_connected(r, "код другого устройства")
 
     def _cloud_use(self):
-        """«Отвечать моделями Dewiar» (студия, телефон, первый ответ без модели): сделать модели Dewiar активными тем,
+        """«Отвечать моделями ai_help» (студия, телефон, первый ответ без модели): сделать модели ai_help активными тем,
         что есть, — своим ключом dw-… или входом аккаунтом dewiar.pro. Ключа нет и вход не выполнен — понятная ошибка.
         -> cloud.status() + profile."""
         from cloud import CloudError, PROFILE_ID, key_gone
@@ -561,7 +561,7 @@ class BrainMixin:
                 key = ""
         if not key or acc:
             if not self.account.logged_in():
-                raise CloudError("войдите в аккаунт dewiar.pro (раздел «Dewiar.pro») или вставьте ключ Dewiar")
+                raise CloudError("войдите в аккаунт dewiar.pro (раздел «Dewiar.pro») или вставьте ключ ai_help")
             self._account_cloud(force_active=True, quiet=True, strict=True)
         self.s.update({"llm": {"active": PROFILE_ID, "auto_from": ""}})
         self.emit("settings", settings=self.s.snapshot())
@@ -570,7 +570,7 @@ class BrainMixin:
         return dict(self.cloud.status(), profile=PROFILE_ID)
 
     def _account_cloud(self, force_active=False, quiet=False, strict=False):
-        """Вошли аккаунтом dewiar.pro — модели Dewiar Облака по тому же входу: без ключа, со своим зарядом в талерах.
+        """Вошли аккаунтом dewiar.pro — модели ai_help Облака по тому же входу: без ключа, со своим зарядом в талерах.
         Своя модель уже выбрана — облако добавляется в «Модели» запасным вариантом и не перебивает её (force_active —
         сделать облако активным). Действующий свой ключ dw-… не трогаем. quiet — без уведомления."""
         from cloud import CloudError
@@ -583,7 +583,7 @@ class BrainMixin:
                 if not key_gone(e):
                     return
                 force_active = force_active or self.s.get("llm", "active") == "dewiar-cloud"
-                log.info("☁ Свой ключ Dewiar удалён на сайте — облако по аккаунту")
+                log.info("☁ Свой ключ ai_help удалён на сайте — облако по аккаунту")
         server = (self.account.data.get("server") or "").rstrip("/")
         url = self.account.service_url("cloud") or (server + "/dwrapp/cloud.php" if server else "")
         active = self.s.get("llm", "active")
@@ -602,11 +602,11 @@ class BrainMixin:
             self.probe_tools_bg()
         self._light_upgrade()
         if not quiet:
-            self.push("Модели Dewiar подключены", f"По вашему аккаунту: заряд {r.get('percent', '?')}%"
+            self.push("Модели ai_help подключены", f"По вашему аккаунту: заряд {r.get('percent', '?')}%"
                       + ("" if not mine else " — выбрать их можно в разделе «Модели»"), telegram=False)
 
     def _persona_knowledge(self, text, turn):
-        """У персонажа подключены базы сайта Dewiar (например, «Библия» из публичной библиотеки): перед ответом
+        """У персонажа подключены базы сайта ai_help (например, «Библия» из публичной библиотеки): перед ответом
         ищем во всех параллельно по вопросу и даём модели найденное — персонаж отвечает по источнику, своим голосом.
         Нужен вход аккаунтом. -> добавка к системной подсказке ("" — баз нет или ход отменён); картинки к найденному
         показываются в фоне."""
@@ -654,7 +654,7 @@ class BrainMixin:
             threading.Thread(target=self._show_rag_images, args=(images,), daemon=True).start()
         out = ""
         if parts:
-            out = ("\n\nТВОЯ БАЗА ЗНАНИЙ (сайт Dewiar) — найдено по вопросу пользователя. Отвечай, опираясь на это: "
+            out = ("\n\nТВОЯ БАЗА ЗНАНИЙ (сайт ai_help) — найдено по вопросу пользователя. Отвечай, опираясь на это: "
                    "где уместно, приводи дословные цитаты и называй источник (книга, глава и стих — или документ и "
                    "страница). Не выдумывай того, чего в найденном нет; если найденное не отвечает на вопрос — скажи "
                    "об этом честно и бережно ответь от себя.\n\n" + "\n\n".join(parts))

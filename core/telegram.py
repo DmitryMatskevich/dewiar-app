@@ -1,13 +1,13 @@
 """Telegram: писать ассистенту с телефона и получать от него итоги задач и уведомления.
 
-Два режима. Свой бот (токен от @BotFather): Dewiar сам опрашивает Bot API (long polling) — работает за NAT, порты
-открывать не нужно. Общий бот Dewiar (mode="dewiar"): те же методы Bot API через шлюз — server/tg (с долгим ожиданием)
+Два режима. Свой бот (токен от @BotFather): ai_help сам опрашивает Bot API (long polling) — работает за NAT, порты
+открывать не нужно. Общий бот ai_help (mode="dewiar"): те же методы Bot API через шлюз — server/tg (с долгим ожиданием)
 или dwrapp/tg.php на сайте (метод в ?m=, ответ сразу; умеет отвечать, пока компьютер выключен — sync()).
 Принимает текст, голосовые (тот же слух, что дома), фото и документы, кнопки «Да/Нет», /stop, /status;
 наружу — send(), send_file(), send_voice(). Класс Telegram — основа и для MAX (maxbot.py).
 
 Безопасность: бот отвечает только владельцу — тому, кто первым прислал код из студии; остальным одна фраза и молчание.
-Токен хранится в ~/.config/dewiar/telegram.json (0600) и в студию не отдаётся (public() его не содержит).
+Токен хранится в ~/.config/ai_help/telegram.json (0600) и в студию не отдаётся (public() его не содержит).
 """
 
 import json
@@ -27,11 +27,11 @@ from settings import CONFIG_DIR
 log = logging.getLogger("dewiar.telegram")
 PATH = CONFIG_DIR / "telegram.json"
 DEFAULT_API = "https://api.telegram.org"
-SHARED_URL = "https://dewiar.pro/dwrapp/tg.php"     # общий бот Dewiar на сайте (без аккаунта — по ключу компьютера)
+SHARED_URL = "https://dewiar.pro/dwrapp/tg.php"     # общий бот ai_help на сайте (без аккаунта — по ключу компьютера)
 LIMIT = 4000                       # Telegram принимает до 4096 символов в сообщении
 MAX_FILE = 20 * 1024 * 1024        # Bot API отдаёт ботам файлы до 20 МБ
 TOKEN_RX = re.compile(r"^\d{5,15}:[A-Za-z0-9_-]{30,60}$")
-HELP = ("Я — ваш ассистент Dewiar. Пишите или присылайте голосовые — отвечу как дома. Можно прислать фото или документ "
+HELP = ("Я — ваш ассистент ai_help. Пишите или присылайте голосовые — отвечу как дома. Можно прислать фото или документ "
         "с вопросом.\n\n/stop — остановить ответ\n/status — что я сейчас делаю\n/help — эта подсказка")
 
 
@@ -121,7 +121,7 @@ class Telegram:
         return (os.environ.get("DEWIAR_TG_API") or self.data.get("api") or DEFAULT_API).rstrip("/")
 
     def shared(self):
-        """Общий бот Dewiar (через шлюз server/tg или dwrapp/tg.php), а не свой бот пользователя."""
+        """Общий бот ai_help (через шлюз server/tg или dwrapp/tg.php), а не свой бот пользователя."""
         return self.data.get("mode") == "dewiar"
 
     def _php(self):
@@ -176,7 +176,7 @@ class Telegram:
         try:
             return httpx.request(method, url, proxy=px, **kw) if px else httpx.request(method, url, **kw)
         except ImportError as e:
-            raise TelegramError("для SOCKS-прокси нужна библиотека socksio — обновите Dewiar или возьмите HTTP-прокси") from e
+            raise TelegramError("для SOCKS-прокси нужна библиотека socksio — обновите ai_help или возьмите HTTP-прокси") from e
         except httpx.ProxyError as e:
             raise TelegramError(f"прокси не отвечает или не пускает: {e}") from e
 
@@ -203,15 +203,15 @@ class Telegram:
             if r.status_code == 401:
                 raise TelegramAuthError(self._e401())
             if r.status_code == 409 and not self.shared():
-                raise TelegramError("этого бота уже слушает другая программа (или второй Dewiar)")
+                raise TelegramError("этого бота уже слушает другая программа (или второй ai_help)")
             raise TelegramError(d.get("description") or f"ошибка {r.status_code}")
         return d.get("result")
 
     def _e401(self):
         if self.uses_account():
-            return "вход в аккаунт Dewiar устарел — войдите заново"
+            return "вход в аккаунт ai_help устарел — войдите заново"
         if self.shared():
-            return "бот Dewiar на сайте не принял ключ — обновите dwrapp/tg.php на сайте"
+            return "бот ai_help на сайте не принял ключ — обновите dwrapp/tg.php на сайте"
         return "токен бота не подходит (его отозвали в @BotFather?)"
 
     # ---------- подключение ----------
@@ -246,7 +246,7 @@ class Telegram:
         return self.public()
 
     def connect_shared(self, api="", account_token=""):
-        """Общий бот Dewiar -> public(). Аккаунт не нужен: Dewiar придумывает ключ этого компьютера (dev:…, при
+        """Общий бот ai_help -> public(). Аккаунт не нужен: ai_help придумывает ключ этого компьютера (dev:…, при
         повторном подключении — прежний) и регистрирует на сайте одноразовый код; человек открывает ссылку
         t.me/<бот>?start=<код>, жмёт «Запустить» — бот его. Если передан account_token — вместо ключа компьютера
         используется вход в аккаунт сайта (uses_account)."""
@@ -296,7 +296,7 @@ class Telegram:
         raise TelegramError("не удалось получить код привязки — попробуйте ещё раз")
 
     def can_sync(self):
-        """Бот Dewiar на сайте (dwrapp/tg.php) и он привязан — сервер может отвечать, пока компьютер выключен."""
+        """Бот ai_help на сайте (dwrapp/tg.php) и он привязан — сервер может отвечать, пока компьютер выключен."""
         return self._php() and self.paired()
 
     def sync(self, payload):
@@ -448,7 +448,7 @@ class Telegram:
             if r.status_code == 401:
                 raise TelegramAuthError(self._e401())
             if r.status_code == 409 and not self.shared():
-                raise TelegramError("этого бота уже слушает другая программа (или второй Dewiar)")
+                raise TelegramError("этого бота уже слушает другая программа (или второй ai_help)")
             raise TelegramError(d.get("description") or f"ошибка {r.status_code}")
         return d.get("result") or []
 
@@ -488,7 +488,7 @@ class Telegram:
                 self.send("Готово! Теперь я ваш. " + self.HELP)
                 self.on_message("paired", {"name": name})
             else:
-                self._reply(chat["id"], f"Откройте ссылку из студии Dewiar («Подключение» → «{self.TITLE}» → «Открыть {self.TITLE}») "
+                self._reply(chat["id"], f"Откройте ссылку из студии ai_help («Подключение» → «{self.TITLE}» → «Открыть {self.TITLE}») "
                                         "или пришлите код оттуда, например: /start 123456")
             return
         if not self._is_owner(user.get("id")):
@@ -617,6 +617,6 @@ class Telegram:
     def test(self):
         if not self.paired():
             raise TelegramError("сначала пришлите боту код из студии")
-        if not self.send("Проверка связи: Dewiar на связи ✅"):
+        if not self.send("Проверка связи: ai_help на связи ✅"):
             raise TelegramError(self.problem or "сообщение не отправилось")
         return True

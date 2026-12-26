@@ -1,8 +1,8 @@
 """Мощность этого компьютера: хватит ли её на распознавание речи и голос «у себя».
 
-Думает модель на сервере (облако Dewiar или свой сервер), а на компьютере — слух (GigaAM ≈ 0,5–0,8 ГБ памяти),
+Думает модель на сервере (облако ai_help или свой сервер), а на компьютере — слух (GigaAM ≈ 0,5–0,8 ГБ памяти),
 голос (Vosk TTS ≈ 0,3–0,6 ГБ) и окна. На слабом компьютере (мало памяти или 2 ядра) включаем «лёгкий режим»:
-распознавание — на сервере Dewiar (если есть вход или ключ) или лёгкой моделью Vosk, голос — лёгкий Piper.
+распознавание — на сервере ai_help (если есть вход или ключ) или лёгкой моделью Vosk, голос — лёгкий Piper.
 Решение и его применение — у вызывающего кода; здесь только замер (measure) и план (light_plan). Чтобы не включать
 режим снова после того, как его выключили, запоминается sig — «железо», для которого уже решали (settings device.sig).
 Для проверки: DEWIAR_FAKE_RAM_GB, DEWIAR_FAKE_CORES.
@@ -94,10 +94,10 @@ def light_plan(stt, tts, cloud_stt=False, account_stt=""):
     if (stt or {}).get("engine") == "gigaam":
         if cloud_stt:
             patch["stt"] = "cloud"
-            done.append("речь распознаёт сервер Dewiar")
+            done.append("речь распознаёт сервер ai_help")
         elif account_stt:
             patch["stt"] = "account"
-            done.append("речь распознаёт сервер Dewiar")
+            done.append("речь распознаёт сервер ai_help")
         else:
             patch["stt"] = "vosk"
             done.append("распознавание — лёгкой моделью (чуть менее точно)")
@@ -109,7 +109,7 @@ def light_plan(stt, tts, cloud_stt=False, account_stt=""):
 
 # ---------- нехватка памяти прямо сейчас (не «железо», а что открыто) ----------
 # Компьютер может быть и мощным, но память занята другими программами (браузер, Java, базы данных): тогда система
-# уходит в подкачку, окна Dewiar открываются чёрными и долго, голос запаздывает. pressure() — замер, top_memory() —
+# уходит в подкачку, окна ai_help открываются чёрными и долго, голос запаздывает. pressure() — замер, top_memory() —
 # кто больше всех занимает, pressure_text() — понятный совет. Для проверки: DEWIAR_FAKE_PRESSURE="свободно,всего,подкачка%".
 
 NAMES = {"chrome": "Chrome", "chromium": "Chromium", "chromium-browser": "Chromium", "msedge": "Edge", "firefox": "Firefox",
@@ -121,18 +121,18 @@ NAMES = {"chrome": "Chrome", "chromium": "Chromium", "chromium-browser": "Chromi
 
 # Processes that must never be offered to the user for termination.  The memory
 # recovery sheet is deliberately conservative: it only shows processes owned by
-# the current user and never closes Dewiar or core macOS services.
+# the current user and never closes ai_help or core macOS services.
 _MEMORY_PROTECTED = {
     "launchd", "kernel_task", "WindowServer", "loginwindow", "Finder", "Dock", "SystemUIServer",
     "cfprefsd", "usernoted", "notifyd", "runningboardd", "coreservicesd", "distnoted", "opendirectoryd",
-    "Dewiar", "python", "python3", "strata", "strata-desktop", "node", "coreaudiod",
+    "ai_help", "Dewiar", "python", "python3", "strata", "strata-desktop", "node", "coreaudiod",
 }
 
 
 def _memory_is_protected(proc, name, label):
     """Exclude system-owned helpers even when macOS gives them a user UID."""
     protected = {x.lower() for x in _MEMORY_PROTECTED}
-    if str(name).lower() in protected or str(label).lower() in protected or str(label).lower() == "dewiar":
+    if str(name).lower() in protected or str(label).lower() in protected or str(label).lower() == "ai_help":
         return True
     # Virtualization.framework and other Apple XPC helpers can run under the
     # logged-in user.  They are services, not applications a user should kill
@@ -157,8 +157,8 @@ def _memory_label(proc):
             pass
     try:
         cmd = " ".join(proc.cmdline()).lower()
-        if "dewiar" in cmd:
-            return "Dewiar"
+        if "ai_help" in cmd:
+            return "ai_help"
         if "google chrome helper" in cmd or "chrome helper" in cmd:
             return "Chrome"
         if "strata-desktop" in cmd or "strata.app" in cmd:
@@ -196,7 +196,7 @@ def _memory_bundle(proc):
 
 
 def _is_dewiar_app_process(proc):
-    """Whether a process belongs to the current bundled Dewiar application."""
+    """Whether a process belongs to the current bundled ai_help application."""
     try:
         exe = str(proc.exe() or "").lower()
     except Exception:  # noqa: BLE001
@@ -205,7 +205,7 @@ def _is_dewiar_app_process(proc):
         name = str(proc.info.get("name") or "").lower()
     except Exception:  # noqa: BLE001
         name = ""
-    if name == "dewiar" or "/dewiar.app/" in exe:
+    if name == "ai_help" or "/ai_help.app/" in exe:
         return True
     return False
 
@@ -215,7 +215,7 @@ def memory_processes(limit=24, skip=(), include_dewiar=False):
 
     This is an advisory list, not an automatic cleaner.  A row contains a PID so
     the UI can ask for explicit confirmation and close exactly what was selected.
-    The dedicated RAM window may opt in to showing the current Dewiar bundle;
+    The dedicated RAM window may opt in to showing the current ai_help bundle;
     other callers keep the application protected from accidental termination.
     """
     try:
@@ -223,8 +223,8 @@ def memory_processes(limit=24, skip=(), include_dewiar=False):
     except ImportError:
         return []
     ancestors = {os.getpid(), os.getppid(), *[p.pid for p in psutil.Process(os.getpid()).parents()]}
-    # The core is a child of the bundled Dewiar host on macOS.  Normally those
-    # processes are omitted so Strata's recovery list cannot offer Dewiar for
+    # The core is a child of the bundled ai_help host on macOS.  Normally those
+    # processes are omitted so Strata's recovery list cannot offer ai_help for
     # termination; the dedicated «Память → Оперативная память» window opts in
     # and presents them as one closable .app group.
     own_dewiar = set()
@@ -258,7 +258,7 @@ def memory_processes(limit=24, skip=(), include_dewiar=False):
             # tools that have no bundle.
             if bundle:
                 label = bundle_name
-            protected_dewiar = include_dewiar and bundle and bundle_name.lower() == "dewiar"
+            protected_dewiar = include_dewiar and bundle and bundle_name.lower() == "ai_help"
             if _memory_is_protected(proc, name, label) and not protected_dewiar:
                 continue
             try:
@@ -344,7 +344,7 @@ def close_memory_processes(pids, required_gib=0, include_dewiar=False):
     """Gracefully terminate explicitly selected user processes and report the result.
 
     The caller must obtain a fresh ``memory_processes`` list and confirm the
-    selection.  We refuse unknown/system/Dewiar PIDs and never escalate to SIGKILL.
+    selection.  We refuse unknown/system/ai_help PIDs and never escalate to SIGKILL.
     """
     try:
         import psutil
@@ -388,7 +388,7 @@ def close_memory_processes(pids, required_gib=0, include_dewiar=False):
                 asked_to_quit = _quit_macos_app(row["app_path"])
             _, alive = psutil.wait_procs(members, timeout=3 if asked_to_quit else 0)
             # Never terminate the core process from inside this RPC.  If the
-            # user selected Dewiar, Apple Events above may have closed it; if
+            # user selected ai_help, Apple Events above may have closed it; if
             # not, report the remaining process and let the user close it from
             # the normal window instead of killing the caller mid-response.
             self_pid = os.getpid()
@@ -401,7 +401,7 @@ def close_memory_processes(pids, required_gib=0, include_dewiar=False):
                     continue
                 if self_group:
                     # The row can contain the bundled host process as well as
-                    # the core.  Do not kill one half of Dewiar if Apple Events
+                    # the core.  Do not kill one half of ai_help if Apple Events
                     # were denied or timed out; report the complete remainder.
                     if proc.is_running():
                         self_remaining.append(proc.pid)
@@ -442,8 +442,8 @@ def close_memory_processes(pids, required_gib=0, include_dewiar=False):
     return out
 
 
-# Java — это не одна программа: в её командной строке видно, какая (отзыв 11.10: «Java 1,7 ГБ — это наш Dewiar?» — нет,
-# Dewiar на Python; чаще это среда разработки, сборка Gradle, игра или сервер).
+# Java — это не одна программа: в её командной строке видно, какая (отзыв 11.10: «Java 1,7 ГБ — это наш ai_help?» — нет,
+# ai_help на Python; чаще это среда разработки, сборка Gradle, игра или сервер).
 JAVA_APPS = [(r"android-studio|android studio", "Android Studio"), (r"pycharm", "PyCharm"), (r"idea|intellij", "IntelliJ IDEA"),
              (r"webstorm", "WebStorm"), (r"clion", "CLion"), (r"goland", "GoLand"), (r"rider", "Rider"), (r"datagrip", "DataGrip"),
              (r"jetbrains-toolbox|toolbox", "JetBrains Toolbox"), (r"kotlin.*daemon|kotlincompiledaemon", "сборка Kotlin"),
@@ -548,7 +548,7 @@ def top_memory(n=3, skip=()):
                         k = "Java"
                 if k.lower().startswith("python"):
                     try:
-                        k = "Dewiar" if "dewiar" in " ".join(p.cmdline()).lower() else k
+                        k = "ai_help" if "ai_help" in " ".join(p.cmdline()).lower() else k
                     except Exception:  # noqa: BLE001
                         pass
                 sums[k] = sums.get(k, 0) + p.info["memory_info"].rss
@@ -571,9 +571,9 @@ def top_memory(n=3, skip=()):
                         k = java_name((d / "cmdline").read_bytes())
                     except OSError:
                         pass
-                if k.lower().startswith("python"):           # сам Dewiar — тоже Python: называем его по имени
+                if k.lower().startswith("python"):           # сам ai_help — тоже Python: называем его по имени
                     try:
-                        k = "Dewiar" if b"dewiar" in (d / "cmdline").read_bytes().lower() else k
+                        k = "ai_help" if b"ai_help" in (d / "cmdline").read_bytes().lower() else k
                     except OSError:
                         pass
                 sums[k] = sums.get(k, 0) + int(rss.group(1)) * 1024

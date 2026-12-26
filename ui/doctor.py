@@ -1,6 +1,6 @@
-"""Диагностика Dewiar для Windows: «Пуск» → «Dewiar — диагностика».
+"""Диагностика ai_help для Windows: «Пуск» → «ai_help — диагностика».
 
-Работает, даже если сам Dewiar не запускается: только стандартная библиотека Python (и core/winsys.py, core/winav.py,
+Работает, даже если сам ai_help не запускается: только стандартная библиотека Python (и core/winsys.py, core/winav.py,
 написанные так же). Собирает систему, библиотеки (каждую — в отдельном процессе, чтобы ошибка загрузки DLL не уронила
 проверку), WebView2, антивирус и целость файлов, core.fail, доступ к сайту и источникам моделей, процессы,
 ui.pid/core.pid и хвосты журналов. Итог — текстовый файл на рабочем столе (ключи и токены скрыты), он сразу
@@ -16,9 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-APP = Path(__file__).resolve().parent.parent                      # …\Programs\Dewiar\app
-LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "Dewiar"
-ROAM = Path(os.environ.get("APPDATA") or Path.home() / "AppData/Roaming") / "Dewiar"
+APP = Path(__file__).resolve().parent.parent                      # …\Programs\ai_help\app
+LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "ai_help"
+ROAM = Path(os.environ.get("APPDATA") or Path.home() / "AppData/Roaming") / "ai_help"
 MODS = ["numpy", "onnxruntime", "vosk", "sounddevice", "webview", "websockets", "onnx_asr", "vosk_tts", "clr", "pulsectl"]
 NO_WIN = {"pulsectl"}                                            # нужен только на Linux (PulseAudio)
 # ключ, токен, пароль в журналах и настройках: имя оставляем, значение заменяем на *** перед записью отчёта;
@@ -121,7 +121,7 @@ def main():
         ver = re.search(r'^VERSION = "([^"]+)"', (APP / "core" / "version.py").read_text(encoding="utf-8"), re.M).group(1)
     except (OSError, AttributeError):
         pass
-    L = [f"Dewiar {ver} — диагностика {dt.datetime.now():%Y-%m-%d %H:%M}", ""]
+    L = [f"ai_help {ver} — диагностика {dt.datetime.now():%Y-%m-%d %H:%M}", ""]
     L.append(f"Система: {platform.platform()} ({platform.version()}); {platform.machine()}")
     L.append(f"Процессор: {platform.processor() or '?'}; ядер: {os.cpu_count()}; {cpu_avx()}")
     L.append(f"Память: {ram_gb()}")
@@ -175,7 +175,7 @@ def main():
     models = LOCAL / "models"
     if models.is_dir():
         L.append("модели: " + ", ".join(sorted(x.name for x in models.iterdir())))
-    L += ["", "== Запущенный Dewiar (процессы Python)"]
+    L += ["", "== Запущенный ai_help (процессы Python)"]
     if os.name == "nt":
         try:
             r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
@@ -193,7 +193,7 @@ def main():
         L += ["", f"== {name} (последние строки)"] + tail(LOCAL / "logs" / name, 400 if name == "core.log" else 150)
     L.insert(2, (("ИТОГ: не загружаются: " + ", ".join(bad)) if bad else "ИТОГ: библиотеки в порядке") + av_note)
     text = SECRET.sub(lambda m: m.group(1) + "***", "\n".join(L))
-    out = desktop() / f"Dewiar — диагностика {dt.datetime.now():%Y-%m-%d %H-%M}.txt"
+    out = desktop() / f"ai_help — диагностика {dt.datetime.now():%Y-%m-%d %H-%M}.txt"
     out.write_text(text, encoding="utf-8-sig")                 # с BOM: старый Блокнот иначе читает как ANSI
     if os.name == "nt":
         os.startfile(str(out))                             # noqa: S606 — открыть в Блокноте

@@ -31,7 +31,7 @@ STUB = """(say) => { window._sys = []; window._srv = 0;
   D.recognizer = () => true;
   D.toast = (t) => toasts.push(t);
   D.listenServer = (g) => { window._srv++; setTimeout(() => N.ev(JSON.stringify({ type: 'stt_error', g, code: -2,
-      msg: 'сервер распознавания ответил 402: Заряд Dewiar Облака закончился. Пополнить — в кабинете.' })), 30); };
+      msg: 'сервер распознавания ответил 402: Заряд ai_help Облака закончился. Пополнить — в кабинете.' })), 30); };
   D.listen = (g) => { window._sys.push(g); setTimeout(() => { N.ev(JSON.stringify({ type: 'stt_start', g }));
       N.ev(JSON.stringify({ type: 'stt_result', g, text: say.shift() || '' })); }, 30); };
 }"""
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     pg.evaluate("() => { sttSysUntil = 0; D.recognizer = () => false; S.stt = { engine: 'server', url: 'http://127.0.0.1:9/v1', key: 'k' }; }")
     pg.evaluate("() => listen()"); pg.wait_for_timeout(400)
     bot = pg.evaluate("document.querySelector('#bot').textContent")
-    ok("Заряд Dewiar Облака закончился" in bot and "напишите текстом" in bot, f"нет своего распознавания — сказано, что ответил сервер: {bot!r}")
+    ok("Заряд ai_help Облака закончился" in bot and "напишите текстом" in bot, f"нет своего распознавания — сказано, что ответил сервер: {bot!r}")
     # другие ошибки сервера — как раньше (не уходим на телефон)
     pg.evaluate("""() => { D.recognizer = () => true; D.listenServer = (g) => setTimeout(() => N.ev(JSON.stringify({ type: 'stt_error', g, code: -2, msg: 'сервер распознавания ответил 500' })), 20); }""")
     pg.evaluate("() => listen()"); pg.wait_for_timeout(300)

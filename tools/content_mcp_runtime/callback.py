@@ -77,8 +77,8 @@ class Callback:
             self.server.close()
         except (ValueError,UnicodeError,TimeoutError,asyncio.IncompleteReadError,asyncio.LimitOverrunError):pass
         finally:
-            text='Ответ получен. Вернитесь в Dewiar.' if accepted else 'Ответ не принят. Вернитесь в Dewiar и проверьте состояние входа.'
-            body=('<!doctype html><html lang="ru"><meta charset="utf-8"><title>Dewiar · вход</title><p>'+text+'</p></html>').encode()
+            text='Ответ получен. Вернитесь в ai_help.' if accepted else 'Ответ не принят. Вернитесь в ai_help и проверьте состояние входа.'
+            body=('<!doctype html><html lang="ru"><meta charset="utf-8"><title>ai_help · вход</title><p>'+text+'</p></html>').encode()
             status=b'200 OK' if accepted else b'400 Bad Request'
             try:
                 writer.write(b'HTTP/1.1 '+status+b'\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src \'none\'\r\nConnection: close\r\nContent-Length: '+str(len(body)).encode()+b'\r\n\r\n'+body)

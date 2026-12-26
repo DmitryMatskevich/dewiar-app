@@ -18,9 +18,9 @@ import org.json.JSONObject;
 
 /** Обновление внутри приложения (18.10: «скачивая новые версии, в Загрузках много этих версий, и не каждый разберётся,
  *  куда зайти, чтобы удалить»). Новая версия качается не браузером в «Загрузки», а сюда — в кэш приложения
- *  (cache/update/Dewiar.apk), проверяется по sha256 из latest.json и отдаётся установщику Android через UpdateProvider.
+ *  (cache/update/ai_help.apk), проверяется по sha256 из latest.json и отдаётся установщику Android через UpdateProvider.
  *  После установки (или при следующем запуске) файл удаляется сам — мусора не остаётся. Android 8+ один раз спросит
- *  разрешение «Установка неизвестных приложений» — для Dewiar, а не для браузера.
+ *  разрешение «Установка неизвестных приложений» — для ai_help, а не для браузера.
  *  События в интерфейс: upd_progress {pct}, upd_ready {size}, upd_error {error}. */
 public final class Update {
     static final String AUTH = "pro.dewiar.app.update";
@@ -32,13 +32,13 @@ public final class Update {
         File d = new File(c.getCacheDir(), "update");
         //noinspection ResultOfMethodCallIgnored
         d.mkdirs();
-        return new File(d, "Dewiar.apk");
+        return new File(d, "ai_help.apk");
     }
 
     static void download(final MainActivity a, final String url, final String sha256) {
         if (job != null && job.isAlive()) return;
         job = new Thread(new Runnable() { @Override public void run() {
-            File part = new File(apk(a).getParentFile(), "Dewiar.apk.part");
+            File part = new File(apk(a).getParentFile(), "ai_help.apk.part");
             try {
                 URLConnection uc = NetProxy.open(new URL(url));
                 uc.setConnectTimeout(15000); uc.setReadTimeout(60000);
@@ -74,7 +74,7 @@ public final class Update {
         job.start();
     }
 
-    /** Можно ли Dewiar открывать установщик (Android 8+: «Установка неизвестных приложений»). Сборка — против API 23,
+    /** Можно ли ai_help открывать установщик (Android 8+: «Установка неизвестных приложений»). Сборка — против API 23,
      *  поэтому метод нового API — через отражение. */
     static boolean canInstall(Context c) {
         if (Build.VERSION.SDK_INT < 26) return true;
@@ -90,7 +90,7 @@ public final class Update {
             return "perm";
         }
         Intent i = new Intent(Intent.ACTION_VIEW);
-        i.setDataAndType(Uri.parse("content://" + AUTH + "/Dewiar.apk"), "application/vnd.android.package-archive");
+        i.setDataAndType(Uri.parse("content://" + AUTH + "/ai_help.apk"), "application/vnd.android.package-archive");
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         a.startActivity(i);
         return "ok";

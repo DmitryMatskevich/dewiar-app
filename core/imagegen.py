@@ -94,7 +94,7 @@ def _api_image(profile, prompt, images):
 
 
 def generate(settings, workspace, prompt, input_images=(), output_dir=None):
-    """Generate or edit one image, save it to the user's Dewiar folder, and return base64 for display."""
+    """Generate or edit one image, save it to the user's ai_help folder, and return base64 for display."""
     prompt = str(prompt or "").strip()
     if not prompt:
         raise ValueError("Опишите, какое изображение создать или как изменить фотографию")

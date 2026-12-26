@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path");
 const { JSDOM } = require("jsdom");
 const APP = process.argv[2];
 let html = fs.readFileSync(path.join(APP, "ui/prompter.html"), "utf8");
-html = html.replace('<script src="assets/dewiar.js"></script>', "<script>/*core stub*/</script>");
+html = html.replace('<script src="assets/ai_help.js"></script>', "<script>/*core stub*/</script>");
 const calls = [], handlers = {};
 const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
   w.core = { call: async (cmd, a) => { calls.push([cmd, a]); if (cmd === "prompter_state") return { meeting: {}, voice: { has: true }, hints: [], lines: [] };

@@ -277,7 +277,7 @@ class Calendars:
         """Скачать календарь -> текст ICS. 401/403/404 и «не VCALENDAR» обычно значат, что скопирована не та ссылка
         (публичная или ссылка на страницу) — об этом и говорим."""
         import httpx
-        r = httpx.get(url, follow_redirects=True, timeout=25, headers={"User-Agent": "Dewiar calendar"})
+        r = httpx.get(url, follow_redirects=True, timeout=25, headers={"User-Agent": "ai_help calendar"})
         if r.status_code in (401, 403, 404):
             raise CalError("календарь не открылся по ссылке — нужна именно секретная ссылка iCal (ответ сервера "
                            f"{r.status_code})")

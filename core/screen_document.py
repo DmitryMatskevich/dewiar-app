@@ -60,7 +60,7 @@ def create(workspace, progress=None, cancelled=None):
             workspace.write(rel, f"# {title}\n\nНе удалось сохранить изображение: {exc}\n")
             raise ValueError(f"Не удалось прикрепить снимок к документу «{rel}»: {exc}") from exc
         head = (f"# {title}\n\nСоздано: {datetime.now().astimezone():%d.%m.%Y %H:%M:%S %Z}\n\n"
-                + ("Окна Dewiar исключены из снимка.\n\n" if MAC else "")
+                + ("Окна ai_help исключены из снимка.\n\n" if MAC else "")
                 + "## Снимок экрана\n\n" + attachment["line"] + "\n\n## Распознанный текст\n\n")
         workspace.write(rel, head + "Распознавание выполняется локально…\n")
         notify(stage="ocr", message="Шаг 2 из 2: снимок сохранён в документ. Распознаю текст локально…", path=rel, title=title)

@@ -17,9 +17,9 @@ import java.net.URLConnection;
 import java.net.URLDecoder;
 import java.util.Locale;
 
-/** Прокси только для серверов Dewiar (dewiar.pro, поддомены, сайт аккаунта и облака): у части провайдеров dewiar.pro
+/** Прокси только для серверов ai_help (dewiar.pro, поддомены, сайт аккаунта и облака): у части провайдеров dewiar.pro
  *  заблокирован. Всё остальное (свой сервер моделей, распознавание в домашней сети) идёт напрямую — трафик прокси платный.
- *  Настраивает app.js (applyProxy → Dewiar.setProxy в Bridge.java), соединения открывают Net.java и другие через open().
+ *  Настраивает app.js (applyProxy → ai_help.setProxy в Bridge.java), соединения открывают Net.java и другие через open().
  *  Части: set() — разбор адреса прокси; open() — выбор пути; relay/tunnel — свой мостик для HTTPS через HTTP-прокси с логином.
  *  Без зависимостей от Android — проверяется обычной Java (tests/android_proxy_test.py). */
 public final class NetProxy {
@@ -32,7 +32,7 @@ public final class NetProxy {
     private NetProxy() { }
 
     /** spec — socks5://user:pass@host:1080 | http://host:3128 | host:port (= http) | "" (выключить); hostsCsv — ещё адреса
-     *  Dewiar через запятую (dewiar.pro есть всегда; localhost и 127.* не берём — к себе через прокси не ходят).
+     *  ai_help через запятую (dewiar.pro есть всегда; localhost и 127.* не берём — к себе через прокси не ходят).
      *  Неверный адрес → IllegalArgumentException с текстом для человека, прокси выключается. Логин — в общий Authenticator
      *  (он один на процесс, поэтому отдаёт логин только самому прокси, не сайтам). */
     public static synchronized void set(String spec, String hostsCsv) {
@@ -87,7 +87,7 @@ public final class NetProxy {
         } catch (Exception e) { return ""; }
     }
 
-    /** Пойдёт ли адрес через прокси: прокси задан и хост — один из адресов Dewiar или их поддомен. */
+    /** Пойдёт ли адрес через прокси: прокси задан и хост — один из адресов ai_help или их поддомен. */
     public static boolean uses(URL u) {
         if (proxy == null || u == null || u.getHost() == null) return false;
         String h = u.getHost().toLowerCase(Locale.ROOT);
@@ -95,13 +95,13 @@ public final class NetProxy {
         return false;
     }
 
-    /** Открыть соединение: адреса Dewiar — через прокси (если задан), остальное — напрямую. */
+    /** Открыть соединение: адреса ai_help — через прокси (если задан), остальное — напрямую. */
     public static URLConnection open(URL u) throws IOException {
         Proxy p = proxy;
         if (p != null && uses(u) && p.type() == Proxy.Type.HTTP && "https".equalsIgnoreCase(u.getProtocol())) {
             // HTTPS через HTTP-прокси. Android (OkHttp) шлёт CONNECT без логина и ждёт ответа 407, а платные
             // прокси просто рвут такую связь («unexpected end of stream»). Поэтому туннель строит свой мостик на
-            // 127.0.0.1: он сразу передаёт прокси логин (как браузеры и Dewiar на компьютере) и повторяет соединение,
+            // 127.0.0.1: он сразу передаёт прокси логин (как браузеры и ai_help на компьютере) и повторяет соединение,
             // если прокси ответил 5xx или оборвал его — такие прокси нередко пропускают не с первого раза.
             return u.openConnection(new Proxy(Proxy.Type.HTTP, new InetSocketAddress(InetAddress.getByName("127.0.0.1"), relayPort())));
         }
@@ -152,12 +152,12 @@ public final class NetProxy {
             String target = first[1];
             int colon = target.lastIndexOf(':');
             String th = colon > 0 ? target.substring(0, colon) : target;
-            if (!uses(new URL("https://" + th + "/"))) {      // мостик слушает 127.0.0.1, куда может постучаться любая программа телефона — пускаем только к адресам Dewiar
+            if (!uses(new URL("https://" + th + "/"))) {      // мостик слушает 127.0.0.1, куда может постучаться любая программа телефона — пускаем только к адресам ai_help
                 cout.write("HTTP/1.1 403 Forbidden\r\n\r\n".getBytes("UTF-8"));
                 return;
             }
             // Платные и общие прокси нередко отвечают «502 Bad Gateway» или молча рвут связь, а со второго-третьего раза
-            // пропускают. До сервера Dewiar запрос ещё не дошёл — повторяем сами, человек ошибки не видит.
+            // пропускают. До сервера ai_help запрос ещё не дошёл — повторяем сами, человек ошибки не видит.
             String resp = null;
             boolean closed = false;
             for (int attempt = 0; attempt < 4; attempt++) {

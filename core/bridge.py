@@ -1,4 +1,4 @@
-"""Локальный WebSocket 127.0.0.1:8765 между ядром и интерфейсом.
+"""Локальный WebSocket 127.0.0.1:18765 между ядром и интерфейсом.
 
 Протокол — JSON:
   клиент → {"cmd": "hello", "token": "..."}      (первым сообщением, иначе разрыв)
@@ -40,7 +40,7 @@ logging.getLogger("websockets.server").addFilter(_probe_noise)
 
 
 class Bridge:
-    def __init__(self, token, host="127.0.0.1", port=8765):
+    def __init__(self, token, host="127.0.0.1", port=18765):
         self.token, self.host, self.port = token, host, port
         self.clients = set()
         self.seen = False          # окно хоть раз подключалось: значит, интерфейс есть (см. Engine._ui_wake)

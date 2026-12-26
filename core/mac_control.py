@@ -142,7 +142,7 @@ def active_applications():
     """
     if sys.platform != 'darwin':
         return {'supported': False, 'accessibility': False, 'applications': [],
-                'message': 'Список приложений доступен только в версии Dewiar для macOS.'}
+                'message': 'Список приложений доступен только в версии ai_help для macOS.'}
     rows = running()
     try:
         access = bool(permission().get('granted'))
@@ -166,7 +166,7 @@ def active_applications():
         # into a background-process dump.
         if policy == 1 and not windows_:
             continue
-        protected = row['id'] in {'com.apple.finder', 'pro.dewiar.macos'}
+        protected = row['id'] in {'com.apple.finder', 'pro.ai-help.macos'}
         result.append({'name': row['name'], 'id': row['id'], 'pid': row['pid'],
                        'path': app_path, 'active': active, 'policy': policy,
                        'memory_gib': _app_memory_gib(row['pid'], app_path),
@@ -175,20 +175,20 @@ def active_applications():
     result.sort(key=lambda item: (not item['active'], item['name'].casefold(), item['pid']))
     return {'supported': True, 'accessibility': access, 'applications': result,
             'count': len(result),
-            'message': '' if access else 'Разрешите Dewiar доступ в Универсальном доступе macOS, чтобы увидеть все окна, включая окна на других рабочих столах.'}
+            'message': '' if access else 'Разрешите ai_help доступ в Универсальном доступе macOS, чтобы увидеть все окна, включая окна на других рабочих столах.'}
 
 
 def force_quit_application(pid):
     """Force-quit exactly one freshly resolved application by PID."""
     if sys.platform != 'darwin':
-        raise RuntimeError('Принудительное закрытие доступно только в версии Dewiar для macOS')
+        raise RuntimeError('Принудительное закрытие доступно только в версии ai_help для macOS')
     try: pid = int(pid)
     except (TypeError, ValueError): raise ValueError('Некорректный PID приложения') from None
     row = next((item for item in running() if item['pid'] == pid), None)
     if not row:
         raise ValueError('Приложение уже закрылось или список устарел. Обновите список.')
-    if row['id'] in {'com.apple.finder', 'pro.dewiar.macos'}:
-        raise ValueError('Finder и сам Dewiar нельзя закрыть из этого раздела')
+    if row['id'] in {'com.apple.finder', 'pro.ai-help.macos'}:
+        raise ValueError('Finder и сам ai_help нельзя закрыть из этого раздела')
     app = row['_app']
     if not app.forceTerminate():
         raise ValueError('macOS не приняла принудительное закрытие «' + row['name'] + '»')
@@ -458,7 +458,7 @@ def screenshot_window_action(pid, window_id, title, action):
     if action not in ('minimize', 'restore', 'fullscreen'):
         raise ValueError('Неизвестное действие с окном')
     if not permission()['granted']:
-        raise PermissionError('Для управления окнами разрешите Dewiar в настройках macOS → Конфиденциальность и безопасность → Универсальный доступ.')
+        raise PermissionError('Для управления окнами разрешите ai_help в настройках macOS → Конфиденциальность и безопасность → Универсальный доступ.')
     from ApplicationServices import AXUIElementCreateApplication, AXUIElementSetMessagingTimeout
     root = AXUIElementCreateApplication(int(pid))
     AXUIElementSetMessagingTimeout(root, 2)
@@ -531,7 +531,7 @@ def execute(args, alias_config=None):
     if action=='list':return {'applications':[{k:v for k,v in row.items() if k!='_app'} for row in rows]}
     row=resolve(query,rows,alias_config);app=row['_app']
     if action=='quit':
-        if row['id'] in ('com.apple.finder','pro.dewiar.macos'):raise ValueError('Это приложение не завершаю этой командой')
+        if row['id'] in ('com.apple.finder','pro.ai-help.macos'):raise ValueError('Это приложение не завершаю этой командой')
         if not app.terminate():raise ValueError('macOS не приняла запрос завершения')
         for _ in range(15):
             if app.isTerminated():return {'message':'Приложение «'+row['name']+'» закрыто.'}
@@ -543,7 +543,7 @@ def execute(args, alias_config=None):
         if not app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps):raise ValueError('macOS не приняла переключение приложения')
         return {'message':'Переключение на «'+row['name']+'» запрошено.'}
     if action=='minimize':
-        if not permission()['granted']:raise PermissionError('Разрешите Dewiar: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Затем повторите команду.')
+        if not permission()['granted']:raise PermissionError('Разрешите ai_help: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Затем повторите команду.')
         _,items=windows(row)
         if not items:raise ValueError('У приложения нет доступного обычного окна')
         index=args.get('window')
@@ -559,7 +559,7 @@ def execute(args, alias_config=None):
         return {'message':'Окна приложения «'+row['name']+'» свёрнуты.', 'windows':len(items)}
     if action in ('inspect','click','type','key','scroll'):
         if not permission()['granted']:
-            raise PermissionError('Разрешите Dewiar: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Затем повторите команду.')
+            raise PermissionError('Разрешите ai_help: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Затем повторите команду.')
         root, item = _window_item(row, args)
         element = item['_element']
         if action == 'inspect':
@@ -620,7 +620,7 @@ def execute(args, alias_config=None):
                 raise ValueError(f"Элемент «{target}» не поддерживает прокрутку (код macOS {code})")
             return {'message': f"Прокрутка «{direction}» выполнена в «{target}» приложения «{row['name']}»."}
     if action not in ('move','cursor','windows'):raise ValueError('Неизвестное действие с приложением')
-    if not permission()['granted']:raise PermissionError('Разрешите Dewiar: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Затем повторите команду.')
+    if not permission()['granted']:raise PermissionError('Разрешите ai_help: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Затем повторите команду.')
     root,items=windows(row)
     if action=='windows':return {'windows':[{k:v for k,v in item.items() if k!='_element'} for item in items]}
     if not items:raise ValueError('У приложения нет доступного обычного окна')

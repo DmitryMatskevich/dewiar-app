@@ -1,5 +1,5 @@
-/* Студия Dewiar, основа: общее состояние, сохранение настроек и переключение разделов.
-   S — снимок настроек из ядра (приходит в "hello" и событии "settings" — см. dewiar.js), personas/active/entities — личности.
+/* Студия ai_help, основа: общее состояние, сохранение настроек и переключение разделов.
+   S — снимок настроек из ядра (приходит в "hello" и событии "settings" — см. ai_help.js), personas/active/entities — личности.
    save(patch) шлёт core.call("settings_save", { patch }): ядро сливает частичный patch с настройками и возвращает их целиком.
    Клик по разделу слева подгружает его данные функциями из других файлов студии.
    ui/settings.html подключает файлы студии по порядку, и все они делят одну глобальную область: этот файл идёт первым,
@@ -57,7 +57,7 @@ async function refreshAgentWindowState() {
 async function toggleAgentWindow() {
   if (agentToggleBusy) return;
   const a = window.api && window.api();
-  if (!a || typeof a.show !== "function" || typeof a.hide !== "function") { toast("Окно агента доступно из запущенного Dewiar.app"); return; }
+  if (!a || typeof a.show !== "function" || typeof a.hide !== "function") { toast("Окно агента доступно из запущенного ai_help.app"); return; }
   // Открытое окно скрываем сразу, даже если ядро потеряло связь.
   // Проверка состояния нужна только перед пробуждением: окно могли закрыть снаружи.
   const hiding = agentWindowLoaded && agentWindowVisible;

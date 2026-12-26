@@ -9,7 +9,7 @@ from mac_build_identity import validate_manifest, write_manifest  # noqa: E402
 
 class MacBuildIdentityTest(unittest.TestCase):
     def make_bundle(self, root: Path) -> Path:
-        bundle = root / "dist" / "Dewiar.app" / "Contents" / "Resources"
+        bundle = root / "dist" / "ai_help.app" / "Contents" / "Resources"
         bundle.mkdir(parents=True)
         return bundle.parent.parent
 

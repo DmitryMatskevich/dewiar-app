@@ -1,18 +1,18 @@
-// dewiar-audio-tap — звук приложений macOS для записи встреч Dewiar без BlackHole.
+// ai_help-audio-tap — звук приложений macOS для записи встреч ai_help без BlackHole.
 //
 // Core Audio Process Tap (macOS 14.2+): приложение звонка продолжает играть в свои
 // наушники/колонки как обычно, а копия его звука идёт сюда. Не нужен виртуальный драйвер
 // и Multi-Output Device, громкость и смена наушников работают штатно.
 //
 // Режимы:
-//   dewiar-audio-tap --list
+//   ai_help-audio-tap --list
 //       JSON-массив приложений, подключённых к Core Audio:
 //       [{"bundle":"us.zoom.xos","name":"zoom.us","playing":true,"pids":[123]}]
 //       Вспомогательные процессы (Chrome Helper, Teams ModuleHost, WebKit.GPU) относятся
 //       к приложению, в чьём .app лежит их исполняемый файл.
-//   dewiar-audio-tap --capture all [--exclude-pid <pid>]...
-//       Весь звук системы, кроме самого Dewiar (его голос/сигналы не должны попасть в запись).
-//   dewiar-audio-tap --capture <bundle-id>[,<bundle-id>…]
+//   ai_help-audio-tap --capture all [--exclude-pid <pid>]...
+//       Весь звук системы, кроме самого ai_help (его голос/сигналы не должны попасть в запись).
+//   ai_help-audio-tap --capture <bundle-id>[,<bundle-id>…]
 //       Только выбранные приложения (например, us.zoom.xos,ru.yandex.telemost).
 //
 // stdout — s16le, 16 кГц, моно, строго по часам: если приложение молчит или ещё не играет,
@@ -21,14 +21,14 @@
 // stdin  — не используется; остановка — SIGTERM/SIGINT или закрытие stdout читателем.
 //
 // Разрешение: «Запись системного звука» (TCC kTCCServiceAudioCapture). Его спрашивают у
-// ответственного (responsible) приложения. Внутри Dewiar.app это сам Dewiar — в его Info.plist
+// ответственного (responsible) приложения. Внутри ai_help.app это сам ai_help — в его Info.plist
 // должен быть NSAudioCaptureUsageDescription. При запуске из исходников macOS может
 // отнести разрешение к Terminal/хосту Python; для пользовательской версии проверяйте
 // подписанный .app. Частные API смены ответственного процесса не используются.
 //
 // Подход (tap на набор процессов + приватный aggregate device + пересборка при смене
 // процессов/устройства + выдача по часам) повторяет идеи проекта raliev/audiotranscripts;
-// реализация написана заново под протокол Dewiar.
+// реализация написана заново под протокол ai_help.
 
 import AppKit
 import AVFoundation
@@ -216,7 +216,7 @@ final class ProcessTap {
 
         let outputUID = readString(output, kAudioDevicePropertyDeviceUID) ?? ""
         let config: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Dewiar meeting tap",
+            kAudioAggregateDeviceNameKey: "ai_help meeting tap",
             kAudioAggregateDeviceUIDKey: "pro.dewiar.tap." + UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceIsPrivateKey: true,
@@ -333,7 +333,7 @@ final class Recorder {
         let exclude = excludePIDs.map { processObject(for: $0) }.filter { $0 != kAudioObjectUnknown }
         do {
             tap = try ProcessTap(include: include, exclude: exclude, output: output, fifo: fifo)
-            status(targets == nil ? "записываю звук системы (кроме Dewiar)" : "записываю звук приложения",
+            status(targets == nil ? "записываю звук системы (кроме ai_help)" : "записываю звук приложения",
                    ["state": "capturing", "output": readString(output, kAudioObjectPropertyName) ?? ""])
         } catch {
             signature = ""                 // повторить на следующем шаге
@@ -356,7 +356,7 @@ final class Recorder {
         do {
             try stdout.write(contentsOf: data)
         } catch {
-            tap?.close()               // читатель (Dewiar) закрыл канал — выходим
+            tap?.close()               // читатель (ai_help) закрыл канал — выходим
             exit(0)
         }
     }
@@ -372,7 +372,7 @@ final class Recorder {
             if !zerosReported, let z = zeroSince, Date().timeIntervalSince(z) > 6 {
                 zerosReported = true
                 report("warning", ["code": "zeros",
-                                   "text": "звук идёт, но в запись приходят нули — разрешите Dewiar «Запись системного звука» в «Конфиденциальность и безопасность»"])
+                                   "text": "звук идёт, но в запись приходят нули — разрешите ai_help «Запись системного звука» в «Конфиденциальность и безопасность»"])
             }
         } else if !silent {
             zeroSince = nil
@@ -452,7 +452,7 @@ if args.first == "--list" {
     exit(0)
 }
 guard args.count >= 2, args[0] == "--capture" else {
-    report("error", ["code": "usage", "text": "dewiar-audio-tap --list | --capture all|<bundle-id>[,…] [--exclude-pid N]"])
+    report("error", ["code": "usage", "text": "ai_help-audio-tap --list | --capture all|<bundle-id>[,…] [--exclude-pid N]"])
     exit(2)
 }
 var exclude: [pid_t] = []

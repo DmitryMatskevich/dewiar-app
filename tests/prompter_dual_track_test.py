@@ -276,7 +276,7 @@ assert not Prompter._is_echo("Четыре восемьсот за тридца�
 assert not Prompter._is_echo("Сколько стоит внедрение на тридцать мест?", 40.0, them)
 print("OK: эхо собеседника в микрофоне отбрасывается")
 
-# ---------- 11. Core Audio tap через хелпер (протокол dewiar-audio-tap, хелпер подменён скриптом) ----------
+# ---------- 11. Core Audio tap через хелпер (протокол ai_help-audio-tap, хелпер подменён скриптом) ----------
 import os  # noqa: E402
 import stat  # noqa: E402
 
@@ -291,7 +291,7 @@ assert sys.argv[1] == "--capture" and "--exclude-pid" in sys.argv
 def ev(**k):
     sys.stderr.write(json.dumps(k, ensure_ascii=False) + "\\n"); sys.stderr.flush()
 ev(ev="ready", rate=16000)
-ev(ev="status", state="capturing", text="записываю звук системы (кроме Dewiar)")
+ev(ev="status", state="capturing", text="записываю звук системы (кроме ai_help)")
 t = np.arange(512 * 10) / 16000
 sys.stdout.buffer.write((np.sin(2 * np.pi * 300 * t) * 4000).astype(np.int16).tobytes()); sys.stdout.flush()
 ev(ev="warning", code="zeros", text="нет разрешения (тест)")

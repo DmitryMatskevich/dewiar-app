@@ -146,6 +146,6 @@ ok(R.get("blind") and not R.get("blind_err"), "модель без зрения:
 rep = R.get("report", {})
 path = Path(rep.get("data", "")) if rep.get("ok") else None
 txt = path.read_text(encoding="utf-8") if path and path.exists() else ""
-ok(bool(txt) and "Dewiar" in txt and "== Журнал" in txt and "Лира" in txt, f"отчёт сохранён: {path.name if path else rep}")
+ok(bool(txt) and "ai_help" in txt and "== Журнал" in txt and "Лира" in txt, f"отчёт сохранён: {path.name if path else rep}")
 ok(txt and "very-secret-4242" not in txt and "***" in txt, "в отчёте нет ключей")
 ok("👥" in txt and "⏱" in txt, "в журнале видно: вызов без модели и время ответа")

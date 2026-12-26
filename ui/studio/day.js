@@ -1,11 +1,11 @@
-/* Студия Dewiar: раздел «Календарь» (месяц, деньги, лента), окно установки обновления, «Dewiar на телефоне» (QR-коды),
+/* Студия ai_help: раздел «Календарь» (месяц, деньги, лента), окно установки обновления, «ai_help на телефоне» (QR-коды),
    умный дом Яндекса и подключённые календари Google/Яндекс (ссылки iCal).
    Команды ядра: calendar_month, money_summary/list/add/delete, reminder_add/cancel, phone_config,
    home_connect/refresh/forget, cal_add/remove/toggle; события money_saved, reminders, note_saved (перерисовка
    календаря) и calendars. Ход установки обновления спрашиваем у окна (api().update_progress), а не у ядра: установку
    ведёт ui/app.py, ядро на это время останавливается или перезапускается.
    Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область: qrPretty отсюда нужен
-   links.js и dewiar.js, phFill/shFill/csFill зовёт dewiar.js после связи с ядром; escH, SVG, I_DEL — из файлов ниже,
+   links.js и ai_help.js, phFill/shFill/csFill зовёт ai_help.js после связи с ядром; escH, SVG, I_DEL — из файлов ниже,
    но нужны только при отрисовке. */
 /* ---------- календарь, деньги, список ---------- */
 const CT = { event: ["Встречи", "#4FC3FF"], reminder: ["Напоминания", "#FFC978"], money: ["Деньги", "#4BE3A1"], note: ["Заметки", "#8B8CF7"],
@@ -290,7 +290,7 @@ core.on("money_saved", calRefresh); core.on("reminders", calRefresh); core.on("n
 let updTimer = null, updShown = 0, updStart = 0;
 function updShow(ver, stage, err, u) {
   const o = $("#upd");
-  o.classList.add("on"); $("#upd-ver").textContent = ver ? `Dewiar ${ver}` : "Dewiar";
+  o.classList.add("on"); $("#upd-ver").textContent = ver ? `ai_help ${ver}` : "ai_help";
   if (!updStart) updStart = Date.now();
   const win = navigator.platform.startsWith("Win");
   const steps = { auth: 0, install: 1, restart: 2, error: -1 }, k = steps[stage] ?? 1;
@@ -321,7 +321,7 @@ function updPoll(ver) {
 }
 $("#upd-x").onclick = () => { clearInterval(updTimer); updStart = 0; updShown = 0; $("#upd").classList.remove("on"); };
 
-/* ---------- Dewiar на телефоне ---------- */
+/* ---------- ai_help на телефоне ---------- */
 /* QR-код поаккуратнее: скруглённые точки и «глазки» (сканируется так же — тёмное на белом).
    ec — уровень коррекции ошибок: для длинного текста "L", иначе точек столько, что телефон не разберёт код с экрана.
    -> строка SVG; "" если библиотека assets/qrcode.js не загрузилась. */
@@ -342,7 +342,7 @@ function qrPretty(text, ec) {
     `<g fill="#111">${dots}${eyeSvg(0, 0)}${eyeSvg(0, n - 7)}${eyeSvg(n - 7, 0)}</g></svg>`;
 }
 function qrSvg(text) { return qrPretty(text); }
-/* Первый код — ссылка на Dewiar.apk; второй (c.url) переносит настройки и содержит ключи API открытым текстом,
+/* Первый код — ссылка на ai_help.apk; второй (c.url) переносит настройки и содержит ключи API открытым текстом,
    поэтому рисуется только по кнопке «Показать код». */
 async function phFill() {
   try {
@@ -359,7 +359,7 @@ const SH_ICON = { light: "💡", socket: "🔌", "thermostat": "🌡", cooking: 
 function shFill(h) {
   if (!h) return;
   $("#sh-setup").style.display = h.connected ? "none" : ""; $("#sh-on").style.display = h.connected ? "" : "none";
-  // вход в Яндекс — через общее приложение Dewiar (или своё, если ClientID задан в «Своё приложение»)
+  // вход в Яндекс — через общее приложение ai_help (или своё, если ClientID задан в «Своё приложение»)
   const a = $("#sh-auth"); a.href = h.auth_url || "https://oauth.yandex.ru/client/new/";
   a.textContent = h.auth_url ? "Получить ключ" : "Создать приложение Яндекса"; if (!h.auth_url) $("#sh-own").open = true;
   if (document.activeElement !== $("#sh-cid")) $("#sh-cid").value = (S.smarthome && S.smarthome.client_id) || "";
@@ -379,11 +379,11 @@ $("#sh-go").onclick = async (ev) => { const r = $("#sh-res"); ev.target.disabled
   catch (e) { r.className = "res bad"; r.textContent = e.message; } finally { ev.target.disabled = false; } };
 $("#sh-token").onkeydown = (e) => { if (e.key === "Enter") $("#sh-go").click(); };
 $("#sh-auth").addEventListener("click", () => setTimeout(() => $("#sh-token").focus(), 400));
-// своё приложение Яндекса: ClientID — 32 знака; пусто — общее приложение Dewiar
+// своё приложение Яндекса: ClientID — 32 знака; пусто — общее приложение ai_help
 $("#sh-cid").onchange = async () => { const v = $("#sh-cid").value.trim().toLowerCase(), r = $("#sh-res");
   if (v && !/^[0-9a-f]{32}$/.test(v)) { r.className = "res bad"; r.textContent = "ClientID — 32 латинские буквы и цифры, как на странице приложения Яндекса"; return; }
   await save({ smarthome: { client_id: v } }, true); S.smarthome = Object.assign({}, S.smarthome, { client_id: v });
-  shFill(await core.call("home_get")); r.className = "res ok"; r.textContent = v ? "ClientID сохранён — теперь «Получить ключ»." : "Используется общее приложение Dewiar."; };
+  shFill(await core.call("home_get")); r.className = "res ok"; r.textContent = v ? "ClientID сохранён — теперь «Получить ключ»." : "Используется общее приложение ai_help."; };
 $("#sh-refresh").onclick = () => core.call("home_refresh").then(shFill).catch(e => toast(e.message));
 // умный дом — на телефон QR-кодом (только ключ дома; через сервер ключ не ходит): dewiar://import?c=… с одним «home»
 $("#sh-phone").onclick = async () => { const box = $("#sh-qrbox"); if (box.style.display !== "none") { box.style.display = "none"; $("#sh-qr").innerHTML = ""; return; }

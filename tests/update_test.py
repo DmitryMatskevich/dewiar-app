@@ -12,7 +12,7 @@ from updater import Updater, vtuple  # noqa: E402
 def ok(c, m): print(("✅ " if c else "❌ ") + m)
 
 site = tmp / "www" / "dwr"
-deb = tmp / "dewiar-assistant_99.1.0_all.deb"; deb.write_bytes(b"!<arch>\n" + os.urandom(5000))
+deb = tmp / "ai-help-assistant_99.1.0_all.deb"; deb.write_bytes(b"!<arch>\n" + os.urandom(5000))
 model = tmp / "vosk-model-tts-ru-0.9-multi.zip"; model.write_bytes(b"PK")
 r = subprocess.run([sys.executable, str(SRC / "tools/publish_update.py"), str(deb), str(site), "--notes", "**Новое:** голоса", "--model", str(model)],
                    capture_output=True, text=True)

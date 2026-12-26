@@ -33,7 +33,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         if self.path.split('?')[0]=='/visual-editor.html':
-            body=(ROOT/'ui/visual-editor.html').read_text().replace('<strong>Пометки на снимке</strong>','<strong>ТЕСТ — отдельные данные</strong>').replace('<title>Dewiar','<title>ТЕСТ')
+            body=(ROOT/'ui/visual-editor.html').read_text().replace('<strong>Пометки на снимке</strong>','<strong>ТЕСТ — отдельные данные</strong>').replace('<title>ai_help','<title>ТЕСТ')
             self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.end_headers();self.wfile.write(body.encode())
         else:super().do_GET()
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT/'ui')))

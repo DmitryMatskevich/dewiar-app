@@ -2,8 +2,8 @@
 
 latest.json (его делает tools/publish_update.py):
 {
-  "name": "Dewiar", "version": "0.10.11", "date": "2026-10-01",
-  "deb": "dewiar-assistant_0.10.11_all.deb", "sha256": "…", "size": 2200000,
+  "name": "ai_help", "version": "0.10.11", "date": "2026-10-01",
+  "deb": "ai-help-assistant_0.10.11_all.deb", "sha256": "…", "size": 2200000,
   "notes": "Что нового — коротко, Markdown",
   "mirrors": {"vosk_tts": "models/vosk-model-tts-ru-0.9-multi.zip"},  # упрощённый вид (только строки) — для старых версий
   "models": {                                                            # все модели со своего сайта
@@ -12,7 +12,7 @@ latest.json (его делает tools/publish_update.py):
     "vosk_tts":   {"url": "models/vosk-model-tts-ru-0.9-multi.zip", "sha256": "…", "name": "vosk-model-tts-ru-0.9-multi"},
     "piper":      {"url": "models/piper/", "files": {"ru_RU-denis-medium.onnx": "sha256…", …}}
   },
-  "windows": {"version": "…", "exe": "Dewiar-Setup-….exe", "sha256": "…"}               # свой раздел для Windows
+  "windows": {"version": "…", "exe": "ai_help-Setup-….exe", "sha256": "…"}               # свой раздел для Windows
 }
 Пути — относительно latest.json (или полные адреса). Всё это делает tools/publish_update.py (--models); формат менять
 вместе с ним. Модели скачиваются с проверкой sha256; нет сайта или нет модели на нём — берём с исходного места.
@@ -228,6 +228,10 @@ class Updater:
                 log.info("Обновления: %s", self.last["error"])
                 return None
             self.last["error"] = ""
+            # The legacy catalog still supplies models, never application binaries.
+            if m.get("name") != "ai_help":
+                self.available = None
+                return None
             if WIN:                     # Windows: свой раздел в том же latest.json — {"windows": {"version", "exe", "sha256", …}}
                 m, key = (m.get("windows") or {}), "exe"
             else:

@@ -5,7 +5,7 @@
   реже, «Близкие» без постоянной связи (проверка раз в 15 минут);
 - обновление внутри приложения: качает само в свою папку (sha256), открывает установщик, файл потом удаляет; старые
   apk из «Загрузок» — кнопкой «Открыть Загрузки»;
-- «освободи место» — без модели: свой кэш, размер Dewiar и системное «Хранилище»; «очисти память» — не сюда."""
+- «освободи место» — без модели: свой кэш, размер ai_help и системное «Хранилище»; «очисти память» — не сюда."""
 import os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(os.environ.get("DEWIAR_ROOT") or Path(__file__).resolve().parent.parent)
@@ -70,7 +70,7 @@ with sync_playwright() as p:
        f"«Ещё»: «Лёгкий режим» — сам/всегда/никогда и почему сейчас включён: {r}")
     # ---------- обновление ----------
     r = pg.evaluate("""async () => { const out = {}; let box = document.getElementById("upd-res"); if (!box) { box = document.createElement("div"); box.id = "upd-res"; document.body.appendChild(box); }
-      window.http = async () => ({ body: JSON.stringify({ android: { version: "9.9.9", apk: "Dewiar-9.9.9.apk", sha256: "ab12" } }) });
+      window.http = async () => ({ body: JSON.stringify({ android: { version: "9.9.9", apk: "ai_help-9.9.9.apk", sha256: "ab12" } }) });
       await checkUpdate(true); out.offer = box.textContent; out.btn = !!document.getElementById("upd-go");
       document.getElementById("upd-go").click(); await new Promise(r => setTimeout(r, 300));
       out.got = window._upd; out.inst = window._updInst || 0; out.after = box.textContent;
@@ -79,21 +79,21 @@ with sync_playwright() as p:
       window.http = async () => ({ body: JSON.stringify({ android: { version: "0.0.1", apk: "x.apk" } }) });
       await checkUpdate(true); out.latest = box.textContent; document.getElementById("upd-dl").click(); out.dls = window._dls || 0;
       return out; }""")
-    ok("Есть Dewiar 9.9.9" in r["offer"] and r["btn"] and r["got"] and r["got"][0].endswith("/Dewiar-9.9.9.apk") and r["got"][1] == "ab12"
-       and r["inst"] == 1 and "Открылась установка" in r["after"], f"«Обновить» — Dewiar сам качает (с sha256) и открывает установку: {r}")
-    ok("Разрешите Dewiar устанавливать" in r["perm"] and r["inst2"] == 2 and "Открылась установка" in r["after2"],
+    ok("Есть ai_help 9.9.9" in r["offer"] and r["btn"] and r["got"] and r["got"][0].endswith("/ai_help-9.9.9.apk") and r["got"][1] == "ab12"
+       and r["inst"] == 1 and "Открылась установка" in r["after"], f"«Обновить» — ai_help сам качает (с sha256) и открывает установку: {r}")
+    ok("Разрешите ai_help устанавливать" in r["perm"] and r["inst2"] == 2 and "Открылась установка" in r["after2"],
        "нужно разрешение — объясняем; вернулись из настроек — установка начинается сама")
     ok("последняя версия" in r["latest"] and "Открыть Загрузки" in r["latest"] and r["dls"] == 1, "старые apk из «Загрузок» — кнопкой «Открыть Загрузки»")
     # ---------- «освободи место» ----------
     r = pg.evaluate("""async () => { const out = {};
       out.free = (await quick("Освободи место на телефоне")).say; out.cleared = window._cleared || 0;
       await new Promise(r => setTimeout(r, 2700)); out.storage = window._storage || 0;
-      out.size = (await quick("Сколько места занимает Dewiar?".replace("?", ""))).say;
+      out.size = (await quick("Сколько места занимает ai_help?".replace("?", ""))).say;
       out.mem = freeSpaceQuick("очисти память"); out.forget = freeSpaceQuick("очисти историю");
       return out; }""")
     ok("освободилось 47 МБ" in r["free"] and "Хранилище" in r["free"] and r["cleared"] == 1 and r["storage"] == 1,
        f"«освободи место» — свой кэш почищен, открыто «Хранилище», честно про чужие приложения: {r['free']}")
-    ok("60 МБ" in r["size"] and r["mem"] is None and r["forget"] is None, f"«сколько места занимает Dewiar» — размер; «очисти память» — не сюда: {r['size']}")
+    ok("60 МБ" in r["size"] and r["mem"] is None and r["forget"] is None, f"«сколько места занимает ai_help» — размер; «очисти память» — не сюда: {r['size']}")
     ok(not errs, f"без ошибок на странице: {errs[:2]}")
     b.close()
 shutil.rmtree(www.parent, ignore_errors=True)                # не оставлять копии страниц в /tmp

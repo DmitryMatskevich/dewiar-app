@@ -180,7 +180,7 @@ function mlClearMessage() {
 }
 async function mlSelect(id) {
   mlSelected = id; const a = mlAccounts.find(x => x.id === id); if (!a) return;
-  const unlock = $("#ml-unlock"); if (unlock) unlock.title = `Разрешить Dewiar читать сохранённый пароль ящика ${a.address} из Связки ключей`;
+  const unlock = $("#ml-unlock"); if (unlock) unlock.title = `Разрешить ai_help читать сохранённый пароль ящика ${a.address} из Связки ключей`;
   $("#ml-selected-address").textContent = a.address;
   const passwordType = a.provider === "nic" ? "пароль ящика" : "пароль приложения";
   $("#ml-name").value = a.name || ""; $("#ml-login").value = a.login || "";
@@ -456,7 +456,7 @@ $("#ml-save").onclick = async ev => {
 };
 $("#ml-unlock") && ($("#ml-unlock").onclick = async ev => {
   if (!mlSelected) return; const r = $("#ml-res"); ev.target.disabled = true; r.className = "res";
-  r.textContent = "macOS спросит пароль входа в систему. Нажмите «Разрешать всегда», чтобы Dewiar больше не спрашивал.";
+  r.textContent = "macOS спросит пароль входа в систему. Нажмите «Разрешать всегда», чтобы ai_help больше не спрашивал.";
   try {
     const x = await core.call("mail_account_unlock", { account_id: mlSelected });
     const ok = x.test.smtp === "ok" && x.test.imap === "ok"; await mlLoad();

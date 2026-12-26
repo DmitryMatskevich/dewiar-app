@@ -611,7 +611,7 @@ class Store:
                     if probe not in ('web', 'ssh', 'ftp', 'mail'):
                         continue
                     stamp = datetime.fromtimestamp(now*60, ZoneInfo('Europe/Moscow')).strftime('%d.%m.%Y %H:%M МСК')
-                    body = f"Dewiar · {site['name']}\n{probe}: {'недоступен' if event == 'DOWN' else 'снова доступен'}\n" + (site['url']+'\n' if site.get('url') else '') + f"Причина: {r.get('reason', '')}\nИнцидент {iid[:8]} · {stamp}"
+                    body = f"ai_help · {site['name']}\n{probe}: {'недоступен' if event == 'DOWN' else 'снова доступен'}\n" + (site['url']+'\n' if site.get('url') else '') + f"Причина: {r.get('reason', '')}\nИнцидент {iid[:8]} · {stamp}"
                     for channel in channels:
                         dedupe = f'{iid}:{event}:{channel}'
                         target = {k: notification_settings[k] for k in ('email_to', 'mail_account_id')}

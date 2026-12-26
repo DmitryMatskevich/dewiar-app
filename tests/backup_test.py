@@ -36,7 +36,7 @@ for d in (cfg / "personas", st / "voiceprints", ws / "Заметки", ws / "Ф�
 (cfg / "mail.json").write_text(json.dumps({"address": "a@b.ru", "password": "почтовый-пароль"}), encoding="utf-8")
 (cfg / "personas/eva.webp").write_bytes(b"RIFF....WEBP")
 (st / "reminders.json").write_text("[]")
-(st / "voiceprints/dewiar.json").write_text("{}")
+(st / "voiceprints/ai_help.json").write_text("{}")
 (ws / "Заметки/Отпуск.md").write_text("# Отпуск\nМоре", encoding="utf-8")
 (ws / "Финансы/2026-10.md").write_text("кофе 8,50", encoding="utf-8")
 (ws / "Задачи/2026-10-01 отчёт/рабочая копия/big.py").write_text("x")
@@ -52,7 +52,7 @@ man, z = b.open(plain["path"])
 names = set(z.namelist())
 mail = json.loads(z.read("config/mail.json"))
 ok("workspace/Заметки/Отпуск.md" in names and "config/money.json" in names and "state/reminders.json" in names
-   and "config/personas/eva.webp" in names and "state/voiceprints/dewiar.json" in names,
+   and "config/personas/eva.webp" in names and "state/voiceprints/ai_help.json" in names,
    f"копия: заметки, деньги, напоминания, персонажи, отпечатки ({plain['size_text']})")
 ok("config/token" not in names and "vault.json" not in names and "config/vault.bin" not in names and "password" not in mail
    and not any("рабочая копия" in n for n in names), "без пароля в копии нет сейфа, пароля почты, служебного токена, рабочих копий")

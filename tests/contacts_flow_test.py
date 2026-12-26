@@ -13,9 +13,9 @@ async def main():
  with tempfile.TemporaryDirectory(prefix='dewiar-contacts-flow-') as tmp:
   core=Core(dict(kind='openai',model='unavailable-test-only',base_url='http://127.0.0.1:9/v1'),Path(tmp))
   original=subprocess.Popen
-  bundle=Path(sys.argv[sys.argv.index('--app')+1]).resolve() if '--app' in sys.argv else ROOT/'dist/Dewiar.app'
+  bundle=Path(sys.argv[sys.argv.index('--app')+1]).resolve() if '--app' in sys.argv else ROOT/'dist/ai_help.app'
   def spawn(command,*args,**kwargs):
-   if '--bundle' in sys.argv and str(ROOT/'core/main.py') in command:command=[str(bundle/'Contents/MacOS/Dewiar'),'--core','--server']
+   if '--bundle' in sys.argv and str(ROOT/'core/main.py') in command:command=[str(bundle/'Contents/MacOS/ai_help'),'--core','--server']
    return original(command,*args,**kwargs)
   try:
    with patch('subprocess.Popen',side_effect=spawn):core.start()

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Значки Dewiar из брендового логотипа (brand/dewiar-logo-original.png: чёрный знак на белом). Нужен Pillow.
+"""Значки ai_help из брендового логотипа (brand/ai_help-logo-original.png: чёрный знак на белом). Нужен Pillow.
 
     python3 tools/make_icons.py
 
 Получается (файлы перезаписываются):
-  icons/dewiar-{48,64,128,256,512}.png, icons/dewiar.ico, packaging/windows/dewiar.ico, ui/assets/logo.png —
+  icons/dewiar-{48,64,128,256,512}.png, icons/ai_help.ico, packaging/windows/ai_help.ico, ui/assets/logo.png —
       знак как в оригинале: чёрный корпус, белые «окна»; снаружи прозрачно (виден и на тёмной, и на светлой панели)
-  icons/dewiar-tray.png   — белый знак 64 px (трей на тёмной панели Ubuntu), «окна» прозрачные
-  icons/dewiar-mark.png, ui/assets/logo-white.png — белый знак 128 px для интерфейса (полоса заголовка студии)
+  icons/ai_help-tray.png   — белый знак 64 px (трей на тёмной панели Ubuntu), «окна» прозрачные
+  icons/ai_help-mark.png, ui/assets/logo-white.png — белый знак 128 px для интерфейса (полоса заголовка студии)
 Картинки установщика Windows (правит welcome.bmp и header.bmp на месте, берёт уже готовые icons/):
     python3 tools/make_icons.py --installer"""
 from collections import deque
@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "brand" / "dewiar-logo-original.png"
+SRC = ROOT / "brand" / "ai_help-logo-original.png"
 
 
 def masks():
@@ -70,10 +70,10 @@ def main():
     for s in (48, 64, 128, 256, 512):
         body.resize((s, s), Image.LANCZOS).save(icons / f"dewiar-{s}.png", optimize=True)
     ico = body.resize((256, 256), Image.LANCZOS)
-    for p in (icons / "dewiar.ico", ROOT / "packaging" / "windows" / "dewiar.ico"):
+    for p in (icons / "ai_help.ico", ROOT / "packaging" / "windows" / "ai_help.ico"):
         ico.save(p, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
-    white.resize((64, 64), Image.LANCZOS).save(icons / "dewiar-tray.png", optimize=True)
-    white.resize((128, 128), Image.LANCZOS).save(icons / "dewiar-mark.png", optimize=True)
+    white.resize((64, 64), Image.LANCZOS).save(icons / "ai_help-tray.png", optimize=True)
+    white.resize((128, 128), Image.LANCZOS).save(icons / "ai_help-mark.png", optimize=True)
     white.resize((128, 128), Image.LANCZOS).save(ROOT / "ui" / "assets" / "logo-white.png", optimize=True)
     body.resize((128, 128), Image.LANCZOS).save(ROOT / "ui" / "assets" / "logo.png", optimize=True)
     print("ok")
@@ -99,12 +99,12 @@ def installer_art():
         return img
     w = Image.open(win / "welcome.bmp").convert("RGB")
     erase_disc(w, 82, 110, 52)
-    big = Image.open(ROOT / "icons" / "dewiar-tray.png").resize((78, 78), Image.LANCZOS)
+    big = Image.open(ROOT / "icons" / "ai_help-tray.png").resize((78, 78), Image.LANCZOS)
     w.paste(big, (82 - 39, 110 - 39), big)
     w.save(win / "welcome.bmp")
     h = Image.open(win / "header.bmp").convert("RGB")
     h.paste((255, 255, 255), (h.width - 60, 0, h.width, h.height))
-    blk = Image.open(ROOT / "icons" / "dewiar-128.png").resize((44, 44), Image.LANCZOS)
+    blk = Image.open(ROOT / "icons" / "ai_help-128.png").resize((44, 44), Image.LANCZOS)
     h.paste(blk, (h.width - 52, (h.height - 44) // 2), blk)
     h.save(win / "header.bmp")
 

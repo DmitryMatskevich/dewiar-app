@@ -1,4 +1,4 @@
-"""Adapters to existing Dewiar secrets. No secrets in site records or list APIs."""
+"""Adapters to existing ai_help secrets. No secrets in site records or list APIs."""
 import json
 from pathlib import Path
 
@@ -17,7 +17,7 @@ def catalog(config):
         from vault import Vault
         vault = [{k: x.get(k, '') for k in ('id', 'name', 'login', 'url')} for x in Vault(config / 'vault.bin', config / 'vault.key').list()]
     except Exception:
-        errors.append('Сейф недоступен этому процессу. Используйте сейф в Dewiar.')
+        errors.append('Сейф недоступен этому процессу. Используйте сейф в ai_help.')
     servers = [{k: x.get(k, '') for k in ('id', 'name', 'host', 'user', 'port')} for x in read_json(config / 'servers.json', [])]
     rules = read_json(config / 'mail-rules.json', {})
     accounts = [{k: x.get(k, '') for k in ('id', 'address', 'label')} for x in rules.get('accounts', [])]
@@ -57,6 +57,6 @@ def send(channel, body, config, settings, message_id):
         allowed = {a['id'] for a in catalog(config)['accounts']}
         if account_id not in allowed:
             raise ValueError('Выбранный ящик не найден')
-        Mail(config / 'mail-accounts' / (account_id + '.json')).send(settings['email_to'], '[Dewiar] Мониторинг сайтов', body, message_id=message_id)
+        Mail(config / 'mail-accounts' / (account_id + '.json')).send(settings['email_to'], '[ai_help] Мониторинг сайтов', body, message_id=message_id)
         return 'sent'
     raise ValueError('Неизвестный канал')

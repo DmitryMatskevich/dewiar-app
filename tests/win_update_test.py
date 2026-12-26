@@ -12,15 +12,15 @@ import updater  # noqa: E402
 ok = lambda c, m: print(("✅ " if c else "❌ ") + m)
 
 site = tmp / "www" / "dwrapp"; site.mkdir(parents=True)
-deb = tmp / "dewiar-assistant_99.2.0_all.deb"; deb.write_bytes(b"!<arch>\n" + os.urandom(4000))
-exe = tmp / "Dewiar-Setup-99.3.0.exe"; exe.write_bytes(b"MZ" + os.urandom(6000))
+deb = tmp / "ai-help-assistant_99.2.0_all.deb"; deb.write_bytes(b"!<arch>\n" + os.urandom(4000))
+exe = tmp / "ai_help-Setup-99.3.0.exe"; exe.write_bytes(b"MZ" + os.urandom(6000))
 pub = lambda *a: subprocess.run([sys.executable, str(SRC / "tools/publish_update.py"), *map(str, a)], capture_output=True,
                                 text=True, encoding="utf-8", errors="replace")
 if os.name == "nt":      # publish_update — инструмент сервера (Linux); под Wine shutil.copy2 не работает (нет CopyFile2)
     import hashlib
     sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
     shutil.copyfile(deb, site / deb.name); shutil.copyfile(exe, site / exe.name)
-    base = {"version": "99.2.0", "deb": deb.name, "sha256": sha(deb), "size": deb.stat().st_size, "notes": "Linux"}
+    base = {"name": "ai_help", "version": "99.2.0", "deb": deb.name, "sha256": sha(deb), "size": deb.stat().st_size, "notes": "Linux"}
     (site / "latest.json").write_text(json.dumps(base), encoding="utf-8")
     pub = lambda *a: (lambda m: (m.update(windows={"version": "99.3.0", "exe": exe.name, "sha256": sha(exe), "size": exe.stat().st_size}),
                                  (site / "latest.json").write_text(json.dumps(m), encoding="utf-8"),

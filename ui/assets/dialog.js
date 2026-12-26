@@ -20,7 +20,7 @@
     if (opts.backClass) root.classList.add(opts.backClass);
     root.id ||= 'dw-dialog-' + (++serial); root.hidden = true; root.setAttribute('aria-modal', 'true');
     const panel = make('div', null, 'dw-panel' + (opts.panelClass ? ' ' + opts.panelClass : ''));
-    const header = make('header', null, 'dw-header'), title = make('h2', opts.title || 'Сообщение Dewiar', 'dw-title');
+    const header = make('header', null, 'dw-header'), title = make('h2', opts.title || 'Сообщение ai_help', 'dw-title');
     title.id = opts.headingId || root.id + '-title'; root.setAttribute('aria-labelledby', title.id);
     const x = button('', 'dw-close'); x.id = opts.closeId || root.id + '-close'; x.setAttribute('aria-label', 'Закрыть окно'); x.title = 'Закрыть окно (Esc)';
     x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
@@ -80,7 +80,7 @@
   }
   function messagePopup(text, opts = {}) {
     if (window.DEWIAR_AUTO_ASK) return Promise.resolve(true);
-    opts ||= {}; const title = String(opts.title || 'Сообщение Dewiar'), content = make('div'), p = make('p', String(text ?? ''), 'dwm-text'); content.append(p);
+    opts ||= {}; const title = String(opts.title || 'Сообщение ai_help'), content = make('div'), p = make('p', String(text ?? ''), 'dwm-text'); content.append(p);
     const steps = Array.isArray(opts.steps) ? opts.steps.map(String).filter(Boolean) : [];
     if (steps.length) { const ol = make('ol', null, 'dwm-steps'); steps.forEach(step => ol.append(make('li', step))); content.append(ol); }
     if (opts.note) content.append(make('p', String(opts.note), 'dw-note dwm-note'));

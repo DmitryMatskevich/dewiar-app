@@ -1,10 +1,10 @@
-/* Студия Dewiar: «Модели» (профили моделей), простые поля настроек data-k, «Послушать» голос, звук и состояние,
+/* Студия ai_help: «Модели» (профили моделей), простые поля настроек data-k, «Послушать» голос, звук и состояние,
    «Руки» (инструменты), «Напоминания» и готовые дела по расписанию.
    Поля с data-k="a.b.c" сохраняются сами (bindFields) и заполняются из S (refreshStatic — её зовёт save() после
    каждого сохранения). Команды ядра: llm_test, llm_models, discover, voice_test, vosk_voices, devices, tools,
    reminders, reminder_add/parse/update/cancel, job_add, job_run, alarm_test; события state (ход «Послушать»), reminders.
    Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область; при загрузке здесь только
-   вешаются обработчики. S_presets, S_fx (dewiar.js), wizardCheck (connect.js) нужны позже; RI отсюда берёт links.js. */
+   вешаются обработчики. S_presets, S_fx (ai_help.js), wizardCheck (connect.js) нужны позже; RI отсюда берёт links.js. */
 /* ---------- модели ----------
    llm.profiles в patch ядро заменяет целиком (settings._merge: удалённый профиль не должен вернуться), поэтому
    любая правка профиля шлёт весь словарь S.llm.profiles. */
@@ -370,13 +370,13 @@ function bindFields() {
     };
   });
   $$("[data-eng]").forEach(o => $("input", o).onchange = () => {
-    if (o.dataset.eng === "dewiar") return dwStt(true);             // «Сервер Dewiar» — облако или аккаунт (links.js)
-    if (dwSttOn()) return dwStt(false, o.dataset.eng);              // уходим с сервера Dewiar — сразу на выбранное
+    if (o.dataset.eng === "dewiar") return dwStt(true);             // «Сервер ai_help» — облако или аккаунт (links.js)
+    if (dwSttOn()) return dwStt(false, o.dataset.eng);              // уходим с сервера ai_help — сразу на выбранное
     save({ stt: { engine: o.dataset.eng } });
   });
   $$("[data-tts]").forEach(o => $("input", o).onchange = () => {
-    if (o.dataset.tts === "dewiar") return dwVoice(true);           // «Голос Dewiar» — облако или аккаунт (links.js)
-    if (dwVoiceOn()) return dwVoice(false, o.dataset.tts);           // уходим с голоса Dewiar — сразу на выбранный
+    if (o.dataset.tts === "dewiar") return dwVoice(true);           // «Голос ai_help» — облако или аккаунт (links.js)
+    if (dwVoiceOn()) return dwVoice(false, o.dataset.tts);           // уходим с голоса ai_help — сразу на выбранный
     save({ tts: { engine: o.dataset.tts } });
   });
   // extra — тоже заменяется целиком (settings._merge), так что лишние ключи из поля убираются
@@ -409,7 +409,7 @@ function refreshStatic() {
       pl.appendChild(r);
     }
   }
-  // «Сервер Dewiar» — отдельный вариант: адрес и ключ подставлены из аккаунта, поля «своего сервера» человеку не показываем
+  // «Сервер ai_help» — отдельный вариант: адрес и ключ подставлены из аккаунта, поля «своего сервера» человеку не показываем
   // (отзыв 17.10: «зачем пользователю эти данные? Он должен их вносить руками?»)
   const dws = typeof dwSttOn === "function" && dwSttOn(), eng = dws ? "dewiar" : S.stt.engine;
   $$("[data-eng]").forEach(o => { const on = eng === o.dataset.eng; o.classList.toggle("on", on); $("input", o).checked = on; });
@@ -786,7 +786,7 @@ async function loadStrataStatus() {
     const desktop = data.desktop_running ? ` Strata Desktop найдена (${data.desktop_api}).` : ' Strata Desktop не обнаружена.';
     if (data.desktop_api && ['auto','http://127.0.0.1:8080/v1'].includes($('#strata-url').value.trim())) $('#strata-url').value=data.desktop_api;
     const ramFree=data.ram_available_gib ?? data.available_gib;
-    $('#strata-status').textContent=(data.runtime ? 'CLI Strata найден. ' : 'CLI Strata не найден. ')+`ОЗУ свободно ${ramFree} ГБ.`+desktop+' '+({stopped:'Движок Dewiar остановлен.',loading:'Загружаю модель…',running:`Работает: ${data.model}.`,stopping:'Останавливаю движок…'}[data.state] || '')+(data.error ? ' '+data.error : '');
+    $('#strata-status').textContent=(data.runtime ? 'CLI Strata найден. ' : 'CLI Strata не найден. ')+`ОЗУ свободно ${ramFree} ГБ.`+desktop+' '+({stopped:'Движок ai_help остановлен.',loading:'Загружаю модель…',running:`Работает: ${data.model}.`,stopping:'Останавливаю движок…'}[data.state] || '')+(data.error ? ' '+data.error : '');
     $('#strata-start').disabled=strataBusy || !data.runtime || data.owned || ![...select.options].some(x=>!x.disabled);
     $('#strata-stop').disabled=strataBusy || !data.owned;
     $('#strata-use-owned').disabled=strataBusy || data.state !== 'running';

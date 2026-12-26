@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Python-окружение Dewiar: /opt/dewiar/venv + библиотеки из requirements.txt.
+"""Python-окружение ai_help: /opt/ai_help/venv + библиотеки из requirements.txt.
 
-Запускается из postinst (root) и вручную: sudo /opt/dewiar/dewiar-env
+Запускается из postinst (root) и вручную: sudo /opt/ai_help/ai_help-env
 Не требует из apt ни python3-venv, ни python3-pip: окружение создаётся без pip, а библиотеки
 ставит uv — установщик, который скачивается с PyPI (как и сами библиотеки) и проверяется по
 контрольной сумме. Если uv скачать не удалось, а pip в системе есть — используется pip.
@@ -19,17 +19,17 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-APP = Path(os.environ.get("DEWIAR_APP", "/opt/dewiar"))
+APP = Path(os.environ.get("DEWIAR_APP", "/opt/ai_help"))
 VENV = APP / "venv"
 UV = APP / "bin" / "uv"
-CACHE = Path(os.environ.get("DEWIAR_UV_CACHE", "/var/cache/dewiar/uv"))
+CACHE = Path(os.environ.get("DEWIAR_UV_CACHE", "/var/cache/ai_help/uv"))
 REQ = APP / "requirements.txt"
 EXTRA = APP / "requirements-extra.txt"
 PYPI = os.environ.get("DEWIAR_PYPI_JSON", "https://pypi.org/pypi/uv/json")
 
 
 def say(msg):
-    print("Dewiar: " + msg, flush=True)
+    print("ai_help: " + msg, flush=True)
 
 
 def has_gi(py):
@@ -155,7 +155,7 @@ def check():
 
 def main():
     if os.geteuid() != 0 and not os.environ.get("DEWIAR_APP"):
-        sys.exit("Запустите с sudo: sudo /opt/dewiar/dewiar-env")
+        sys.exit("Запустите с sudo: sudo /opt/ai_help/ai_help-env")
     say("готовлю Python-окружение (нужен интернет, 1–3 минуты)...")
     have_uv = fetch_uv()
     if not make_venv(have_uv):
@@ -168,7 +168,7 @@ def main():
                        capture_output=True)
         return 0
     say("не удалось поставить библиотеки Python (нет интернета?). Когда сеть появится, выполните:")
-    print("   sudo /opt/dewiar/dewiar-env", flush=True)
+    print("   sudo /opt/ai_help/ai_help-env", flush=True)
     return 1
 
 

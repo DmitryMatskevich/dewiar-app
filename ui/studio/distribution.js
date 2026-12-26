@@ -61,7 +61,7 @@
     if(variant.target.binding.route==='manual'){
       let prepared=null;const panel=document.createElement('details');panel.className='cd-manual';panel.dataset.draft='true';
       const summary=document.createElement('summary');summary.textContent='Ссылка на вручную размещённый пост';panel.append(summary);
-      const intro=document.createElement('p');intro.textContent='Выберите сохранённую версию текста, затем укажите ссылку на размещённый вами пост. Dewiar сохранит ваш отчёт; публикацию в соцсети этот шаг не выполняет.';panel.append(intro);
+      const intro=document.createElement('p');intro.textContent='Выберите сохранённую версию текста, затем укажите ссылку на размещённый вами пост. ai_help сохранит ваш отчёт; публикацию в соцсети этот шаг не выполняет.';panel.append(intro);
       const prepare=document.createElement('button');prepare.type='button';prepare.className='btn';prepare.textContent=`Зафиксировать текст для отчёта ${index+1}`;panel.append(prepare);
       const form=document.createElement('div');form.hidden=true;const info=document.createElement('p');const text=document.createElement('pre');text.className='cd-package-preview';form.append(info,text);
       const label=document.createElement('label');label.textContent='Ссылка на пост в соцсети';const permalink=document.createElement('input');permalink.type='url';permalink.maxLength=2000;permalink.setAttribute('aria-label',`Ссылка ручного поста ${index+1}`);label.append(permalink);form.append(label);

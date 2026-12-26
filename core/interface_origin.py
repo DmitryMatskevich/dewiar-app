@@ -13,4 +13,4 @@ def authenticated_interface():
 
 
 def require_interface():
-    if _authenticated.get() is not True:raise ValueError('Откройте подключение через авторизованный интерфейс Dewiar')
+    if _authenticated.get() is not True:raise ValueError('Откройте подключение через авторизованный интерфейс ai_help')

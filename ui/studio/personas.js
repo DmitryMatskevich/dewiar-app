@@ -1,10 +1,10 @@
-/* Студия Dewiar, раздел «Персонажи»: карточки личностей, галерея специалистов, редактор (имя, слова вызова, характер,
-   облик или фото, голос, базы знаний сайта Dewiar).
+/* Студия ai_help, раздел «Персонажи»: карточки личностей, галерея специалистов, редактор (имя, слова вызова, характер,
+   облик или фото, голос, базы знаний сайта ai_help).
    Команды ядра: persona_set, persona_save, persona_delete, gallery, gallery_add, rag_scope, voice_test; список личностей
-   приходит в hello и событии personas (dewiar.js) и рисуется renderPersonas(). Облики — DewiarEntity (assets/entities.js);
+   приходит в hello и событии personas (ai_help.js) и рисуется renderPersonas(). Облики — DewiarEntity (assets/entities.js);
    у каждого свой цикл анимации — перед перерисовкой старые destroy(), иначе циклы копятся.
    Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область; при загрузке здесь создаётся
-   только облик предпросмотра (pv). S_voices, S_fx (dewiar.js), vkSpeakers (brain.js), startCalib (connect.js) нужны
+   только облик предпросмотра (pv). S_voices, S_fx (ai_help.js), vkSpeakers (brain.js), startCalib (connect.js) нужны
    лишь при открытии редактора. */
 /* ---------- персонажи ---------- */
 function accent(color) { document.documentElement.style.setProperty("--persona", color); }   // интерфейс — в фирменных цветах, цвет персонажа — только у его облика
@@ -163,7 +163,7 @@ function renderKb(open) {
       list.appendChild(l);
     });
   }).catch(e => { list.innerHTML = ""; const p = document.createElement("p"); p.className = "hint"; p.style.padding = "8px";
-    p.textContent = /вход|аккаунт/i.test(e.message) ? "Нужен вход в аккаунт Dewiar: «Dewiar.pro» → «Аккаунт dewiar.pro». После входа здесь появятся ваши папки и публичная библиотека." : e.message; list.appendChild(p); });
+    p.textContent = /вход|аккаунт/i.test(e.message) ? "Нужен вход в аккаунт ai_help: «Dewiar.pro» → «Аккаунт dewiar.pro». После входа здесь появятся ваши папки и публичная библиотека." : e.message; list.appendChild(p); });
 }
 $("#e-cancel").onclick = closeEditor;
 $("#e-save").onclick = async () => {

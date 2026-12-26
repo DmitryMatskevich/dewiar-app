@@ -78,7 +78,7 @@ def find_browser():
         return None
     if sys.platform == "darwin":
         # GUI browsers are usually installed as .app bundles and do not add a
-        # command-line shim to PATH. Dewiar's headless export launches the
+        # command-line shim to PATH. ai_help's headless export launches the
         # bundle's Chromium executable directly, using its own temporary profile.
         roots = (Path("/Applications"), Path.home() / "Applications", Path("/System/Applications"))
         bundles = (

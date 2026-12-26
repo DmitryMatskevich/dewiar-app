@@ -85,7 +85,7 @@ async def main():
             core=Core(profile,root/'core'); original=subprocess.Popen
             def spawn(command,*args,**kwargs):
                 if '--bundle' in sys.argv and str(ROOT/'core/main.py') in command:
-                    command=[str(ROOT/'dist/Dewiar.app/Contents/MacOS/Dewiar'),'--core','--server']
+                    command=[str(ROOT/'dist/ai_help.app/Contents/MacOS/ai_help'),'--core','--server']
                 return original(command,*args,**kwargs)
             try:
                 with patch('subprocess.Popen',side_effect=spawn): core.start()

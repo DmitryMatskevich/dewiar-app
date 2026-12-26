@@ -62,7 +62,7 @@ for t in ("", "bd46169129964deea1f608cf45f7122a", "abc"):
         errs.append(str(e))
 ok("Получить ключ" in errs[0] and "ClientID" in errs[1] and "y0_" in errs[1] and "y0_" in errs[2] and not h.connected(),
    f"пусто, ClientID вместо ключа, обрывок — понятно, что делать: {errs}")
-ok("client_id=bd46169129964deea1f608cf45f7122a" in h.public()["auth_url"], "«Получить ключ» сразу ведёт в общее приложение Dewiar — своё создавать не нужно")
+ok("client_id=bd46169129964deea1f608cf45f7122a" in h.public()["auth_url"], "«Получить ключ» сразу ведёт в общее приложение ai_help — своё создавать не нужно")
 try:
     h.connect("noscope_token_0123456789abcdef"); e1 = ""
 except HomeError as e:
@@ -161,7 +161,7 @@ ph = R.get("phone") or {}
 c = ph.get("url", "").split("c=", 1)[-1]
 d = json.loads(base64.urlsafe_b64decode(c + "=" * (-len(c) % 4)).decode()) if c else {}
 ok(d.get("llm", {}).get("profiles", {}).get("p", {}).get("model") == "chat" and d.get("home", {}).get("token") == "good_token_0123456789abcdef"
-   and ph.get("apk", "").endswith("/Dewiar.apk") and ph.get("lan"), "QR для телефона: мозг и умный дом этого компьютера, ссылка на приложение")
+   and ph.get("apk", "").endswith("/ai_help.apk") and ph.get("lan"), "QR для телефона: мозг и умный дом этого компьютера, ссылка на приложение")
 hq = (R.get("homeqr") or {}).get("url", "").split("c=", 1)[-1]
 dh = json.loads(base64.urlsafe_b64decode(hq + "=" * (-len(hq) % 4)).decode()) if hq else {}
 ok(dh == {"dewiar": 1, "home": {"token": "good_token_0123456789abcdef"}}, f"«На телефон»: в коде только умный дом, без мозга и ключей: {sorted(dh)}")

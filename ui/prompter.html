@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Dewiar — встречи</title>
+<title>ai_help — встречи</title>
 <link href="assets/fonts.css" rel="stylesheet">
 <style>
   /* Суфлёр: окно-карточка поверх всех окон (ui/app.py → open_prompter; скругление 24px совпадает с PROMPTER_RADIUS).
      Ядро — core/prompter.py, событие «prompter» {kind: state|line|hint|sheet|summary|voice}. Виды: подготовка, встреча
      (подсказка крупно, под ней — бегущая расшифровка), итог; поверх — шпаргалка и запись голоса.
-     Фирменный стиль Dewiar, как в студии (ui/studio/studio.css): фон-сцена с тремя сияниями, блоки — светлое стекло
+     Фирменный стиль ai_help, как в студии (ui/studio/studio.css): фон-сцена с тремя сияниями, блоки — светлое стекло
      без обводок (rgba 255 .05, размытие 10px, тень). Наведение и выбор — светлее стекло, тень, цвет; обводок нет нигде,
      и у фокуса с клавиатуры тоже (ярче фон). Сигнальный цвет подсказки — фирменный розовый (метка слева, «Начните так»),
      спокойный — фирменный голубой (пауза, «≈», «из шпаргалки»). Кнопки действия — фирменный градиент.
@@ -279,7 +279,7 @@
     <p class="lead">Записываю встречу по вашему выбору, делаю расшифровку и протокол. Подсказки во время разговора остаются доступными.</p>
     <label class="f">Встреча<input type="text" id="m-title" maxlength="120" placeholder="Например, переговоры с «Альфа-Строй»"></label>
     <label class="f">Чего хотите добиться<textarea id="m-goal" maxlength="2000" placeholder="Цель, ваши условия и границы: «продать годовой тариф, скидка не больше 10%»"></textarea></label>
-    <label class="f">Участники<input type="text" id="m-participants" maxlength="2000" placeholder="Вы, Иван Петров, команда «Альфа»" title="Перечислите участников через запятую. Если оставить поле пустым, Dewiar попробует извлечь явно названные имена из расшифровки."></label>
+    <label class="f">Участники<input type="text" id="m-participants" maxlength="2000" placeholder="Вы, Иван Петров, команда «Альфа»" title="Перечислите участников через запятую. Если оставить поле пустым, ai_help попробует извлечь явно названные имена из расшифровки."></label>
     <label class="f">Темы разговора<textarea id="m-topics" maxlength="2000" placeholder="Цена, сроки, условия договора" title="Темы, которые нужно отразить в кратком summary протокола."></textarea></label>
     <div class="f">Материалы
       <div id="drop" class="blk" tabindex="0" role="button"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M12 11v6M9 14l3-3 3 3"/></svg><span><b>Перетащите файлы сюда</b> или нажмите, чтобы выбрать: прайс, договор, план, резюме. PDF, Word, текст.</span></div>
@@ -394,7 +394,7 @@
       <div class="row"><button class="ghost blk" id="removeask-no">Отмена</button><button class="go" id="removeask-yes">В корзину</button></div></div>
   </div>
 </div>
-<script src="assets/dewiar.js"></script>
+<script src="assets/ai_help.js"></script>
 <script>
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -433,7 +433,7 @@ function renderRecord() {
   if (on) $("#m-me").checked = false;
   $("#m-them").disabled = false;
   $("#m-record").title = on
-    ? "Dewiar сохраняет выбранный источник в WAV и делает полную расшифровку. Видео из кадров — дополнительная функция и требует доступа macOS к записи экрана. Для системного звука нужен BlackHole/Loopback."
+    ? "ai_help сохраняет выбранный источник в WAV и делает полную расшифровку. Видео из кадров — дополнительная функция и требует доступа macOS к записи экрана. Для системного звука нужен BlackHole/Loopback."
     : "Запись выключена. Включите только после согласия участников.";
   $("#m-consent-wrap").classList.toggle("hidden", !on);
   $("#m-record-source-wrap").classList.toggle("hidden", !on);
@@ -568,7 +568,7 @@ function appendAudioActions(box, retry) {
     open.onclick = () => a.open_sound_settings(); box.appendChild(open);
   }
   if (a.open_settings) {
-    const own = document.createElement("button"); own.className = "mini"; own.textContent = "Настройки Dewiar";
+    const own = document.createElement("button"); own.className = "mini"; own.textContent = "Настройки ai_help";
     own.title = "Выбрать источник записи в разделе «Встречи»";
     own.onclick = () => a.open_settings("prompter"); box.appendChild(own);
   }
@@ -587,12 +587,12 @@ async function showStartError(message) {
     if (a && a.screen_capture_permission) {
       try {
         const status = await a.screen_capture_permission();
-        if (status && status.granted) text.textContent = "Доступ уже разрешён, но Dewiar ещё не обновил его. Перезапустите приложение и повторите запуск.";
+        if (status && status.granted) text.textContent = "Доступ уже разрешён, но ai_help ещё не обновил его. Перезапустите приложение и повторите запуск.";
       } catch (_) { /* кнопка настроек всё равно доступна */ }
     }
-    appendScreenPermissionActions(box, {text: "Повторить запуск", title: "Повторить после изменения доступа или перезапуска Dewiar", onclick: () => { box.classList.add("hidden"); $("#start").click(); }});
+    appendScreenPermissionActions(box, {text: "Повторить запуск", title: "Повторить после изменения доступа или перезапуска ai_help", onclick: () => { box.classList.add("hidden"); $("#start").click(); }});
   } else if (/виртуальн|BlackHole|Loopback|источник аудио/i.test(message)) {
-    text.textContent = "Для записи системного звука нужен BlackHole 2ch или Loopback. Можно выбрать запись с микрофона в настройках Dewiar.";
+    text.textContent = "Для записи системного звука нужен BlackHole 2ch или Loopback. Можно выбрать запись с микрофона в настройках ai_help.";
     appendAudioActions(box, {text: "Повторить запуск", title: "Повторить после установки или выбора источника", onclick: () => { box.classList.add("hidden"); $("#start").click(); }});
   }
   box.classList.remove("hidden");

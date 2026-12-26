@@ -1,4 +1,4 @@
-/* Студия Dewiar: «Обо мне» (память и «Знания»), почта, Telegram, серверы (SSH), MAX, Obsidian, аккаунт dewiar.pro,
+/* Студия ai_help: «Обо мне» (память и «Знания»), почта, Telegram, серверы (SSH), MAX, Obsidian, аккаунт dewiar.pro,
    отчёты о сбоях и кнопка «Проверить обновления».
    Каждый блок — функция *Fill(данные) плюс обработчики кнопок; команды ядра: memory_get/set, knowledge_*, mail_*, tg_*,
    server_*, max_*, obsidian_*, account_*, report*, update_check; события telegram, max, obsidian, account,
@@ -82,7 +82,7 @@ async function emailArchiveStatus() {
 }
 $("#ea-import")?.addEventListener("click", async () => {
   const api = window.pywebview?.api;
-  if (!api?.pick_folder) return toast("Выберите папку с MBOX или archive.sqlite3 в приложении Dewiar");
+  if (!api?.pick_folder) return toast("Выберите папку с MBOX или archive.sqlite3 в приложении ai_help");
   const path = await api.pick_folder(); if (!path) return;
   const out = $("#ea-status"); out.textContent = "Импортирую локально…";
   try { const r = await core.call("email_archive_import", { path }); out.textContent = `Импортировано: ${r.imported}; дубликатов: ${r.duplicates}; ошибок: ${r.errors}; всего в архиве: ${r.messages}`; }
@@ -153,13 +153,13 @@ function tgFill(t) {
               tgQr(t.connected && !t.paired ? $("#tg-link").href : ""); }
   tgSharedVis();
   $("#tg-code").textContent = "/start " + (t.code || "");
-  $("#tg-state").textContent = t.paired ? `Подключён${t.mode === "dewiar" ? " через бота Dewiar" : ""}: @${t.bot} · владелец ${t.owner || "вы"}` : "";
+  $("#tg-state").textContent = t.paired ? `Подключён${t.mode === "dewiar" ? " через бота ai_help" : ""}: @${t.bot} · владелец ${t.owner || "вы"}` : "";
   $("#tg-notify").checked = t.notify !== false; $("#tg-voice").checked = !!t.voice_home; $("#tg-vreply").checked = t.voice_reply !== false;
   if (t.api) $("#tg-api").value = t.api;
   $("#tg-off-row").style.display = t.can_offline ? "" : "none";
   $("#tg-offline").checked = t.offline !== false;
-  { const os_ = t.offline_state || {}, base = "Бот Dewiar сам отвечает с сервера: вопросы, заметки, список покупок, напоминания. Включится компьютер — всё окажется и на нём.";
-    $("#tg-off-why").textContent = !os_.synced ? base : !os_.ok ? "Чтобы отвечать без компьютера, нужны модели Dewiar: войдите в аккаунт dewiar.pro (раздел «Dewiar.pro») или подключите ключ Dewiar."
+  { const os_ = t.offline_state || {}, base = "Бот ai_help сам отвечает с сервера: вопросы, заметки, список покупок, напоминания. Включится компьютер — всё окажется и на нём.";
+    $("#tg-off-why").textContent = !os_.synced ? base : !os_.ok ? "Чтобы отвечать без компьютера, нужны модели ai_help: войдите в аккаунт dewiar.pro (раздел «Dewiar.pro») или подключите ключ ai_help."
       : base + (os_.tick ? "" : " Напоминания без компьютера заработают, когда на сервере включат расписание (tg.php?tick раз в минуту)."); }
   $("#tg-px-on").textContent = t.proxy ? "· включён" : "";
   if (document.activeElement !== $("#tg-proxy")) $("#tg-proxy").value = t.proxy || "";
@@ -170,7 +170,7 @@ function tgFill(t) {
   if (t.connected && !t.paired) tgTimer = setInterval(() => core.call("tg_get").then(x => { if (x.paired) tgFill(x); }).catch(() => {}), 2000);
 }
 function tgSharedVis() {
-  $("#tg-shared").style.display = "";                 // аккаунт не нужен — бот Dewiar по ключу этого компьютера
+  $("#tg-shared").style.display = "";                 // аккаунт не нужен — бот ai_help по ключу этого компьютера
   $("#tg-shared-info").style.display = "none";
   $("#tg-own-sum").textContent = "Дополнительно: свой бот (создаётся у @BotFather)";
 }
@@ -214,7 +214,7 @@ $("#tg-off").onclick = () => { const own = tgMode === "own";
     $("#tg-res").textContent = own ? "Telegram отключён. Бота можно удалить в @BotFather (/deletebot)." : "Telegram отключён — бот вам больше не пишет."; }).catch(e => toast(e.message)); };
 // виджет дважды не загрузился — ui/app.py запускается без окна (ui.widget_fail2 ≥ 2); сброс счётчика включает окно снова
 $("#wf-on").onclick = () => core.call("settings_save", { patch: { ui: { widget_fail2: 0 } } })
-  .then(() => toast("Готово — перезапустите Dewiar (значок в трее → «Выход», затем снова из меню «Пуск»)")).catch(e => toast(e.message));
+  .then(() => toast("Готово — перезапустите ai_help (значок в трее → «Выход», затем снова из меню «Пуск»)")).catch(e => toast(e.message));
 core.on("telegram", e => tgFill(e));
 /* ---------- серверы ----------
    Вход по ключу SSH: пароль нужен один раз — ядро ставит ключ на сервер и пароль не хранит. ask — когда спрашивать
@@ -244,7 +244,7 @@ function svFill(d) {
     $("[data-c=chk]", el).onclick = async (ev) => { const btn = ev.currentTarget; btn.disabled = true; toast("Проверяю вход…");   // после await currentTarget уже null
       try { const r = await core.call("server_check", { id: x.id }); svFill(r); toast(`«${x.name}»: вход есть · ${r.info.system || ""} · ${r.info.uptime || ""}`); }
       catch (e) { toast(e.message); } finally { btn.disabled = false; } };
-    $("[data-c=del]", el).onclick = async () => { if (await ask(`Удалить сервер «${x.name}» из Dewiar? Ключ на самом сервере останется — его можно убрать из ~/.ssh/authorized_keys.`))
+    $("[data-c=del]", el).onclick = async () => { if (await ask(`Удалить сервер «${x.name}» из ai_help? Ключ на самом сервере останется — его можно убрать из ~/.ssh/authorized_keys.`))
       core.call("server_remove", { id: x.id }).then(svFill).catch(e => toast(e.message)); };
     box.appendChild(el);
   });
@@ -268,13 +268,13 @@ $("#sv-key-copy").onclick = () => { if (svData && svData.key) navigator.clipboar
 $("#sv-cmd-copy").onclick = () => {
   if (!(svData && svData.key)) return toast("Сначала создайте ключ");
   const host = $("#ssh-host").value.trim() || "АДРЕС", user = $("#sv-user").value.trim() || "ПОЛЬЗОВАТЕЛЬ", port = +$("#ssh-port").value || 22;
-  // для тех, кто не хочет давать пароль Dewiar: та же установка ключа, но руками в терминале
+  // для тех, кто не хочет давать пароль ai_help: та же установка ключа, но руками в терминале
   const cmd = `ssh ${port !== 22 ? "-p " + port + " " : ""}${user}@${host} "mkdir -p ~/.ssh && echo '${svData.key}' >> ~/.ssh/authorized_keys"`;
   navigator.clipboard.writeText(cmd).then(() => toast("Команда скопирована — вставьте её в терминал (PowerShell) и введите пароль сервера"));
 };
 $("#sv-key-make").onclick = () => core.call("server_key").then(d => { svFill(d); toast("Ключ создан"); }).catch(e => toast(e.message));
 
-/* ---------- MAX ---------- (устроен как Telegram: свой бот или общий бот Dewiar, привязка владельца по коду /start) */
+/* ---------- MAX ---------- (устроен как Telegram: свой бот или общий бот ai_help, привязка владельца по коду /start) */
 let mxTimer = null, mxWas = null;
 function mxFill(t) {
   if (!t) return;
@@ -291,7 +291,7 @@ function mxFill(t) {
     box.style.display = "";
   } else { box.innerHTML = ""; box.style.display = "none"; }
   $("#mx-code").textContent = "/start " + (t.code || "");
-  $("#mx-state").textContent = t.paired ? `Подключён${t.mode === "dewiar" ? " через бота Dewiar" : ""}: ${t.bot_name || t.bot} · владелец ${t.owner || "вы"}` : "";
+  $("#mx-state").textContent = t.paired ? `Подключён${t.mode === "dewiar" ? " через бота ai_help" : ""}: ${t.bot_name || t.bot} · владелец ${t.owner || "вы"}` : "";
   $("#mx-notify").checked = t.notify !== false; $("#mx-voice").checked = !!t.voice_home; $("#mx-vreply").checked = t.voice_reply !== false;
   if (t.problem) { $("#mx-res").className = "res bad"; $("#mx-res").textContent = "MAX: " + t.problem; }
   clearInterval(mxTimer); mxTimer = null;
@@ -359,11 +359,11 @@ $("#ob-sync").onclick = async (ev) => { const r = $("#ob-res"); ev.target.disabl
   catch (e) { r.className = "res bad"; r.textContent = e.message; } finally { ev.target.disabled = false; } };
 $("#ob-open").onclick = () => obLast && obLast.open && openExt(obLast.open);
 $("#ob-off").onclick = () => core.call("obsidian_forget").then(o => { obFill(o); $("#ob-res").className = "res";
-  $("#ob-res").textContent = "Obsidian отключён. Папка Dewiar в хранилище осталась — это ваши заметки."; }).catch(e => toast(e.message));
+  $("#ob-res").textContent = "Obsidian отключён. Папка ai_help в хранилище осталась — это ваши заметки."; }).catch(e => toast(e.message));
 core.on("obsidian", e => obFill(e));
 
 /* ---------- аккаунт сайта ----------
-   Распознавание и голос «с сервера Dewiar» доступны после входа (a.services). Включает и выключает их ядро
+   Распознавание и голос «с сервера ai_help» доступны после входа (a.services). Включает и выключает их ядро
    (account_stt/account_tts); локальная правка S — только чтобы кнопка сменилась сразу, точные настройки придут
    событием "settings". */
 function renderSrvStt() {
@@ -379,7 +379,7 @@ $("#srv-stt-go").onclick = async (ev) => {
   try { await core.call("account_stt", { on }); S.stt.engine = on ? "remote" : "gigaam"; S.stt.remote = Object.assign({}, S.stt.remote, { from_account: on }); renderSrvStt(); toast(on ? "Распознавание — на сервере" : "Распознавание — на этом компьютере"); }
   catch (e) { toast(e.message); } finally { ev.target.disabled = false; }
 };
-/* «Слух» → «Сервер Dewiar»: распознавание через облако (ключ Dewiar или вход аккаунтом — device.cloud_stt) или сайт по
+/* «Слух» → «Сервер ai_help»: распознавание через облако (ключ ai_help или вход аккаунтом — device.cloud_stt) или сайт по
    аккаунту (services.stt). Адрес и ключ ядро подставляет само (cloud.set_stt / account_stt) — в поля «своего сервера»
    они не попадают на глаза. -> "cloud" | "account" | "" */
 const dwSttOn = () => !!(S && S.stt && S.stt.engine === "remote" && S.stt.remote && (S.stt.remote.cloud || S.stt.remote.from_account));
@@ -392,24 +392,24 @@ function srvSttHow() {
 function renderSrvSttOpt() { const o = $("#srv-stt-opt"); if (o) o.style.display = srvSttHow() || dwSttOn() ? "" : "none"; }
 async function dwStt(on, then) {
   const how = on ? srvSttHow() : (S.stt.remote || {}).cloud ? "cloud" : "account";
-  if (on && !how) { toast("Сервер Dewiar сейчас недоступен — войдите аккаунтом dewiar.pro или подключите ключ"); refreshStatic(); return; }
+  if (on && !how) { toast("Сервер ai_help сейчас недоступен — войдите аккаунтом dewiar.pro или подключите ключ"); refreshStatic(); return; }
   try {
     const r = await core.call(how === "cloud" ? "cloud_stt" : "account_stt", { on });
     if (r && r.engine) S.stt = Object.assign({}, S.stt, r);
     else { S.stt.engine = on ? "remote" : "gigaam"; S.stt.remote = Object.assign({}, S.stt.remote, { from_account: on, cloud: false }); }
-    if (!on && then) {              // свой сервер — с чистыми полями: адрес и ключ Dewiar туда не переносим
+    if (!on && then) {              // свой сервер — с чистыми полями: адрес и ключ ai_help туда не переносим
       const patch = { stt: { engine: then } };
       if (then === "remote") patch.stt.remote = { base_url: "", api_key: "", model: "", cloud: false, from_account: false };
       await save(patch, true);
     }
-    toast(on ? "Речь распознаёт сервер Dewiar" : "Речь распознаёт " + (then === "remote" ? "ваш сервер — впишите его адрес" : "этот компьютер"));
+    toast(on ? "Речь распознаёт сервер ai_help" : "Речь распознаёт " + (then === "remote" ? "ваш сервер — впишите его адрес" : "этот компьютер"));
   } catch (e) { toast(e.message, 4000); }
   refreshStatic();
 }
 $('nav button[data-p="ears"]') && $('nav button[data-p="ears"]').addEventListener("click", () => {
   core.call("device", { fresh: true }).then(x => { if (typeof DW !== "undefined") DW.dev = x; renderSrvSttOpt(); }).catch(() => {});
 });
-/* «Голос Dewiar» — как на телефоне: синтез сайта по аккаунту (services.tts) или облако Dewiar (ключ или вход аккаунтом,
+/* «Голос ai_help» — как на телефоне: синтез сайта по аккаунту (services.tts) или облако ai_help (ключ или вход аккаунтом,
    облако умеет озвучку — device.cloud_tts). -> "account" | "cloud" | "" */
 function srvTtsHow() {
   const a = lastAccount, d = typeof DW !== "undefined" && DW.dev;
@@ -418,25 +418,25 @@ function srvTtsHow() {
   if (typeof DW !== "undefined" && !DW.dev && !srvTtsHow.asked) { srvTtsHow.asked = true; core.call("device").then(x => { DW.dev = x; renderSrvTts(); }).catch(() => {}); }
   return "";
 }
-/* «Голос Dewiar» — первый вариант в списке «Голос» (radio data-tts="dewiar"), а не отдельный блок где-то ещё:
+/* «Голос ai_help» — первый вариант в списке «Голос» (radio data-tts="dewiar"), а не отдельный блок где-то ещё:
    виден, когда облако или аккаунт умеют озвучку. Открыли раздел «Голос» — спрашиваем облако заново (fresh): озвучку
    могли только что включить на сервере, перезапуск программы не нужен. */
 const dwVoiceOn = () => !!(S && S.tts && S.tts.engine === "remote" && S.tts.remote && S.tts.remote.from_account);
 function renderSrvTts() {
   const on = dwVoiceOn();
   $("#srv-tts").style.display = srvTtsHow() || on ? "" : "none";
-  $("#srv-tts-res").className = on ? "res ok" : "res"; $("#srv-tts-res").textContent = on ? "Включено: говорит сервер Dewiar" : "";
+  $("#srv-tts-res").className = on ? "res ok" : "res"; $("#srv-tts-res").textContent = on ? "Включено: говорит сервер ai_help" : "";
   if (typeof S !== "undefined" && S && S.tts && typeof refreshStatic === "function") refreshStatic();
 }
 /* on — включить; выключить — сразу на выбранный голос компьютера (then) */
 async function dwVoice(on, then) {
   const how = on ? srvTtsHow() : (S.tts.remote || {}).cloud ? "cloud" : "account";
-  if (on && !how) { toast("Голос Dewiar сейчас недоступен — нет связи с облаком"); renderSrvTts(); return; }
+  if (on && !how) { toast("Голос ai_help сейчас недоступен — нет связи с облаком"); renderSrvTts(); return; }
   try {
     const t = await core.call(how === "cloud" ? "cloud_tts" : "account_tts", { on });
     if (t && t.engine) S.tts = Object.assign({}, S.tts, t); else { S.tts.engine = on ? "remote" : "vosk"; S.tts.remote = Object.assign({}, S.tts.remote, { from_account: on }); }
     if (!on && then && then !== S.tts.engine) { S.tts.engine = then; await save({ tts: { engine: then } }); }
-    toast(on ? "Говорит «Голос Dewiar» — как на телефоне" : "Голос — этого компьютера");
+    toast(on ? "Говорит «Голос ai_help» — как на телефоне" : "Голос — этого компьютера");
   } catch (e) { toast(e.message); }
   renderSrvTts();
 }
@@ -526,7 +526,7 @@ function bugRender(v) {
     + `${c.status === "fixed" && c.fixed ? " в " + escH(c.fixed) : ""}</span>${new Date(c.ts * 1000).toLocaleDateString("ru")}${c.shot ? " · со снимком" : ""}`
     + `${c.reward ? ` · спасибо ${c.reward} тал.` : ""}</span>${c.reply ? `<span class="reply">${escH(c.reply)}</span>` : ""}</div>`).join("") : "";
   const th = v.thanks || [];
-  $("#bug-thanks").innerHTML = th.length ? '<div class="bugh">Помощники проекта — их жалобы сделали Dewiar лучше</div><div class="thx">'
+  $("#bug-thanks").innerHTML = th.length ? '<div class="bugh">Помощники проекта — их жалобы сделали ai_help лучше</div><div class="thx">'
     + th.map(p => `<span title="подтверждено: ${p.n}, исправлено: ${p.fixed}">${escH(p.name)}<b>${p.n}</b></span>`).join("") + "</div>" : "";
 }
 $("#bug-img").onclick = (e) => e.target.classList.toggle("zoom");
@@ -653,7 +653,7 @@ function loadMeetings() {
     $$("#pr-list .pr-ic[data-edit]").forEach(b => b.onclick = () => prEdit(b.dataset.edit));
     $$("#pr-list .pr-ic[data-frames]").forEach(b => b.onclick = () => { const m = prMeetings[+b.dataset.frames]; if (m) prGallery(m.frames, nm(m), b); });
     $$("#pr-list .pr-ic[data-player]").forEach(b => b.onclick = () => { const m = prMeetings[+b.dataset.player]; if (m) prPlayer(m, nm(m), b, b.dataset.mode || "frames"); });
-    // удалить итог — в корзину, как всё удаление в Dewiar (отзыв 17.10: «как удалить прошлую встречу?»)
+    // удалить итог — в корзину, как всё удаление в ai_help (отзыв 17.10: «как удалить прошлую встречу?»)
     $$("#pr-list .pr-del").forEach(b => b.onclick = async () => {
       if (!await ask(`Удалить итог встречи «${b.dataset.n}»? Файл уйдёт в корзину — вернуть можно оттуда.`)) return;
       core.call("prompter_meeting_remove", { path: b.dataset.p }).then(() => { toast("Итог встречи — в корзине"); loadMeetings(); }).catch(e => toast(e.message, 4000));

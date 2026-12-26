@@ -30,7 +30,7 @@ def wait_for(cond, sec=30):
     return False
 
 # модель «как у Admin»: перебирает варианты одной команды, каждый раз чуть другие аргументы
-DIRS = [f'Get-ChildItem "C:\\Users\\Admin\\Documents\\Dewiar\\Задачи\\вариант {i}"' for i in range(200)]
+DIRS = [f'Get-ChildItem "C:\\Users\\Admin\\Documents\\ai_help\\Задачи\\вариант {i}"' for i in range(200)]
 SCRIPTS = {
     "Отказы": [("run_command", {"command": c}) for c in DIRS],
     "Молчание": [("run_command", {"command": c}) for c in DIRS],

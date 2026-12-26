@@ -1,4 +1,4 @@
-"""Движок Dewiar — слух и голос: выбор движков распознавания и речи, скачивание моделей, аудиопоток
+"""Движок ai_help — слух и голос: выбор движков распознавания и речи, скачивание моделей, аудиопоток
 (VAD, слово запуска, нарезка фраз, перебивание), распознавание и поиск имени, созвоны, своё эхо.
 Часть класса Engine (core/engine.py): методы смешиваются в него, self — это Engine.
 Потоки: audio (_audio_loop → _listen), stt (_stt_worker), name-check (_check_worker) и фоновые циклы.
@@ -117,7 +117,7 @@ class AudioMixin:
         prof = self.s.active_llm()
         self.status.update(stt=self.stt.name, stt_ready=getattr(self.stt, "ready", True),
                            tts={"piper": "Piper", "vosk": "Vosk TTS" + ("" if self.vosk_tts.ready else " (загружается, пока Piper)"),
-                                "remote": "Голос Dewiar" if (tt.get("remote") or {}).get("cloud") else "Удалённый голос", "elevenlabs": "ElevenLabs", "espeak": "Голос Windows" if os.name == "nt" else "Голос macOS" if __import__("sys").platform == "darwin" else "eSpeak", "off": "Выключен"}.get(tt["engine"], tt["engine"]),
+                                "remote": "Голос ai_help" if (tt.get("remote") or {}).get("cloud") else "Удалённый голос", "elevenlabs": "ElevenLabs", "espeak": "Голос Windows" if os.name == "nt" else "Голос macOS" if __import__("sys").platform == "darwin" else "eSpeak", "off": "Выключен"}.get(tt["engine"], tt["engine"]),
                            llm=(prof or {}).get("name", ""), model=(prof or {}).get("model", ""))
         self.emit("status", status=self.status)
 
@@ -289,7 +289,7 @@ class AudioMixin:
             except Exception as e:  # noqa: BLE001
                 err = str(e)
                 if isinstance(e, ImportError):
-                    err = "не установлена библиотека vosk-tts — выполните в терминале: sudo /opt/dewiar/dewiar-env"
+                    err = "не установлена библиотека vosk-tts — выполните в терминале: sudo /opt/ai_help/ai_help-env"
                 self.vosk_tts.error = err
                 n = self._vosk_fails = getattr(self, "_vosk_fails", 0) + 1
                 wait = VOSK_RETRY_MIN * 60 * min(2 ** (n - 1), 12)      # 30 мин, час, 2, 4, 6 часов
@@ -391,7 +391,7 @@ class AudioMixin:
                 if self.capture:
                     self.capture.close()
                     self.capture = None
-                self.status["input"] = "микрофон Dewiar временно выключен — его использует приложение встречи"
+                self.status["input"] = "микрофон ai_help временно выключен — его использует приложение встречи"
                 self.stopping.wait(0.25)
                 continue
             try:
@@ -406,9 +406,9 @@ class AudioMixin:
                     elif isinstance(e, ImportError) and "sounddevice" in str(e):
                         # пакет 24.10: «No module named 'sounddevice'» на 2 компьютерах. На Linux это значит: нет ни libpulse,
                         # ни parec/pacat (звук без PulseAudio/PipeWire-Pulse); на Windows — файлы звука убрал антивирус
-                        why = ("установите звуковую прослойку: sudo apt install pipewire-pulse (или pulseaudio-utils) и перезапустите Dewiar"
+                        why = ("установите звуковую прослойку: sudo apt install pipewire-pulse (или pulseaudio-utils) и перезапустите ai_help"
                                if os.name != "nt" else
-                               "часть файлов Dewiar убрал антивирус — запустите установщик Dewiar ещё раз (он вернёт их)")
+                               "часть файлов ai_help убрал антивирус — запустите установщик ai_help ещё раз (он вернёт их)")
                         log.warning("Нет доступа к звуку: %s — %s", e, why)
                         self.note("Не слышу микрофон и не могу говорить: " + why + ". Писать мне можно и сейчас.")
                     else:

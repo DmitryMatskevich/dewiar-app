@@ -137,8 +137,8 @@ class ControlTest(unittest.TestCase):
         with patch.object(mc, 'running', return_value=[row]):
             result = mc.force_quit_application(123)
         self.assertTrue(result['closed']); app.forceTerminate.assert_called_once_with()
-        with patch.object(mc, 'running', return_value=[dict(name='Dewiar', id='pro.dewiar.macos', pid=456, _app=Mock())]):
-            with self.assertRaisesRegex(ValueError, 'сам Dewiar'):
+        with patch.object(mc, 'running', return_value=[dict(name='ai_help', id='pro.ai-help.macos', pid=456, _app=Mock())]):
+            with self.assertRaisesRegex(ValueError, 'сам ai_help'):
                 mc.force_quit_application(456)
 
     def test_quit_never_forces_and_preserves_save_dialog(self):
@@ -149,7 +149,7 @@ class ControlTest(unittest.TestCase):
         self.app.forceTerminate.assert_not_called()
 
     def test_finder_and_self_are_not_terminated(self):
-        for appid in ['com.apple.finder','pro.dewiar.macos']:
+        for appid in ['com.apple.finder','pro.ai-help.macos']:
             with patch.object(mc,'running',return_value=[dict(self.row,id=appid)]):
                 with self.assertRaises(ValueError):mc.execute(dict(action='quit',application='Safari'))
         self.app.terminate.assert_not_called()
@@ -219,9 +219,9 @@ class ControlTest(unittest.TestCase):
              patch.object(mc, '_window_item', return_value=('root', {'number': 1, '_element': window})), \
              patch.object(mc, '_find_ui', return_value=(target, {'role': 'AXTextField', 'settable': True}, {})), \
              patch.object(mc, '_activate_window'), patch.object(mc, '_set') as setter:
-            result = mc.execute({'action': 'type', 'application': 'Safari', 'target': 'Поиск', 'text': 'Dewiar'})
+            result = mc.execute({'action': 'type', 'application': 'Safari', 'target': 'Поиск', 'text': 'ai_help'})
         self.assertEqual(result['characters'], 6)
-        setter.assert_called_once_with(target, 'AXValue', 'Dewiar')
+        setter.assert_called_once_with(target, 'AXValue', 'ai_help')
 
     def test_click_action_performs_accessibility_press(self):
         target = object(); window = object()

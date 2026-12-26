@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Интерфейс Dewiar: плавающий виджет (hud.html), студия (settings.html), окно напоминания (alarm.html), трей.
+"""Интерфейс ai_help: плавающий виджет (hud.html), студия (settings.html), окно напоминания (alarm.html), трей.
 
     python3 ui/app.py              # виджет
     python3 ui/app.py --settings   # сразу открыть студию
@@ -7,7 +7,7 @@
 
 Отдельный процесс от ядра: если окно на каком-то рабочем столе поведёт себя странно, слушать и отвечать
 ассистент всё равно продолжит. Страницы говорят с ядром сами (WebSocket, токен и порт — в адресе страницы,
-см. assets/dewiar.js), а с окнами — через класс Api (window.pywebview.api). Окна — pywebview: на Linux GTK +
+см. assets/ai_help.js), а с окнами — через класс Api (window.pywebview.api). Окна — pywebview: на Linux GTK +
 WebKitGTK (форма окна — X Shape, см. shape_window), на Windows WebView2 (Win32 — в winshell.py).
 Здесь же сторожа: версия на диске, главный цикл окон (Linux), запуск ядра и загрузка виджета (Windows).
 """
@@ -52,7 +52,7 @@ else:
 # безвредными, но окно значка не создаётся (минус один WebKit — быстрее запуск и меньше памяти).
 BASE_SIZES = {"card": (380, 520)}
 SIZES = dict(BASE_SIZES)                # под масштаб интерфейса (ui.zoom) — set_zoom_sizes; меняется на месте
-TITLES = {"card": "Dewiar", "mini": "Dewiar — значок"}
+TITLES = {"card": "ai_help", "mini": "ai_help — значок"}
 CARD_RADIUS = 28
 ZOOM = [1.0]                            # масштаб интерфейса: студия «Оформление» → «Масштаб», Ctrl + / Ctrl −
 CARD_DEFAULT = (380, 520)               # окно агента чуть шире: чат и голосовые кнопки остаются в одной строке
@@ -92,14 +92,14 @@ def keep_above_guard():
 
 
 def relaunch_script(installer_pid, wait_s=10):
-    """Сторож обновления (cmd): дождаться конца установщика, подождать wait_s и, если Dewiar так и не запущен заново
+    """Сторож обновления (cmd): дождаться конца установщика, подождать wait_s и, если ai_help так и не запущен заново
     (номер в ui.pid не сменился), запустить его. Установщик сам запускает новую версию (NSIS LaunchApp), но у тестировщика
     14.10 после «Обновить» программа не открылась — сторож страхует. Раньше это был скрытый PowerShell с
-    -EncodedCommand — антивирусы (Kaspersky, PDM:Trojan.Win32.Generic) видели в нём вирус и убирали Dewiar (20.10).
+    -EncodedCommand — антивирусы (Kaspersky, PDM:Trojan.Win32.Generic) видели в нём вирус и убирали ai_help (20.10).
     №225 (24.10): и tasklist.exe Kaspersky останавливал вопросом «пытается прочитать защищённый файл»; откажи человек —
     сторож считал установщик законченным и запускал старую версию посреди установки. Теперь без списка процессов:
     перед установщиком программа кладёт метку DW_FLAG (update.run рядом с ui.pid), установщик убирает её в конце
-    (dewiar.nsi, «-Завершение» и .onInstFailed). Ждём, пока метка есть, но не дольше ~10 минут.
+    (ai_help.nsi, «-Завершение» и .onInstFailed). Ждём, пока метка есть, но не дольше ~10 минут.
     Пути — в переменных окружения DW_EXE, DW_APP, DW_PID, DW_FLAG (кириллица и пробелы в имени пользователя не мешают,
     сам сценарий — только латиница). installer_pid — только для имени файла. -> текст сценария."""
     w = int(wait_s) + 1
@@ -124,7 +124,7 @@ def relaunch_script(installer_pid, wait_s=10):
 
 def _update_cmd(p, here=None):
     r"""Командная строка тихого обновления Windows. №226 (24.10): «Обновить» ставил новую версию в
-    %LOCALAPPDATA%\Programs\Dewiar, даже если Dewiar стоит в другой папке, — передаём установщику ту папку, где
+    %LOCALAPPDATA%\Programs\ai_help, даже если ai_help стоит в другой папке, — передаём установщику ту папку, где
     работаем сейчас (/D=…: у NSIS это последний ключ и без кавычек, даже с пробелами; поэтому строка, а не список)."""
     try:
         here = Path(here) if here else Path(winshell.pythonw()).resolve().parent.parent
@@ -139,7 +139,7 @@ def relaunch_after(installer_pid, inst_dir, exe, app):
     """Запустить сторожа отдельным процессом cmd без окна; сценарий — во временной папке, удаляет себя сам."""
     import tempfile
     from settings import STATE_DIR
-    f = Path(tempfile.gettempdir()) / f"dewiar-relaunch-{int(installer_pid)}.cmd"
+    f = Path(tempfile.gettempdir()) / f"ai_help-relaunch-{int(installer_pid)}.cmd"
     f.write_text(relaunch_script(installer_pid), encoding="ascii")
     env = dict(os.environ, DW_EXE=str(exe), DW_APP=str(app), DW_PID=str(STATE_DIR / "ui.pid"), DW_FLAG=str(STATE_DIR / "update.run"))
     subprocess.Popen(["cmd.exe", "/d", "/c", str(f)], env=env, close_fds=True,
@@ -235,12 +235,12 @@ def set_zoom_sizes(z):
 def card_r():
     """Скругление карточки под масштаб — как в странице (border-radius × zoom)."""
     return int(round(CARD_RADIUS * ZOOM[0]))
-ALARM_TITLE = "Dewiar — напоминание"
-CAPTURE_TITLE = "Dewiar — закинуть идею"
+ALARM_TITLE = "ai_help — напоминание"
+CAPTURE_TITLE = "ai_help — закинуть идею"
 CAPTURE_RADIUS = 24
 CAPTURE_BAR, CAPTURE_BTNS = 58, 60       # заголовок окна идеи (capture.html, header): высота и место под крестик справа
 ALARM_RADIUS = 26
-PAD_TITLE = "Dewiar — блокнот"
+PAD_TITLE = "ai_help — блокнот"
 PAD_W, PAD_MIN_H, PAD_GAP, PAD_RADIUS = 440, 520, 14, 22   # блокнот у виджета (pad.html): ширина, высота не меньше, зазор
 PAD_W_MIN, PAD_W_MAX, PAD_H_MIN = 320, 1100, 300   # пределы своего размера листа (растягивают за нижний уголок), px при 100 %
 PAD_CLIP = 16                           # «крепления» блокнота к виджету (просьба 20.10: «соединить условными крепежами»): высота
@@ -253,10 +253,10 @@ def pad_rects(side, w, h, gap, clips, radius):
     out = [(x + x0, y, ww, hh) for x, y, ww, hh in _shape_rects("pad", w, h, radius, exact=True)]
     cx = w if side == "left" else 0
     return out + [(cx, int(y), gap, int(ch)) for y, ch in clips]
-PROMPTER_TITLE = "Dewiar — встречи"
+PROMPTER_TITLE = "ai_help — встречи"
 PROMPTER_RADIUS = 24
 PROMPTER_BAR, PROMPTER_BTNS = 56, 180   # заголовок суфлёра (prompter.html, header): высота и место под кнопки справа
-STUDIO_TITLE = "Dewiar — студия"
+STUDIO_TITLE = "ai_help — студия"
 STUDIO_RADIUS = 12              # скругление углов студии (своя рамка в Linux)
 STUDIO_BAR = 38                 # высота своей полосы заголовка, px — как в settings.html
 STUDIO_BTNS = 132               # ширина кнопок «свернуть/развернуть/закрыть» справа на полосе
@@ -314,8 +314,8 @@ def core_alive():
 
 
 def ensure_core():
-    """Поднять ядро, если оно не отвечает на своём порту. Linux: служба systemd dewiar-core; её нет (запуск из
-    исходников) — свой процесс с журналом в $XDG_RUNTIME_DIR/dewiar-core.log. Windows: служб нет — отдельный
+    """Поднять ядро, если оно не отвечает на своём порту. Linux: служба systemd ai_help-core; её нет (запуск из
+    исходников) — свой процесс с журналом в $XDG_RUNTIME_DIR/ai_help-core.log. Windows: служб нет — отдельный
     процесс без окна (запомнен в CORE_PROC). Ждёт ядро несколько секунд, но не дольше."""
     if core_alive():
         return
@@ -326,16 +326,16 @@ def ensure_core():
                 return
             time.sleep(0.25)
         return
-    subprocess.run(["systemctl", "--user", "start", "dewiar-core.service"], capture_output=True)
+    subprocess.run(["systemctl", "--user", "start", "ai_help-core.service"], capture_output=True)
     for _ in range(10):
         if core_alive():
             return
         time.sleep(0.3)
-    if subprocess.run(["systemctl", "--user", "cat", "dewiar-core.service"], capture_output=True).returncode != 0:
+    if subprocess.run(["systemctl", "--user", "cat", "ai_help-core.service"], capture_output=True).returncode != 0:
         # без службы — те же предосторожности, что у службы: потолок памяти (memcap) и уступчивость (nice 5)
         import memcap
-        log = open(Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "dewiar-core.log", "a")
-        subprocess.Popen(memcap.scope_cmd([sys.executable, str(ROOT / "core/main.py")], "core", "Dewiar — ядро"),
+        log = open(Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "ai_help-core.log", "a")
+        subprocess.Popen(memcap.scope_cmd([sys.executable, str(ROOT / "core/main.py")], "core", "ai_help — ядро"),
                          stdout=log, stderr=log, start_new_session=True, preexec_fn=lambda: os.nice(5),
                          env={k: v for k, v in os.environ.items() if k != "DEWIAR_BOX"})
 
@@ -437,21 +437,21 @@ def core_watch(api=None, limit=240, tries=2):
         st = {}
     if st and winav.looks_blocked(error, st.get("missing")):
         winav.copy_text(st["paths"][0])
-        text = "Dewiar не смог запуститься.\n\n" + winav.message(st, error)
+        text = "ai_help не смог запуститься.\n\n" + winav.message(st, error)
         if (st.get("main") or {}).get("kind") == "defender":
-            if winshell.ask_yes_no(text + "\n\nДобавить Dewiar в исключения Защитника Windows сейчас?"):
+            if winshell.ask_yes_no(text + "\n\nДобавить ai_help в исключения Защитника Windows сейчас?"):
                 winav.defender_exclude(st["paths"])
                 time.sleep(8)
                 if st.get("missing"):
-                    winshell.message_box("Готово. Теперь запустите установщик Dewiar ещё раз — он вернёт убранные файлы.")
+                    winshell.message_box("Готово. Теперь запустите установщик ai_help ещё раз — он вернёт убранные файлы.")
                 else:
                     start_core_win()
                     return core_watch(api, 120, 0) if limit > 120 else False
         else:
-            winshell.message_box(text + "\n\nПотом запустите Dewiar снова.", wait=True)
+            winshell.message_box(text + "\n\nПотом запустите ai_help снова.", wait=True)
         return False
-    winshell.message_box("Ядро Dewiar не запустилось" + (f": {error[:300]}" if error else "") + ".\n\nСделайте, пожалуйста: "
-                         "меню «Пуск» → «Dewiar — диагностика» — на рабочем столе появится файл отчёта, пришлите его разработчику.")
+    winshell.message_box("Ядро ai_help не запустилось" + (f": {error[:300]}" if error else "") + ".\n\nСделайте, пожалуйста: "
+                         "меню «Пуск» → «ai_help — диагностика» — на рабочем столе появится файл отчёта, пришлите его разработчику.")
     return False
 
 
@@ -460,7 +460,7 @@ def lock(name):
     Windows — именованный мьютекс в winshell), или None, если экземпляр уже запущен."""
     if WIN:
         return True if winshell.single_instance(name) else None
-    path = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"dewiar-{name}-{os.getuid()}.lock"
+    path = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"ai_help-{name}-{os.getuid()}.lock"
     fh = open(path, "w")
     try:
         fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -669,7 +669,7 @@ class Api:
             try: existing["window"].show(); existing["window"].restore(); return {"opened": True, "key": key, "existing": True}
             except Exception: windows.pop(key, None)
         query = urllib.parse.urlencode({"task": task_id, "path": path, "doc": key})
-        window = webview.create_window("Dewiar — HTML", self._url("html-editor.html", "&" + query),
+        window = webview.create_window("ai_help — HTML", self._url("html-editor.html", "&" + query),
                                        width=1440, height=960, min_size=(860, 600), js_api=self,
                                        text_select=True, background_color="#eef2f8")
         windows[key] = {"window": window, "task": task_id, "path": path, "title": Path(path).name}
@@ -701,7 +701,7 @@ class Api:
         if not item: return False
         value = str(title or "HTML")[:100]
         item["title"] = value
-        try: item["window"].set_title("Dewiar — " + value)
+        try: item["window"].set_title("ai_help — " + value)
         except Exception: pass
         return True
 
@@ -735,7 +735,7 @@ class Api:
             windows = self._visual_windows = {}
         if identifier in windows:
             windows[identifier].show(); windows[identifier].restore(); return True
-        window = webview.create_window('Dewiar — Пометки на снимке', self._url('visual-editor.html', '&id=' + identifier),
+        window = webview.create_window('ai_help — Пометки на снимке', self._url('visual-editor.html', '&id=' + identifier),
             width=1200, height=850, min_size=(640,480), js_api=self)
         windows[identifier] = window
         window.events.closed += lambda: windows.pop(identifier, None)
@@ -777,7 +777,7 @@ class Api:
             if identifier:
                 window.evaluate_js("window.dispatchEvent(new CustomEvent('canvas-open',{detail:" + json.dumps(identifier) + "}))")
             return True
-        window = webview.create_window('Dewiar — Холст и схемы', self._url('canvas.html', '&id=' + identifier),
+        window = webview.create_window('ai_help — Холст и схемы', self._url('canvas.html', '&id=' + identifier),
             width=1280, height=900, min_size=(640,580), js_api=self)
         self._canvas_window = window
         window.events.closed += lambda: setattr(self, '_canvas_window', None)
@@ -812,7 +812,7 @@ class Api:
         if window is not None:
             window.load_url(url); window.show(); window.restore()
             return True
-        window = webview.create_window('Dewiar — Снимок экрана', url, width=1100, height=780,
+        window = webview.create_window('ai_help — Снимок экрана', url, width=1100, height=780,
                                        min_size=(500, 400), js_api=self, background_color='#12131b')
         self._screenshot_window = window
         def closed():
@@ -1328,9 +1328,9 @@ class Api:
         self.in_tray, self.popped = True, False
         self._hide_now()
         if first and not quiet:
-            where = "значок Dewiar возле часов" if WIN or self._tray else "«Dewiar» в меню приложений"
-            _notify(f"Dewiar в трее и слушает. Появится сам, когда позовёте по имени или придёт напоминание. "
-                    f"Вернуть — {where} или скажите «покажись»; выключить совсем — «Выйти из Dewiar» там же.")
+            where = "значок ai_help возле часов" if WIN or self._tray else "«ai_help» в меню приложений"
+            _notify(f"ai_help в трее и слушает. Появится сам, когда позовёте по имени или придёт напоминание. "
+                    f"Вернуть — {where} или скажите «покажись»; выключить совсем — «Выйти из ai_help» там же.")
         return True
 
     def tray_back(self):
@@ -1368,7 +1368,7 @@ class Api:
         return True
 
     def bring_back(self):
-        """Linux: Dewiar запустили ещё раз (меню приложений, `dewiar`) — виджет поверх и целиком на экране этого
+        """Linux: ai_help запустили ещё раз (меню приложений, `dewiar`) — виджет поверх и целиком на экране этого
         монитора. GitHub #7 (Kubuntu, KDE): «после того как закрыл окно, больше никакими способами не появилось» —
         повторный запуск только «будил» уже запущенный интерфейс, а виджет мог остаться за краем экрана."""
         if WIN:
@@ -1597,14 +1597,14 @@ class Api:
         if WIN:
             return self._install_update_win(p, allowed)
         if allowed not in p.parents or p.suffix != ".deb" or not p.is_file():
-            return {"ok": False, "error": "это не скачанное обновление Dewiar"}
+            return {"ok": False, "error": "это не скачанное обновление ai_help"}
         cmd = os.environ.get("DEWIAR_UPDATE_CMD")
         # APT::Status-Fd=1 — apt пишет в вывод строки «pmstatus:…:процент:…», по ним _run_update считает ход
         if cmd:
             cmd = cmd.split() + [str(p)]
-        elif not shutil.which("dpkg") and Path("/opt/dewiar/install.sh").is_file():
+        elif not shutil.which("dpkg") and Path("/opt/ai_help/install.sh").is_file():
             # не Debian/Ubuntu (Arch, Fedora, openSUSE…): поставили install.sh — им же и обновляемся (файлы пакета без dpkg)
-            cmd = ["pkexec", "bash", "/opt/dewiar/install.sh", "--yes", "--no-deps", "--deb", str(p)]
+            cmd = ["pkexec", "bash", "/opt/ai_help/install.sh", "--yes", "--no-deps", "--deb", str(p)]
         else:
             cmd = ["pkexec", "apt-get", "install", "-y", "--allow-downgrades", "-o", "APT::Status-Fd=1", str(p)]
         if getattr(self, "_upd", {}).get("stage") in ("auth", "install"):
@@ -1617,7 +1617,7 @@ class Api:
     def _run_update(self, cmd):
         """Ставим пакет (поток update) и рассказываем студии, что происходит (update_progress):
         auth (ждём пароль) → install → restart или error. Проценты грубые: dpkg — до 60 %, шаги установщика
-        пакета (строки «Dewiar: …») — 62 и 85 %."""
+        пакета (строки «ai_help: …») — 62 и 85 %."""
         u = self._upd
         try:
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
@@ -1637,7 +1637,7 @@ class Api:
             if m:                                            # прогресс dpkg: распаковка → настройка
                 u["pct"] = max(u["pct"], min(95, int(float(m.group(1)) * 0.6)))
                 continue
-            if ln.startswith("Dewiar:"):                     # шаги нашего установщика (библиотеки, модель)
+            if ln.startswith("ai_help:"):                     # шаги нашего установщика (библиотеки, модель)
                 u["line"] = ln[7:].strip()
                 u["pct"] = max(u["pct"], 62 if "готовлю" in ln else 85 if "установлены" in ln or "модель" in ln else u["pct"])
             elif ln.startswith(("Unpacking", "Распаковывается", "Preparing", "Подготовка")):
@@ -1646,18 +1646,18 @@ class Api:
                 u["line"], u["pct"] = "настраиваю…", max(u["pct"], 55)
         rc = proc.wait()
         if rc and not WIN:
-            # apt мог «упасть» из-за чужого сломанного пакета (например, драйвер NVIDIA под новое ядро), а Dewiar
+            # apt мог «упасть» из-за чужого сломанного пакета (например, драйвер NVIDIA под новое ядро), а ai_help
             # при этом поставился. Проверяем сам пакет: стоит нужная версия — значит, обновление удалось.
             m = re.search(r"_(\d+(?:\.\d+)+)_all\.deb$", cmd[-1])
             try:
-                q = subprocess.run(["dpkg-query", "-W", "-f=${Status}|${Version}", "dewiar-assistant"],
+                q = subprocess.run(["dpkg-query", "-W", "-f=${Status}|${Version}", "ai-help-assistant"],
                                    capture_output=True, text=True, timeout=10).stdout
             except (OSError, subprocess.SubprocessError):
                 q = ""
             if m and q.startswith("install ok installed|") and q.split("|", 1)[1].strip() == m.group(1):
-                others = sorted({mm.group(1) for x in tail for mm in [re.search(r"dpkg: (?:ошибка при обработке пакета|error processing package) (\S+)", x)] if mm} - {"dewiar-assistant"})
-                u["note"] = ("Dewiar обновлён. В системе есть другие недонастроенные пакеты"
-                             + (f" ({', '.join(others[:3])})" if others else "") + " — это не мешает Dewiar.")
+                others = sorted({mm.group(1) for x in tail for mm in [re.search(r"dpkg: (?:ошибка при обработке пакета|error processing package) (\S+)", x)] if mm} - {"ai-help-assistant"})
+                u["note"] = ("ai_help обновлён. В системе есть другие недонастроенные пакеты"
+                             + (f" ({', '.join(others[:3])})" if others else "") + " — это не мешает ai_help.")
                 rc = 0
         if rc:
             # настоящая причина — строки dpkg/E:, а не предупреждение dpkg-preconfigure про stdin
@@ -1665,7 +1665,7 @@ class Api:
             why = [x for x in tail if re.search(r"dpkg:|error|ошибк|E:|не удалось|failed", x, re.I) and "preconfigure" not in x]
             err = "установка отменена (пароль не введён)" if rc in (126, 127) else (" ".join((why or tail)[-4:]) or f"код {rc}")[-600:]
             try:
-                (Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "dewiar-update.log").write_text("\n".join(tail), encoding="utf-8")
+                (Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "ai_help-update.log").write_text("\n".join(tail), encoding="utf-8")
             except OSError:
                 pass
             u.update(stage="error", error=err)
@@ -1689,12 +1689,12 @@ class Api:
         """Windows: остановить ядро (иначе его файлы заняты), запустить установщик тихо (/S /UPDATE) и выйти —
         установщик заменит файлы и сам запустит новую версию. Права администратора не нужны (установка в профиль)."""
         if allowed not in p.parents or p.suffix.lower() != ".exe" or not p.is_file():
-            return {"ok": False, "error": "это не скачанное обновление Dewiar"}
+            return {"ok": False, "error": "это не скачанное обновление ai_help"}
         try:
             winshell.core_call(WS_PORT, self.token, "quit")
         except Exception:  # noqa: BLE001
             pass
-        _notify("Dewiar обновляется — через минуту-две откроется сам.")
+        _notify("ai_help обновляется — через минуту-две откроется сам.")
         try:                                     # метка: после перезапуска ядро сверит версию (updater._check_pending)
             (allowed / "pending.json").write_text(json.dumps({"file": p.name, "ts": time.time()}), encoding="utf-8")
         except OSError:
@@ -1718,13 +1718,13 @@ class Api:
         return {"ok": True}
 
     def run_installer(self, path):
-        """Тихое обновление не встало — открыть скачанный установщик обычным окном (Windows): он сам остановит Dewiar,
+        """Тихое обновление не встало — открыть скачанный установщик обычным окном (Windows): он сам остановит ai_help,
         покажет ход и ошибку, если что-то мешает, и запустит новую версию. Только файл из STATE_DIR/updates."""
         p = Path(path or "").resolve()
         from settings import STATE_DIR
         allowed = STATE_DIR.resolve() / "updates"
         if not WIN or allowed not in p.parents or p.suffix.lower() != ".exe" or not p.is_file():
-            return {"ok": False, "error": "это не скачанное обновление Dewiar"}
+            return {"ok": False, "error": "это не скачанное обновление ai_help"}
         try:
             os.startfile(str(p))  # noqa: S606 — проверенный (sha256) установщик из своей папки обновлений
         except OSError as e:
@@ -1752,8 +1752,8 @@ class Api:
                             pass
                     time.sleep(1.5)
                     start_core_win()
-                elif subprocess.run(["systemctl", "--user", "cat", "dewiar-core.service"], capture_output=True).returncode == 0:
-                    subprocess.run(["systemctl", "--user", "restart", "dewiar-core.service"], capture_output=True, timeout=30)
+                elif subprocess.run(["systemctl", "--user", "cat", "ai_help-core.service"], capture_output=True).returncode == 0:
+                    subprocess.run(["systemctl", "--user", "restart", "ai_help-core.service"], capture_output=True, timeout=30)
                 else:                                      # из исходников: ядро — просто процесс на нашем порту
                     subprocess.run(["pkill", "-f", "core/main.py"], capture_output=True)
                     time.sleep(1.5)
@@ -1767,15 +1767,15 @@ class Api:
     def quit_all(self):
         """«Выход» из трея, голосом («отключись») или конец главного цикла окон (Windows) — завершить ядро и
         интерфейс. Linux: ядро — служба systemd --user; stop не отключает её автозапуск, так что при следующем
-        входе в систему или запуске Dewiar из меню всё снова работает. Без службы (из исходников) — команда quit."""
+        входе в систему или запуске ai_help из меню всё снова работает. Без службы (из исходников) — команда quit."""
         _ui_log("выход: ядро и интерфейс завершаются")
         if WIN:
             try:
                 winshell.core_call(WS_PORT, self.token, "quit")
             except Exception:  # noqa: BLE001
                 pass
-        elif subprocess.run(["systemctl", "--user", "cat", "dewiar-core.service"], capture_output=True).returncode == 0:
-            subprocess.run(["systemctl", "--user", "stop", "--no-block", "dewiar-core.service"], capture_output=True, timeout=10)
+        elif subprocess.run(["systemctl", "--user", "cat", "ai_help-core.service"], capture_output=True).returncode == 0:
+            subprocess.run(["systemctl", "--user", "stop", "--no-block", "ai_help-core.service"], capture_output=True, timeout=10)
         else:
             try:
                 _core_call(self.token, "quit")
@@ -1785,14 +1785,14 @@ class Api:
             self._tray.stop()
         os._exit(0)
 
-    def restart(self, note="Dewiar обновлён."):
+    def restart(self, note="ai_help обновлён."):
         """Перезапустить интерфейс новой версией (после обновления) или с другой отрисовкой окон (note — что сказать)."""
         _notify(note)
         if WIN:
             subprocess.Popen([winshell.pythonw(), "-X", "utf8", str(Path(__file__).resolve()), "--autostart"],   # убранный в трей — остаётся в трее
                              creationflags=winshell.DETACHED, close_fds=True)
             os._exit(0)
-        launcher = ROOT / "dewiar"               # /opt/dewiar/dewiar: донастроит службу ядра и откроет виджет
+        launcher = ROOT / "ai_help"               # /opt/ai_help/ai_help: донастроит службу ядра и откроет виджет
         try:                                     # DEWIAR_UPDATE_CMD — проверка: перезапускаем этот же файл, без пускача
             if launcher.is_file() and not os.environ.get("DEWIAR_UPDATE_CMD"):
                 os.execv("/bin/sh", ["/bin/sh", str(launcher), "--autostart"])
@@ -1803,19 +1803,19 @@ class Api:
     def hide(self):
         if WIN:
             self.wins[self.mode].hide()
-            _notify("Dewiar продолжает слушать. Вернуть виджет — значок Dewiar возле часов.")
+            _notify("ai_help продолжает слушать. Вернуть виджет — значок ai_help возле часов.")
             return
         self._gtk(lambda: self._gw(self.mode).hide())
-        _notify("Dewiar продолжает слушать. Вернуть виджет — «Dewiar» в меню приложений.")
+        _notify("ai_help продолжает слушать. Вернуть виджет — «ai_help» в меню приложений.")
 
     def save_file(self, content, filename, file_types=""):
         """Сохранение через системный диалог (в окне pywebview обычные загрузки не работают).
         file_types можно передать для редактора «Папки»; старые вызовы сохраняют прежний
-        фильтр слепков Dewiar.
+        фильтр слепков ai_help.
         """
         import webview
         kind = getattr(getattr(webview, "FileDialog", None), "SAVE", None) or webview.SAVE_DIALOG
-        types = (file_types, "Все файлы (*.*)") if file_types else ("Настройки Dewiar (*.dewiar)", "Все файлы (*.*)")
+        types = (file_types, "Все файлы (*.*)") if file_types else ("Настройки ai_help (*.dewiar)", "Все файлы (*.*)")
         res = (self._studio or self._hud).create_file_dialog(kind, directory=str(Path.home()), save_filename=filename,
                                                             file_types=types)
         if not res:
@@ -3032,7 +3032,7 @@ def _loop_watchdog(api):
 
 
 def _ui_too_big(api, big):
-    """Окна Dewiar (этот процесс и его WebKit) заняли больше мягкого потолка (memcap.caps("ui")) две минуты подряд —
+    """Окна ai_help (этот процесс и его WebKit) заняли больше мягкого потолка (memcap.caps("ui")) две минуты подряд —
     значит, память утекает: перезапустить окна (ядро и разговор не прерываются), пока не замедлился весь компьютер.
     Студия открыта — не трогаем (там может быть несохранённое), только запись в журнал."""
     try:
@@ -3054,7 +3054,7 @@ def _ui_too_big(api, big):
 
 def _respawn():
     """Перезапуск интерфейса: новый процесс — через 2 с, когда этот уже отпустит замок экземпляра; код выхода 3."""
-    launcher = ROOT / "dewiar"
+    launcher = ROOT / "ai_help"
     cmd = ["/bin/sh", str(launcher)] if launcher.is_file() else [sys.executable, str(Path(__file__).resolve())]
     env = {k: v for k, v in os.environ.items() if k != "DEWIAR_BOX"}     # новые окна — в новую коробку (_own_box)
     try:
@@ -3067,7 +3067,7 @@ def _respawn():
 class LinuxTray:
     """Значок в области уведомлений Ubuntu (AppIndicator; Ayatana или старый). Нет библиотеки — значка нет, всё
     остальное работает. Создавать в главном потоке GTK; пункты меню выполняются в отдельных потоках.
-    «Убрать в трей» — виджет спрятан, ассистент слушает; «Выйти из Dewiar» — завершает и ядро (Api.quit_all),
+    «Убрать в трей» — виджет спрятан, ассистент слушает; «Выйти из ai_help» — завершает и ядро (Api.quit_all),
     иначе служба ядра продолжала бы слушать и отвечать без окна."""
 
     def __init__(self, api):
@@ -3079,21 +3079,21 @@ class LinuxTray:
             gi.require_version("AppIndicator3", "0.1")
             from gi.repository import AppIndicator3 as AI
         from gi.repository import Gtk
-        icon = ROOT / "icons" / "dewiar-tray.png"           # белый знак — панель Ubuntu тёмная
+        icon = ROOT / "icons" / "ai_help-tray.png"           # белый знак — панель Ubuntu тёмная
         if not icon.exists():
-            icon = ROOT / "icons" / "dewiar-64.png"
-        self.ind = AI.Indicator.new("dewiar", str(icon), AI.IndicatorCategory.APPLICATION_STATUS)
-        self.ind.set_title("Dewiar")
+            icon = ROOT / "icons" / "ai_help-64.png"
+        self.ind = AI.Indicator.new("ai_help", str(icon), AI.IndicatorCategory.APPLICATION_STATUS)
+        self.ind.set_title("ai_help")
         menu = Gtk.Menu()
-        for title, fn in (("Показать Dewiar", api.from_tray), ("Закинуть идею", api.show_capture), ("Убрать в трей", api.to_tray),
-                          ("Студия", lambda: api.open_settings()), (None, None), ("Выйти из Dewiar", api.quit_all)):
+        for title, fn in (("Показать ai_help", api.from_tray), ("Закинуть идею", api.show_capture), ("Убрать в трей", api.to_tray),
+                          ("Студия", lambda: api.open_settings()), (None, None), ("Выйти из ai_help", api.quit_all)):
             if title is None:
                 menu.append(Gtk.SeparatorMenuItem())
                 continue
             it = Gtk.MenuItem(label=title)
             it.connect("activate", lambda _w, f=fn: __import__("threading").Thread(target=f, daemon=True).start())
             menu.append(it)
-            if title == "Показать Dewiar":
+            if title == "Показать ai_help":
                 self.ind.set_secondary_activate_target(it)        # щелчок колёсиком/средней — сразу показать
         menu.show_all()
         self.ind.set_menu(menu)
@@ -3144,7 +3144,7 @@ def _keep_on_screen(gw, center=False):
 
 def _present(gw):
     """Окно — вперёд и в фокус. Сочетание клавиш нажато в чужой программе — GNOME не даёт фокус «просто так»: время
-    события берём у X-сервера (present_with_time), иначе окно лишь мигнёт «Dewiar готов»."""
+    события берём у X-сервера (present_with_time), иначе окно лишь мигнёт «ai_help готов»."""
     try:
         import gi
         gi.require_version("GdkX11", "3.0")
@@ -3187,7 +3187,7 @@ def capture_boot(api, uis):
 
 def capture_apply(api, on, key):
     """Назначить (или снять) сочетание «Закинуть идею»: Windows — RegisterHotKey значка в трее, Linux/GNOME — своё
-    сочетание GNOME с командой «dewiar --capture». -> текст ошибки или ""."""
+    сочетание GNOME с командой «ai_help --capture». -> текст ошибки или ""."""
     import hotkey
     try:
         if WIN:
@@ -3226,11 +3226,11 @@ def _notify(text):
         return
     try:
         if shutil.which("notify-send"):
-            subprocess.Popen(["notify-send", "-a", "Dewiar", "Dewiar", text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(["notify-send", "-a", "ai_help", "ai_help", text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         elif shutil.which("gdbus"):
             subprocess.Popen(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path",
                               "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify",
-                              "Dewiar", "0", "dewiar-assistant", "Dewiar", text, "[]", "{}", "-1"],
+                              "ai_help", "0", "ai-help-assistant", "ai_help", text, "[]", "{}", "-1"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:
         pass
@@ -3269,21 +3269,21 @@ def watch_version(api):
             except OSError:
                 pass
             time.sleep(5)                       # установщик мог ещё не дописать файлы
-            print(f"Dewiar обновлён до {v} — перезапускаю интерфейс", file=sys.stderr)
+            print(f"ai_help обновлён до {v} — перезапускаю интерфейс", file=sys.stderr)
             api.restart()
             return
 
 
 def _own_box():
     """Linux: окна — в свою коробку systemd с потолком памяти (memcap): если WebKit начнёт разрастаться, замедлятся
-    или перезапустятся только окна Dewiar, а не весь рабочий стол. Запуск из меню, из ядра или после обновления —
+    или перезапустятся только окна ai_help, а не весь рабочий стол. Запуск из меню, из ядра или после обновления —
     один раз перезапускаем себя через systemd-run (метка DEWIAR_BOX); нельзя — работаем как раньше."""
     if os.environ.get("DEWIAR_BOX"):
         return
     os.environ["DEWIAR_BOX"] = "ui"
     try:
         import memcap
-        cmd = memcap.scope_cmd([sys.executable, str(Path(__file__).resolve())] + sys.argv[1:], "ui", "Dewiar — окна")
+        cmd = memcap.scope_cmd([sys.executable, str(Path(__file__).resolve())] + sys.argv[1:], "ui", "ai_help — окна")
         if cmd[0] == "systemd-run":
             sys.stdout.flush()
             sys.stderr.flush()
@@ -3323,7 +3323,7 @@ def main():
     if args.capture:                           # сочетание клавиш: программа работает — сразу сигнал, без коробки systemd
         fh = lock("ui")
         if fh is None:
-            (Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"dewiar-show-{os.getuid()}").write_text("capture")
+            (Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"ai_help-show-{os.getuid()}").write_text("capture")
             return
         fh.close()                             # не запущена — запускаемся как обычно, окно идеи откроется после старта
     _own_box()
@@ -3344,21 +3344,21 @@ def main():
     if held is None:
         # Интерфейс уже запущен — просим его показаться и выходим. Сигнал-файл: «hud» или «settings» + параметры
         # студии (&import=…, &address=…); его ждёт watch() в on_start, на Windows — то же в main_win.
-        (Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"dewiar-show-{os.getuid()}").write_text(
+        (Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"ai_help-show-{os.getuid()}").write_text(
             "capture" if args.capture else ("settings" + extra) if args.settings else "hud")
         return
 
     ensure_core()
-    try:                                       # окна — «Dewiar» с нашим значком (а не «app.py» с шестерёнкой в доке)
+    try:                                       # окна — «ai_help» с нашим значком (а не «app.py» с шестерёнкой в доке)
         import gi
         from gi.repository import GLib                 # имя программы — до запуска GTK (иначе окно-лидер «app.py»)
-        GLib.set_prgname("dewiar")
-        GLib.set_application_name("Dewiar")
+        GLib.set_prgname("ai_help")
+        GLib.set_application_name("ai_help")
         gi.require_version("Gtk", "3.0")
         gi.require_version("Gdk", "3.0")
         from gi.repository import Gdk, Gtk
-        Gdk.set_program_class("Dewiar")
-        Gtk.Window.set_default_icon_from_file(str(ROOT / "icons" / "dewiar-256.png"))
+        Gdk.set_program_class("ai_help")
+        Gtk.Window.set_default_icon_from_file(str(ROOT / "icons" / "ai_help-256.png"))
     except Exception as e:  # noqa: BLE001
         print(f"Значок окна не задан: {e}", file=sys.stderr)
     import webview
@@ -3407,7 +3407,7 @@ def main():
         elif args.capture:
             api.show_capture()
         import threading
-        sig = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"dewiar-show-{os.getuid()}"
+        sig = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"ai_help-show-{os.getuid()}"
         if uis.get("capture", True) is not False:          # «Закинуть идею» одной клавишей — назначить (GNOME), если ещё нет
             threading.Thread(target=capture_boot, args=(api, uis), daemon=True).start()
 
@@ -3484,7 +3484,7 @@ def main_win(args, extra):
     api = Api(token)
     fresh = not SETTINGS_PATH.exists() or ui_settings().get("welcome") == ""   # первый запуск — откроем «Первые шаги»
     uis = ui_settings()
-    icon = ROOT / "icons" / "dewiar.ico"
+    icon = ROOT / "icons" / "ai_help.ico"
 
     def studio_in_browser():
         os.startfile(api._url("settings.html"))  # noqa: S606 — адрес http://127.0.0.1:… открывает браузер по умолчанию
@@ -3506,8 +3506,8 @@ def main_win(args, extra):
             except (OSError, ValueError) as e:
                 print(f"Не сохранил отрисовку окон: {e}", file=sys.stderr)
         api.restart(note)
-    fix = ("Вернуть обычную отрисовку окон", lambda: soft_switch(False, "Dewiar: обычная отрисовка окон.")) if soft else \
-        ("Окна чёрные? Перерисовать проще", lambda: soft_switch(True, "Dewiar: окна перерисовываются попроще — через секунду."))
+    fix = ("Вернуть обычную отрисовку окон", lambda: soft_switch(False, "ai_help: обычная отрисовка окон.")) if soft else \
+        ("Окна чёрные? Перерисовать проще", lambda: soft_switch(True, "ai_help: окна перерисовываются попроще — через секунду."))
     api._tray = winshell.Tray(icon, on_show=lambda: api.from_tray() if started.is_set() else studio_in_browser(),
                              on_studio=lambda: api.open_settings() if started.is_set() else studio_in_browser(),
                              on_quit=api.quit_all, on_capture=lambda: api.show_capture() if started.is_set() else None, fix=fix)
@@ -3521,7 +3521,7 @@ def main_win(args, extra):
     except Exception as e:  # noqa: BLE001
         print(f"Окна недоступны ({e}) — студия откроется в браузере", file=sys.stderr)
         if "дважды" in str(e):
-            _notify("Dewiar работает без окна виджета (оно не загружалось). Ассистент слушает; студия — значок в трее.")
+            _notify("ai_help работает без окна виджета (оно не загружалось). Ассистент слушает; студия — значок в трее.")
             if fresh or args.settings:
                 studio_in_browser()
         else:
@@ -3621,7 +3621,7 @@ def main_win(args, extra):
                         blank = False
                     if blank:
                         print("Виджет загружен, но окно пустое (чёрное) — включаю простую отрисовку", file=sys.stderr)
-                        soft_switch(True, "Окна Dewiar не отрисовались — перезапускаю их попроще. Ассистент слушает.")
+                        soft_switch(True, "Окна ai_help не отрисовались — перезапускаю их попроще. Ассистент слушает.")
                 return
             print(f"Проверка виджета: {res[:200]}", file=sys.stderr)
         if not res.startswith("bad "):
@@ -3636,9 +3636,9 @@ def main_win(args, extra):
                 w.hide()
             except Exception:  # noqa: BLE001
                 pass
-        winshell.message_box("Окно виджета Dewiar не загрузилось, поэтому оно скрыто. Ассистент работает и слушает; "
-                             "настройки открываются в браузере.\n\nЕсли так повторяется — меню «Пуск» → «Dewiar — диагностика» "
-                             "и пришлите снимок отчёта. Выйти из Dewiar — значок в трее (возле часов) → «Выход».")
+        winshell.message_box("Окно виджета ai_help не загрузилось, поэтому оно скрыто. Ассистент работает и слушает; "
+                             "настройки открываются в браузере.\n\nЕсли так повторяется — меню «Пуск» → «ai_help — диагностика» "
+                             "и пришлите снимок отчёта. Выйти из ai_help — значок в трее (возле часов) → «Выход».")
         studio_in_browser()
 
     print(f"Виджет: {api._url('hud.html').split('?')[0]}", file=sys.stderr)

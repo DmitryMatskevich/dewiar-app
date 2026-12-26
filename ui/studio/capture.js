@@ -2,7 +2,7 @@
    окно программы (Api.capture_status / capture_set / show_capture в ui/app.py): сочетание назначает интерфейс — на
    Windows RegisterHotKey, в GNOME своё сочетание клавиатуры (ui/hotkey.py). В браузере (студия без окна) — только подсказка. */
 function capRender(st) {
-  if (!st) { $("#cap-st").textContent = "Сочетание назначает окно программы — откройте студию из Dewiar, не из браузера."; return; }
+  if (!st) { $("#cap-st").textContent = "Сочетание назначает окно программы — откройте студию из ai_help, не из браузера."; return; }
   $("#cap-on").checked = !!st.on; $("#cap-key").value = st.key || "Ctrl+Alt+N";
   const el = $("#cap-st");
   el.className = "hint " + (st.error ? "bad" : st.works ? "ok" : "");
@@ -21,6 +21,6 @@ async function capSave() {
 $("#cap-on").onchange = capSave;
 $("#cap-key").onchange = capSave;
 $("#cap-key").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); capSave(); } };
-$("#cap-try").onclick = () => { const a = window.api && window.api(); if (a && a.show_capture) a.show_capture(); else toast("Окно открывается из программы Dewiar"); };
+$("#cap-try").onclick = () => { const a = window.api && window.api(); if (a && a.show_capture) a.show_capture(); else toast("Окно открывается из программы ai_help"); };
 { const b = $('nav button[data-p="voice"]') || $('nav button[data-p="sound"]'); if (b) b.addEventListener("click", capLoad); }
 window.addEventListener("pywebviewready", () => { if ($("#p-voice").classList.contains("cur")) capLoad(); });

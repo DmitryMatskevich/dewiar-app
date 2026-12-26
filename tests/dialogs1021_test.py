@@ -98,10 +98,10 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.querySelector('#strata-memory-dlg').open && ramCalls.filter(c => c[0] === 'memory_close').length === 1"),
        "в Strata подтверждение тоже доступно, «Отмена» сохраняет исходное окно")
     pg.evaluate("document.querySelector('#strata-memory-dlg').close(); document.querySelector('#m-ram-dlg').showModal()")
-    pg.evaluate("void (window.r5 = messagePopup('Доступ запрещён. Включите Dewiar в системных настройках Контактов.', {title:'Нужен доступ к Контактам macOS', steps:['Откройте настройки macOS.', 'Включите Dewiar в разделе «Контакты».', 'Вернитесь и проверьте доступ.'] }))")
+    pg.evaluate("void (window.r5 = messagePopup('Доступ запрещён. Включите ai_help в системных настройках Контактов.', {title:'Нужен доступ к Контактам macOS', steps:['Откройте настройки macOS.', 'Включите ai_help в разделе «Контакты».', 'Вернитесь и проверьте доступ.'] }))")
     pg.wait_for_timeout(250)
     info = pg.evaluate("() => ({title: document.querySelector('.dwm h2')?.textContent, text: document.querySelector('.dwm')?.textContent, steps: document.querySelectorAll('.dwm-steps li').length, copy: document.querySelector('.dwm-copy-status')?.textContent || '', close: document.querySelector('.dwm-actions .primary')?.textContent})")
-    ok(info['title'] == 'Нужен доступ к Контактам macOS' and info['steps'] == 3 and 'Включите Dewiar' in info['text'] and info['close'] == 'Понятно', f"информативное окно сообщения со всеми шагами и копированием: {info}")
+    ok(info['title'] == 'Нужен доступ к Контактам macOS' and info['steps'] == 3 and 'Включите ai_help' in info['text'] and info['close'] == 'Понятно', f"информативное окно сообщения со всеми шагами и копированием: {info}")
     pg.click('.dwm-actions button:not(.primary)'); pg.wait_for_timeout(100)
     ok(pg.evaluate("document.querySelector('.dwm-back').matches(':modal')"), "информационное сообщение и его кнопки также доступны поверх ОЗУ")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(250)

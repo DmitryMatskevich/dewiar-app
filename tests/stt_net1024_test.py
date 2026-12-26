@@ -1,6 +1,6 @@
 """24.10, владелец (телефон, мобильная сеть): «Не получилось услышать: нет сети для распознавания» — через раз. Распознавание
 телефона (Google) работает через интернет и на слабой сети обрывается. Теперь сбой сети — не ошибка: есть распознавание
-Dewiar — фразу слушает сервер (два сбоя за 10 минут — сервер слушает 10 минут); нет — один тихий повтор «скажите ещё раз»."""
+ai_help — фразу слушает сервер (два сбоя за 10 минут — сервер слушает 10 минут); нет — один тихий повтор «скажите ещё раз»."""
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -31,12 +31,12 @@ try:
         b = p.chromium.launch(); pg = b.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto((www / "index.html").as_uri()); pg.wait_for_timeout(900)
-        # есть распознавание Dewiar
+        # есть распознавание ai_help
         pg.evaluate(SETUP, True)
         pg.evaluate(NETERR); pg.wait_for_timeout(900)
         st = pg.evaluate("() => ({ srv: window._srv.length, toasts: window._toasts, bot: $('#bot').textContent, until: sttNetUntil })")
-        ok(st["srv"] == 1 and "сервер Dewiar" in " ".join(st["toasts"]) and "Не получилось" not in st["bot"],
-           f"сбой сети — эту фразу слушает сервер Dewiar, без ошибки на экране: {st}")
+        ok(st["srv"] == 1 and "сервер ai_help" in " ".join(st["toasts"]) and "Не получилось" not in st["bot"],
+           f"сбой сети — эту фразу слушает сервер ai_help, без ошибки на экране: {st}")
         ok(st["until"] == 0, "один сбой — сервер только для этой фразы")
         pg.evaluate("() => { window._srv = []; sttVia = 'system'; }")
         pg.evaluate(NETERR); pg.wait_for_timeout(900)
@@ -44,7 +44,7 @@ try:
         ok(500e3 < until <= 600e3, f"второй сбой за 10 минут — сервер слушает 10 минут ({until / 1000:.0f} с)")
         pg.evaluate("async () => { window._srv = []; window._sys = 0; await listen(); }"); pg.wait_for_timeout(200)
         ok(pg.evaluate("() => window._srv.length") == 1 and pg.evaluate("() => window._sys") == 0, "следующее «слушаю» — сразу сервер")
-        # распознавания Dewiar нет
+        # распознавания ai_help нет
         pg.evaluate(SETUP, False)
         pg.evaluate(NETERR); pg.wait_for_timeout(900)
         st = pg.evaluate("() => ({ sys: window._sys, toasts: window._toasts, bot: $('#bot').textContent })")

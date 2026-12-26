@@ -1,4 +1,4 @@
-"""dewiar-server setup (packaging/dewiar-server): настройка ядра на сервере без окна — модель и синхронизация пишутся
+"""ai_help-server setup (packaging/ai_help-server): настройка ядра на сервере без окна — модель и синхронизация пишутся
 в настройки пользователя службы, служба systemd с --server. Без root: подменяем runuser/systemctl и HOME."""
 import importlib.machinery, importlib.util, json, os, subprocess, sys, tempfile
 from pathlib import Path
@@ -9,12 +9,12 @@ def ok(c, m):
     if not c:
         fails.append(m)
 
-src = ROOT / "packaging/dewiar-server"
+src = ROOT / "packaging/ai_help-server"
 ld = importlib.machinery.SourceFileLoader("dewiar_server", str(src))
 spec = importlib.util.spec_from_loader("dewiar_server", ld)
 M = importlib.util.module_from_spec(spec); ld.exec_module(M)
 tmp = Path(tempfile.mkdtemp())
-M.HOME, M.UNIT, M.APP, M.PY = tmp / "home", tmp / "dewiar-server.service", ROOT, Path(sys.executable)
+M.HOME, M.UNIT, M.APP, M.PY = tmp / "home", tmp / "ai_help-server.service", ROOT, Path(sys.executable)
 calls, real = [], subprocess.run
 
 
@@ -36,10 +36,10 @@ ok(prof.get("base_url") == "http://127.0.0.1:11434/v1" and prof.get("model") == 
 ok(cfg["sync"]["enabled"] is True, "синхронизация включена — телефон увидит сервер")
 M.write_unit()
 unit = M.UNIT.read_text(encoding="utf-8")
-ok("--server" in unit and "User=dewiar-assistant" in unit and "Restart=on-failure" in unit and "DEWIAR_PORT=8775" in unit,
+ok("--server" in unit and "User=ai-help-assistant" in unit and "Restart=on-failure" in unit and "DEWIAR_PORT=8775" in unit,
    "служба: --server, свой пользователь, перезапуск при сбое, свой порт")
-ok(["systemctl", "enable", "--now", "dewiar-server.service"] in calls, "служба включена и запущена")
+ok(["systemctl", "enable", "--now", "ai_help-server.service"] in calls, "служба включена и запущена")
 r = real([sys.executable, str(src), "help"], capture_output=True, text=True)
-ok(r.returncode == 0 and "sudo dewiar-server setup" in r.stdout, "dewiar-server help")
+ok(r.returncode == 0 and "sudo ai_help-server setup" in r.stdout, "ai_help-server help")
 print("ALL OK" if not fails else f"ошибок: {len(fails)}")
 sys.exit(1 if fails else 0)

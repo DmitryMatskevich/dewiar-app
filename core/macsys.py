@@ -27,7 +27,7 @@ def applications(directories=None):
         Path("/Applications"), Path("/System/Applications"), Path.home() / "Applications")
     found = {}
     bundles = [bundle for root in map(Path, roots) for pattern in ('*.app', '*/*.app') for bundle in sorted(root.glob(pattern))]
-    # A packaged Dewiar may run from dist/ or Downloads rather than /Applications.
+    # A packaged ai_help may run from dist/ or Downloads rather than /Applications.
     import sys
     if directories is None and getattr(sys, 'frozen', False):
         current = Path(sys.executable).parents[2]
@@ -79,7 +79,7 @@ def _screenshot_without_dewiar(max_dimension=2560, quality=85):
 
 
 def _screenshot_without_dewiar_pooled(max_dimension=2560, quality=85):
-    """macOS 14+: compositor capture, revealing the content behind Dewiar windows."""
+    """macOS 14+: compositor capture, revealing the content behind ai_help windows."""
     import json
     import threading
     import ScreenCaptureKit as SC
@@ -118,7 +118,7 @@ def _screenshot_without_dewiar_pooled(max_dimension=2560, quality=85):
     for window in content.windows():
         owner = window.owningApplication()
         title = str(window.title() or "").casefold()
-        if ((owner and str(owner.bundleIdentifier()) == "pro.dewiar.macos")
+        if ((owner and str(owner.bundleIdentifier()) == "pro.ai-help.macos")
                 or (ui_pid and owner and int(owner.processID()) == ui_pid)
                 or title == "dewiar" or title.startswith("dewiar — ")):
             excluded.append(window)
@@ -163,7 +163,7 @@ def screen_capture(source="screen", region=None, application="", exclude_dewiar=
     from Quartz import CGPreflightScreenCaptureAccess, CGWindowListCopyWindowInfo, kCGWindowListOptionOnScreenOnly, kCGNullWindowID
     from PIL import ImageGrab
     if not CGPreflightScreenCaptureAccess():
-        raise PermissionError("Разрешите Dewiar запись экрана: Системные настройки → Конфиденциальность и безопасность → Запись экрана; затем перезапустите приложение")
+        raise PermissionError("Разрешите ai_help запись экрана: Системные настройки → Конфиденциальность и безопасность → Запись экрана; затем перезапустите приложение")
     source = str(source or "screen").lower()
     if exclude_dewiar and source in ("screen", "region"):
         try:
@@ -188,7 +188,7 @@ def screen_capture(source="screen", region=None, application="", exclude_dewiar=
             return result.getvalue()
         except (ImportError, AttributeError) as exc:
             # Do not silently fall back to a screenshot containing the assistant.
-            raise OSError("Для снимка без ассистента нужны macOS 14+ и компонент ScreenCaptureKit. Обновите зависимости Dewiar.") from exc
+            raise OSError("Для снимка без ассистента нужны macOS 14+ и компонент ScreenCaptureKit. Обновите зависимости ai_help.") from exc
     if source == "region":
         try:
             x, y, w, h = [int(region.get(k, 0)) for k in ("x", "y", "width", "height")]
@@ -231,7 +231,7 @@ def request_screen_capture_permission():
 
     macOS shows the prompt only once per application build/signature.  Calling
     this before an automatic frame session makes the first-use flow explicit;
-    the user still has to enable Dewiar in System Settings when the prompt is
+    the user still has to enable ai_help in System Settings when the prompt is
     unavailable or was previously denied.
     """
     from Quartz import CGPreflightScreenCaptureAccess, CGRequestScreenCaptureAccess
@@ -337,7 +337,7 @@ def transcription_browser_url(browser_id):
     except subprocess.TimeoutExpired:
         return {"error": "Браузер не ответил. Проверьте системный запрос доступа и попробуйте снова."}
     if result.returncode:
-        return {"error": f"Не удалось прочитать вкладку {name}. Разрешите Dewiar доступ к браузеру в настройках macOS → Конфиденциальность и безопасность → Автоматизация, либо вставьте ссылку из буфера."}
+        return {"error": f"Не удалось прочитать вкладку {name}. Разрешите ai_help доступ к браузеру в настройках macOS → Конфиденциальность и безопасность → Автоматизация, либо вставьте ссылку из буфера."}
     url = result.stdout.strip()
     try:
         parsed = urlsplit(url)

@@ -27,9 +27,9 @@ def server(store, port=0, tasks=None, ws=None, command_handler=None, oauth_fixtu
     html=html.replace(b'</html>',b'<link rel="stylesheet" href="/studio/authors.css"><script src="/studio/authors.js"></script><script>if(!core.on||!core.connected)loadAuthorsPage();</script></html>')
     if ws:
         html=html.replace(b'<script>if(!core.on||!core.connected)loadAuthorsPage();</script>',b'')
-        files['/assets/dewiar.js']=ROOT/'ui/assets/dewiar.js'
+        files['/assets/ai_help.js']=ROOT/'ui/assets/ai_help.js'
         start=html.index(b'<script>const core=');end=html.index(b'</script>',start)+len(b'</script>')
-        html=html[:start]+b'<script src="/assets/dewiar.js"></script>'+html[end:]
+        html=html[:start]+b'<script src="/assets/ai_help.js"></script>'+html[end:]
         html=html.replace(b'loadContentPage();',b"core.on('hello',loadContentPage); if(core.connected)loadContentPage();")
         html=html.replace(b'loadSocialPage();',b"core.on('hello',loadSocialPage); if(core.connected)loadSocialPage();")
         html=html.replace(b'loadVideoPage();',b"core.on('hello',loadVideoPage); if(core.connected)loadVideoPage();")
@@ -52,7 +52,7 @@ def server(store, port=0, tasks=None, ws=None, command_handler=None, oauth_fixtu
             if oauth_fixture and self.path.startswith('/oauth-test/'):
                 ident=self.path.removeprefix('/oauth-test/')
                 if not oauth_fixture.exists(ident):return self.send(410,b'TEST session closed','text/plain')
-                page='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ТЕСТ — имитация входа — отдельные данные</title><style>body{font:18px system-ui;max-width:760px;margin:30px auto;padding:20px}header{padding:20px;background:#fff0b2}button{font:inherit;margin:20px 10px 20px 0;padding:12px}</style><header>ТЕСТ — отдельные данные. Это локальная имитация, а не сайт Higgsfield.</header><h1>Проверка входа Dewiar</h1><p>Пароли и реальные разрешения не используются. Выбор проверяет работу кнопок и сохранение тестового доступа.</p><button id="test-approve">ТЕСТ — разрешить</button><button id="test-deny">ТЕСТ — отказать</button><p id="result" role="status"></p><script>for(const [id,decision] of [['test-approve','approve'],['test-deny','deny']])document.getElementById(id).onclick=async()=>{try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json','X-Test-Token':TOKEN},body:JSON.stringify({decision})});const d=await r.json();document.getElementById('result').textContent=d.message||d.error;document.querySelectorAll('button').forEach(b=>b.disabled=true);}catch(e){document.getElementById('result').textContent='Тестовый сервер недоступен.';}};</script></html>'''
+                page='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ТЕСТ — имитация входа — отдельные данные</title><style>body{font:18px system-ui;max-width:760px;margin:30px auto;padding:20px}header{padding:20px;background:#fff0b2}button{font:inherit;margin:20px 10px 20px 0;padding:12px}</style><header>ТЕСТ — отдельные данные. Это локальная имитация, а не сайт Higgsfield.</header><h1>Проверка входа ai_help</h1><p>Пароли и реальные разрешения не используются. Выбор проверяет работу кнопок и сохранение тестового доступа.</p><button id="test-approve">ТЕСТ — разрешить</button><button id="test-deny">ТЕСТ — отказать</button><p id="result" role="status"></p><script>for(const [id,decision] of [['test-approve','approve'],['test-deny','deny']])document.getElementById(id).onclick=async()=>{try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json','X-Test-Token':TOKEN},body:JSON.stringify({decision})});const d=await r.json();document.getElementById('result').textContent=d.message||d.error;document.querySelectorAll('button').forEach(b=>b.disabled=true);}catch(e){document.getElementById('result').textContent='Тестовый сервер недоступен.';}};</script></html>'''
                 return self.send(200,page.replace('TOKEN',json.dumps(token)).encode(),'text/html; charset=utf-8')
             if self.path.split('?')[0]=='/':return self.send(200,html,'text/html; charset=utf-8')
             p=files.get(self.path)
@@ -64,7 +64,7 @@ def server(store, port=0, tasks=None, ws=None, command_handler=None, oauth_fixtu
                     n=int(self.headers.get('Content-Length','0'))
                     if not 0<n<1024:raise ValueError('Неверный размер')
                     oauth_fixture.decide(self.path.removeprefix('/oauth-test/'),json.loads(self.rfile.read(n)).get('decision'))
-                    return self.send(200,json.dumps({'message':'Тестовый ответ принят. Вернитесь в Dewiar.'},ensure_ascii=False).encode())
+                    return self.send(200,json.dumps({'message':'Тестовый ответ принят. Вернитесь в ai_help.'},ensure_ascii=False).encode())
                 except (ValueError,TypeError):return self.send(400,b'{"error":"TEST request rejected"}')
             if self.path!='/api' or self.headers.get('X-Test-Token')!=token:return self.send(403,b'{}')
             try:

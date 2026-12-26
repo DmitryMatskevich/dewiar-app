@@ -6,7 +6,7 @@
   размер — в настройки (ui.pad_text), заголовки и код растут вместе с текстом;
 - ui/app.py: _pad_geom берёт свой размер (в пределах), pad_resize двигает лист так, что он остаётся прижат к виджету.
 22.10, после выхода: «не удобно, что можно перетягивать за виджет, но не за окошко блокнота» и «здесь же я ожидал ползунок» —
-широкий лист показывает ползунок прямо на панели; пустое место наверху тянет весь Dewiar."""
+широкий лист показывает ползунок прямо на панели; пустое место наверху тянет весь ai_help."""
 import json, os, re, sys, types
 from pathlib import Path
 ROOT = Path(os.environ.get("DEWIAR_ROOT") or Path(__file__).resolve().parent.parent)
@@ -124,7 +124,7 @@ with sync_playwright() as p:
     tb, sb = pw.locator("#tools").bounding_box(), pw.locator("#sz-r").bounding_box()
     ok(pw.is_visible("#sz-r") and not pw.is_visible("#b-size") and sb and tb and sb["y"] >= tb["y"] and sb["y"] < tb["y"] + tb["height"]
        and sb["x"] > tb["x"] + tb["width"] * 0.6, f"широкий лист — ползунок на панели справа, сразу виден: {sb}")
-    # потянуть за пустое место панели — едет весь Dewiar (карточка виджета; блокнот — за ней)
+    # потянуть за пустое место панели — едет весь ai_help (карточка виджета; блокнот — за ней)
     # пустое место панели — точка, где под мышью сама панель, а не кнопка (с 0.45 слева ещё ↶ ↷ — середина могла быть кнопкой)
     x0, y0 = pw.evaluate("""() => { const t = document.querySelector('#tools'), r = t.getBoundingClientRect(), y = r.top + r.height / 2;
       for (let x = r.left + r.width * .5; x < r.right; x += 4) if (document.elementFromPoint(x, y) === t) return [x, y];

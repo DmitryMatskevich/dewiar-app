@@ -1,5 +1,5 @@
 """Телефон: уведомления от лица персонажа. Интерфейс рисует облик (фото или облик в круге с буквой имени) и отдаёт его
-Dewiar.setFace — Faces.java кладёт его в крупный значок уведомления и на экран будильника; напоминание помнит, кто его
+ai_help.setFace — Faces.java кладёт его в крупный значок уведомления и на экран будильника; напоминание помнит, кто его
 ставил (поле who), чтобы и через неделю пришло от Лиры, а не от того, кто отвечает сейчас. Картинки — в папку из аргумента."""
 import base64, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -27,13 +27,13 @@ with sync_playwright() as p:
     pg.add_init_script("window._png = {}")
     pg.goto((www / "index.html").as_uri()); pg.wait_for_timeout(800)
     R = pg.evaluate("""async () => {
-        const keep = Dewiar.setFace; Dewiar.setFace = (id, n, c, png) => { window._png[id] = png; keep(id, n, c, png); };
+        const keep = ai_help.setFace; ai_help.setFace = (id, n, c, png) => { window._png[id] = png; keep(id, n, c, png); };
         const ids = PERSONAS.map(p => p.id), out = {};
         for (const id of ids) { S.persona = id; applyPersona(); }
         await new Promise(r => setTimeout(r, 800));
         S.persona = ids[1] || ids[0]; applyPersona();
         window._r = await runTool("set_reminder", { text: "Полить цветы", in_minutes: 60 });
-        const who = JSON.parse(Dewiar.alarms()).map(a => a.who);
+        const who = JSON.parse(ai_help.alarms()).map(a => a.who);
         return { ids, faces: window._faces, who, cur: S.persona, names: Object.fromEntries(PERSONAS.map(p => [p.id, p.name])) };
     }""")
     ok(set(R["ids"]) <= set(R["faces"] or {}), f"облик каждого персонажа отдан телефону: {sorted((R['faces'] or {}).keys())}")

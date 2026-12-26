@@ -1,6 +1,6 @@
 """Identity and freshness checks for the macOS application bundle.
 
-The installer must never silently use an old ``dist/Dewiar.app``.  The
+The installer must never silently use an old ``dist/ai_help.app``.  The
 fingerprint is calculated from the source tree at build time and embedded in
 the bundle.  Installation compares it with the current tree, so a build made
 before the latest source edit is rejected instead of being shown as current.
@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 MANIFEST_NAME = "mac-build-manifest.json"
-_ROOT_DIRS = ("core", "ui", "data", "icons", "tools", "packaging")
+_ROOT_DIRS = ("core", "ui", "data", "icons", "tools", "packaging", "native")
 _ROOT_FILES = ("pyproject.toml", "requirements.txt", "requirements-content-mcp.txt")
 _SKIP_DIRS = {".git", ".venv", "__pycache__", "build", "dist", "work", "node_modules"}
 
@@ -100,7 +100,7 @@ def validate_manifest(bundle: Path, root: Path, expected_fingerprint: str | None
     expected = expected_fingerprint or source_fingerprint(Path(root))
     if manifest.get("source_fingerprint") != expected:
         raise ValueError(
-            "Сборка отклонена: dist/Dewiar.app устарел относительно исходников. "
+            "Сборка отклонена: dist/ai_help.app устарел относительно исходников. "
             "Сначала выполните tools/rebuild_mac_app.command"
         )
     return manifest

@@ -1,4 +1,4 @@
-"""Immutable credential blobs using Dewiar's existing Vault/device-key format.
+"""Immutable credential blobs using ai_help's existing Vault/device-key format.
 
 One encrypted file per exact reference avoids rewriting an unrelated password
 catalog or losing another process's rotation. These files live outside Workspace.
@@ -30,7 +30,7 @@ class CredentialVault:
         path=self.root/(uuid.uuid4().hex+'.bin');tmp=path.with_suffix('.tmp')
         fd=os.open(tmp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600);os.close(fd)
         try:
-            record=Vault(path,self.key_path).put('Dewiar OAuth',data,item_id=uuid.uuid4().hex)
+            record=Vault(path,self.key_path).put('ai_help OAuth',data,item_id=uuid.uuid4().hex)
             ref=path.stem+':'+record['id']
             if self.get(ref,binding).value!=bundle.value:raise HelperError('credential_unavailable')
             with path.open('rb') as f:os.fsync(f.fileno())

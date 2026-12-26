@@ -43,7 +43,7 @@ final class Radio implements AudioManager.OnAudioFocusChangeListener {
     private AudioManager am() { return (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
 
     private void emit() {
-        android.util.Log.i("Dewiar", "радио: " + state + " «" + name + "» " + error + " " + url);
+        android.util.Log.i("ai_help", "радио: " + state + " «" + name + "» " + error + " " + url);
         try { sink.event("radio", new JSONObject().put("state", state).put("name", name).put("error", error).put("by", by)); } catch (Exception ignored) { }
     }
 

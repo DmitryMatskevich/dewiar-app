@@ -320,7 +320,7 @@
     window.api=()=>({accessibility_permission:async()=>({granted:appAccessGranted,packaged:true}),open_accessibility_settings:async()=>{appSettingsOpened++;}});
     document.querySelector('nav button[data-p="hands"]').click();
     await document.querySelector('#mac-app-refresh').onclick();
-    check(document.querySelector('#mac-app-access').style.display==='block' && document.querySelector('#mac-app-status').textContent.includes('включите Dewiar'),'Accessibility denied state missing');
+    check(document.querySelector('#mac-app-access').style.display==='block' && document.querySelector('#mac-app-status').textContent.includes('включите ai_help'),'Accessibility denied state missing');
     await document.querySelector('#mac-app-settings').onclick();
     check(appSettingsOpened===1,'Accessibility settings button not wired');
     appAccessGranted=true;await document.querySelector('#mac-app-refresh').onclick();

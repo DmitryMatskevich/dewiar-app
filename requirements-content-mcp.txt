@@ -1,4 +1,4 @@
-# OPTIONAL isolated runtime only. Never install into Dewiar main .venv.
+# OPTIONAL isolated runtime only. Never install into ai_help main .venv.
 # MCP SDK contract verified 2026-11-08 on Python 3.12/macOS.
 # Run tests/content_mcp_oauth_unittest.py with this runtime Python.
 PyJWT==2.15.1

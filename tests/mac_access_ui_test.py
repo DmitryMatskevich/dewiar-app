@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
       <nav><button data-p="safety">Безопасность</button></nav>'''+markup+'''
       <script>window.nativeCalls=[];window.saved=[];window.S={ui:{}};window.listeners={};
       window.mic={granted:false,state:'not_determined',request_supported:true};window.screen={granted:false,state:'denied',request_supported:true};
-      window.files={request_supported:true,pending:'',folders:{workspace:{path:'/fixture/Dewiar',state:'unchecked'},documents:{path:'/fixture/Documents',state:'unchecked'}}};
+      window.files={request_supported:true,pending:'',folders:{workspace:{path:'/fixture/ai_help',state:'unchecked'},documents:{path:'/fixture/Documents',state:'unchecked'}}};
       window.api=()=>({microphone_permission:async()=>mic,screen_capture_permission:async()=>screen,files_access_state:async()=>files,
         request_microphone_access:async()=>{nativeCalls.push('mic');mic={...mic,pending:true}},
         request_screen_access:async()=>{nativeCalls.push('screen');screen={...screen,pending:true,requested:true}},
@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
         page.wait_for_function("!document.querySelector('[data-mac-folder=workspace]').disabled")
     page.locator('#mac-access-later').click();assert page.locator('#mac-access-setup').is_hidden()
     assert page.locator('#mac-access').is_visible()
-    page.evaluate("mic={...mic,granted:true};files.folders.workspace={path:'/fixture/Dewiar',state:'authorized',readable:true};window.dispatchEvent(new Event('focus'))")
+    page.evaluate("mic={...mic,granted:true};files.folders.workspace={path:'/fixture/ai_help',state:'authorized',readable:true};window.dispatchEvent(new Event('focus'))")
     page.wait_for_function("document.getElementById('mac-access-files').textContent.includes('Чтение разрешено')")
     assert page.locator('#mac-access-mic-allow').is_disabled()
     shot=ROOT/'work/mac-access/setup.png';shot.parent.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(shot),full_page=True)
@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     full.wait_for_function("typeof showHelp==='function'")
     full.evaluate("""()=>{
       S={ui:{},privacy:{},llm:{profiles:{}}};
-      window.api=()=>({microphone_permission:async()=>({granted:true,state:'authorized'}),screen_capture_permission:async()=>({granted:true,state:'authorized',request_supported:true}),files_access_state:async()=>({folders:{workspace:{state:'unchecked',path:'/fixture/Dewiar'},documents:{state:'unchecked',path:'/fixture/Documents'}}})});
+      window.api=()=>({microphone_permission:async()=>({granted:true,state:'authorized'}),screen_capture_permission:async()=>({granted:true,state:'authorized',request_supported:true}),files_access_state:async()=>({folders:{workspace:{state:'unchecked',path:'/fixture/ai_help'},documents:{state:'unchecked',path:'/fixture/Documents'}}})});
       document.querySelectorAll('main section').forEach(s=>s.classList.toggle('cur',s.id==='p-safety'));
       window.dispatchEvent(new Event('focus'));
     }""")

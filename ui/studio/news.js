@@ -5,7 +5,7 @@ const nwEsc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": 
 function newsShow(r) {
   const rels = (r && r.releases) || [];
   if (!rels.length) return false;
-  $("#nw-sub").textContent = `Dewiar ${rels[0].version} — вот что появилось`;
+  $("#nw-sub").textContent = `ai_help ${rels[0].version} — вот что появилось`;
   $("#nw-list").innerHTML = rels.map(x => x.items.map(i => `<div class="nwi"><i aria-hidden="true">${nwEsc(i.icon || "✨")}</i><div><b>${nwEsc(i.title)}</b>
     <p>${nwEsc(i.text)}</p>${i.try ? `<small>${/^«/.test(i.try) ? "Скажите: " : ""}${nwEsc(i.try)}</small>` : ""}</div></div>`).join("")).join("");
   const d = $("#news-dlg"); if (!d.open) d.showModal(); d.scrollTop = 0; $("#nw-title").focus();
@@ -23,7 +23,7 @@ function annShow(it) {
   if (!it || $("#news-dlg").open) return false;
   const d = $("#ann-dlg"), when = new Date((it.ts || 0) * 1000), img = $("#an-img");
   img.hidden = !it.img; if (it.img) { img.src = it.img; img.onerror = () => { img.hidden = true; }; } else img.removeAttribute("src");
-  $("#an-k").textContent = (it.level === "warn" ? "Предупреждение" : "Новость Dewiar") + (it.ts ? ` · ${when.getDate()} ${MON_A[when.getMonth()]}` : "");
+  $("#an-k").textContent = (it.level === "warn" ? "Предупреждение" : "Новость ai_help") + (it.ts ? ` · ${when.getDate()} ${MON_A[when.getMonth()]}` : "");
   $("#an-k").classList.toggle("warn", it.level === "warn");
   $("#an-title").textContent = it.title || ""; $("#an-title").hidden = !it.title;
   $("#an-text").textContent = it.text || "";

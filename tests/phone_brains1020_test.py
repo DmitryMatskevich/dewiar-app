@@ -1,8 +1,8 @@
 """Отчёт №117 (19.10, телефон 0.6.68): «на ПК настроил модель, отправил настройки на телефон — телефон не может
-подключиться. Не могу на стандартную Dewiar вернуться. На ПК могу переключаться между разными моделями, на телефоне нет».
-У телефона один мозг: подключили другой — прежний (Dewiar Облако с ключом) пропадал. Теперь:
+подключиться. Не могу на стандартную ai_help вернуться. На ПК могу переключаться между разными моделями, на телефоне нет».
+У телефона один мозг: подключили другой — прежний (ai_help Облако с ключом) пропадал. Теперь:
 — прежние мозги запоминаются (до 5), в «Мозге» — «Прежние мозги» и «Вернуть»;
-— кто подключался раньше этого списка — Dewiar Облако возвращается по ключу, что остался у слуха;
+— кто подключался раньше этого списка — ai_help Облако возвращается по ключу, что остался у слуха;
 — «Забыть ключ» убирает и прежние облачные;
 — Groq и другие сервисы: 403 (закрыт для страны) и 413 (лимит тарифа) — по-человечески, с путём назад.
 И компьютер (отчёты №121–124): своя модель думает больше минуты — один раз сказать, что делать."""
@@ -77,7 +77,7 @@ def cloud(route):
     if "balance" in u:
         return route.fulfill(status=200, body=json.dumps({"balance": 3, "percent": 60, "turns": 100}), headers={"Content-Type": "application/json"})
     if "models" in u:
-        return route.fulfill(status=200, body=json.dumps({"data": [{"id": "chat", "title": "Dewiar"}], "stt": True, "tts": True}), headers={"Content-Type": "application/json"})
+        return route.fulfill(status=200, body=json.dumps({"data": [{"id": "chat", "title": "ai_help"}], "stt": True, "tts": True}), headers={"Content-Type": "application/json"})
     route.fulfill(status=200, body="{}", headers={"Content-Type": "application/json"})
 
 
@@ -94,13 +94,13 @@ with sync_playwright() as p:
     pg.route("https://cloud.test/**", cloud)
     pg.route("https://groq.test/**", groq)
     pg.goto((www / "index.html").as_uri()); pg.wait_for_timeout(1000)
-    # был Dewiar по ключу → прислали «как на компьютере» Groq
+    # был ai_help по ключу → прислали «как на компьютере» Groq
     r = pg.evaluate("""() => { document.querySelectorAll('.sheet.on').forEach(s => s.classList.remove('on'));
-        S.llm = Object.assign({}, DEF.llm, { name: "Dewiar Облако", base_url: "https://cloud.test/dwrapp/cloud.php?p=", api_key: "dw-test-key", model: "chat", cloud: true });
+        S.llm = Object.assign({}, DEF.llm, { name: "ai_help Облако", base_url: "https://cloud.test/dwrapp/cloud.php?p=", api_key: "dw-test-key", model: "chat", cloud: true });
         S.stt = { engine: "server", url: "https://cloud.test/dwrapp/cloud.php?p=", key: "dw-test-key", model: "gigaam" }; saveS();
         S.llm = Object.assign({}, DEF.llm, { name: "OpenAI", base_url: "https://groq.test/openai/v1", api_key: "gsk", model: "openai/gpt-oss-120b" }); saveS();
         return S.llmSaved.map(brainNameOf); }""")
-    ok(r == ["Dewiar Облако"], f"подключили Groq — Dewiar Облако запомнилось: {r}")
+    ok(r == ["ai_help Облако"], f"подключили Groq — ai_help Облако запомнилось: {r}")
     # 403 и 413 — по-человечески
     pg.evaluate("() => { S.textMode = true; saveS(); ask('Привет'); }"); pg.wait_for_function("!busy", timeout=20000); pg.wait_for_timeout(300)
     t403 = pg.evaluate("() => document.getElementById('bot').textContent")
@@ -114,14 +114,14 @@ with sync_playwright() as p:
     # «Мозг» → «Прежние мозги» → «Вернуть»
     pg.evaluate("() => openSettings('brain')"); pg.wait_for_timeout(500)
     card = pg.inner_text("#br-back")
-    ok("Прежние мозги" in card and "Dewiar Облако" in card and "Вернуть" in card, f"в «Мозге» — прежние мозги: {card!r}")
+    ok("Прежние мозги" in card and "ai_help Облако" in card and "Вернуть" in card, f"в «Мозге» — прежние мозги: {card!r}")
     pg.click("#br-back [data-back='0']"); pg.wait_for_timeout(800)
     st = pg.evaluate("() => [S.llm.cloud, S.llm.api_key, S.llm.model, brainNameOf(S.llmSaved[0] || {base_url: ''})]")
-    ok(st[:3] == [True, "dw-test-key", "chat"] and "OpenAI" in st[3], f"«Вернуть» — снова Dewiar Облако, а Groq — в прежних: {st}")
+    ok(st[:3] == [True, "dw-test-key", "chat"] and "OpenAI" in st[3], f"«Вернуть» — снова ai_help Облако, а Groq — в прежних: {st}")
     # кто подключался до списка: прежних нет, а ключ у слуха остался
     r = pg.evaluate("""() => { S.llmSaved = []; S.llm = Object.assign({}, DEF.llm, { name: "OpenAI", base_url: "https://groq.test/openai/v1", model: "x" });
         llmSeen = JSON.parse(JSON.stringify(S.llm)); saveS(); return llmBack().map(brainNameOf); }""")
-    ok(r == ["Dewiar Облако"], f"старые настройки: Dewiar Облако — по ключу, что у слуха: {r}")
+    ok(r == ["ai_help Облако"], f"старые настройки: ai_help Облако — по ключу, что у слуха: {r}")
     # «Забыть ключ» — облачные из прежних уходят
     r = pg.evaluate("""async () => { await llmRestore(0); S.llm.account = false; saveS(); await forgetKey(); return [S.llm.base_url, (S.llmSaved || []).filter(x => x.cloud).length]; }""")
     ok(r == ["", 0], f"«Забыть ключ» — прежних облачных не осталось: {r}")

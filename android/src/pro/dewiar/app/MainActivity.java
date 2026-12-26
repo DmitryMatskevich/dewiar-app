@@ -21,7 +21,7 @@ import android.webkit.WebViewClient;
 import java.io.InputStream;
 import org.json.JSONObject;
 
-/** Главный и единственный экран: WebView с интерфейсом assets/www (index.html, app.js) и мостом window.Dewiar (Bridge.java).
+/** Главный и единственный экран: WebView с интерфейсом assets/www (index.html, app.js) и мостом window.ai_help (Bridge.java).
  *  Здесь же: события в интерфейс (event → window.N.ev), разрешения, выбор файла и камера для страницы, входящие
  *  намерения (кнопка помощника, ярлыки, ссылки dewiar://, «Поделиться») и кнопка «Назад».
  *  Слух, голос и радио живут в Speech, Tts, Radio; радио одно на приложение и переживает пересоздание экрана. */
@@ -31,7 +31,7 @@ public class MainActivity extends Activity implements Net.Sink {
     Tts tts;
     Radio radio;
     private volatile boolean pageReady;
-    private JSONObject pending;                     // пришедшее намерение, пока страница его не забрала (Dewiar.takeIntent)
+    private JSONObject pending;                     // пришедшее намерение, пока страница его не забрала (ai_help.takeIntent)
     private ValueCallback<Uri[]> fileCb;            // <input type=file> в интерфейсе: снимок оплаты для пополнения
     private static final int PICK_FILE = 7;
 
@@ -56,12 +56,12 @@ public class MainActivity extends Activity implements Net.Sink {
         // отладка WebView (chrome://inspect) — только в отладочной сборке: в обычной через USB достали бы ключи и токены
         WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         web.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onConsoleMessage(ConsoleMessage m) {     // console.log интерфейса — в logcat (тег Dewiar)
-                android.util.Log.i("Dewiar", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+            @Override public boolean onConsoleMessage(ConsoleMessage m) {     // console.log интерфейса — в logcat (тег ai_help)
+                android.util.Log.i("ai_help", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
                 return true;
             }
             // «сфотографируй меня»: камера в интерфейсе (getUserMedia) — только если разрешение камеры уже дано;
-            // само разрешение Android интерфейс спрашивает заранее через Dewiar.perm, здесь не спрашиваем
+            // само разрешение Android интерфейс спрашивает заранее через ai_help.perm, здесь не спрашиваем
             @Override public void onPermissionRequest(final android.webkit.PermissionRequest r) {
                 runOnUiThread(new Runnable() { @Override public void run() {
                     // камера — для «сфотографируй» и видеозвонков, микрофон — для звонков «Близким»; даём то, на что разрешение уже есть
@@ -105,13 +105,13 @@ public class MainActivity extends Activity implements Net.Sink {
             }
             @Override public void onPageFinished(WebView v, String url) { pageReady = true; }
         });
-        // намерение, с которым запустили, ждёт в pending, пока app.js не заберёт его (Dewiar.takeIntent);
+        // намерение, с которым запустили, ждёт в pending, пока app.js не заберёт его (ai_help.takeIntent);
         // будильники ставим заново при каждом запуске — на случай, если система их сбросила
         Speech.restoreBeeps(this);                   // закрылись посреди «удерживайте и говорите» — звук вернуть
         speech = new Speech(this, this);
         tts = new Tts(this, this);
         radio = Radio.get(this, this);
-        web.addJavascriptInterface(new Bridge(this), "Dewiar");
+        web.addJavascriptInterface(new Bridge(this), "ai_help");
         setContentView(web);
         handle(getIntent());
         web.loadUrl("file:///android_asset/www/index.html");

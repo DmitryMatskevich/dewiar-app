@@ -11,9 +11,9 @@ import java.util.Iterator;
 import java.util.concurrent.ConcurrentHashMap;
 import org.json.JSONObject;
 
-/** HTTP для интерфейса в обход ограничений CORS у WebView: app.js зовёт Dewiar.http(id, …) (Bridge.java), ответ приходит
+/** HTTP для интерфейса в обход ограничений CORS у WebView: app.js зовёт ai_help.http(id, …) (Bridge.java), ответ приходит
  *  событиями N.ev с тем же id — http_chunk (поток строк, SSE от модели), http_done {status, body}, http_error {error}.
- *  Все соединения открываются через NetProxy.open: адреса Dewiar — через прокси, если он задан.
+ *  Все соединения открываются через NetProxy.open: адреса ai_help — через прокси, если он задан.
  *  Здесь же readAll и postMultipart (отправка записи голоса на сервер распознавания, Speech.java). */
 public final class Net {
     public interface Sink { void event(String type, JSONObject data); }
@@ -35,7 +35,7 @@ public final class Net {
                     c.setRequestMethod(method == null || method.isEmpty() ? "GET" : method);
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(timeoutMs > 0 ? timeoutMs : 120000);
-                    c.setRequestProperty("User-Agent", "Dewiar-Android/" + BuildInfo.VERSION);
+                    c.setRequestProperty("User-Agent", "ai_help-Android/" + BuildInfo.VERSION);
                     if (headers != null && !headers.isEmpty()) {
                         JSONObject h = new JSONObject(headers);
                         Iterator<String> it = h.keys();
@@ -131,7 +131,7 @@ public final class Net {
         int code = c.getResponseCode();
         String text = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
         c.disconnect();
-        if (code >= 400) {                                  // и что сказал сервер («Заряд Dewiar Облака закончился…») — приложение решит, что делать
+        if (code >= 400) {                                  // и что сказал сервер («Заряд ai_help Облака закончился…») — приложение решит, что делать
             String why = "";
             try { why = new JSONObject(text).getJSONObject("error").optString("message", ""); } catch (Exception ignored) { }
             throw new Exception("сервер распознавания ответил " + code + (why.isEmpty() ? "" : ": " + (why.length() > 200 ? why.substring(0, 200) : why)));

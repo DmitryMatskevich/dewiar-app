@@ -89,8 +89,8 @@ p {{ font-size: 26px; line-height: 1.45; color: rgba(255,255,255,.72); margin: 0
 .c {{ display: flex; gap: 12px; }} .c span {{ font-weight: 600; font-size: 21px; padding: 12px 20px; border-radius: 999px; background: rgba(255,255,255,.09); }}
 .ph {{ position: absolute; right: 70px; top: 60px; width: 330px; height: 690px; border-radius: 44px; overflow: hidden;
   box-shadow: 0 0 0 10px rgba(255,255,255,.06), 0 40px 90px -20px rgba(118,75,162,.8); background: url('{(OUT / "guide-phone-close-chat.webp").as_uri()}') top / cover; }}
-</style><div class=t><div class=b><i>💌</i>Dewiar</div><h1>Вас зовут<br>в «Близкие»</h1>
-<p>Помощники пишут и звонят друг другу. Dewiar уже есть — откройте ссылку и добавьтесь.</p>
+</style><div class=t><div class=b><i>💌</i>ai_help</div><h1>Вас зовут<br>в «Близкие»</h1>
+<p>Помощники пишут и звонят друг другу. ai_help уже есть — откройте ссылку и добавьтесь.</p>
 <div class=c><span>Сообщения</span><span>Файлы</span><span>Звонки</span></div></div><div class=ph></div>"""
 tmp = Path(tempfile.mkdtemp()) / "og.html"; tmp.write_text(card, encoding="utf-8")
 with sync_playwright() as p:

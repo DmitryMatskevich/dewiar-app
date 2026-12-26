@@ -16,7 +16,7 @@
   core.on('settings', e => syncNetworkPermission(e.settings));
   for (const [provider, title] of [['codex', 'Codex'], ['claude', 'Claude Code']]) {
     const card = document.createElement('div'); card.style.margin = '16px 0';
-    card.innerHTML = `<b>${title}</b><div class="actions" style="flex-wrap:wrap"><button class="btn" data-a="refresh">Обновить модели и вход</button><button class="btn" data-a="login">Войти</button><button class="btn primary" data-a="network" hidden style="display:none">Разрешить внешние подключения</button><select style="max-width:340px" aria-label="Модель ${title}" data-a="model" disabled></select><select style="max-width:140px" aria-label="Уровень рассуждений ${title}" data-a="effort" hidden></select><button class="btn primary" data-a="use" disabled>Использовать</button></div><p class="hint" data-network-note hidden style="display:none">Выключит режим «только локально» для всего Dewiar. Подключения к внешним сервисам и приостановленные сетевые функции будут разрешены.</p><p class="res" aria-live="polite"></p>`;
+    card.innerHTML = `<b>${title}</b><div class="actions" style="flex-wrap:wrap"><button class="btn" data-a="refresh">Обновить модели и вход</button><button class="btn" data-a="login">Войти</button><button class="btn primary" data-a="network" hidden style="display:none">Разрешить внешние подключения</button><select style="max-width:340px" aria-label="Модель ${title}" data-a="model" disabled></select><select style="max-width:140px" aria-label="Уровень рассуждений ${title}" data-a="effort" hidden></select><button class="btn primary" data-a="use" disabled>Использовать</button></div><p class="hint" data-network-note hidden style="display:none">Выключит режим «только локально» для всего ai_help. Подключения к внешним сервисам и приостановленные сетевые функции будут разрешены.</p><p class="res" aria-live="polite"></p>`;
     box.append(card);
     const get = s => card.querySelector(s), res = get('.res'), model = get('[data-a="model"]'), effort = get('[data-a="effort"]'), use = get('[data-a="use"]');
     let info = null, loginPending = false, refreshing = false, loginTimer = null, loginDeadline = 0;
@@ -108,14 +108,14 @@
           loginPending = true; loginDeadline = Date.now() + 600000;
           if (window.pywebview?.api?.subscription_claude_login) {
             await window.pywebview.api.subscription_claude_login();
-            res.textContent = 'В Terminal открыт официальный Claude Code. Завершите вход — Dewiar автоматически обновит подключение.';
+            res.textContent = 'В Terminal открыт официальный Claude Code. Завершите вход — ai_help автоматически обновит подключение.';
           } else res.textContent = 'Откройте Terminal → claude → /login. После входа подключение обновится автоматически.';
         } else {
           const r = await core.call('subscription_login', {provider});
           loginPending = true; loginDeadline = Date.now() + 600000;
           if (window.pywebview?.api?.open_url) await window.pywebview.api.open_url(r.url);
           else window.open(r.url, '_blank', 'noopener');
-          res.textContent = 'Завершите вход в браузере. Dewiar автоматически обновит подключение и покажет модели. Ссылка действует 10 минут.';
+          res.textContent = 'Завершите вход в браузере. ai_help автоматически обновит подключение и покажет модели. Ссылка действует 10 минут.';
         }
         watchLogin();
       } catch(e) { loginPending = false; stopLoginWatch(); fail(e); }

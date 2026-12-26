@@ -58,11 +58,11 @@ def releases(frm, to, where="pc", limit=3):
 
 
 def say_fact(rels):
-    """Одной строкой для приветствия: «Dewiar обновился до 0.38.23. Новое: …»."""
+    """Одной строкой для приветствия: «ai_help обновился до 0.38.23. Новое: …»."""
     if not rels:
         return ""
     titles = [i["title"] for r in rels for i in r["items"] if "Что нового" not in i["title"]][:4]   # о самом окне — не вслух
     if not titles:
         return ""
-    return (f"Dewiar обновился до {rels[0]['version']}. Новое: " + "; ".join(titles)
+    return (f"ai_help обновился до {rels[0]['version']}. Новое: " + "; ".join(titles)
             + ". Скажи об этом одной-двумя фразами, своими словами; подробнее — в студии («Что нового»).")

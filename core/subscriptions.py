@@ -1,6 +1,6 @@
 """Official local subscription runtimes. No API-key bridge or credential copying.
 
-Codex has a dedicated CLI home (vendor-owned login state, outside Dewiar backups).
+Codex has a dedicated CLI home (vendor-owned login state, outside ai_help backups).
 Claude uses its own credential store with settings, hooks, MCP and tools disabled.
 Text chats use a restricted adapter; Codex also exposes its native image-generation tool
 for explicitly confirmed image requests.
@@ -126,7 +126,7 @@ class Session:
                 raise RuntimeError('Claude Code запросил управление инструментом; выполнение остановлено.')
             # Never approve or execute tools requested by the runtime.
             if 'method' in obj and 'id' in obj:
-                self.send({'id': obj['id'], 'error': {'code': -32601, 'message': 'Tools disabled in Dewiar model adapter'}})
+                self.send({'id': obj['id'], 'error': {'code': -32601, 'message': 'Tools disabled in ai_help model adapter'}})
                 raise RuntimeError('CLI запросил действие вместо текстового ответа; выполнение остановлено.')
             return obj
         raise TimeoutError('CLI не ответил вовремя. Проверьте вход, сеть и лимит подписки.')

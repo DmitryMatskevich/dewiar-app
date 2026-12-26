@@ -63,7 +63,7 @@ def main():
     evidence["untracked_source_sha256"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                             for name in untracked if Path(name).suffix in (".py", ".json", ".spec")}
     (logs / "acceptance-results.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
-    lines = ["# Приёмка Dewiar на Mac по демонстрационному ролику", "",
+    lines = ["# Приёмка ai_help на Mac по демонстрационному ролику", "",
              f"Источник: [{manifest['title']}]({manifest['source']}). Проверяется весь ролик, 30 глав, 1:13:53.",
              f"Дата отчёта: {evidence['generated_at']}. База кода: `{revision[:12]}` плюс локальные изменения; отпечатки в JSON.", "",
              f"Локальные наборы: **{passed} из {len(results)} прошли**. "

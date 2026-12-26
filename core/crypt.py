@@ -41,7 +41,7 @@ def seal(data, key):
 
 def unseal(blob, key):
     if len(blob) < 52 or blob[:4] != MAGIC:
-        raise CryptError("это не зашифрованные данные Dewiar")
+        raise CryptError("это не зашифрованные данные ai_help")
     nonce, mac, ct = blob[4:20], blob[20:52], blob[52:]
     # сначала проверка HMAC (сравнение за постоянное время), расшифровка — только целых данных
     if not hmac.compare_digest(mac, hmac.new(key[32:], MAGIC + nonce + ct, hashlib.sha256).digest()):
@@ -79,7 +79,7 @@ def _dpapi(data, protect):
     buf = ctypes.create_string_buffer(data, len(data))
     src, dst = BLOB(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), BLOB()
     fn = ctypes.windll.crypt32.CryptProtectData if protect else ctypes.windll.crypt32.CryptUnprotectData
-    args = (ctypes.byref(src), "Dewiar", None, None, None, 0, ctypes.byref(dst)) if protect else \
+    args = (ctypes.byref(src), "ai_help", None, None, None, 0, ctypes.byref(dst)) if protect else \
         (ctypes.byref(src), None, None, None, None, 0, ctypes.byref(dst))
     if not fn(*args):
         raise CryptError("Windows не дал доступ к ключу сейфа")
