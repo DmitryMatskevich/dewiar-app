@@ -726,7 +726,8 @@ def make_api(app):
             width = ui.get("hud_w") or app.CARD_DEFAULT[0]
             height = ui.get("hud_h") or app.CARD_DEFAULT[1]
             window = webview.create_window(
-                "Dewiar", self._url("hud.html", "&mode=card"), width=round(width * zoom), height=round(height * zoom),
+                "ТЕСТ — отдельные данные" if os.environ.get("DEWIAR_TEST_MODE") == "contacts" else "Dewiar",
+                self._url("hud.html", "&mode=card"), width=round(width * zoom), height=round(height * zoom),
                 min_size=HUD_MIN_SIZE, js_api=self, on_top=True,
                 background_color="#0b0b0e", menu=getattr(self, "_mac_menu_spec", []),
             )
@@ -1104,6 +1105,50 @@ def make_api(app):
     return MacApi
 
 
+def _install_document_delegate(api, initial=None):
+    """Connect Finder before Cocoa starts. Never call blocking JS from AppKit."""
+    from queue import SimpleQueue
+    from webview.platforms.cocoa import BrowserView
+    from AppKit import NSApplicationDelegateReplySuccess, NSApplicationDelegateReplyFailure
+
+    pending = SimpleQueue()
+
+    class DewiarDocumentDelegate(BrowserView.AppDelegate):
+        def application_openFiles_(self, application, filenames):
+            accepted = [str(p) for p in filenames if Path(str(p)).suffix.lower() in (".md", ".markdown")]
+            if accepted:
+                pending.put(accepted)
+            application.replyToOpenOrPrint_(NSApplicationDelegateReplySuccess if accepted
+                                            else NSApplicationDelegateReplyFailure)
+
+    # pywebview 6.2 reuses this delegate for each window. Keep its quit and
+    # state restoration handlers, including when a second window is created.
+    BrowserView._shared_app_delegate = DewiarDocumentDelegate.alloc().init()
+    if initial:
+        pending.put([initial])
+
+    def deliver():
+        while True:
+            paths = pending.get()
+            try:
+                api.open_settings()
+                window = api._studio
+                if not window.events.loaded.wait(30) or api._studio is not window:
+                    continue
+                try:
+                    doc = api._select_markdown_file(paths[0])
+                except (ValueError, OSError) as exc:
+                    window.evaluate_js("toast(" + json.dumps(str(exc)) + ", 6000, 'bad')")
+                    continue
+                window.evaluate_js("window.openFinderMarkdown(" + json.dumps(doc) + "); true")
+                if len(paths) > 1:
+                    window.evaluate_js("toast('Открыт первый файл. Выбирайте по одному документу.', 6000)")
+            except Exception as exc:
+                print(f"Не удалось открыть Markdown: {exc}", file=sys.stderr)
+
+    return threading.Thread(target=deliver, name="finder-markdown", daemon=True)
+
+
 def main_mac(args, extra, app):
     global WS_PORT
     import fcntl
@@ -1162,6 +1207,7 @@ def main_mac(args, extra, app):
     os.chmod(port_file, 0o600)
     api = make_api(app)(token)
     api._wake_core = ensure_owned_core
+    documents = _install_document_delegate(api, getattr(args, "markdown", None))
     api._mac_menu_spec = make_macos_menu(api)
     api._ensure_hud()
     setup_access = not os.environ.get('DEWIAR_MAC_SMOKE_REPORT') and access_setup_on_start(app.SETTINGS_PATH)
@@ -1171,6 +1217,7 @@ def main_mac(args, extra, app):
         api.open_settings("sound" if getattr(args, "request_microphone", False) else "", extra)
 
     def ready():
+        documents.start()
         # Native status item stays available when the prompter window is hidden or closed.
         # pywebview calls its ready callback from a worker thread, while AppKit
         # requires NSStatusItem/NSMenu creation on the Cocoa main thread.

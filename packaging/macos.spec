@@ -85,6 +85,22 @@ coll = COLLECT(exe, a.binaries, a.datas, name="Dewiar")
 app = BUNDLE(coll, name="Dewiar.app", bundle_identifier="pro.dewiar.macos",
              info_plist={"CFBundleDisplayName": "Dewiar", "CFBundleShortVersionString": "0.45.3",
                          "DewiarBuildID": build_id,
+                         "CFBundleDocumentTypes": [{
+                             "CFBundleTypeName": "Markdown",
+                             "CFBundleTypeRole": "Editor",
+                             "LSHandlerRank": "Alternate",
+                             "LSItemContentTypes": ["net.daringfireball.markdown"],
+                             "CFBundleTypeExtensions": ["md", "markdown"],
+                         }],
+                         "UTImportedTypeDeclarations": [{
+                             "UTTypeIdentifier": "net.daringfireball.markdown",
+                             "UTTypeDescription": "Markdown",
+                             "UTTypeConformsTo": ["public.plain-text"],
+                             "UTTypeTagSpecification": {
+                                 "public.filename-extension": ["md", "markdown"],
+                                 "public.mime-type": "text/markdown",
+                             },
+                         }],
                          "NSContactsUsageDescription": "Импорт выбранных контактов в Dewiar и создание новых карточек по вашему подтверждению",
                          "NSMicrophoneUsageDescription": "Голосовое общение с помощником Dewiar",
                          "NSDocumentsFolderUsageDescription": "Чтение выбранных вами документов и сохранение заметок в рабочей папке Dewiar",

@@ -134,6 +134,10 @@ def unregister_legacy_launchers(source, target):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+    # Unregistering the staging copy alone leaves Finder with stale document types.
+    subprocess.run([str(LSREGISTER), "-f", str(target)], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT / "dist/Dewiar.app")

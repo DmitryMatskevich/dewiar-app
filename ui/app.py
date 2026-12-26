@@ -1509,6 +1509,10 @@ class Api:
         if not result:
             return None
         path = result if isinstance(result, str) else result[0]
+        return self._select_markdown_file(path)
+
+    def _select_markdown_file(self, path):
+        """Only native picker / Finder events can grant a document handle."""
         doc = self._read_markdown_file(path)
         import secrets
         doc_id = secrets.token_urlsafe(24)
@@ -1537,7 +1541,7 @@ class Api:
         except UnicodeDecodeError as exc:
             raise ValueError("Файл не является текстом UTF-8") from exc
         return {"path": str(p), "name": p.name, "text": text,
-                "mtime_ns": stat.st_mtime_ns, "mtime": stat.st_mtime,
+                "mtime_ns": str(stat.st_mtime_ns), "mtime": stat.st_mtime,
                 "size": stat.st_size}
 
     def save_markdown_file(self, doc_id, text, expected_mtime_ns, expected_size):
@@ -1552,7 +1556,11 @@ class Api:
         if len(encoded) > 2 * 1024 * 1024:
             raise ValueError("Файл больше 2 МБ — сохранение отменено")
         current = p.stat()
-        if current.st_mtime_ns != int(expected_mtime_ns) or current.st_size != int(expected_size):
+        # JS numbers round nanosecond timestamps. Use decimal strings across the bridge
+        # and verify the snapshot held by the native side as well.
+        if (str(p) != path or str(current.st_mtime_ns) != selected["mtime_ns"]
+                or current.st_size != selected["size"] or str(expected_mtime_ns) != selected["mtime_ns"]
+                or int(expected_size) != selected["size"]):
             raise ValueError("Файл изменился на диске после открытия. Откройте его заново, чтобы не затереть правки.")
         import tempfile
         fd, temporary = tempfile.mkstemp(prefix=".dewiar-md-", dir=str(p.parent))
@@ -1562,6 +1570,10 @@ class Api:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.chmod(temporary, current.st_mode & 0o777)
+            latest = p.lstat()
+            if (not os.path.samestat(current, latest) or latest.st_mtime_ns != current.st_mtime_ns
+                    or latest.st_size != current.st_size):
+                raise ValueError("Файл изменился во время сохранения. Сохраните копию.")
             os.replace(temporary, p)
         finally:
             try:
@@ -1569,8 +1581,8 @@ class Api:
             except FileNotFoundError:
                 pass
         saved = p.stat()
-        selected.update(mtime_ns=saved.st_mtime_ns, size=saved.st_size)
-        return {"path": str(p), "mtime_ns": saved.st_mtime_ns,
+        selected.update(mtime_ns=str(saved.st_mtime_ns), size=saved.st_size)
+        return {"path": str(p), "mtime_ns": str(saved.st_mtime_ns),
                 "mtime": saved.st_mtime, "size": saved.st_size}
 
     def install_update(self, path):
@@ -3296,8 +3308,11 @@ def main():
         if t.startswith("file://"):
             from urllib.parse import unquote, urlparse
             t = unquote(urlparse(t).path)
-        extra = ("&address=" + quote(t, safe="")) if t.startswith("dewiar:") else ("&import=" + quote(str(Path(t).resolve()), safe=""))
-        args.settings = True
+        if MAC and not t.startswith("dewiar:") and Path(t).suffix.lower() in (".md", ".markdown"):
+            args.markdown = t
+        else:
+            extra = ("&address=" + quote(t, safe="")) if t.startswith("dewiar:") else ("&import=" + quote(str(Path(t).resolve()), safe=""))
+            args.settings = True
 
     if WIN:
         return main_win(args, extra)

@@ -139,20 +139,23 @@ function fMountEditor(mode) {
   fUpdateButtons(); ta.focus();
 }
 async function fSave() {
-  if (!fEdit) return;
-  const text = fEdit.text;
+  if (!fEdit || fEdit.saving || fEdit.text === fEdit.original) return;
+  const editing = fEdit, text = editing.text;
   if (fileBytes(text) > 2 * 1024 * 1024) return toast("Файл больше 2 МБ — сохранение отменено", 5000);
+  editing.saving = true;
   const b = $("#f-save"); if (b) { b.disabled = true; b.textContent = "Сохраняю…"; }
   try {
     const r = fEdit.external
       ? await (window.api && window.api()).save_markdown_file(fEdit.doc_id, text, fEdit.mtime_ns, fEdit.size)
       : await core.call("ws_write", { path: fEdit.path, text });
-    fEdit.original = text; fEdit.text = text;
-    if (fEdit.external) { fEdit.mtime_ns = r.mtime_ns; fEdit.size = r.size; }
+    editing.original = text;
+    if (editing.external) { editing.mtime_ns = r.mtime_ns; editing.size = r.size; }
+    if (fEdit !== editing) return;
     const st = r && r.mtime ? new Date(r.mtime * 1000).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "только что";
-    toast(`Сохранено: ${fEdit.path} · ${st}`, 3500); fUpdateButtons(); loadFolder();
+    toast(`Сохранено: ${fEdit.path} · ${st}`, 3500);
+    if (!editing.external) loadFolder();
   } catch (e) { toast(e.message, 6000); }
-  finally { if (b) b.textContent = "Сохранить"; fUpdateButtons(); }
+  finally { editing.saving = false; if (b) b.textContent = "Сохранить"; fUpdateButtons(); }
 }
 async function fSaveAs() {
   if (!fEdit) return;
@@ -234,8 +237,23 @@ async function openMarkdownFile() {
   } catch (e) { toast(e.message || "Не удалось открыть файл Markdown", 6000); }
 }
 $("#f-open-md").onclick = openMarkdownFile;
+window.openFinderMarkdown = function (doc) {
+  $('nav button[data-p="folder"]').click();
+  if (fEdit?.external && fEdit.path === doc.path && fEdit.text !== fEdit.original) {
+    fEdit.textarea?.focus();
+    return;
+  }
+  return openFile(doc.path, { external: true, loaded: doc });
+};
+document.addEventListener("keydown", event => {
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey &&
+      event.code === "KeyS" && fEdit && $("#p-folder").classList.contains("cur")) {
+    event.preventDefault();
+    fSave();
+  }
+});
 async function openFile(path, options = {}) {
-  if (fEdit && fEdit.path !== path && fEdit.text !== fEdit.original) {
+  if (fEdit && fEdit.text !== fEdit.original) {
     const choice = await ask("В текущем файле есть несохранённые изменения. Открыть другой файл без сохранения?");
     if (!choice) return;
   }
@@ -245,7 +263,7 @@ async function openFile(path, options = {}) {
     const f = options.loaded || await core.call("ws_read", { path });
     // из «Календаря» и «Памяти» файл открывают сразу после переключения на «Папку»: дерево ещё грузится, а без
     // корня (#f-root) ссылки file:// для страницы, картинки и звука получаются неверными — дожидаемся
-    if (fTree) await fTree.catch(() => {});
+    if (fTree && !options.external) await fTree.catch(() => {});
     // пока читали, выбрали другой файл или этот же ещё раз — рисует только последний запрос (по номеру, не по пути:
     // при быстром А → Б → А старый ответ А иначе перекрыл бы новый)
     if (req !== fReq || fCur !== path) return;
@@ -268,7 +286,7 @@ async function openFile(path, options = {}) {
     };
     const media = ["img", "audio", "video"].includes(kind), canCode = !f.binary && ["page", "svg", "table", "md"].includes(kind);
     const canEdit = !f.binary && editableFile(name) && !f.truncated;
-    const body = f.binary && !media ? `<div class="fempty">Этот файл открывается в своей программе — нажмите «${inPreview ? "Открыть в Просмотре" : "Открыть"}».</div>` : views[kind]();
+    const body = options.external ? "" : f.binary && !media ? `<div class="fempty">Этот файл открывается в своей программе — нажмите «${inPreview ? "Открыть в Просмотре" : "Открыть"}».</div>` : views[kind]();
     const page = kind === "page", printable = page || /\.(md|txt)$/i.test(name);
     // «Удалить» нет у файлов, которые ядро ведёт само (README, «Обо мне», «Напоминания»), и у результатов задач
     fEdit = canEdit ? { path, external: !!options.external, doc_id: f.doc_id, mtime_ns: f.mtime_ns, size: f.size,
@@ -303,7 +321,7 @@ async function openFile(path, options = {}) {
       catch (e) { toast(e.message, 7000); }
       finally { b.disabled = false; b.textContent = was; }
     };
-    $("#f-dl").onclick = () => dl(page ? "html" : "file", $("#f-dl"));
+    if ($("#f-dl")) $("#f-dl").onclick = () => dl(page ? "html" : "file", $("#f-dl"));
     if ($("#f-del")) $("#f-del").onclick = async () => {
       if (!await ask(`Удалить «${name}» в корзину?` + (fSync.some(f => path.startsWith(f + "/")) ? " Из Obsidian он тоже уйдёт в корзину." : ""))) return;
       try { await core.call("ws_delete", { path }); toast("Файл — в корзине"); fCur = "";

@@ -28,7 +28,7 @@ for t in meeting_player_test prompter_dual_track_test prompter_links_test prompt
          prompter_capture_test meeting_capture_regression_test meeting_video_test prompter_schedule_test \
          mac_access_test macos_screen_startup_test macos_install_test dictation_engine_test \
          hud_draft_actions_ui_test hud_voice_finish_ui_test screenshot_text_test screenshot_button_ui_test mac_access_ui_test \
-         voice_commands_test social_commands_test macbook_controls_test macbook_settings_ui_test studio_navigation_ui_test mac_input_source_test background_dictation_test; do
+         voice_commands_test social_commands_test macbook_controls_test macbook_settings_ui_test studio_navigation_ui_test markdown_finder_test mac_input_source_test background_dictation_test; do
   if "$PY" -B "tests/$t.py" >"work/rebuild-$TS-$t.log" 2>&1; then
     echo "OK   $t"
   else
