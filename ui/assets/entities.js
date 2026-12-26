@@ -698,8 +698,42 @@
     });
   }
 
+  // At widget size the radar grid becomes subpixel. Keep the voice ring and
+  // use a solid speech silhouette and one spark that responds to voice level.
+  function assistantMark({ctx, r, lv}) {
+    ctx.save();
+    ctx.scale(r / 12, r / 12);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.beginPath();
+    ctx.moveTo(-4,-9);
+    ctx.lineTo(4,-9);
+    ctx.bezierCurveTo(9,-9,11,-6,11,-1);
+    ctx.bezierCurveTo(11,4,9,7,4,7);
+    ctx.lineTo(0,7);
+    ctx.lineTo(-6,11);
+    ctx.lineTo(-6,6.8);
+    ctx.bezierCurveTo(-10,6,-11,3,-11,-1);
+    ctx.bezierCurveTo(-11,-6,-9,-9,-4,-9);
+    ctx.closePath();
+    ctx.fillStyle = "#92ebdb";
+    ctx.fill();
+    ctx.translate(0,-1);
+    const scale = 1 + .12 * Math.min(lv, 1);
+    ctx.scale(scale,scale);
+    ctx.beginPath();
+    ctx.moveTo(0,-6.5);
+    for (let i=0; i<4; i++) {
+      ctx.quadraticCurveTo(1,-1,6.5,0);
+      ctx.rotate(Math.PI/2);
+    }
+    ctx.fillStyle = "#102736";
+    ctx.fill();
+    ctx.restore();
+  }
+
   function tactical(g, e) {                      // Кодер: гексагональный радар
     const { ctx, r, c, t, lv, k } = g;
+    if (e.assistantMark) return assistantMark(g);
     const hex = (R, rot = 0) => {
       ctx.beginPath();
       for (let i = 0; i <= 6; i++) { const a = rot + i * TAU / 6; ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * R, Math.sin(a) * R); }
@@ -1218,6 +1252,7 @@
       this.ring = opts.ring !== false;
       this.live = opts.live || "";
       this.plate = opts.plate !== false;
+      this.assistantMark = !!opts.assistantMark;
       this.still = !!opts.still;          // в покое — один кадр, без анимации (много обликов на одной странице студии)
       this.tone = opts.tone || "color";   // "mono" — сдержанно: белый край портрета и белые лучи вместо цвета персонажа
       this.fx = opts.fx || "wave";        // голос: "wave" — волна по кругу, "bars" — лучи вокруг портрета, "pulse" — расходящиеся круги

@@ -5,6 +5,8 @@
   --ui-text:#f2f6fc; --ui-muted:#c1cedc; --ui-line:#77899e; --ui-panel:#1c2633;
   --ui-accent:#74e2ce; --ui-on-accent:#092d2b; --ui-selected:#1d3b3d;
   --ui-focus:#98d5ff;
+  --ui-button-fill:var(--ui-accent); --ui-button-ink:var(--ui-on-accent);
+  --ui-button-edge:transparent; --ui-button-hover:var(--ui-accent);
   --ui-info:#abd6ff; --ui-info-bg:#183653;
   --ui-success:#88edac; --ui-success-bg:#133c29;
   --ui-notice:#ffe27c; --ui-notice-bg:#473812;
@@ -19,6 +21,8 @@ html[data-ui=sites] body:not(.theme-dark), [data-ui-surface="light"], .cl-meet {
   --ui-text:#192435; --ui-muted:#405269; --ui-line:#6c7f92; --ui-panel:#fff;
   --ui-accent:#006659; --ui-on-accent:#fff; --ui-selected:#d2f3ed;
   --ui-focus:#005cc5;
+  --ui-button-fill:#fff; --ui-button-ink:#175956;
+  --ui-button-edge:#48847f; --ui-button-hover:#e9f6f4;
   --ui-info:#074d9d; --ui-info-bg:#e5f1ff;
   --ui-success:#126338; --ui-success-bg:#dcf7e6;
   --ui-notice:#674900; --ui-notice-bg:#fff0af;
@@ -64,14 +68,22 @@ html body :is(.dw-dialog .dw-button,button.btn,button[data-ui-kind]):not(#p-brai
 }
 html body .dw-dialog {
   --dw-bg:var(--ui-panel);--dw-text:var(--ui-text);--dw-muted:var(--ui-muted);
-  --dw-accent:var(--ui-accent);--dw-line:var(--ui-line);
+  --dw-field:var(--ui-panel);--dw-accent:var(--ui-accent);--dw-line:var(--ui-line);
 }
 html body :is(.dw-dialog .dw-primary,.btn.primary,.btn.p,[data-ui=sites] button.primary,#go):not(.danger,:disabled,#p-brain *,[data-ui-kind]) {
-  background:var(--ui-accent);color:var(--ui-on-accent);border-color:transparent;
+  background:var(--ui-button-fill);color:var(--ui-button-ink);border-color:var(--ui-button-edge);
+}
+/* An inset outline also works on borderless, compact icon buttons. */
+html body button[data-ui-kind=create]:not(:disabled) {
+  box-shadow:inset 0 0 0 1px var(--ui-button-edge) !important;
+  border-color:transparent !important;
+}
+html body button[data-ui-kind=create]:not(:disabled):hover {
+  background:var(--ui-button-hover) !important;
 }
 button[data-ui-kind=view] {--action-ink:var(--ui-info);--action-fill:var(--ui-info-bg);--action-icon:var(--icon-view)}
 button[data-ui-kind=edit] {--action-ink:var(--ui-edit);--action-fill:var(--ui-edit-bg);--action-icon:var(--icon-edit)}
-button[data-ui-kind=create] {--action-ink:var(--ui-on-accent);--action-fill:var(--ui-accent);--action-icon:var(--icon-create)}
+button[data-ui-kind=create] {--action-ink:var(--ui-button-ink);--action-fill:var(--ui-button-fill);--action-icon:var(--icon-create)}
 button[data-ui-kind=delete],.dw-primary.danger {--action-ink:var(--ui-error);--action-fill:var(--ui-error-bg);--action-icon:var(--icon-delete)}
 html body :is(button[data-ui-kind],.dw-primary.danger):not(:disabled) {
   color:var(--action-ink) !important;background:var(--action-fill) !important;
@@ -178,8 +190,15 @@ html[data-ui=sites] body {
 }
 html[data-ui=sites] body:not(.theme-dark){--bg:#fff}
 html[data-ui=sites] body.theme-dark {--bg:#151c25}
-html[data-ui=sites] body button.primary:not([data-ui-kind]) {background:var(--ui-accent);color:var(--ui-on-accent)}
-html[data-ui=mobile] body .btn.p:not(.danger,[data-ui-kind]) {background:var(--ui-accent);color:var(--ui-on-accent)}
+html[data-ui=sites] body button.primary:not([data-ui-kind]) {background:var(--ui-button-fill);color:var(--ui-button-ink);border-color:var(--ui-button-edge)}
+html[data-ui=mobile] body.light {
+  --skin-bg:#fff;--glass:#fff;--soft:#fff;
+  --glass-shadow:inset 0 0 0 1px #b5c3d1;
+  --raise:var(--glass-shadow);--raise-s:var(--glass-shadow);--press:inset 0 0 0 1px var(--ui-button-edge);
+}
+html[data-ui=mobile] body.light :is(#scene,.sheet) {background:#fff}
+html[data-ui=mobile] body.light .btn.p:not(.danger) {box-shadow:inset 0 0 0 1px var(--ui-button-edge)}
+html[data-ui=mobile] body .btn.p:not(.danger,[data-ui-kind]) {background:var(--ui-button-fill);color:var(--ui-button-ink);border-color:var(--ui-button-edge)}
 @media (forced-colors:active) {
   html body button[data-ui-kind]::before,html body :is(.badge,.dws)::before,#t-view .pi[data-ui-state] > i {
     forced-color-adjust:none;background:ButtonText

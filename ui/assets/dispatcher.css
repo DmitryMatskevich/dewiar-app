@@ -23,8 +23,8 @@ html[data-window] body {
   --bad:var(--d-danger); --good:var(--d-hot); --warn:var(--d-warn); --error:var(--d-danger);
   --work-base:var(--d-base); --work-card:var(--d-panel); --work-rail:var(--d-rail);
   --work-line:var(--d-line); --work-text:var(--d-text); --work-muted:var(--d-muted);
-  --work-accent:var(--d-hot); --work-hover:var(--d-hover); --work-button:var(--d-hot);
-  --work-button-text:var(--d-on);
+  --work-accent:var(--d-hot); --work-hover:var(--d-hover);
+  --work-button:var(--ui-button-fill); --work-button-text:var(--ui-button-ink);
 }
 html[data-window] body :is(input,textarea)::placeholder{opacity:1;color:var(--d-muted)}
 html[data-window] :is(button,input,summary,select,textarea,a,[tabindex="0"]):focus-visible {
@@ -37,6 +37,39 @@ html[data-window] body :is(button,select,input,textarea):disabled {
 }
 
 /* Studio — use the same colours for active navigation, status and action controls. */
+/* The skin sampler writes --sk-glass inline on html. Reset it on the actual
+   workspace so panels, menus and modal sheets cannot inherit a grey texture.
+   Keep the skin swatches themselves intact. */
+html.st-light body {
+  --sk-glass:#fff; --sk-shadow:inset 0 0 0 1px var(--d-line);
+  --raise:var(--sk-shadow); --raise-s:var(--sk-shadow); --press:var(--sk-shadow);
+  --scene:#fff; --glass2:#fff; --frost-hi:#fff; --frost-on:#fff;
+  --d-hover:#f1f8f8;
+}
+html.st-light #studio-workspace :is(.prof,.card,.opt,.wtile,.jcard,.lk,.mpanes,.stabs,.py-tabs,.tg-shared,.pr-demo):not(#p-brain *) {
+  background:#fff;box-shadow:var(--sk-shadow);
+}
+html.st-light #studio-workspace :is(.card.cur,.opt.on,.wtile.cur,.jcard.on,.lk.on):not(#p-brain *) {
+  box-shadow:inset 0 0 0 2px var(--ui-button-edge);
+}
+html.st-light #studio-workspace :is(input[type=checkbox],input[type=radio]):not(.tg input,#p-brain *) {
+  background:#fff;box-shadow:inset 0 0 0 1.5px var(--d-edge);
+}
+html.st-light #studio-workspace :is(input[type=checkbox],input[type=radio]):checked:not(.tg input,#p-brain *) {
+  background:var(--ui-button-hover);box-shadow:inset 0 0 0 1.5px var(--ui-button-edge);
+}
+html.st-light #studio-workspace :is(input[type=checkbox],input[type=radio]):checked:not(.tg input,#p-brain *)::after {
+  background:var(--ui-button-ink);
+}
+#studio-workspace #mac-access {
+  padding:18px 20px 20px; border-radius:12px;
+}
+#studio-workspace #mac-access > h3 {
+  font-size:17px;line-height:1.35;margin:19px 0 5px;padding-top:16px;border-top:1px solid var(--d-line);
+}
+#studio-workspace #mac-access .actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+#studio-workspace #mac-access :is(.btn,.hint,.check) {overflow-wrap:anywhere;white-space:normal;max-width:100%}
+#studio-workspace #mac-access-setup .btn {margin-top:10px}
 #studio-workspace{--brand:#006659;--soft:var(--d-hover);--soft2:var(--d-tint)}
 #studio-workspace :is(main,#tbar){background:var(--d-base);color:var(--d-text)}
 #studio-workspace #studio-nav{background:var(--d-rail);border-right:1px solid var(--d-line)}
@@ -56,15 +89,17 @@ html[data-window] body :is(button,select,input,textarea):disabled {
 #studio-workspace main .rf-wait{color:#f2f6fc}
 #studio-workspace main .cl-me em{color:var(--d-hot);font-weight:700}
 #studio-workspace main button.chip.on:not(:disabled){
-  background:var(--d-hot);color:var(--d-on);box-shadow:none;font-weight:700
+  background:var(--ui-button-fill);color:var(--ui-button-ink);box-shadow:inset 0 0 0 1px var(--ui-button-edge);font-weight:700
 }
 #studio-workspace main .btn.danger{background:var(--d-alert);color:var(--d-danger)}
 #studio-workspace main .btn:disabled{background:var(--d-base);color:var(--d-muted);border:1px dashed var(--d-edge)}
 html.st-light #studio-workspace main .btn:not(.primary,.danger,.on,:disabled,[aria-pressed=true]){
   border-color:var(--d-edge)
 }
-#studio-workspace main .btn.primary:not(:disabled){background:var(--d-hot);color:var(--d-on)}
-#studio-workspace main .btn.primary:not(:disabled):hover{filter:none;box-shadow:0 0 0 2px var(--d-base),0 0 0 3px var(--d-hot)}
+#studio-workspace main .btn.primary:not(:disabled) {
+  background:var(--ui-button-fill);color:var(--ui-button-ink);border-color:var(--ui-button-edge)
+}
+#studio-workspace main .btn.primary:not(:disabled):hover{filter:none;background:var(--ui-button-hover);box-shadow:inset 0 0 0 1px var(--d-hot)}
 #studio-workspace main #t-list{background:var(--d-rail);padding:10px;border-radius:10px}
 #studio-workspace main #t-view{background:var(--d-base);border-radius:10px}
 #t-box{--task-ask:var(--d-warn);--task-ask-bg:var(--d-amber)}
@@ -123,7 +158,10 @@ html[data-window=hud] #card :is(.btn:hover,.btn.on,#bar .attention,#task .tbtn b
   background:var(--d-tint);color:var(--d-hot);box-shadow:none
 }
 html[data-window=hud] #card :is(#yn .yes,#a-send:not(:disabled),#task .tbtn button:first-child){
-  background:var(--d-hot);color:var(--d-on);box-shadow:none
+  background:var(--ui-button-fill);color:var(--ui-button-ink);box-shadow:inset 0 0 0 1px var(--ui-button-edge)
+}
+html[data-window=hud] body.light #card :is(#a-send,#a-att):not(:disabled):hover {
+  background:var(--ui-button-hover) !important;box-shadow:inset 0 0 0 1.5px currentColor !important;
 }
 html[data-window=hud] #card :is(#att-menu,#a-text-menu-popup){
   background:var(--d-panel);color:var(--d-text);border:1px solid var(--d-edge);border-radius:10px
@@ -141,6 +179,13 @@ html[data-window=hud] #card #task .tbtn button:disabled{background:var(--d-base)
 html:is([data-window=canvas],[data-window=visual-editor],[data-window=html-editor],[data-window=screenshot-window],[data-window=call]) body{
   background:var(--d-base);color:var(--d-text);font-family:Manrope,system-ui,sans-serif;
 }
+html[data-window=capture][data-tone=light] body {
+  --idea:#5051a6;--idea2:#226778;--bad:var(--d-danger);background:var(--d-base)
+}
+html[data-window=capture][data-tone=light] :is(#wrap,#done) {background:var(--d-base);color:var(--d-text)}
+html[data-window=capture][data-tone=light] :is(#t,#go,.ib) {border:1px solid var(--d-edge);box-shadow:none}
+html[data-window=capture][data-tone=light] :is(#x,.ib):hover {background:var(--d-tint);color:var(--d-hot)}
+html[data-window=capture][data-tone=light] #go kbd {background:var(--ui-button-hover)}
 html[data-window=call] #wait{color:var(--d-muted)}
 html:is([data-window=prompter],[data-window=alarm]) body{
   --scene:var(--d-base);--soft:var(--d-text);--them:var(--d-muted);--brand:var(--d-hot);--brand-glow:none;
@@ -150,12 +195,13 @@ html:is([data-window=prompter],[data-window=alarm]) #wrap{background:var(--d-bas
 html:is([data-window=prompter],[data-window=alarm]) #wrap :is(button,input,textarea,select){
   color:var(--d-text);background:var(--d-panel);box-shadow:none
 }
-html:is([data-window=prompter],[data-window=alarm]) #wrap :is(button.on,button.primary,button#ok,button.action){color:var(--d-on);background:var(--d-hot)}
+html:is([data-window=prompter],[data-window=alarm]) #wrap :is(button.on,button.primary,button#ok,button.action){color:var(--ui-button-ink);background:var(--ui-button-fill);box-shadow:inset 0 0 0 1px var(--ui-button-edge)}
 html:is([data-window=prompter],[data-window=alarm]) #wrap button:hover{color:var(--d-hot);background:var(--d-tint)}
 html[data-window=html-editor] :is(.topbar,.insert-text-dialog,.canvas-footer){color:var(--d-text);background:var(--d-panel)}
 html[data-window=html-editor] :is(.topbar,.insert-text-dialog,.canvas-footer) button{color:var(--d-text);background:var(--d-panel);border-color:var(--d-edge)}
+html[data-window=html-editor] .ai-panel button.primary,
 html[data-window=html-editor] :is(.topbar,.insert-text-dialog,.canvas-footer) button:is(.active,.primary,[aria-pressed=true]){
-  background:var(--d-hot);color:var(--d-on)
+  background:var(--ui-button-fill);color:var(--ui-button-ink);border-color:var(--ui-button-edge)
 }
 html:is([data-window=canvas],[data-window=visual-editor]) body :is(header,nav,footer,.props,.command-bar) {
   background:var(--d-base);color:var(--d-text);border-color:var(--d-line)
@@ -191,7 +237,7 @@ html[data-window=canvas] body #canvas-assistant #canvas-chat-send:not(:disabled)
 html[data-window=canvas] body #canvas-assistant #canvas-chat-apply:not(:disabled),
 html[data-window=canvas] body #outputs #copy:not(:disabled),
 html[data-window=canvas] body #diagram-dialog #diagram-apply:not(:disabled),
-html[data-window=canvas] body #task-dialog #task-send:not(:disabled){background:var(--d-hot);color:var(--d-on);border-color:transparent;font-weight:700}
+html[data-window=canvas] body #task-dialog #task-send:not(:disabled){background:var(--ui-button-fill);color:var(--ui-button-ink);border-color:var(--ui-button-edge);font-weight:700}
 html[data-window=canvas] body :is(#actions,#outputs,#canvas-assistant,header,footer) button:disabled{
   opacity:1;color:var(--d-muted);background:var(--d-base);border-style:dashed
 }
@@ -239,4 +285,4 @@ html[data-window=canvas] body #canvas-root .drawing-text{color:var(--d-text);bac
 html[data-window=hud] #card #ask #askin::placeholder{color:var(--d-muted);opacity:1}
 html[data-window=hud] #card #ask-model{border-radius:7px;font-size:12px}
 html[data-window=hud] #card #cap .you::before{opacity:1}
-html[data-window=visual-editor] body #tools button[aria-pressed=true]:not(:disabled){background:var(--d-hot);color:var(--d-on)}
+html[data-window=visual-editor] body #tools button[aria-pressed=true]:not(:disabled){background:var(--ui-button-fill);color:var(--ui-button-ink);border-color:var(--ui-button-edge)}
