@@ -30,7 +30,7 @@ function rfRow(x, key, sub) {
   const q = rfPeer(x);
   const act = q.pid ? `<button class="btn small" data-w="${clEsc(q.pid)}">Написать</button>` + (q.devs ? `<button class="btn small" data-c="${clEsc(q.pid)}">Позвонить</button>` : "")
     : q.offered ? `<em class="rf-wt">ждём ответа</em>` : `<button class="btn small" data-o="${clEsc(x.rid)}">Позвать в Близкие</button>`;
-  return `<div class="rf-p ${RF.sel === key ? "cur" : ""}" data-k="${key}"><i class="cl-ava" style="--c:${window.DewiarRefNet ? DewiarRefNet.color(x.name) : clColor(x.name)}">${clEsc((q.name || "?").slice(0, 1).toUpperCase())}</i>
+  return `<div class="rf-p ${RF.sel === key ? "cur" : ""}" data-k="${key}"><i class="cl-ava" style="--c:${window.AIHelpRefNet ? AIHelpRefNet.color(x.name) : clColor(x.name)}">${clEsc((q.name || "?").slice(0, 1).toUpperCase())}</i>
     <span><b>${clEsc(q.name)}</b><small>${sub}</small></span>${act}</div>`;
 }
 /* «ссылку открыли» — сколько разных людей открыли страницу приглашения (сервер считает сам, превью мессенджеров — нет);
@@ -42,13 +42,13 @@ function rfRender() {
   const list = d.invited || [], calm = !!$("#rf-net .rn");
   $("#rf-code").textContent = d.code; $("#rf-link").textContent = d.link;
   if (!$("#rf-qr").dataset.link || $("#rf-qr").dataset.link !== d.link) {     // печать ai_help со ссылкой — навести камеру телефона
-    const seal = window.DewiarCodes ? DewiarCodes.seal(d.link) : ""; $("#rf-qr").innerHTML = seal || qrSvg(d.link); $("#rf-qr").dataset.link = d.link; }
+    const seal = window.AIHelpCodes ? AIHelpCodes.seal(d.link) : ""; $("#rf-qr").innerHTML = seal || qrSvg(d.link); $("#rf-qr").dataset.link = d.link; }
   $("#rf-rules").textContent = (d.bonus > 0 ? `Вам +${refTal(d.bonus)} тал. за каждого друга, который попользуется ai_help ${d.days} дн.` : "Поделитесь ai_help с друзьями.")
     + (d.bonus_new > 0 ? ` Другу — +${refTal(d.bonus_new)} тал. сразу, как подключит ai_help.` : "");
   $("#rf-use").style.display = d.can_use ? "" : "none";
-  if (window.DewiarRefNet) {
+  if (window.AIHelpRefNet) {
     const net = Object.assign({}, d, { invited: list.map(x => { const q = rfPeer(x); return Object.assign({}, x, { label: q.name, close: q.pid }); }) });
-    const r = DewiarRefNet.render($("#rf-net"), net, { big: true, calm, me: "Вы", by: d.by ? rfPeer(d.by).name : "", sel: RF.sel, seenKey: "dw_refnet_seen",
+    const r = AIHelpRefNet.render($("#rf-net"), net, { big: true, calm, me: "Вы", by: d.by ? rfPeer(d.by).name : "", sel: RF.sel, seenKey: "dw_refnet_seen",
       onPick: (i) => { RF.sel = RF.sel === i ? null : i; rfRender(); const row = $(`.rf-p[data-k="${i}"]`); if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
     if (r.fresh) toast(r.fresh === 1 ? "Ещё один друг засчитан — звезда загорелась!" : `Засчитано новых друзей: ${r.fresh}`, 3500);
   }

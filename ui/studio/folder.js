@@ -270,7 +270,7 @@ function loadMarkdownEditor() {
   if (!markdownBundle) markdownBundle = new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = "assets/vendor/markdown/editor.js";
-    script.onload = () => resolve(window.DewiarMarkdown);
+    script.onload = () => resolve(window.AIHelpMarkdown);
     script.onerror = () => {
       markdownBundle = null;
       reject(new Error("Не удалось загрузить редактор Markdown"));

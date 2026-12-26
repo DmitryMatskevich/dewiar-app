@@ -207,7 +207,7 @@ class App:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'DewiarSites/1'
+    server_version = 'AIHelpSites/1'
     def log_message(self, *args):
         pass
 

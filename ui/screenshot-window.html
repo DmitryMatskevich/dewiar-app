@@ -14,9 +14,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 async function start() {
   if (started) return; started = true;
   const host = document.getElementById('ss-content');
-  if (mode === 'region') { document.getElementById('ss-title').textContent = 'Выберите часть экрана'; cleanup = await DewiarCapture.regionEditor(host, id, close); }
-  else if (mode === 'window') { document.getElementById('ss-title').textContent = 'Предпросмотр окна'; await DewiarCapture.windowViewer(host, Number(id)); }
-  else await DewiarCapture.viewer(host, id);
+  if (mode === 'region') { document.getElementById('ss-title').textContent = 'Выберите часть экрана'; cleanup = await AIHelpCapture.regionEditor(host, id, close); }
+  else if (mode === 'window') { document.getElementById('ss-title').textContent = 'Предпросмотр окна'; await AIHelpCapture.windowViewer(host, Number(id)); }
+  else await AIHelpCapture.viewer(host, id);
 }
 core.on('hello', start); if (core.snapshot) start();
 </script></body></html>

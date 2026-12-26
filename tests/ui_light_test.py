@@ -18,7 +18,7 @@ d = Path(tempfile.mkdtemp())
 <script src="{(ROOT / 'ui/assets/entities.js').as_uri()}"></script><script>
 window.cnt = {{}};
 window.mk = (id, opt) => {{ const c = document.createElement("canvas"); c.style.cssText = "width:120px;height:120px;display:inline-block";
-  document.body.appendChild(c); const e = new DewiarEntity(c, opt); const ctx = c.getContext("2d"), cr = ctx.clearRect.bind(ctx);
+  document.body.appendChild(c); const e = new AIHelpEntity(c, opt); const ctx = c.getContext("2d"), cr = ctx.clearRect.bind(ctx);
   cnt[id] = 0; ctx.clearRect = (...a) => {{ cnt[id]++; return cr(...a); }}; return e; }};
 window.E = {{}};
 ["nexus", "rings", "particles", "orbital", "strings", "holobrain", "lattice", "aura", "tactical", "brain"].forEach((s, i) => E["s" + i] = mk("s" + i, {{ style: s, color: "#8B8CF7", still: true }}));

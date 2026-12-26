@@ -40,7 +40,7 @@ try:
             D.has = () => true; D.contact = (q) => { window._q.push(q); return JSON.stringify({ name: 'Исаева Людмила', number: '+375290000001' }); };
             D.call = (n) => { window._dial.push(n); return true; };
             clCall = async (pid, v) => { window._close.push(pid); };
-            clLoad = () => ({ people: [{ pid: 'p1', name: 'Людмила Исаева', devs: ['d'] }] }); window.DewiarCall = window.DewiarCall || {};
+            clLoad = () => ({ people: [{ pid: 'p1', name: 'Людмила Исаева', devs: ['d'] }] }); window.AIHelpCall = window.AIHelpCall || {};
             const r1 = await doCall('на обычный мобильный телефон исаевой людмиле');
             const r2 = await doCall('Людмиле Исаевой');
             return { r1: r1.text, r2: r2.text, q: window._q, dial: window._dial, close: window._close }; }""")

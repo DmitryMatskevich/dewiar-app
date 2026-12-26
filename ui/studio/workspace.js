@@ -57,7 +57,7 @@
     if (menu.getAttribute("aria-expanded") === "true") { menuOpen(false); menu.focus(); }
   }
   nav.querySelector("[data-open-canvas]").addEventListener("click", finishNavigation);
-  window.addEventListener("dewiar:studio-page", event => {
+  window.addEventListener("ai_help:studio-page", event => {
     const key = SOUL_TABS.some(([page]) => page === event.detail.page) ? "diary" : event.detail.page;
     for (const button of sections) {
       if (button.dataset.p === key) button.setAttribute("aria-current", "page");

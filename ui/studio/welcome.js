@@ -39,7 +39,7 @@ function wlcOpen() {
   $("#wlc").classList.add("on");
   const p = wlcPersona();
   const opt = { style: p.avatar_url && p.style !== "aura" ? "photo" : (p.style || "nexus"), color: p.color || "#8A9BFF", image: p.avatar_url || null, live: p.live || "" };
-  if (!wlcEnt) wlcEnt = new DewiarEntity($("#wlc-ent"), opt); else wlcEnt.configure(opt);
+  if (!wlcEnt) wlcEnt = new AIHelpEntity($("#wlc-ent"), opt); else wlcEnt.configure(opt);
   wlcEnt.set({ state: "idle", level: 0.2 }); wlcRefresh();
 }
 function introGo() { core.call("intro_start").then(ok => toast(ok === false ? "Знакомство уже идёт — смотрите виджет" : "Смотрите и слушайте виджет 👋")).catch(e => toast(e.message)); }

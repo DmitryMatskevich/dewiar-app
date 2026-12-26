@@ -257,5 +257,5 @@
     } catch (e) { status.textContent = e.message || String(e); }
     return cleanup;
   }
-  window.DewiarCapture = {menu, openImage, viewer, windowViewer, regionEditor, selectRegion};
+  window.AIHelpCapture = {menu, openImage, viewer, windowViewer, regionEditor, selectRegion};
 })();

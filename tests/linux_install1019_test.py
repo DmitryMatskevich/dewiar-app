@@ -52,16 +52,16 @@ if shutil.which("dpkg-deb"):
     f = tmp / "os-release"; f.write_text('NAME="Arch Linux"\nID=arch\n', encoding="utf-8")
     env = dict(os.environ, DEWIAR_OS_RELEASE=str(f), DEWIAR_ROOT_DIR=str(root))
     r = subprocess.run(["bash", str(SH), "--yes", "--no-deps", "--no-postinst", "--deb", deb], capture_output=True, text=True, timeout=300, env=env)
-    files = (root / "opt/dewiar/.installed-files").read_text(encoding="utf-8").split() if (root / "opt/dewiar/.installed-files").exists() else []
-    ok(r.returncode == 0 and (root / "opt/dewiar/core/main.py").is_file() and (root / "usr/bin/dewiar").is_file()
-       and (root / "usr/share/applications/ai_help.desktop").is_file() and os.access(root / "usr/bin/dewiar", os.X_OK),
+    files = (root / "opt/ai_help/.installed-files").read_text(encoding="utf-8").split() if (root / "opt/ai_help/.installed-files").exists() else []
+    ok(r.returncode == 0 and (root / "opt/ai_help/core/main.py").is_file() and (root / "usr/bin/ai_help").is_file()
+       and (root / "usr/share/applications/ai_help.desktop").is_file() and os.access(root / "usr/bin/ai_help", os.X_OK),
        f"пакет разложен без dpkg: /opt/ai_help, запуск dewiar, меню приложений: {r.stdout[-300:]}{r.stderr[-300:]}")
-    ok("/usr/bin/ai_help" in files and (root / "opt/dewiar/install.sh").is_file(), "список файлов для удаления; install.sh — внутри (им и обновляется)")
+    ok("/usr/bin/ai_help" in files and (root / "opt/ai_help/install.sh").is_file(), "список файлов для удаления; install.sh — внутри (им и обновляется)")
     app_src = (ROOT / "ui/app.py").read_text(encoding="utf-8")
     ok('"/opt/ai_help/install.sh", "--yes", "--no-deps", "--deb"' in app_src and 'shutil.which("dpkg")' in app_src,
        "обновление из программы там, где нет dpkg, — через install.sh")
     r = subprocess.run(["bash", str(SH), "--remove"], capture_output=True, text=True, timeout=120, env=env)
-    ok(r.returncode == 0 and not (root / "opt/dewiar").exists() and not (root / "usr/bin/dewiar").exists()
+    ok(r.returncode == 0 and not (root / "opt/ai_help").exists() and not (root / "usr/bin/ai_help").exists()
        and not (root / "usr/share/applications/ai_help.desktop").exists(), f"--remove убирает разложенное: {r.stdout[-200:]}{r.stderr[-200:]}")
 else:
     print("нет dpkg-deb — раскладку пакета не проверяю")

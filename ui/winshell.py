@@ -456,7 +456,7 @@ class Tray:
             self._wndproc = WNDPROC(self._proc)            # держим ссылку — иначе сборщик мусора уберёт колбэк
             wc = WNDCLASSEXW()
             wc.cbSize, wc.lpfnWndProc, wc.hInstance = ctypes.sizeof(WNDCLASSEXW), self._wndproc, hinst
-            wc.lpszClassName = f"DewiarTray{os.getpid()}"
+            wc.lpszClassName = f"AIHelpTray{os.getpid()}"
             if not self.u.RegisterClassExW(ctypes.byref(wc)):
                 raise ctypes.WinError()
             self.taskbar_created = self.u.RegisterWindowMessageW("TaskbarCreated")

@@ -5,7 +5,7 @@
    над всей вкладкой и «написать / продолжить» там, где курсор. Shift + правая кнопка — обычное меню.
    Ответ модели (core/padai.py, событие pad_ai) пишется в карточку снизу по мере написания; текст в листе меняет только
    человек — «Заменить» / «Вставить ниже» / «Вставить сверху», и после этого работает Ctrl+Z (вставка — insertHTML).
-   Схемы Mermaid в листе рисуются картинкой (DewiarRich), в файле остаются блоком ```mermaid; двойной щелчок — правка. */
+   Схемы Mermaid в листе рисуются картинкой (AIHelpRich), в файле остаются блоком ```mermaid; двойной щелчок — правка. */
 (() => {
   const ED = document.querySelector("#ed");
   const sheet = document.querySelector("#sheet");
@@ -246,7 +246,7 @@
     else {
       const stick = body.scrollTop + body.clientHeight >= body.scrollHeight - 30;
       body.innerHTML = PadMD.md2html(AI.text);
-      if (AI.done && window.DewiarRich) DewiarRich.diagrams(body).catch(() => { });
+      if (AI.done && window.AIHelpRich) AIHelpRich.diagrams(body).catch(() => { });
       if (stick && !AI.done) body.scrollTop = body.scrollHeight;
     }
     const [pk, pl] = primary();
@@ -330,14 +330,14 @@
 
   /* ---------- схемы Mermaid в листе ---------- */
   window.padDiagrams = () => {
-    if (!window.DewiarRich) return;
+    if (!window.AIHelpRich) return;
     const s = getSelection(), at = s && s.rangeCount ? s.getRangeAt(0).startContainer : null;
     for (const pre of ED.querySelectorAll('pre[data-lang="mermaid"]')) {
       if (at && pre.contains(at)) { pre.dataset.mmd = "edit"; continue; }                  // правят — не трогать
       if (pre.dataset.mmd === "edit" || (pre.dataset.mmd === "bad" && pre.dataset.was !== pre.textContent)) delete pre.dataset.mmd;
       pre.dataset.was = pre.textContent;
     }
-    DewiarRich.diagrams(ED).then(() => {
+    AIHelpRich.diagrams(ED).then(() => {
       ED.querySelectorAll(".dw-diagram").forEach(d => { d.contentEditable = "false"; d.title = "Схема — двойной щелчок, чтобы править"; });
     }).catch(() => { });
   };

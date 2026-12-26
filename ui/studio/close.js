@@ -221,7 +221,7 @@ async function clInvite(renew) {
   try {
     const d = await core.call("close_invite", { renew: !!renew });
     const code = String(d.link || "").split("&from=")[0];        // в коде — короткая ссылка (без имени)
-    const seal = window.DewiarCodes ? DewiarCodes.seal(code) : "";
+    const seal = window.AIHelpCodes ? AIHelpCodes.seal(code) : "";
     $("#cl-invite").style.display = ""; $("#cl-qr").innerHTML = seal || qrSvg(code); $("#cl-qr").classList.toggle("seal", !!seal); $("#cl-inv-link").textContent = d.link;
     $("#cl-inv-qr").textContent = seal ? "Показать обычный QR" : "";
     $("#cl-inv-qr").onclick = (e) => { e.preventDefault(); const isSeal = $("#cl-qr").classList.contains("seal");

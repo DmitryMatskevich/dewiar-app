@@ -27,7 +27,7 @@
     panel.addEventListener('close', () => { serial++; });
     by('image-ocr-text').oninput = () => controls(!by('image-ocr-text').value.trim());
     by('image-ocr-create-contact').onclick = async () => {
-      if (window._imageOcrContactDraft) await window.DewiarContactCreate?.open(window._imageOcrContactDraft, {title:'Создать контакт из распознанных данных', source:'Проверьте контактные данные, при необходимости дополните имя и выберите сохранение в Контактах macOS.'});
+      if (window._imageOcrContactDraft) await window.AIHelpContactCreate?.open(window._imageOcrContactDraft, {title:'Создать контакт из распознанных данных', source:'Проверьте контактные данные, при необходимости дополните имя и выберите сохранение в Контактах macOS.'});
     };
     by('image-ocr-copy').onclick = async () => {
       by('image-ocr-error').textContent = '';

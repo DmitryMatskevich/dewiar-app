@@ -87,7 +87,7 @@
     const view = mount({title, content, backClass: 'dwm-back', panelClass: 'dwm', cancelValue: true, copyText: () => [title, String(text ?? ''), ...steps.map((s, i) => `${i+1}. ${s}`), opts.note || ''].filter(Boolean).join('\n\n')});
     view.actions.classList.add('dwm-actions'); view.addAction(opts.close || 'Понятно', () => view.close(true), 'dw-primary primary'); view.show(); return view.promise;
   }
-  window.DewiarDialogs = {mount};
+  window.AIHelpDialogs = {mount};
   window.ask = (text, opts) => ask(text, opts);
   window.askText = (text, value, opts) => ask(text, opts, {value});
   window.messagePopup = messagePopup; window.tell = messagePopup;

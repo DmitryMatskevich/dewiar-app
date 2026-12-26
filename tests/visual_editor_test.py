@@ -156,7 +156,7 @@ with tempfile.TemporaryDirectory(prefix='dewiar-visual-') as td:
         page.evaluate('visualEditor.flush()')
         page.screenshot(path=str(ROOT/('work/visual-verification/commands-'+os.environ.get('DEWIAR_TEST_BROWSER','chromium')+'.png')))
         page.add_script_tag(url=f'http://127.0.0.1:{server.server_port}/assets/screenshot-card.js')
-        page.evaluate('''() => {window.api=()=>({open_visual_editor:(kind,id)=>{window.pencilOpened={kind,id}}});const value={id:'test',title:'ТЕСТ',url:'',text:'ТЕСТ',status:'done'};document.body.append(DewiarScreenshots.card(value));document.body.append(DewiarScreenshots.card({...value,id:'readonly'},{readOnly:true}));}''')
+        page.evaluate('''() => {window.api=()=>({open_visual_editor:(kind,id)=>{window.pencilOpened={kind,id}}});const value={id:'test',title:'ТЕСТ',url:'',text:'ТЕСТ',status:'done'};document.body.append(AIHelpScreenshots.card(value));document.body.append(AIHelpScreenshots.card({...value,id:'readonly'},{readOnly:true}));}''')
         page.locator('[data-screenshot-id=test] [data-ss-action=pencil]').click()
         assert page.evaluate('pencilOpened')=={'kind':'screenshot','id':'test'}
         assert page.locator('[data-screenshot-id=readonly] [data-ss-action=pencil]').is_disabled()

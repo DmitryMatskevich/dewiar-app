@@ -1125,7 +1125,7 @@ def _install_document_delegate(api, initial=None):
 
     pending = SimpleQueue()
 
-    class DewiarDocumentDelegate(BrowserView.AppDelegate):
+    class AIHelpDocumentDelegate(BrowserView.AppDelegate):
         def application_openFiles_(self, application, filenames):
             accepted = [str(p) for p in filenames if Path(str(p)).suffix.lower() in (".md", ".markdown")]
             if accepted:
@@ -1135,7 +1135,7 @@ def _install_document_delegate(api, initial=None):
 
     # pywebview 6.2 reuses this delegate for each window. Keep its quit and
     # state restoration handlers, including when a second window is created.
-    BrowserView._shared_app_delegate = DewiarDocumentDelegate.alloc().init()
+    BrowserView._shared_app_delegate = AIHelpDocumentDelegate.alloc().init()
     if initial:
         pending.put([initial])
 

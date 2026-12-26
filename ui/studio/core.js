@@ -13,7 +13,7 @@ function escH(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ 
 window.__jsErr = window.__jsErr || [];
 window.addEventListener("error", (e) => { window.__jsErr.push(`${e.message} @ ${(e.filename || "").split("/").pop()}:${e.lineno || 0}`); });
 let S = null, personas = [], active = "lira", entities = [];
-const brand = new DewiarEntity($("#brand"), { style: "nexus", color: "#8A9BFF", ring: false, still: true });
+const brand = new AIHelpEntity($("#brand"), { style: "nexus", color: "#8A9BFF", ring: false, still: true });
 const COLORS = ["#FFB547", "#3DF5C8", "#4FC3FF", "#9BD4FF", "#B78CFF", "#FF7AB6", "#FF6B5A", "#9BE15D", "#F5E663", "#7C8CFF", "#E6EEFF"];
 const STYLE_NAMES = { nexus: "Нейросфера", aura: "Сфера", holobrain: "Голограмма мозга", lattice: "Кристалл", orbital: "Орбиты", tactical: "Радар", rings: "Кольца", strings: "Струны", particles: "Частицы" };
 
@@ -133,7 +133,7 @@ $$("nav button[data-p]").forEach(b => b.onclick = () => {
   $$("section").forEach(s => s.classList.toggle("cur", voicePage
     ? (s.id === "p-voice" || s.id === "p-sound")
     : s.id === "p-" + b.dataset.p));
-  window.dispatchEvent(new CustomEvent("dewiar:studio-page", { detail: { page: b.dataset.p } }));
+  window.dispatchEvent(new CustomEvent("ai_help:studio-page", { detail: { page: b.dataset.p } }));
   if (SOUL_TABS.some(t => t[0] === b.dataset.p)) { $('nav button[data-p="diary"]').classList.add("cur"); $$(".stabs button").forEach(x => x.classList.toggle("on", x.dataset.go === b.dataset.p)); try { LS.set("soul_tab", b.dataset.p); } catch (e) { } }
   if (b.dataset.p === "soul") loadSoul();
   if (b.dataset.p === "const") loadConst();

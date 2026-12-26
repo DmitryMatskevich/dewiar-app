@@ -76,7 +76,7 @@ with sync_playwright() as p:
     pg.evaluate("() => playOpen('doodle')"); pg.wait_for_timeout(200)
     ok(pg.evaluate("document.querySelector('#gameov').hidden") and any("только на компьютере" in t for t in pg.evaluate("toasts")),
        "«давай поиграем в каляку» на телефоне — объяснение вместо игры")
-    pg.evaluate("() => { document.body.innerHTML += '<div id=pcs></div>'; document.querySelector('#pcs').innerHTML = DewiarArcade.html('arcade/'); }")
+    pg.evaluate("() => { document.body.innerHTML += '<div id=pcs></div>'; document.querySelector('#pcs').innerHTML = AIHelpArcade.html('arcade/'); }")
     ok(pg.evaluate("!!document.querySelector('#pcs [data-game=\"doodle\"]')"), "на компьютере (полка без «phone») «Каляка» есть")
     b.close()
 gj = (ROOT / "ui/assets/arcade/doodle/game.js").read_text(encoding="utf-8")

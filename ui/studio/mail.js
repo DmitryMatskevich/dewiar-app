@@ -533,6 +533,6 @@ function mlLoadIfVisible() {
 }
 core.on("hello", mlLoadIfVisible);
 mlLoadIfVisible();
-window.addEventListener("dewiar:studio-page", event => mlPublishScope(event.detail?.page === "mail").catch(() => {}));
+window.addEventListener("ai_help:studio-page", event => mlPublishScope(event.detail?.page === "mail").catch(() => {}));
 setInterval(() => { if (document.querySelector("#p-mail.cur") && !document.hidden) mlPublishScope().catch(() => {}); }, 10000);
 window.addEventListener("focus", () => mlPublishScope().catch(() => {}));

@@ -72,11 +72,11 @@ global.window = global; global.RTCPeerConnection = function () {};
 eval(fs.readFileSync(process.argv[1], 'utf8'));
 const tr = { send: async () => {}, ice: async () => [], fast() {}, done() {} };
 (async () => {
-  const p = DewiarCall.start({ role: 'caller', peer: { pid: 'x', name: 'A' }, video: false, call: 'c1', transport: tr });
+  const p = AIHelpCall.start({ role: 'caller', peer: { pid: 'x', name: 'A' }, video: false, call: 'c1', transport: tr });
   await new Promise(r => setTimeout(r, 10));
-  await DewiarCall.signal('x', { type: 'busy', call: 'c1' });
+  await AIHelpCall.signal('x', { type: 'busy', call: 'c1' });
   resolve(); await p; await new Promise(r => setTimeout(r, 10));
-  console.log(JSON.stringify({ stopped, active: DewiarCall.active() }));
+  console.log(JSON.stringify({ stopped, active: AIHelpCall.active() }));
 })();
 """
 if shutil.which("node"):

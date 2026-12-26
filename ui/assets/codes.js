@@ -1,7 +1,7 @@
 /* Коды ai_help: «печать» — дизайнерский Aztec (приглашения в «Близкие») и сканер кодов камерой (телефон).
    Aztec — стандартный код (его читают Google Lens, сканеры ZXing и сам ai_help): строгие квадратные модули, почти чёрный,
    на белой скруглённой плашке со скруглённой рамкой. Сканер читает и QR, Data Matrix, штрихкоды товаров (EAN/UPC, Code 128…). Кодирование и чтение — @zxing/library (assets/vendor/zxing.min.js, Apache-2.0).
-   DewiarCodes.seal(text, {ink}) -> SVG;  DewiarCodes.scan({onResult(text, format), title}) -> закрыть();  decodeCanvas(canvas) -> текст|null. */
+   AIHelpCodes.seal(text, {ink}) -> SVG;  AIHelpCodes.scan({onResult(text, format), title}) -> закрыть();  decodeCanvas(canvas) -> текст|null. */
 (function (root) {
   "use strict";
   const Z = () => root.ZXing;
@@ -133,5 +133,5 @@
   }
 
 
-  root.DewiarCodes = { seal, scan, decodeCanvas, decodeAll, matrix, get format() { return api.format; } };
+  root.AIHelpCodes = { seal, scan, decodeCanvas, decodeAll, matrix, get format() { return api.format; } };
 })(typeof window !== "undefined" ? window : globalThis);

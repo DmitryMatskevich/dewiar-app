@@ -49,5 +49,5 @@
   }
   const url = (base, id) => `${base}${id}/index.html`;
   const find = (q) => { q = String(q || "").toLowerCase(); return GAMES.find((g) => g.id === q || g.name.toLowerCase() === q) || null; };
-  window.DewiarArcade = { GAMES, html, url, best, find };
+  window.AIHelpArcade = { GAMES, html, url, best, find };
 })();

@@ -1,6 +1,6 @@
 /* Студия → «Оформление»: тема виджета (ui.skin) и чем голос отзывается вокруг портрета (ui.voice_fx).
    Карточки — живые образцы: тема — фон, портрет и строка состояния в её цветах; анимация — настоящий облик
-   (DewiarEntity) главного персонажа, который «говорит» в выбранной манере. Выбор сохраняется сразу (save), виджет
+   (AIHelpEntity) главного персонажа, который «говорит» в выбранной манере. Выбор сохраняется сразу (save), виджет
    получает событие settings и перекрашивается (hud.html applyLook); студия перекрашивается сама (studio/theme.js). */
 const LOOK_FX = [
   ["bars", "Лучи", "Полоски вокруг портрета отзываются на голос"],
@@ -22,7 +22,7 @@ function loadLook() {
       <div class="lk-prev skin-${x.id}" style="--persona:${esc(p.color || "#9BD4FF")}"><canvas class="pc"></canvas><span class="pl">Ваша очередь</span></div>
       <b>${esc(x.name)}</b><span>${esc(x.sub)}</span></button>`).join("") + `</div>`).join("");
   lookEnts.forEach(e => e.destroy()); lookEnts = [];
-  const look = (cv, sk, fx, still) => new DewiarEntity(cv, { style: img && p.style !== "aura" ? "photo" : (p.style || "nexus"), color: p.color || "#9BD4FF",
+  const look = (cv, sk, fx, still) => new AIHelpEntity(cv, { style: img && p.style !== "aura" ? "photo" : (p.style || "nexus"), color: p.color || "#9BD4FF",
     image: img || null, live: p.live || "", plate: false, still, tone: (window.dewiarSkin ? dewiarSkin(sk).tone : "") || "mono", fx });
   // образцы фона — тот же облик, что в виджете (живое лицо, край портрета этой темы), неподвижный
   $$("#lk-skins .lk").forEach(b => lookEnts.push(look($("canvas", b), b.dataset.skin, "bars", true)));

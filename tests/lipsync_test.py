@@ -34,9 +34,9 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda x: errs.append(str(x)))
     pg.goto((tmp / "page.html").as_uri())
     pg.evaluate("""() => { window.E = {
-        a: new DewiarEntity(document.getElementById("a"), { style: "photo", color: "#9BD4FF", live: "lira", voiceLevels: true }),
-        b: new DewiarEntity(document.getElementById("b"), { style: "photo", color: "#FFB547", live: "patrik" }),
-        c: new DewiarEntity(document.getElementById("c"), { style: "photo", color: "#9BD4FF", live: "lira" }) };
+        a: new AIHelpEntity(document.getElementById("a"), { style: "photo", color: "#9BD4FF", live: "lira", voiceLevels: true }),
+        b: new AIHelpEntity(document.getElementById("b"), { style: "photo", color: "#FFB547", live: "patrik" }),
+        c: new AIHelpEntity(document.getElementById("c"), { style: "photo", color: "#9BD4FF", live: "lira" }) };
       E.b.set({ audible: false }); }""")
     pg.wait_for_timeout(1200)                                   # слои лица загрузились
     pg.evaluate("() => { E.a.set({ state: 'speaking' }); E.b.set({ state: 'speaking', level: 0.3 }); E.c.set({ state: 'speaking', level: 0.3 }); }")

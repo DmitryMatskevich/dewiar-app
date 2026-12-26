@@ -840,11 +840,11 @@ body.mini #assistant-topbar{display:none}
 <script src="assets/zoom.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const hudAccess = DewiarHudAccess.create({api: () => window.api?.(), notify: text => note({note:text})});
+const hudAccess = AIHelpHudAccess.create({api: () => window.api?.(), notify: text => note({note:text})});
 // карточка сама непрозрачная — диск-подложка не нужен; портрет сдержанный (белый край), голос — лучами (ui.voice_fx)
 // voiceLevels: ядро шлёт уровень своего голоса, пока звук играет, — рот и лучи «говорят» только под звук, а не всё время
 // «speaking» (голос с сервера приходит через несколько секунд после начала ответа)
-const entity = new DewiarEntity($("cv"), { style: "nexus", color: "#8A9BFF", plate: false, tone: "mono", fx: "bars", voiceLevels: true, lookGain: 0.5 });
+const entity = new AIHelpEntity($("cv"), { style: "nexus", color: "#8A9BFF", plate: false, tone: "mono", fx: "bars", voiceLevels: true, lookGain: 0.5 });
 const VOICE_FX = ["bars", "pulse", "wave"];
 let orbShown = null;
 function setOrbVisible(on, persist = false) {
@@ -875,7 +875,7 @@ function applyLook(ui) {                      // тема карточки и о
   lookOn = ui.cursor_look === true;
   if (!lookOn) { clearTimeout(lookT); entity.look(null); }   // выключено — сразу прямо
 }
-/* Курсор над виджетом — персонаж смотрит на него: взгляд и лёгкий сдвиг лица (DewiarEntity.look, вдвое слабее, чем на
+/* Курсор над виджетом — персонаж смотрит на него: взгляд и лёгкий сдвиг лица (AIHelpEntity.look, вдвое слабее, чем на
    телефоне). Только если включено в студии: «Оформление» → «Портрет смотрит на курсор» (ui.cursor_look; прежний ui.tilt был включён по умолчанию — не используем); по умолчанию — нет
    (отзыв 14.10: «на компьютере не нравится — оставить под флагом, по умолчанию выключено»). Круг не поворачивается. */
 let lookOn = false, lookT = 0;
@@ -1122,7 +1122,7 @@ document.getElementById("rem-undo").onclick = async () => {
 };
 /* в подписи — без разметки: код коротко «⟨код⟩» (целиком — «Открыть целиком») */
 function capText(t) {
-  return String(t || "").replace(/```\s*mermaid[\s\S]*?(```|$)/g, " ⟨схема — «Открыть целиком»⟩ ").replace(/```[\s\S]*?(```|$)/g, (m) => window.DewiarRich && DewiarRich.isDiagram(m.replace(/^```\w*\n?/, "")) ? " ⟨схема — «Открыть целиком»⟩ " : " ⟨код⟩ ").replace(/`([^`\n]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1")
+  return String(t || "").replace(/```\s*mermaid[\s\S]*?(```|$)/g, " ⟨схема — «Открыть целиком»⟩ ").replace(/```[\s\S]*?(```|$)/g, (m) => window.AIHelpRich && AIHelpRich.isDiagram(m.replace(/^```\w*\n?/, "")) ? " ⟨схема — «Открыть целиком»⟩ " : " ⟨код⟩ ").replace(/`([^`\n]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/^\s*#{1,6}\s+/gm, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
 function showCap(you, bot, err) {
@@ -2532,7 +2532,7 @@ $("b-tray").onclick = () => { const a = api(); if (!a || !a.to_tray) return; a.t
   core.call("settings_save", { patch: { ui: { hud_tray: true } } }).catch(() => {}); };
 const helpPanel = $("hud-help"), helpButton = $("b-help");
 const hudHelpContent = document.createElement('div'); hudHelpContent.append($("hud-help-content").content.cloneNode(true));
-const hudHelpView = DewiarDialogs.mount({root:helpPanel, title:'Как пользоваться ассистентом', content:hudHelpContent,
+const hudHelpView = AIHelpDialogs.mount({root:helpPanel, title:'Как пользоваться ассистентом', content:hudHelpContent,
   closeId:'hud-help-close', persistent:true, copyText:()=> 'Как пользоваться ассистентом\n\n' + hudHelpContent.innerText,
   onClose:()=>helpButton.setAttribute('aria-expanded','false')});
 hudHelpView.addAction('Понятно',()=>hudHelpView.close(),'dw-primary');
@@ -2835,7 +2835,7 @@ document.addEventListener('click', event => {
 });
 function showScreenshotMessage(value) {
   if (latestScreenshot === value?.id && screenshotPanel.contains(document.activeElement)) return;
-  const card = value ? DewiarScreenshots.card(value, {
+  const card = value ? AIHelpScreenshots.card(value, {
     latest:true, copyText:writeClipboardText, assistantName:current?.name || 'Лира'
   }) : null;
   latestScreenshot = value?.id ?? null;
@@ -2912,7 +2912,7 @@ function openQuickMeeting() {
     });
     $("qm-region-pick").onclick = () => {
       quickMeetingStatus("Выделите область на снимке экрана…");
-      DewiarCapture.selectRegion(region => {
+      AIHelpCapture.selectRegion(region => {
         quickMeetingRegion = region; $("qm-region-label").textContent = `${region.width} × ${region.height} px`;
         quickMeetingStatus("Область выбрана."); quickMeetingReady();
       }, error => quickMeetingStatus(error.message || String(error), true));
@@ -2951,7 +2951,7 @@ async function startQuickMeeting() {
 $("a-shot").onclick = guard($("a-shot"), async () => {
   try {
     if (!await hudAccess.ensureScreen()) return;
-    DewiarCapture.menu($("a-shot"), showScreenshotMessage, showErr);
+    AIHelpCapture.menu($("a-shot"), showScreenshotMessage, showErr);
   } catch (error) { showErr(error); }
 });
 core.on('hello', () => hudAccess.refresh());
@@ -3050,7 +3050,7 @@ async function sendAsk() {
    сначала сбросить старую высоту: при сужении окна scrollHeight должен пересчитаться по новым переносам. */
 function fitAsk() {
   const t = $("askin"); if (!t) return;
-  window.DewiarLinks?.refresh(t);
+  window.AIHelpLinks?.refresh(t);
   const scrollTop = t.scrollTop;
   t.style.height = "24px";
   const hasScreenshot = $("card").classList.contains("has-screenshots");
@@ -3353,9 +3353,9 @@ function renderReader() {
     + (x.result ? `<details><summary>что получил</summary><pre><button class="cp">Копировать</button><code>${escR(x.result)}</code></pre></details>` : "") + `</li>`).join("");
   box.innerHTML = (TL.you ? `<div class="q">${escR(TL.you)}</div>` : "") + (st ? `<h4>Ход работы</h4><ul class="steps">${st}</ul>` : "")
     + (TL.answer ? `${st ? "<h4>Ответ</h4>" : ""}<div class="md">${mdLite(TL.answer)}</div>` : "")
-    + (TL.media && window.DewiarRich ? DewiarRich.gallery(TL.media) : "");
+    + (TL.media && window.AIHelpRich ? AIHelpRich.gallery(TL.media) : "");
   $("rd-title").textContent = TL.steps.length && !TL.answer ? "Ход работы" : "Ответ целиком";
-  if (window.DewiarRich) DewiarRich.diagrams(box).then(n => { if (n && atEnd) box.scrollTop = box.scrollHeight; });   // ```mermaid — схемой
+  if (window.AIHelpRich) AIHelpRich.diagrams(box).then(n => { if (n && atEnd) box.scrollTop = box.scrollHeight; });   // ```mermaid — схемой
   if (atEnd) box.scrollTop = box.scrollHeight;
 }
 async function writeClipboardText(text, parent = document.body) {
@@ -3433,10 +3433,10 @@ $("askin").addEventListener("keydown", (e) => {
 <script src="assets/image-ocr.js"></script>
 <script src="assets/translate-panel.js"></script>
 <script>
-DewiarLinks.bind(document.getElementById('askin'), {parent:'#askbox',before:true});
+AIHelpLinks.bind(document.getElementById('askin'), {parent:'#askbox',before:true});
 const linkMessages = document.getElementById('link-messages');
 function showLinkMessage(value) {
-  linkMessages.replaceChildren(DewiarLinks.card(value));
+  linkMessages.replaceChildren(AIHelpLinks.card(value));
   document.getElementById('card').classList.add('has-links');requestAnimationFrame(()=>{fitCap();linkMessages.scrollIntoView({block:'nearest'});});
 }
 async function loadLinkMessages() {
@@ -3445,7 +3445,7 @@ async function loadLinkMessages() {
     rows.forEach(showLinkMessage);requestAnimationFrame(fitCap);
   } catch (_) {}
 }
-core.on('chat',e=>{const v=DewiarLinks.fromMessage(e.item);if(v)showLinkMessage(v);});
+core.on('chat',e=>{const v=AIHelpLinks.fromMessage(e.item);if(v)showLinkMessage(v);});
 new ResizeObserver(()=>requestAnimationFrame(fitCap)).observe(linkMessages);
 new ResizeObserver(()=>requestAnimationFrame(fitCap)).observe(document.querySelector('.link-draft-actions'));
 window.getTranscriptionAttachments = () => atts.filter(a => a.kind === 'file');

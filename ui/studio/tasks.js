@@ -72,7 +72,7 @@ async function loadTasks() {
       const pinned = pins.includes(t.id);
       const el = document.createElement("div"); el.className = "titem" + (t.id === tCur ? " cur" : "") + (pinned ? " pinned" : "");
       const pr = t.progress && t.progress[1] ? t.progress[0] / t.progress[1] : 0;
-      el.innerHTML = `<b></b><span><i class="badge ${t.status}">${t.status_ru}</i>${tsince(t.created)}${t.project ? " · код" : ""}</span>` +
+      el.innerHTML = `<b></b><span><i class="badge ${escH(t.status)}">${escH(t.status_ru)}</i>${tsince(t.created)}${t.project ? " · код" : ""}</span>` +
         (["running", "waiting", "sleeping"].includes(t.status) || pr ? `<i class="tbar${t.status === "running" ? " live" : ""}"><b style="width:${Math.max(3, (t.status === "done" ? 1 : pr) * 100)}%"></b></i>` : "");
       $("b", el).textContent = t.title; el.onclick = () => openTask(t.id);
       const pb = document.createElement("button"); pb.className = "tpin"; pb.type = "button";
@@ -210,7 +210,7 @@ async function wireOutputs(t) {
       if (!candidates.length) throw Error('В результате не найдено контактных данных для карточек.');
       if (candidates.length > 1 && !await ask(`Найдено карточек: ${candidates.length}. Каждую можно проверить и создать отдельно. Открыть первую?`, {ok:'Открыть'})) return;
       for (const [index, candidate] of candidates.entries()) {
-        const saved = await window.DewiarContactCreate.open(candidate, {title:`Контакт ${index+1} из ${candidates.length}`, source:`Проверьте данные из результата извлечения${candidate.organization ? `: ${candidate.organization}` : ''}.`});
+        const saved = await window.AIHelpContactCreate.open(candidate, {title:`Контакт ${index+1} из ${candidates.length}`, source:`Проверьте данные из результата извлечения${candidate.organization ? `: ${candidate.organization}` : ''}.`});
         if (!saved) break;
       }
     } catch (error) { toast(error.message || 'Не удалось открыть контакты результата'); }
@@ -371,15 +371,15 @@ async function openTask(id) {
     if (tTab === "diff") body = t.diff ? renderDiff(t.diff) : `<div class="fempty">${t.code_state === "accepted" ? "Изменения уже перенесены в проект." : t.code_state === "discarded" ? "Изменения отклонены." : "Изменений пока нет."}</div>`;
     const pr = t.status === "done" ? 1 : (t.progress && t.progress[1] ? t.progress[0] / t.progress[1] : 0);
     const mins = Math.max(0, Math.round((Date.now() - new Date(t.created)) / 60000));
-    const live = ["running", "waiting"].includes(t.status);
-    $("#t-view").innerHTML = `<div class="fhead"><div class="t"><b></b><span><i class="badge ${t.status}">${t.status_ru}</i>шагов ${t.steps}${prog}${t.project ? " · " + escH(t.project) : ""}</span></div><button type="button" class="btn task-copy" id="t-copy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button></div>
+    const live = t.status === "running";
+    $("#t-view").innerHTML = `<div class="fhead"><div class="t"><b></b><span><i class="badge ${escH(t.status)}">${escH(t.status_ru)}</i>шагов ${t.steps}${prog}${t.project ? " · " + escH(t.project) : ""}</span></div><button type="button" class="btn task-copy" id="t-copy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button></div>
       <div class="tprog${live ? " live" : ""}"><div class="bar"><b style="width:${Math.max(2, pr * 100)}%"></b></div>
-        <div class="tline">${live ? `<i class="tspin"></i>` : ""}<span>${t.status === "done" ? "готово" : live ? (escH(t.activity) || "думает…") : t.status_ru}</span><em>${t.progress && t.progress[1] ? `${t.progress[0]} из ${t.progress[1]} пунктов плана · ` : ""}${live ? `идёт ${mins} мин` : ""}</em></div></div>
+        <div class="tline">${live ? `<i class="tspin"></i>` : ""}<span>${t.status === "done" ? "готово" : live ? (escH(t.activity) || "думает…") : escH(t.activity || t.status_ru)}</span><em>${t.progress && t.progress[1] ? `${t.progress[0]} из ${t.progress[1]} пунктов плана · ` : ""}${live ? `идёт ${mins} мин` : ""}</em></div></div>
       ${t.error ? `<p class="res bad" style="margin-bottom:10px">${escH(t.error)}</p>` : ""}
       ${t.team?.enabled ? `<p class="hint task-council-status" role="status">${escH(COUNCIL_STATES[t.council?.status] || 'Совет ещё не начал работу')} · круг ${t.council?.round || 0}/${t.team.max_rounds} · запросов ${t.council?.calls || 0} · голосов за текущую версию ${Object.keys(t.council?.votes || {}).length}/${t.team.planners.length}</p>` : ''}
       ${t.council?.judge ? `<p class="hint">Оценщик: ${escH(t.council.judge.name)} · проверок ${t.council.judge_calls || 0}${t.council.evaluation?.reason ? ' · '+escH(t.council.evaluation.reason) : ''}</p>` : ''}
       ${t.status === "sleeping" ? `<div class="twait">⏳ <b>${escH(t.status_ru)}</b>${t.wait_reason ? " — " + escH(t.wait_reason) : ""}. Напишите задаче ниже — продолжит сразу.</div>` : ""}
-      ${t.status === "waiting" ? `<div class="tq"><b>Вопрос:</b> ${escH(t.question)}<div class="actions" style="margin-top:8px"><input type="text" id="t-ans" placeholder="Ваш ответ" style="flex:1"><button class="btn primary" id="t-ansgo">Ответить</button></div></div>` : ""}
+      ${t.status === "waiting" ? `<div class="tq" role="region" aria-label="Вопрос агента"><b>Вопрос:</b> ${escH(t.question)}<div class="actions" style="margin-top:8px"><input type="text" id="t-ans" aria-label="Ваш ответ" placeholder="Ваш ответ" style="flex:1"><button class="btn primary" id="t-ansgo">Ответить</button></div></div>` : ""}
       <div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${k === tTab ? "on" : ""}">${n}</button>`).join("")}</div><div id="t-content">${body}</div>
       ${t.status !== "waiting" ? `<div class="tmsg"><input type="text" id="t-msg" placeholder="${t.status === "done" ? "Дополнить задачу: что ещё сделать…" : "Написать задаче: новые сведения, уточнение, просьба…"}" aria-label="Команда выбранной задаче"><div class="tmsg-foot"><button class="btn small primary tmsg-send" id="t-msggo" title="Отправить команду задаче" aria-label="Отправить команду">${TASK_SEND_ICON}</button><button class="btn small tmsg-copy" id="t-msgcopy" title="Скопировать текст открытой вкладки задачи" aria-label="Скопировать текст открытой вкладки задачи">${TASK_COPY_ICON}</button><span></span>${deleteAction}</div></div>` : ""}
       <div class="actions">${acts.join("")}</div>`;

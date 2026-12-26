@@ -245,7 +245,7 @@
   window.addEventListener('beforeunload',e=>{if(dirty||window.contentVideoExchangeDirty?.()||window.contentVideoCaptionsDirty?.()||window.contentVideoReviewDirty?.()||window.contentVideoDistributionDirty?.()){e.preventDefault();e.returnValue='';}});
   document.addEventListener('click',e=>{const nav=e.target.closest('button[data-p]');if(nav&&nav.dataset.p!=='video'&&(dirty||window.contentVideoExchangeDirty?.()||window.contentVideoCaptionsDirty?.()||window.contentVideoReviewDirty?.()||window.contentVideoDistributionDirty?.())){e.preventDefault();e.stopImmediatePropagation();discard().then(ok=>{if(ok){dirty=false;window.contentVideoExchangeDiscard?.();window.contentVideoCaptionsDiscard?.();window.contentVideoReviewDiscard?.();window.contentVideoDistributionDiscard?.();nav.click();}});}},true);
   async function load() { await act(async () => { if(!$('site').dataset.loaded){const sites=await core.call('content_sites',{}); sites.forEach(s=>$('site').append(new Option(s.domain,s.id))); $('site').dataset.loaded='1';} if(!$('form').dataset.loaded){await paint(null);$('form').dataset.loaded='1';} await list(); }); }
-  window.loadVideoPage=load; window.addEventListener('dewiar:studio-page',e=>{if(e.detail.page==='video')load();});
+  window.loadVideoPage=load; window.addEventListener('ai_help:studio-page',e=>{if(e.detail.page==='video')load();});
   const articleRoot = document.getElementById('content-app');
   if(articleRoot) {
     const handoff=document.createElement('section'); handoff.className='vd-handoff'; handoff.hidden=true;

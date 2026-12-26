@@ -47,5 +47,5 @@
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
   document.addEventListener('click',e=>{const nav=e.target.closest('nav button[data-p]');if(nav&&nav.dataset.p!=='social'&&dirty){e.preventDefault();e.stopImmediatePropagation();discard().then(ok=>{if(ok){dirty=false;nav.click();}});}},true);
   async function load(){await act(async()=>{sites=await core.call('content_sites',{});if(!Object.keys(controls).length)await paint(null);await list();});}
-  window.loadSocialPage=load;window.addEventListener('dewiar:studio-page',e=>{if(e.detail.page==='social')load();});
+  window.loadSocialPage=load;window.addEventListener('ai_help:studio-page',e=>{if(e.detail.page==='social')load();});
 })();

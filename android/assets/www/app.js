@@ -16,8 +16,8 @@ const MIC = "android.permission.RECORD_AUDIO", CONTACTS = "android.permission.RE
 /* ---------- мост к телефону: window.ai_help — методы Bridge.java (в браузере для проверки — заглушка) ----------
    Новый метод моста добавляй в обе стороны: в Bridge.java и в заглушку ниже. Ответы — строки (JSON строкой). */
 /* Веб-версия (dewiar.pro/dwrapp/web/, android/web/webbridge.js) получает эту же заглушку и заменяет её методы
-   возможностями браузера (window.DewiarWeb): D.web — правда, D.mock — нет. */
-const D = window.ai_help || (window.DewiarWeb || (s => s))((() => {
+   возможностями браузера (window.AIHelpWeb): D.web — правда, D.mock — нет. */
+const D = window.ai_help || (window.AIHelpWeb || (s => s))((() => {
   const store = {}, files = {}, alarms = [];
   const ev = (o) => setTimeout(() => N.ev(JSON.stringify(o)), 0);
   return {
@@ -938,7 +938,7 @@ function applyPersona() {
   $("#who-img").src = p.avatar || miniOrb(p);
   const style = p.avatar && p.style !== "aura" ? "photo" : p.style;
   // портрет сдержанно (белый край вместо цветного кольца), голос — лучами, как на компьютере; тема — «Ещё» → «Оформление»
-  if (!orb) { orb = new DewiarEntity($("#orb"), { style, color: p.color, image: p.avatar || null, plate: true, live: p.live || "" }); orb.set({ audible: false }); applyLook(true); liteApply(); tiltSync(); }
+  if (!orb) { orb = new AIHelpEntity($("#orb"), { style, color: p.color, image: p.avatar || null, plate: true, live: p.live || "" }); orb.set({ audible: false }); applyLook(true); liteApply(); tiltSync(); }
   else orb.configure({ style, color: p.color, image: p.avatar || null, live: p.live || "" });
   orb.set({ state: state === "idle" ? "idle" : state });
   faceFor(p);
@@ -946,7 +946,7 @@ function applyPersona() {
 /* Наклон телефона — портрет «смотрит» на человека (просьба 14.10, параллакс без камеры). Датчик ориентации
    (deviceorientation, без разрешений): важна перемена наклона, а не поза — «как держит» подстраивается за пару секунд,
    и портрет возвращается к центру. Диск чуть поворачивается к человеку (CSS, до 7°), лицо сдвигается в глубину, живое
-   лицо переводит на него глаза (DewiarEntity.look). Выключено: «Оформление» → «Портрет следит за наклоном», «уменьшить
+   лицо переводит на него глаза (AIHelpEntity.look). Выключено: «Оформление» → «Портрет следит за наклоном», «уменьшить
    движение» в системе, экран не виден (приложение свёрнуто) и альбомный экран — датчик не слушаем вовсе.
    По умолчанию выключено (отзыв 14.10: «быстро надоедает — под флагом, по умолчанию выключен»). */
 const TILT = { on: false, b0: null, g0: null, t: 0, x: 0, y: 0, raf: 0 };
@@ -1107,7 +1107,7 @@ function setState(s) {
   const rb = $("#radiobox"); if (rb) rb.classList.toggle("talking", s !== "idle");   // подсказка про голос — только в покое
   triesCheck($("#stage").classList.contains("quiet"));                              // слушает или думает — примеры прячутся
   const m = $("#mic"); m.classList.toggle("on", s === "listening"); m.classList.toggle("busy", s === "thinking" || s === "speaking");
-  D.keepScreen(s !== "idle" || !!(window.DewiarCall && DewiarCall.active()));     // идёт звонок «Близким» — экран не гаснет
+  D.keepScreen(s !== "idle" || !!(window.AIHelpCall && AIHelpCall.active()));     // идёт звонок «Близким» — экран не гаснет
   const duck = radio.on() && s !== "idle";        // пока слушаю и отвечаю — радио тише
   if (duck !== radioDucked) { radioDucked = duck; D.radioDuck(duck); }
   if (s === "idle") radio.resumeAfterTalk();
@@ -1172,8 +1172,8 @@ function frameAnswer(t) {      // ответ готов: длинный — с �
   t = String(t || "").trim(); const b = $("#bot");
   if (!t || !isLongAnswer(t) || b.className && b.className !== "framed") return;
   b.className = "framed"; $("#stage").classList.add("long");
-  b.innerHTML = `<div class="ans">${mdAnswer(t)}${turnMedia && window.DewiarRich ? DewiarRich.gallery(turnMedia) : ""}</div><div class="acts"><button data-a="copy">${ICON_COPY}Копировать</button><button data-a="note">${ICON_NOTE}В заметки</button><button data-a="save">${ICON_SAVE}Скачать</button></div>`;
-  if (window.DewiarRich) DewiarRich.diagrams(b.querySelector(".ans"));   // ```mermaid — схемой
+  b.innerHTML = `<div class="ans">${mdAnswer(t)}${turnMedia && window.AIHelpRich ? AIHelpRich.gallery(turnMedia) : ""}</div><div class="acts"><button data-a="copy">${ICON_COPY}Копировать</button><button data-a="note">${ICON_NOTE}В заметки</button><button data-a="save">${ICON_SAVE}Скачать</button></div>`;
+  if (window.AIHelpRich) AIHelpRich.diagrams(b.querySelector(".ans"));   // ```mermaid — схемой
   wirePics(b);
   const title = t.replace(/[#*_`|]/g, "").split(/[.!?\n]/)[0].trim().slice(0, 60) || "Ответ";
   b.querySelector('[data-a="copy"]').onclick = () => copyText(t).then(ok => toast(ok ? "Скопировано" : "Не получилось скопировать"));
@@ -1577,7 +1577,7 @@ function say(text, retry = 0) {
     sayTexts.set(id, t);
     // голосу сервера — уже словами: «14:10» → «четырнадцать десять» (ui/assets/speechnorm.js, как core/speechnorm.py);
     // старая служба голосов читала цифры странно («ствисе», отзыв 16.10), а новая сделает это сама — дважды не мешает
-    const said = window.DewiarSpeech ? (DewiarSpeech.norm(t, false) || t) : t;
+    const said = window.AIHelpSpeech ? (AIHelpSpeech.norm(t, false) || t) : t;
     const u = cv ? cv.url : S.tts.url, url = u.replace(/\/+$/, "") + (/speech$/.test(u) ? "" : "/audio/speech");
     const body = cv ? { model: "tts-1", input: said, voice: persona().voice_remote || (persona().gender === "female" ? "serena" : "aiden"), persona: persona().id || "", response_format: "wav", speed: +S.tts.rate || 1 }
       : { model: S.tts.model || "tts-1", input: said, voice: (fem ? S.tts.voice : (S.tts.voice_m || S.tts.voice)) || "alloy", persona: persona().id || "", response_format: "mp3" };
@@ -2959,7 +2959,7 @@ async function closeCallFirst(who) {
     again = clLoad().people.find(x => x.pid === lastClose.pid) || null;
   }
   const p = again || (clLoad().people.length && name && !/^(?:ещ[её]\s+раз|снова|опять|обратно)$/.test(name) ? clMatch(name, clLoad().people, true) : null);
-  if (!p || !(p.devs || []).length || !window.DewiarCall) return null;
+  if (!p || !(p.devs || []).length || !window.AIHelpCall) return null;
   const vid = video || (again ? lastClose.video : false);
   try { await clCall(p.pid, vid); lastClose = { pid: p.pid, video: vid, at: Date.now() }; return { ok: true, final: true, text: `${vid ? "Видеозвонок" : "Звоню"} через ai_help: ${p.name}.` }; }
   catch (e) { return { ok: false, final: true, text: e.message }; }
@@ -4291,7 +4291,7 @@ $("#who").onclick = () => {
   if ($("#p-new")) $("#p-new").onclick = () => personaEditor("");
   $$("#plist .pi").forEach(b => {
     const p = PERSONAS.find(x => x.id === b.dataset.id);
-    const e = new DewiarEntity($("canvas", b), { style: p.avatar && p.style !== "aura" ? "photo" : p.style, color: p.color, image: p.avatar || null, plate: true, ring: false });
+    const e = new AIHelpEntity($("canvas", b), { style: p.avatar && p.style !== "aura" ? "photo" : p.style, color: p.color, image: p.avatar || null, plate: true, ring: false });
     e.set({ state: "idle" }); pEnts.push(e);
     b.onclick = () => { S.persona = p.id; saveS(); applyPersona(); closeSheets(); showYou(""); showBot(`Теперь отвечает ${p.name}.`); say(`Привет! Это ${p.name}.`); };
   });
@@ -4303,9 +4303,9 @@ $("#who").onclick = () => {
 $("#b-hist").onclick = () => {
   const h = history.slice(-40);
   $("#hlist").innerHTML = h.length ? h.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}">${m.role === "user" ? `<div>${esc(m.content)}</div>`
-      : `<div class="ans">${mdAnswer(m.content)}${m.img && window.DewiarRich ? DewiarRich.gallery(m.img) : ""}</div>`}${m.role !== "user" && m.who ? `<small>${esc((PERSONAS.find(p => p.id === m.who) || {}).name || "")}</small>` : ""}</div>`).join("")
+      : `<div class="ans">${mdAnswer(m.content)}${m.img && window.AIHelpRich ? AIHelpRich.gallery(m.img) : ""}</div>`}${m.role !== "user" && m.who ? `<small>${esc((PERSONAS.find(p => p.id === m.who) || {}).name || "")}</small>` : ""}</div>`).join("")
     : `<div class="empty">Разговор пуст. Нажмите микрофон и спросите что-нибудь.</div>`;
-  if (window.DewiarRich) DewiarRich.diagrams($("#hlist"));
+  if (window.AIHelpRich) AIHelpRich.diagrams($("#hlist"));
   wirePics($("#hlist"));
   openSheet("#sh-hist"); setTimeout(() => $("#sh-hist").scrollTop = 1e6, 50);
 };
@@ -5069,15 +5069,15 @@ $("#b-soul").onclick = () => { renderSoul(); openSheet("#sh-soul"); syncSoon(); 
    не играет в фоне, рекорды игра хранит сама). Выключено в «Возможностях» — ни значка, ни листа. */
 const ARC = "arcade/";
 function playShelf() {
-  if (!window.DewiarArcade) return;
+  if (!window.AIHelpArcade) return;
   $("#play-body").innerHTML = `<p class="hint" style="margin:0 2px 12px">Игры на пару минут — касаниями, свайпами или с геймпада. Скажите «Лира, давай поиграем» — откроется эта полка.</p>`
-    + `<div class="shelf">${DewiarArcade.html(ARC, { phone: true })}</div>`;
+    + `<div class="shelf">${AIHelpArcade.html(ARC, { phone: true })}</div>`;
   $$("#play-body .ag").forEach(b => b.onclick = () => gameOpen(b.dataset.game));
 }
 function playOpen(game) {
   if (!feat("games")) { toast("«Досуг» выключен — включить: «Настройки» → «Ещё» → «Возможности»", 4000); return false; }
   playShelf(); openSheet("#sh-play");
-  const g = game && window.DewiarArcade && DewiarArcade.find(game);
+  const g = game && window.AIHelpArcade && AIHelpArcade.find(game);
   if (g && g.pc) toast(`«${g.name}» — пока только на компьютере: телефону эта игра тяжела`, 4500);
   else if (g) gameOpen(game);
   return true;
@@ -5085,7 +5085,7 @@ function playOpen(game) {
 const gameOn = () => !$("#gameov").hidden;
 function gameOpen(id) {
   if (state !== "idle") interrupt();                        // игра на весь экран — голос и прослушивание замолкают
-  const f = $("#gamef"); f.src = DewiarArcade.url(ARC, id) + "?phone=1" + (document.body.classList.contains("light") ? "&light=1" : "");   // phone — без скруглений, кнопка «во весь экран»
+  const f = $("#gamef"); f.src = AIHelpArcade.url(ARC, id) + "?phone=1" + (document.body.classList.contains("light") ? "&light=1" : "");   // phone — без скруглений, кнопка «во весь экран»
   $("#gameov").hidden = false; closeSheets();
 }
 function gameClose(toShelf = true) {
@@ -6210,9 +6210,9 @@ function refPeer(x) {                         // друг в «Близких» 
 const refState = (x) => x.paid ? "засчитан ✓" : x.why === "same" ? "не засчитан: тот же интернет или устройство" : x.why === "topup" ? "засчитается после его первого пополнения"
   : x.why === "cap" ? "засчитается в следующем месяце — лимит наград" : `пользуется ${+x.days || 0} из ${+x.need || 0} дн.`;
 function refRow(x, key, sub) {
-  const q = refPeer(x), col = window.DewiarRefNet ? DewiarRefNet.color(x.name) : clCol(x.name);   // цвет — как у звезды в созвездии
+  const q = refPeer(x), col = window.AIHelpRefNet ? AIHelpRefNet.color(x.name) : clCol(x.name);   // цвет — как у звезды в созвездии
   const act = q.pid ? `<button class="ib soft" data-w="${esc(q.pid)}" title="Написать"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z"/></svg></button>`
-      + (q.devs && window.DewiarCall ? `<button class="ib soft" data-c="${esc(q.pid)}" title="Позвонить"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>` : "")
+      + (q.devs && window.AIHelpCall ? `<button class="ib soft" data-c="${esc(q.pid)}" title="Позвонить"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>` : "")
     : q.offered ? `<em class="rfw">ждём ответа</em>` : `<button class="btn rfo" data-o="${esc(x.rid)}">Позвать в Близкие</button>`;
   return `<div class="rfp ${refSel === key ? "cur" : ""}" data-k="${key}"><i class="clava" style="--c:${col}">${esc((q.name || "?")[0].toUpperCase())}</i>
     <span><b>${esc(q.name)}</b><small>${sub}</small></span>${act}</div>`;
@@ -6235,9 +6235,9 @@ function refDraw(calm) {
     ${list.length && d.opened > list.length ? `<p class="hint" style="margin:6px 4px 0">${esc(refOpened(d))}</p>` : ""}
     <p class="hint" style="margin:10px 4px">Переписываться и созваниваться можно с теми, кого пригласили вы, и с тем, кто пригласил вас, — когда оба согласны: «Позвать в Близкие».</p>
     ${d.can_use ? `<details class="more" style="margin:4px 2px 0"><summary>Есть код приглашения?</summary><div class="row2" style="margin-top:6px"><input id="ref-code" placeholder="6 знаков" autocapitalize="characters" style="flex:1;padding:12px 14px;border-radius:14px;border:0;background:var(--field)"><button class="btn p" id="ref-use">Ввести</button></div><div class="res" id="ref-res"></div></details>` : ""}`;
-  if (window.DewiarRefNet) {
+  if (window.AIHelpRefNet) {
     const net = Object.assign({}, d, { invited: list.map(x => { const q = refPeer(x); return Object.assign({}, x, { label: q.name, close: q.pid }); }) });
-    DewiarRefNet.render($("#rf-net"), net, { big: true, calm, me: (S.user_name || "Вы").slice(0, 7), by: d.by ? refPeer(d.by).name : "", sel: refSel,
+    AIHelpRefNet.render($("#rf-net"), net, { big: true, calm, me: (S.user_name || "Вы").slice(0, 7), by: d.by ? refPeer(d.by).name : "", sel: refSel,
       seenKey: "dw_refnet_seen_big", onPick: (i) => { refSel = refSel === i ? null : i; refDraw(true); const r = $(`.rfp[data-k="${i}"]`); if (r) r.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
   }
   $$(".rfp").forEach(r => r.onclick = (e) => { if (e.target.closest("button")) return; const k = r.dataset.k === "by" ? "by" : +r.dataset.k; refSel = refSel === k ? null : k; refDraw(true); });
@@ -6804,7 +6804,7 @@ async function checkUpdate(manual) {
   const r = $("#upd-res");
   try {
     const d = JSON.parse((await http("GET", UPD_URL, { timeout: 10000 })).body || "{}"), a = d.android;
-    const newer = a && cmpVer(a.version, JSON.parse(D.info() || "{}").version || "0") > 0;
+    const newer = d.name === "ai_help" && a && cmpVer(a.version, JSON.parse(D.info() || "{}").version || "0") > 0;
     if (newer) {
       const hands = typeof D.handsState === "function" && D.handsState() !== "none";     // стоит версия с «руками» — и обновляем её
       const url = UPD_URL.replace(/latest\.json$/, hands && a.hands_apk ? a.hands_apk : a.apk);
@@ -6997,7 +6997,7 @@ function handleIntent(e) {
    QR-кодом и ссылкой; ссылка dewiar://close?t=… (с download.php?close=…) — «Принять приглашение от …?». */
 const CLH_MAX = 300;
 let CLS = null, clCur = "", clTimer = 0, clBusy = false, clFiles = [], clFast = false;
-const DC = () => window.DewiarCrypto;
+const DC = () => window.AIHelpCrypto;
 function clLoad() {
   if (CLS) return CLS;
   try { CLS = JSON.parse(fileGet("close.json") || "{}") || {}; } catch (e) { CLS = {}; }
@@ -7335,7 +7335,7 @@ function clTransport(p) {
   };
 }
 async function clCall(who, video) {
-  if (!window.DewiarCall) throw new Error("звонки здесь не поддерживаются");
+  if (!window.AIHelpCall) throw new Error("звонки здесь не поддерживаются");
   const p = clPerson(who);
   if (!(p.devs || []).length) throw new Error(`У ${p.name} ai_help ещё не открывался — позвонить пока нельзя.`);
   if (!(await needPerm("android.permission.RECORD_AUDIO"))) throw new Error("нужен доступ к микрофону");
@@ -7344,23 +7344,23 @@ async function clCall(who, video) {
   closeSheets();
   // открытый признак «звонят» (без содержимого): у близкого с закрытым приложением служба CloseLive зазвонит сразу
   clReq("POST", "/close/send", { to: p.pid, kind: "ring", env: { v: 0, video: !!video } }).catch(() => { });
-  await DewiarCall.start({ role: "caller", peer: { pid: p.pid, name: p.name, color: clCol(p.pid) }, video: !!video, transport: clTransport(p) });
+  await AIHelpCall.start({ role: "caller", peer: { pid: p.pid, name: p.name, color: clCol(p.pid) }, video: !!video, transport: clTransport(p) });
   return p;
 }
 let clAutoAnswer = null;
 function clCallPrep() { try { stopListen(); } catch (e) { } try { D.radioPause(); } catch (e) { } try { D.stopSpeak(); } catch (e) { } }
 function clSig(peer, name, s) {
-  if (!window.DewiarCall) return;
+  if (!window.AIHelpCall) return;
   const p = clLoad().people.find(x => x.pid === peer); if (!p) return;
-  DewiarCall.signal(peer, s, {
+  AIHelpCall.signal(peer, s, {
     ring: async (r) => {
       if (document.hidden) D.notify("📞 " + p.name + (r.video ? " — видеозвонок" : " звонит"), "Откройте ai_help, чтобы ответить");
       clCallPrep(); closeSheets();
       if (r.video && !D.has("android.permission.CAMERA")) await needPerm("android.permission.CAMERA");
       if (!D.has("android.permission.RECORD_AUDIO")) await needPerm("android.permission.RECORD_AUDIO");
-      await DewiarCall.start({ role: "callee", peer: { pid: p.pid, name: p.name, color: clCol(p.pid) }, video: !!r.video, call: r.call, offer: r.sdp, transport: clTransport(p) });
+      await AIHelpCall.start({ role: "callee", peer: { pid: p.pid, name: p.name, color: clCol(p.pid) }, video: !!r.video, call: r.call, offer: r.sdp, transport: clTransport(p) });
       // нажали «Ответить» на уведомлении звонка (приложение было закрыто) — отвечаем сразу
-      if (clAutoAnswer && clAutoAnswer.pid === p.pid && Date.now() < clAutoAnswer.until && DewiarCall.accept) { clAutoAnswer = null; DewiarCall.accept(); }
+      if (clAutoAnswer && clAutoAnswer.pid === p.pid && Date.now() < clAutoAnswer.until && AIHelpCall.accept) { clAutoAnswer = null; AIHelpCall.accept(); }
     },
     busy: (r) => clSend(peer, "", [], "sig", { s: { type: "busy", call: r.call } }).catch(() => { }),
   });
@@ -7382,10 +7382,10 @@ function scanChime() {                            // «нашёл!»: искра
   try { D.vibrate(25); } catch (e) { }
 }
 async function scanCode() {
-  if (!window.DewiarCodes || !window.ZXing) { toast("Сканер здесь недоступен"); return; }
+  if (!window.AIHelpCodes || !window.ZXing) { toast("Сканер здесь недоступен"); return; }
   if (!(await needPerm("android.permission.CAMERA"))) { showBot("Для сканера нужен доступ к камере.", "err"); return; }
   closeSheets(); try { stopListen(); } catch (e) { }
-  DewiarCodes.scan({ title: "Наведите на код", sub: "QR, штрихкод, Data Matrix, печать ai_help", onError: (m) => showBot("Сканер: " + m, "err"),
+  AIHelpCodes.scan({ title: "Наведите на код", sub: "QR, штрихкод, Data Matrix, печать ai_help", onError: (m) => showBot("Сканер: " + m, "err"),
     onResult: (txt, fmt) => { scanChime(); scanResult(txt, fmt); } });
 }
 function scanResult(txt, format) {
@@ -7504,7 +7504,7 @@ function clRender() {
     const h = st.hist[p.pid] || [];
     box.innerHTML = `<div class="clh"><button class="ib soft" id="cl-back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>${clAvaH(p.pid, p.name, p.face)}
         <div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${p.about ? esc(p.about) + " · " : ""}${(p.devs || []).length ? "сообщения шифруются" : "ещё не открывал ai_help"}</small></div>
-        ${(p.devs || []).length && window.DewiarCall ? `<button class="ib soft" id="cl-call" title="Позвонить"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
+        ${(p.devs || []).length && window.AIHelpCall ? `<button class="ib soft" id="cl-call" title="Позвонить"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
           <button class="ib soft" id="cl-vcall" title="Видеозвонок"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg></button>` : ""}
         ${h.length ? `<button class="ib soft" id="cl-wipe" title="Очистить переписку" aria-label="Очистить переписку"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/></svg></button>` : ""}</div>
       <div class="clmsgs" id="cl-msgs">${h.map((m, i) => `<div class="clm ${m.out ? "out" : ""}${m.rx && (m.rx.me || m.rx.them) ? " rx" : ""}${clEmoOnly(m.t) ? " emo" : ""}" data-i="${i}">${m.t ? `<div>${esc(m.t)}</div>` : ""}${(m.f || []).map((f, j) => `<button class="clf" data-i="${i}" data-j="${j}"><svg viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/></svg><span>${esc(f.name)}</span><small>${f.saved ? "сохранён" : clKb(f.size || 0)}</small></button>`).join("")}<time>${clTime(m.ts)}${clTick(m, p.pid)}</time>${m.rx && (m.rx.me || m.rx.them) ? `<span class="clrx">${esc([m.rx.them, m.rx.me].filter(Boolean).join(""))}</span>` : ""}</div>`).join("")
@@ -7549,7 +7549,7 @@ function clRender() {
         <button class="clface add" id="cl-add"><i class="clava">+</i><span>Добавить</span></button></div>`
     + (st.people.length ? st.people.map(x => `<div class="clp" data-pid="${esc(x.pid)}">${clAvaH(x.pid, x.name, x.face)}
         <span><b>${esc(x.name)}</b><small>${last(x)}</small></span>${st.unread[x.pid] ? `<em>${st.unread[x.pid]}</em>` : ""}
-        ${(x.devs || []).length && window.DewiarCall ? `<button class="ib soft" data-call="${esc(x.pid)}" title="Позвонить">${PH}</button><button class="ib soft" data-vcall="${esc(x.pid)}" title="Видеозвонок">${VI}</button>` : ""}</div>`).join("")
+        ${(x.devs || []).length && window.AIHelpCall ? `<button class="ib soft" data-call="${esc(x.pid)}" title="Позвонить">${PH}</button><button class="ib soft" data-vcall="${esc(x.pid)}" title="Видеозвонок">${VI}</button>` : ""}</div>`).join("")
       : `<div class="card"><b>Пока никого</b><p class="hint" style="margin:4px 0 0">Нажмите «Пригласить» — покажите близкому печать ai_help или отправьте ссылку. Потом говорите: «напиши маме, что я задержусь», «позвони маме по видео».</p></div>`)
     + `<div id="cl-invbox"></div>`
     + (inv && !clInvOpen ? `<button class="btn w clinvrow" id="cl-inv-show">Ссылка-приглашение действует до ${new Date(inv.expires * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} — показать печать</button>` : "")
@@ -7650,7 +7650,7 @@ async function clInviteOpen() {
 function clInvShow(d) {
   const box = $("#cl-invbox"); if (!box) return;
   const code = String(d.link || "").split("&from=")[0];          // в коде — короткая ссылка (без имени): код чище и легче читается
-  const seal = window.DewiarCodes && window.ZXing ? DewiarCodes.seal(code) : "";
+  const seal = window.AIHelpCodes && window.ZXing ? AIHelpCodes.seal(code) : "";
   box.innerHTML = `<div class="card clinv"><div class="clqr ${seal ? "seal" : ""}" id="cl-code">${seal || (typeof qrcode === "function" ? clQr(code) : "")}</div>
     <p class="hint" style="margin:8px 0">Покажите печать близкому: в ai_help — «Сканер» в «Близких», без ai_help — Google Lens. Или отправьте ссылку. Одна ссылка — для всех, кого зовёте, 7 дней; поэтому отправляйте её только своим.</p><p class="hint cllinks">${seal ? `<a href="#" id="cl-code-qr">Обычный QR</a>` : ""}<a href="#" id="cl-renew">Новая ссылка</a></p>
     <div class="row2"><button class="btn p" id="cl-share" style="flex:1">Отправить</button><button class="btn" id="cl-copy" style="flex:1">Копировать</button><button class="btn" id="cl-inv-hide" style="flex:1">Скрыть</button></div></div>`;
@@ -8035,7 +8035,7 @@ function radCard() {
   }
   const o = radPeople().find(x => x.p.pid === radSel && x.km != null);
   if (!o) { box.innerHTML = `<p class="hint rad-empty">Пока никто из близких не показал вам, где он. Покажите себя — и позовите их на радар.</p>`; return; }
-  const p = o.p, stale = Date.now() - o.g.ts > RAD_STALE, call = (p.devs || []).length && window.DewiarCall;
+  const p = o.p, stale = Date.now() - o.g.ts > RAD_STALE, call = (p.devs || []).length && window.AIHelpCall;
   box.innerHTML = `<div class="rad-sel" style="--c:${clCol(p.pid)}"><div class="h"><i class="clava">${esc((p.name || "?")[0].toUpperCase())}</i>
       <div><b>${esc(p.name)}</b><small>${stale ? "последний раз — " + radAgo(o.g.ts) : "обновлено " + radAgo(o.g.ts)}</small></div></div>
     <div class="rad-dist"><strong>${o.g.acc > 500 && o.km >= 0.05 ? "≈ " : ""}${radKm(o.km)}</strong><em>${o.km < 0.05 ? "совсем рядом" : radDir(o.deg)}</em>

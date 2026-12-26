@@ -32,7 +32,7 @@ tmp = Path(tempfile.mkdtemp())
 js = tmp / "t.js"
 js.write_text("global.window = {};\n" + (ROOT / "ui/assets/speechnorm.js").read_text(encoding="utf-8")
               + "\nconst P = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));\n"
-              + "console.log(JSON.stringify(P.map(([t, l]) => window.DewiarSpeech.norm(t, l))));\n", encoding="utf-8")
+              + "console.log(JSON.stringify(P.map(([t, l]) => window.AIHelpSpeech.norm(t, l))));\n", encoding="utf-8")
 cases = [[p, lat] for p in PHRASES for lat in (True, False)]
 (tmp / "p.json").write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")
 if not shutil.which("node"):
@@ -54,7 +54,7 @@ ok(speech_norm("22 сентября 2026") == "двадцать второе с�
    and speech_norm("18 С") == "восемнадцать градусов Цельсия."
    and speech_norm("10,5") == "десять и пять десятых.", "год, градусы Цельсия и десятичная дробь читаются по смыслу")
 app = (ROOT / "android/assets/www/app.js").read_text(encoding="utf-8")
-ok("DewiarSpeech" in app and "speechnorm.js" in (ROOT / "android/assets/www/index.html").read_text(encoding="utf-8")
+ok("AIHelpSpeech" in app and "speechnorm.js" in (ROOT / "android/assets/www/index.html").read_text(encoding="utf-8")
    and "speechnorm.js" in (ROOT / "android/tools/www_assemble.sh").read_text(encoding="utf-8"), "телефон: голосу сервера — уже словами")
 import tts as TT  # noqa: E402 — компьютер: ответ из одних цифр («14:10») тоже словами перед голосом сервера
 seen = {}

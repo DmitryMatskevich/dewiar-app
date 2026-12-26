@@ -250,5 +250,5 @@ pre[data-mmd="bad"]{border-left:3px solid rgba(255,143,166,.7)}
 .dw-credit{grid-column:1/-1;font-size:11px;opacity:.6}`;
   (document.head || document.documentElement).appendChild(css);
 
-  window.DewiarRich = { diagrams, gallery, isDiagram, KW };
+  window.AIHelpRich = { diagrams, gallery, isDiagram, KW };
 })();

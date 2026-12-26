@@ -1,6 +1,6 @@
 /* ai_help в браузере (веб-версия, dewiar.pro/dwrapp/web/): тот же интерфейс, что у Android (android/assets/www/app.js),
    а вместо Bridge.java — возможности браузера. 19.10: «iPhone», «MacBook», «не хочу ставить на каждый компьютер» —
-   один путь для всех. Загружается ДО app.js: app.js берёт заглушку браузера и отдаёт её сюда (window.DewiarWeb) —
+   один путь для всех. Загружается ДО app.js: app.js берёт заглушку браузера и отдаёт её сюда (window.AIHelpWeb) —
    здесь настоящие слух (Web Speech или запись для сервера), голос (speechSynthesis и голос сервера по очереди),
    напоминания (пока вкладка открыта + уведомление), радио (<audio>), ссылки. Чего браузер не умеет (звонки, SMS,
    фонарик, громкость, чужие приложения) — честно «нет»: app.js убирает эти инструменты у модели (D.web).
@@ -245,7 +245,7 @@
     window.DEWIAR_CLOUD_URL = window.DEWIAR_CLOUD_URL || new URL("../cloud.php", location.href).href;
   }
 
-  window.DewiarWeb = function (stub) {
+  window.AIHelpWeb = function (stub) {
     const has = (n) => /RECORD_AUDIO|CAMERA|LOCATION/.test(n) ? true : /POST_NOTIFICATIONS/.test(n) ? ("Notification" in window && Notification.permission === "granted") : false;
     return Object.assign(stub, {
       mock: false, web: true,

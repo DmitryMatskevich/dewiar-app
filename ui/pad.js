@@ -637,13 +637,13 @@ const ARC = "assets/arcade/";
 let GAMES_ON = true;
 function gamesOn(f) { GAMES_ON = !(f && f.games === false); $("#b-play").hidden = !GAMES_ON; if (!GAMES_ON && document.body.classList.contains("play")) padMode("notes"); }
 function shelfDraw() {
-  if (!window.DewiarArcade) return;
-  $("#shelf").innerHTML = DewiarArcade.html(ARC) + '<p class="tip">Стрелки или WASD — движение, пробел — действие, P — пауза, M — музыка. Геймпад подключается сам.</p>';
+  if (!window.AIHelpArcade) return;
+  $("#shelf").innerHTML = AIHelpArcade.html(ARC) + '<p class="tip">Стрелки или WASD — движение, пробел — действие, P — пауза, M — музыка. Геймпад подключается сам.</p>';
   $$("#shelf .ag").forEach(b => { b.onclick = () => gameOpen(b.dataset.game); });
 }
 function gameOpen(id) {
   const f = $("#game"), light = document.body.classList.contains("light");
-  f.src = DewiarArcade.url(ARC, id) + (light ? "?light=1" : "");
+  f.src = AIHelpArcade.url(ARC, id) + (light ? "?light=1" : "");
   $("#play").classList.add("in");
   f.onload = () => { try { f.focus(); f.contentWindow.focus(); const c = f.contentDocument && f.contentDocument.querySelector("canvas"); if (c) c.focus(); } catch (e) { } };
 }
@@ -665,5 +665,5 @@ window.addEventListener("message", (e) => { if (!e.data || e.source !== $("#game
   else if (e.data.arcade === "full") padFull(!!e.data.on); });
 $("#b-play").onclick = () => padMode("play");
 $("#b-notes").onclick = () => padMode("notes");
-window.padGame = (id) => { padMode("play"); if (id && window.DewiarArcade && DewiarArcade.find(id) && GAMES_ON) gameOpen(id); };
+window.padGame = (id) => { padMode("play"); if (id && window.AIHelpArcade && AIHelpArcade.find(id) && GAMES_ON) gameOpen(id); };
 if (Q.get("mode") === "play") padGame(Q.get("game") || "");

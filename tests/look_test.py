@@ -35,7 +35,7 @@ with sync_playwright() as p:
 window.E = {{}}; window.cnt = {{}};
 for (const fx of ["bars", "pulse", "wave"]) for (const tone of ["mono", "color"]) {{
   const c = document.createElement("canvas"); c.style.cssText = "width:160px;height:160px"; document.body.appendChild(c);
-  const id = fx + "-" + tone, e = new DewiarEntity(c, {{ style: "photo", color: "#B78CFF", image: null, plate: false, tone, fx }});   // без фото: холст не «заражён» file://
+  const id = fx + "-" + tone, e = new AIHelpEntity(c, {{ style: "photo", color: "#B78CFF", image: null, plate: false, tone, fx }});   // без фото: холст не «заражён» file://
   const ctx = c.getContext("2d"), st = ctx.stroke.bind(ctx); cnt[id] = 0; ctx.stroke = (...a) => {{ cnt[id]++; return st(...a); }};
   e.set({{ state: "speaking", level: .6 }}); E[id] = e;
 }}

@@ -47,7 +47,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto((www / "index.html").as_uri()); pg.wait_for_timeout(1200)
     r = pg.evaluate("""async () => {
-      window.DewiarCall = {}; const calls = [], sends = [];
+      window.AIHelpCall = {}; const calls = [], sends = [];
       clCall = async (pid, video) => { calls.push([pid, !!video]); };                                   // eslint-disable-line
       clSend = async (pid, text) => { sends.push([pid, text]); return { to: pid }; };                 // eslint-disable-line
       const st = clLoad(); st.people = [{ pid: "p1", name: "Людмила Исаева", devs: [{ dev: "d" }] }, { pid: "p2", name: "Андрей", devs: [{ dev: "d" }] },

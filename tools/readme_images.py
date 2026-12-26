@@ -195,7 +195,7 @@ def page(ps):
 const PS = {data};
 window.ents = [];
 document.querySelectorAll("canvas[data-style]").forEach(c => {{
-  const e = new DewiarEntity(c, {{ style: c.dataset.style, color: c.dataset.color }});
+  const e = new AIHelpEntity(c, {{ style: c.dataset.style, color: c.dataset.color }});
   e.set({{ state: "speaking", level: .45 }}); window.ents.push(e);
 }});
 </script></body></html>"""
@@ -249,7 +249,7 @@ body {{ margin: 0; background: transparent; display: flex; flex-wrap: wrap; gap:
 .f {{ width: 120px; height: 120px; border-radius: 50%; overflow: hidden; background: #050508; }}
 .f img, .f canvas {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 </style></head><body>{cells}<script src="entities.js"></script><script>
-window.ents = [...document.querySelectorAll("canvas")].map(c => {{ const e = new DewiarEntity(c, {{ style: c.dataset.style, color: c.dataset.color }}); e.set({{ state: "speaking", level: .45 }}); return e; }});
+window.ents = [...document.querySelectorAll("canvas")].map(c => {{ const e = new AIHelpEntity(c, {{ style: c.dataset.style, color: c.dataset.color }}); e.set({{ state: "speaking", level: .45 }}); return e; }});
 </script></body></html>""", encoding="utf-8")
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:

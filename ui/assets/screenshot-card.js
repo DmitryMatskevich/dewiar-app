@@ -91,7 +91,7 @@
     const image = document.createElement('img'); image.className = 'ss-image'; image.src = value.url; image.alt = value.title;
     const open = document.createElement('button'); open.type = 'button'; open.className = 'ss-open'; open.setAttribute('aria-label', 'Открыть исходный снимок экрана'); open.title = 'Открыть снимок экрана'; open.dataset.ssOpen = value.id;
     open.append(image);
-    open.onclick = async () => { open.disabled = true; try { await DewiarCapture.openImage(value); } catch (e) { status.textContent = e.message || String(e); } finally { open.disabled = false; } };
+    open.onclick = async () => { open.disabled = true; try { await AIHelpCapture.openImage(value); } catch (e) { status.textContent = e.message || String(e); } finally { open.disabled = false; } };
     const status = document.createElement('div'); status.className = 'ss-status'; status.setAttribute('role', 'status');
     status.textContent = value.note_path ? 'В заметках' : value.status === 'error' ? 'Распознать текст не удалось; изображение сохранено.' : '';
     const actions = document.createElement('div'); actions.className = 'ss-actions';
@@ -172,5 +172,5 @@
       image:attachment.path, url:attachment.thumb, message_text:item.text || '', note_path:attachment.note_path || ''} : null;
   }
   core.on('visual_changed', data => document.querySelectorAll('[data-screenshot-id]').forEach(node=>node.visualUpdate?.(data)));
-  window.DewiarScreenshots = {card, fromMessage};
+  window.AIHelpScreenshots = {card, fromMessage};
 })();

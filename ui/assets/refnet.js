@@ -3,7 +3,7 @@
    кольцо дней (days из need), засчитали — звезда золотая и вам талеры; маленькие спутники — те, кого пригласил уже он
    сам. Сверху — звание по числу засчитанных друзей и сколько до следующего. Новая золотая звезда с прошлого раза —
    вспышка (что уже видели — в localStorage, ключ seenKey).
-   DewiarRefNet.render(el, d, {me, seenKey, big, by, sel, onPick}) — d как у cloud.php ?p=/ref: {invited: [{name, days, need,
+   AIHelpRefNet.render(el, d, {me, seenKey, big, by, sel, onPick}) — d как у cloud.php ?p=/ref: {invited: [{name, days, need,
    paid, sub, label?, close?}], earned, bonus, days}. Всё рисуется SVG без внешних файлов; цвета — свои (ночное небо в любой теме).
    big — раздел «Рефералы»: звёзды крупнее, под ними имена (label — имя из «Близких», если друг уже там), туманность и мерцание,
    сверху — звезда того, кто позвал вас (by — его имя); звезду можно нажать: onPick(i) или onPick("by"), sel — выбранная, calm — перерисовка без появления звёзд заново. */
@@ -161,5 +161,5 @@
   }
 
   // цвет звезды друга — тот же и в списке рядом (по имени от сервера)
-  root.DewiarRefNet = { render, RANKS, color: (name) => COLORS[hash(name) % COLORS.length] };
+  root.AIHelpRefNet = { render, RANKS, color: (name) => COLORS[hash(name) % COLORS.length] };
 })(typeof window !== "undefined" ? window : globalThis);

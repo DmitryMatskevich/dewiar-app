@@ -834,12 +834,12 @@
     destroy() { this.dead = true; }
   }
 
-  window.DewiarEntity = Entity;
-  window.DewiarStyles = Object.keys(STYLES);
+  window.AIHelpEntity = Entity;
+  window.AIHelpStyles = Object.keys(STYLES);
 })();
 </script>
 <script>
-  const mark = new DewiarEntity(document.getElementById("dewiar"), { style: "aura", color: "#86B6F2", ring: false });
+  const mark = new AIHelpEntity(document.getElementById("dewiar"), { style: "aura", color: "#86B6F2", ring: false });
   const cv = document.getElementById("dewiar");
   cv.addEventListener("mouseenter", () => mark.set({ state: "speaking", level: 0.45 }));
   cv.addEventListener("mouseleave", () => mark.set({ state: "idle", level: 0 }));

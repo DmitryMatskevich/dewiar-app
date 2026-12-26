@@ -42,7 +42,7 @@ else:
     js = (ROOT / "ui/assets/closecrypto.js").read_text(encoding="utf-8")
     pyenv = json.dumps(C.encrypt_for({"t": "из Python", "n": 5}, A_PRIV, "pc", {"phone": C.x25519(B_PRIV, C.BASE)}))
     script = js + r"""
-const D = globalThis.DewiarCrypto, hx = (s) => Uint8Array.from(s.match(/../g).map(h => parseInt(h, 16))), xh = (b) => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const D = globalThis.AIHelpCrypto, hx = (s) => Uint8Array.from(s.match(/../g).map(h => parseInt(h, 16))), xh = (b) => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
 const out = {};
 out.rfc = xh(D.x25519(hx(V1[0]), hx(V1[1])));
 out.sha = xh(D.sha256(D.utf8("abc")));

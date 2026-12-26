@@ -1,6 +1,6 @@
 /* Живые облики персонажей: каждая «сущность» рисует свой стиль на canvas, реагируя на состояние
    (idle/listening/thinking/speaking/muted/offline) и громкость 0…1 (микрофон или собственный голос).
-   new DewiarEntity(canvas, {style, color, image, ring, plate}) → .set({state, level}), .configure(...), .destroy();
+   new AIHelpEntity(canvas, {style, color, image, ring, plate}) → .set({state, level}), .configure(...), .destroy();
    снаружи можно выставить .paused (не рисовать), .vinyl = название станции (в покое — пластинка),
    .calm (реже кадры: созвон, мало памяти), .lite (лёгкий режим телефона: ~20 кадров/с), .still (в покое — неподвижный кадр, для страниц со многими обликами),
    .bold/.thick (плотнее линии — для иконки приложения).
@@ -1351,6 +1351,6 @@
     destroy() { this.dead = true; }
   }
 
-  window.DewiarEntity = Entity;
-  window.DewiarStyles = Object.keys(STYLES);
+  window.AIHelpEntity = Entity;
+  window.AIHelpStyles = Object.keys(STYLES);
 })();

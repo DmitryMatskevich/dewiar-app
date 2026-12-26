@@ -124,5 +124,5 @@
     updates.set(input,update);
     input.addEventListener('input',update);input.addEventListener('paste',()=>setTimeout(update,0));update();
   }
-  window.DewiarLinks={urlsOnly,card,bind,fromMessage,refresh:input=>updates.get(input)?.()};
+  window.AIHelpLinks={urlsOnly,card,bind,fromMessage,refresh:input=>updates.get(input)?.()};
 })();

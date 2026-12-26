@@ -1,7 +1,7 @@
 /* Студия ai_help, раздел «Персонажи»: карточки личностей, галерея специалистов, редактор (имя, слова вызова, характер,
    облик или фото, голос, базы знаний сайта ai_help).
    Команды ядра: persona_set, persona_save, persona_delete, gallery, gallery_add, rag_scope, voice_test; список личностей
-   приходит в hello и событии personas (ai_help.js) и рисуется renderPersonas(). Облики — DewiarEntity (assets/entities.js);
+   приходит в hello и событии personas (ai_help.js) и рисуется renderPersonas(). Облики — AIHelpEntity (assets/entities.js);
    у каждого свой цикл анимации — перед перерисовкой старые destroy(), иначе циклы копятся.
    Файлы студии подключаются по порядку из ui/settings.html и делят одну глобальную область; при загрузке здесь создаётся
    только облик предпросмотра (pv). S_voices, S_fx (ai_help.js), vkSpeakers (brain.js), startCalib (connect.js) нужны
@@ -18,7 +18,7 @@ function renderPersonas() {
     c.innerHTML = `${p.id === active ? '<span class="tag">активен</span>' : ""}<button class="btn small edit">Изменить</button><div class="disc"><canvas></canvas></div><h3></h3>${p.role ? '<span class="role"></span>' : ""}<p></p><ul class="sk"></ul>`;
     $("h3", c).textContent = p.name; $("p", c).textContent = p.tagline || ""; if (p.role) $(".role", c).textContent = p.role;
     (p.skills || []).slice(0, 4).forEach(t => { const li = document.createElement("li"); li.textContent = t; $("ul.sk", c).appendChild(li); });
-    const e = new DewiarEntity($("canvas", c), { style: p.avatar_url && p.style !== "aura" ? "photo" : p.style, color: p.color, image: p.avatar_url || null, live: p.live || "", still: true });
+    const e = new AIHelpEntity($("canvas", c), { style: p.avatar_url && p.style !== "aura" ? "photo" : p.style, color: p.color, image: p.avatar_url || null, live: p.live || "", still: true });
     e.calm = !!stTight; e.set({ state: "idle", level: 0 }); entities.push(e);   // оживает при наведении — иначе десяток анимаций грузит компьютер
     c.onclick = (ev) => { if (ev.target.closest(".edit")) return openEditor(p); core.call("persona_set", { id: p.id }).catch(err => toast(err.message)); };
     c.onkeydown = (ev) => { if (ev.key === "Enter") c.click(); };
@@ -55,14 +55,14 @@ async function loadGallery() {
     const b = $(".gbtn", c); b.textContent = p.installed ? "В команде ✓" : "+ Добавить"; b.className = "btn gbtn" + (p.installed ? "" : " primary");
     b.onclick = async () => { if (p.installed) { core.call("persona_set", { id: p.id }).catch(e => toast(e.message)); return; }
       b.disabled = true; try { await core.call("gallery_add", { id: p.id }); toast(`${p.name} в команде — позовите: «${p.name}, …»`); } catch (e) { toast(e.message); b.disabled = false; } };
-    const e = new DewiarEntity($("canvas", c), { style: p.avatar_url ? "photo" : p.style, color: p.color, image: p.avatar_url || null, live: p.live || "", still: true }); e.calm = !!stTight; e.set({ state: "idle", level: 0 }); galEnts.push(e);
+    const e = new AIHelpEntity($("canvas", c), { style: p.avatar_url ? "photo" : p.style, color: p.color, image: p.avatar_url || null, live: p.live || "", still: true }); e.calm = !!stTight; e.set({ state: "idle", level: 0 }); galEnts.push(e);
     c.onmouseenter = () => e.set({ state: "speaking", level: 0.35 }); c.onmouseleave = () => e.set({ state: "idle", level: 0 });
     g.appendChild(c);
   });
 }
 
 /* редактор */
-let ed = null, pv = new DewiarEntity($("#pv"), { style: "nexus", color: "#8A9BFF" }), styleEnts = [];
+let ed = null, pv = new AIHelpEntity($("#pv"), { style: "nexus", color: "#8A9BFF" }), styleEnts = [];
 function openEditor(p) {
   ed = p ? JSON.parse(JSON.stringify(p)) : { name: "", gender: "female", wake: [], tagline: "", character: "", style: "particles", color: COLORS[Math.floor(Math.random() * COLORS.length)], voice: { piper: "ru_RU-irina-medium", length_scale: 1, remote: "" } };
   ed.avatar_data = null;
@@ -93,7 +93,7 @@ function renderStyles() {
   Object.entries(STYLE_NAMES).forEach(([k, name]) => {
     const b = document.createElement("button"); b.className = ed.style === k && !ed.avatar_data ? "on" : "";
     b.innerHTML = "<canvas></canvas>" + name; $("#e-styles").appendChild(b);
-    const e = new DewiarEntity($("canvas", b), { style: k, color: ed.color, ring: false, still: true }); styleEnts.push(e);
+    const e = new AIHelpEntity($("canvas", b), { style: k, color: ed.color, ring: false, still: true }); styleEnts.push(e);
     b.onclick = () => { ed.style = k; ed.avatar_data = null; ed.avatar_url = ""; ed.avatar = ""; renderStyles(); updatePreview(); };
   });
 }

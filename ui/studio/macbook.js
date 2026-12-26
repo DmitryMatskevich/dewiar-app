@@ -183,7 +183,7 @@
   if (sortName) sortName.addEventListener('click', () => chooseSort('name'));
   if (sortMemory) sortMemory.addEventListener('click', () => chooseSort('memory'));
   if (appsFilter) appsFilter.addEventListener('input', () => { appsQuery = appsFilter.value.trim().toLocaleLowerCase('ru'); renderApplications(); });
-  window.addEventListener('dewiar:studio-page', event => { if (event.detail?.page === 'macbook') load(); });
+  window.addEventListener('ai_help:studio-page', event => { if (event.detail?.page === 'macbook') load(); });
   core.on('hello', () => { if (current()) load(); });
   core.on('voice_command', event => {
     if (current() && event?.action === 'macbook_active_windows') openApplications();

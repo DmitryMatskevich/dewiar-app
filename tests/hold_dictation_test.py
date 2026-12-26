@@ -214,7 +214,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 380, "height": 560})
     pg.on("pageerror", lambda x: errs.append(str(x)))
     pg.add_init_script("""window.__calls = [];
-      window.DewiarCore = null;""")
+      window.AIHelpCore = null;""")
     pg.goto((ROOT / "ui/hud.html").as_uri() + "?token=x&port=1"); pg.wait_for_timeout(800)
     # подменяем связь с ядром: запоминаем вызовы, состояние — «покой»
     pg.evaluate("""() => { core.call = (cmd, args) => { window.__calls.push([cmd, args || {}]); return Promise.resolve(cmd === "hold_end" ? { ok: true } : true); };

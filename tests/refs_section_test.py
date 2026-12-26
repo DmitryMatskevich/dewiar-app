@@ -82,14 +82,14 @@ with sync_playwright() as p:
     pg.goto((tmp / "p.html").as_uri())
     r = pg.evaluate("""(d) => { const a = document.getElementById('a'), picked = [];
       d.invited[0].label = 'Оля'; d.invited[0].close = 'pOla';
-      DewiarRefNet.render(a, d, { big: true, me: 'Миша', by: 'Анна', sel: 1, onPick: (i) => picked.push(i) });
+      AIHelpRefNet.render(a, d, { big: true, me: 'Миша', by: 'Анна', sel: 1, onPick: (i) => picked.push(i) });
       a.querySelector('.hit[data-i="2"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
       a.querySelector('.hit[data-i="by"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       const txt = [...a.querySelectorAll('text')].map(t => t.textContent);
       return [!!a.querySelector('.rn.big'), txt.includes('Оля'), txt.includes('Друг №2'), txt.some(t => t.startsWith('Вас позвал(а) Анна')), picked,
               a.querySelectorAll('circle[fill="#FF7FB6"]').length, a.querySelectorAll('.hit').length, a.querySelectorAll('.tw').length > 5]; }""", D)
     ok(r == [True, True, True, True, [2, "by"], 1, 4, True], f"большое созвездие: имена, «Вас позвал(а)», метка «в Близких», звёзды нажимаются (и с клавиатуры): {r}")
-    r = pg.evaluate("(d) => { DewiarRefNet.render(document.getElementById('a'), d, { big: true, calm: true }); return !!document.querySelector('#a .rn.calm'); }", D)
+    r = pg.evaluate("(d) => { AIHelpRefNet.render(document.getElementById('a'), d, { big: true, calm: true }); return !!document.querySelector('#a .rn.calm'); }", D)
     ok(r, "перерисовка по выбору — без повторного появления звёзд")
     pg.close()
 

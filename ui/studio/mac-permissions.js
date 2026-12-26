@@ -96,7 +96,7 @@
       if (typeof S !== 'undefined') S = result;
     } catch (error) { byId('result').textContent = 'Не удалось сохранить показ настройки: ' + (error.message || error); }
   }
-  window.addEventListener('dewiar:studio-page', event => { requestedPage = event.detail?.page || ''; });
+  window.addEventListener('ai_help:studio-page', event => { requestedPage = event.detail?.page || ''; });
   core.on('hello', data => start(data.settings));
   window.addEventListener('pywebviewready', () => start(typeof S !== 'undefined' ? S : null));
   window.addEventListener('focus', refresh);

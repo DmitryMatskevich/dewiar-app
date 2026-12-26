@@ -27,7 +27,7 @@ with sync_playwright() as p:
         page.route(re.compile('^https?://'),lambda route:route.abort())
         page.add_init_script('window.pywebview={api:new Proxy({},{get:()=>()=>Promise.resolve(true)})}')
         page.goto((ROOT/'ui'/name).as_uri()+'?port=1&mode=card')
-        page.wait_for_function('!!window.DewiarDialogs')
+        page.wait_for_function('!!window.AIHelpDialogs')
         for light in [True,False]:
             page.evaluate('(light)=>{document.body.classList.toggle("light",light);document.documentElement.classList.toggle("st-light",light)}',light)
             if name=='hud.html': page.locator('#b-help').click()

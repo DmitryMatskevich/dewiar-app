@@ -10,7 +10,7 @@
     wrap.append(field); return wrap;
   };
   function open(draft = {}, opts = {}) {
-    if (!window.DewiarDialogs || !window.ask || !window.core?.call) throw Error('Функции создания контакта пока недоступны.');
+    if (!window.AIHelpDialogs || !window.ask || !window.core?.call) throw Error('Функции создания контакта пока недоступны.');
     const content = document.createElement('div');
     const note = document.createElement('p'); note.textContent = opts.source || 'Проверьте данные. ai_help сохранит карточку только после вашего подтверждения.'; content.append(note);
     const grid = document.createElement('div'); grid.className = 'row';
@@ -32,7 +32,7 @@
     const mac = document.createElement('input'); mac.type = 'checkbox'; mac.checked = !!window.api?.()?.contacts_permission;
     macLabel.append(mac, document.createTextNode(' Сохранить в Контактах macOS'));
     destinations.append(localLabel, macLabel); content.append(destinations);
-    const view = window.DewiarDialogs.mount({title: opts.title || 'Создать контакт', content, cancelValue: false});
+    const view = window.AIHelpDialogs.mount({title: opts.title || 'Создать контакт', content, cancelValue: false});
     view.addAction('Отмена', () => view.close(false));
     view.addAction('Проверить и создать', async button => {}, 'dw-primary');
     const createButton = view.actions.lastElementChild;
@@ -79,5 +79,5 @@
       return result;
     });
   }
-  window.DewiarContactCreate = {open, parseVCard};
+  window.AIHelpContactCreate = {open, parseVCard};
 })();

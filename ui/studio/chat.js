@@ -29,17 +29,17 @@ function chatBubble(x, lastWho) {
   // имя персонажа — над его первым ответом за день и когда отвечает другой персонаж (не над каждым ответом)
   const head = !out && lastWho !== (x.who || "")
     ? `<div class="ch-who"><i style="background:${escH((p && p.color) || "#8A9BFF")}"></i>${escH((p && p.name) || "Ассистент")}</div>` : "";
-  if (window.DewiarScreenshots?.fromMessage(x)) {
+  if (window.AIHelpScreenshots?.fromMessage(x)) {
     return `${head}<div class="cl-m" data-id="${escH(x.id)}"><div data-screenshot-slot="${escH(x.id)}"></div><time>${hm}</time></div>`;
   }
-  if (window.DewiarLinks?.fromMessage(x)) {
+  if (window.AIHelpLinks?.fromMessage(x)) {
     return `${head}<div class="cl-m" data-id="${escH(x.id)}"><div data-link-slot="${escH(x.id)}"></div><time>${hm}</time></div>`;
   }
   const body = !x.text ? "" : out ? `<div class="tx">${escH(x.text)}</div>` : `<div class="tx md">${md(x.text)}</div>`;
   // вложения: картинки — миниатюрами, файлы — плашками; нажать — открыть из «Входящих» папки ассистента
   // картинки к рассказу (show_images) — миниатюры со ссылкой на источник, лентой; свои вложения — из «Входящих»
   const web = (x.att || []).filter(a => a.kind === "image" && a.url && !a.path);
-  const gal = web.length && window.DewiarRich ? DewiarRich.gallery(web.map(a => ({ src: a.thumb, page: a.url, full: a.full, title: a.name, author: a.author, license: a.license, site: a.site, source: a.source }))) : "";
+  const gal = web.length && window.AIHelpRich ? AIHelpRich.gallery(web.map(a => ({ src: a.thumb, page: a.url, full: a.full, title: a.name, author: a.author, license: a.license, site: a.site, source: a.source }))) : "";
   const att = (x.att || []).filter(a => !web.includes(a)).map(a => a.kind === "image" && a.thumb
     ? `<button class="ch-img" data-path="${escH(a.path || "")}" title="${escH(a.name)} — открыть"><img src="${escH(a.thumb)}" alt="${escH(a.name)}"></button>`
     : `<button class="cl-f" data-path="${escH(a.path || "")}" data-key="${escH(a.key || "")}" title="${escH(a.label || a.name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/></svg><span>${escH(a.name)}</span><small>${a.size ? chatSize(a.size) : ""}</small></button>`).join("");
@@ -56,11 +56,11 @@ function chatRender(keep) {
     html += chatBubble(x, lastWho);
     if (x.role === "assistant") lastWho = x.who || "";
   });
-  if (CH.live && lastWho === active) html += `<div class="cl-m ch-live${CH.live.media ? " wide" : ""}">${CH.live.text ? `<div class="tx md">${md(CH.live.text)}</div>` : `<div class="ch-dots"><i></i><i></i><i></i></div>`}${CH.live.media && window.DewiarRich ? DewiarRich.gallery(CH.live.media) : ""}</div>`;
+  if (CH.live && lastWho === active) html += `<div class="cl-m ch-live${CH.live.media ? " wide" : ""}">${CH.live.text ? `<div class="tx md">${md(CH.live.text)}</div>` : `<div class="ch-dots"><i></i><i></i><i></i></div>`}${CH.live.media && window.AIHelpRich ? AIHelpRich.gallery(CH.live.media) : ""}</div>`;
   else if (CH.live) {
     const p = chatWho(active);
     html += `<div class="ch-who"><i style="background:${escH((p && p.color) || "#8A9BFF")}"></i>${escH((p && p.name) || "Ассистент")}</div>`
-      + `<div class="cl-m ch-live${CH.live.media ? " wide" : ""}">${CH.live.text ? `<div class="tx md">${md(CH.live.text)}</div>` : `<div class="ch-dots"><i></i><i></i><i></i></div>`}${CH.live.media && window.DewiarRich ? DewiarRich.gallery(CH.live.media) : ""}</div>`;
+      + `<div class="cl-m ch-live${CH.live.media ? " wide" : ""}">${CH.live.text ? `<div class="tx md">${md(CH.live.text)}</div>` : `<div class="ch-dots"><i></i><i></i><i></i></div>`}${CH.live.media && window.AIHelpRich ? AIHelpRich.gallery(CH.live.media) : ""}</div>`;
   }
   $("#ch-empty").style.display = CH.items.length || CH.live ? "none" : "";
   $("#ch-empty b").textContent = CH.query ? "Ничего не найдено" : CH.archived ? "Архив пуст" : "Чем помочь?";
@@ -76,15 +76,15 @@ function chatRender(keep) {
   if (keep === "older") box.scrollTop = box.scrollHeight - oldH + oldTop;   // подгрузили раньше — лента не прыгает
   else if (keep !== "stay" || atBottom) box.scrollTop = box.scrollHeight;
   const o = $("#ch-older"); if (o) o.onclick = chatOlder;
-  if (window.DewiarRich) DewiarRich.diagrams(box);      // ```mermaid в ответах — схемами
+  if (window.AIHelpRich) AIHelpRich.diagrams(box);      // ```mermaid в ответах — схемами
   $$("#ch-msgs [data-screenshot-slot]").forEach(slot => {
     const item = CH.items.find(x=>x.id===slot.dataset.screenshotSlot);
-    const value = DewiarScreenshots.fromMessage(item);
-    if (value) slot.append(DewiarScreenshots.card(value, {copyText:chatCopyText, readOnly:CH.archived}));
+    const value = AIHelpScreenshots.fromMessage(item);
+    if (value) slot.append(AIHelpScreenshots.card(value, {copyText:chatCopyText, readOnly:CH.archived}));
   });
   $$("#ch-msgs [data-link-slot]").forEach(slot => {
-    const item=CH.items.find(x=>x.id===slot.dataset.linkSlot), value=DewiarLinks.fromMessage(item);
-    if(value)slot.append(DewiarLinks.card(value,{readOnly:CH.archived}));
+    const item=CH.items.find(x=>x.id===slot.dataset.linkSlot), value=AIHelpLinks.fromMessage(item);
+    if(value)slot.append(AIHelpLinks.card(value,{readOnly:CH.archived}));
   });
   $$("#ch-msgs [data-path]").forEach(b => b.onclick = () => {
     if (b.dataset.key) core.call("knowledge_open_file", { key: b.dataset.key }).catch(e => { $("#ch-res").textContent = e.message; });   // источник ответа
@@ -278,7 +278,7 @@ async function chatSend() {
   }
   const files = atts.map(a => ({ name:a.name, b64:a.b64, ...(uploaded.has(a) ? {upload_id:uploaded.get(a)} : {}) }));
   t.value = ""; t.style.height = ""; chAtts = []; chatAttsRender(); $("#ch-res").textContent = "";
-  DewiarLinks.refresh(t);
+  AIHelpLinks.refresh(t);
   if (!core.connected) $("#ch-res").textContent = "Нет связи с ядром — сообщение не потеряется: отправлю, как только ядро вернётся";
   try {
     await core.sendLater("say", { text: q, files });
@@ -310,7 +310,7 @@ async function chatClipImage() {
   box.addEventListener("dragleave", (e) => { if (!box.contains(e.relatedTarget)) box.classList.remove("over"); });
   box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("over"); chatAddFiles([...(e.dataTransfer.files || [])]); }); }
 $("#ch-go").onclick = chatSend;
-DewiarLinks.bind($("#ch-text"));
+AIHelpLinks.bind($("#ch-text"));
 $("#ch-text").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); chatSend(); } });
 $("#ch-text").addEventListener("input", (e) => { const t = e.target; t.style.height = ""; t.style.height = Math.min(160, t.scrollHeight) + "px"; });
 core.on("hello", () => { if ($("#p-chat").classList.contains("cur")) loadChat(); });

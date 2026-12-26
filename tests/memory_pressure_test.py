@@ -39,7 +39,7 @@ ok(real["total"] > 0 and "tight" in real, f"настоящий замер это
 
 # кто занимает: сам ai_help называется по имени, мелочь не показывается
 hog = subprocess.Popen([sys.executable, "-c", "import time; x = bytearray(450 * 2**20); x[::4096] = b'1' * len(x[::4096]); time.sleep(20)",
-                        "dewiar-memory-test"])
+                        "ai_help-memory-test"])
 time.sleep(2.5)
 # На рабочем Mac может быть больше восьми процессов крупнее тестового; здесь проверяется распознавание имени.
 top = D.top_memory(1000)

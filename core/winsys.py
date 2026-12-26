@@ -177,14 +177,14 @@ interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(Un
 interface IMMDeviceEnumerator { int EnumAudioEndpoints(int f, int s, out IntPtr c);
   int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice d); }
 [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
-public class DewiarAudio { public static void SetMute(bool m) {
+public class AIHelpAudio { public static void SetMute(bool m) {
   var en = (IMMDeviceEnumerator)(new MMDeviceEnumerator()); IMMDevice d;
   Marshal.ThrowExceptionForHR(en.GetDefaultAudioEndpoint(0, 1, out d));
   var iid = typeof(IAudioEndpointVolume).GUID; object o;
   Marshal.ThrowExceptionForHR(d.Activate(ref iid, 23, IntPtr.Zero, out o));
   Marshal.ThrowExceptionForHR(((IAudioEndpointVolume)o).SetMute(m, Guid.Empty)); } }
 "@
-[DewiarAudio]::SetMute($env:DEWIAR_MUTE -eq '1')
+[AIHelpAudio]::SetMute($env:DEWIAR_MUTE -eq '1')
 """
 
 

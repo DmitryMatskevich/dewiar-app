@@ -72,7 +72,7 @@ def protected():
     else:
         exact |= {Path("/")} | {Path(p) for p in SYSTEM_UNIX}
         inside |= {Path(p) for p in SYSTEM_UNIX if p not in ("/home", "/tmp", "/media", "/mnt", "/opt", "/run")}
-        inside.add(Path("/opt/ai_help"))
+        inside.update((Path("/opt/ai_help"), Path("/opt/dewiar")))
         if MAC:
             # /etc и /var на Mac — ссылки. Обе стороны сравнения должны быть каноническими.
             exact = {_norm(p) for p in exact}

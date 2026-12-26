@@ -46,7 +46,7 @@ function helpSearch(){
 window.showHelp=showHelp;
 (() => {
   const panel=document.getElementById('help');
-  helpView=DewiarDialogs.mount({root:panel,title:'Помощь',headingId:'help-heading',closeId:'help-x',persistent:true,
+  helpView=AIHelpDialogs.mount({root:panel,title:'Помощь',headingId:'help-heading',closeId:'help-x',persistent:true,
     content:document.getElementById('help-content'),
     copyText:()=>helpView.title.textContent+'\n\n'+document.getElementById(document.getElementById('help-body').hidden?'help-results':'help-body').innerText,
     onClose:()=>{document.body.classList.remove('context-help-open');document.querySelectorAll('[data-section-help]').forEach(b=>b.setAttribute('aria-expanded','false'));}});

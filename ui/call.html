@@ -26,7 +26,7 @@ core.on("hello", async () => {
   try { info = await core.call("call_info", { call: CALL }); } catch (e) { document.getElementById("wait").textContent = "Звонок не найден — " + e.message; return; }
   document.getElementById("wait").remove();
   document.title = (info.role === "caller" ? "Звонок: " : "Звонит: ") + info.peer.name + " — ai_help";
-  DewiarCall.start({ role: info.role, peer: info.peer, video: !!info.video, call: info.call, offer: info.offer || "",
+  AIHelpCall.start({ role: info.role, peer: info.peer, video: !!info.video, call: info.call, offer: info.offer || "",
     transport: {
       send: (s) => core.call("call_sig", { call: CALL, s }),
       ice: () => core.call("call_ice", {}),
@@ -37,9 +37,9 @@ core.on("hello", async () => {
 });
 // «я жива»: пока звонок идёт, страница раз в 20 с напоминает о себе — закрыли вкладку, и компьютер через ~минуту
 // перестаёт опрашивать сервер каждую секунду и снова принимает звонки
-setInterval(() => { if (DewiarCall.active()) core.call("call_fast", { call: CALL, on: true }).catch(() => {}); }, 20000);
-core.on("close_sig", e => { if (e.sig && e.sig.s) DewiarCall.signal(e.peer, e.sig.s, {}); });
-core.on("offline", () => { if (!DewiarCall.active()) document.title = "ai_help — нет связи"; });
+setInterval(() => { if (AIHelpCall.active()) core.call("call_fast", { call: CALL, on: true }).catch(() => {}); }, 20000);
+core.on("close_sig", e => { if (e.sig && e.sig.s) AIHelpCall.signal(e.peer, e.sig.s, {}); });
+core.on("offline", () => { if (!AIHelpCall.active()) document.title = "ai_help — нет связи"; });
 </script>
 </body>
 </html>

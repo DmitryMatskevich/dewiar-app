@@ -1,5 +1,5 @@
 /* Permission-dependent HUD actions stay clickable to request access. */
-window.DewiarHudAccess = {
+window.AIHelpHudAccess = {
   create({api, notify = () => {}}) {
     const screenButtons = ['a-shot', 'a-meet'], fileButtons = ['b-cal', 'b-notes'];
     const titles = new Map([...screenButtons, ...fileButtons].map(id => [id, document.getElementById(id).title]));

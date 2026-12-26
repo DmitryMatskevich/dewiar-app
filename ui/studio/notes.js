@@ -93,7 +93,7 @@ function ntShow() {
     v.innerHTML = `<div class="nt-top"><div><h2 class="nt-h">${escH(d.title)}</h2><small>${ntDate(d.mtime)}${ntDir(path) !== "Заметки" ? " · " + escH(ntDir(path).replace(/^Заметки\//, "")) : ""}</small></div>
         <span class="nt-act"><button class="btn primary" id="nt-edit">Изменить</button><button class="btn" id="nt-open" title="Открыть файл заметки в своей программе">В программе</button><button class="btn danger" id="nt-del">Удалить</button></span></div>
       <div class="nt-body"${ntCs() ? ` data-cs="${escH(ntCs())}"` : ""}>${bodyHtml || `<p class="hint">Пустая заметка — нажмите «Изменить».</p>`}</div>${attHtml(false)}`;
-    if (window.DewiarRich) DewiarRich.diagrams($("#nt-view .nt-body")).catch(() => { });   // ```mermaid — схемой
+    if (window.AIHelpRich) AIHelpRich.diagrams($("#nt-view .nt-body")).catch(() => { });   // ```mermaid — схемой
     $("#nt-edit").onclick = () => { NT.edit = true; ntShow(); setTimeout(() => $("#nt-text") && $("#nt-text").focus(), 50); };
     $("#nt-open").onclick = () => core.call("ws_open", { path }).catch(e => toast(e.message));
     $("#nt-del").onclick = ntDelete;
