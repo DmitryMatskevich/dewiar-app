@@ -418,6 +418,12 @@ class AudioMixin:
                     log.debug("Сбой аудиопотока (повтор): %s", e)
             if self.capture:
                 self.capture.close()
+            try:
+                from audio_io import MAC, _sd_refresh_after_stream_close
+                if MAC:
+                    _sd_refresh_after_stream_close()
+            except Exception as e:  # noqa: BLE001
+                log.warning("Не удалось обновить CoreAudio после закрытия входа: %s", e)
             if self.wav_input:
                 self.emit("eof")
                 return
@@ -970,6 +976,7 @@ class AudioMixin:
             self._background_dictation = bool(background)
             self._background_draft = []
             self._background_revision = 0
+            self._social_voice_draft = []
             self._dictation_closed = self._dictation_submit = False
             self._dictation_stop_requested = False
             self.dictation_active = True
@@ -1032,10 +1039,38 @@ class AudioMixin:
 
     def _dictation_result(self, text, by, sid):
         """Фрагменты идут по порядку; имя текущего помощника в конце отправляет черновик.
-        «Английский» / «Русский» (отдельной фразой или «Лира, английский») переключают раскладку сразу,
-        в черновик не попадают и подтверждения не ждут; слова до и после команды остаются текстом."""
+        Команды раскладки и MacBook после имени ассистента выполняются сразу и в черновик не попадают;
+        слова до и после команды остаются текстом."""
         segments = self._dictation_layout_segments(text)
         actions = []
+        # Recognize a social network command at the end of a dictation fragment.
+        # The preceding spoken words remain part of the post and are copied as one message.
+        try:
+            from voice_commands import social_open_command
+            names = [n for group in (getattr(self, 'aliases', None) or {}).values() for n in group or ()]
+            command = social_open_command(text, names, self.s.get('voice_commands'))
+        except Exception as error:  # noqa: BLE001 — keep ordinary dictation available
+            log.warning('Диктовка: команда соцсети не разобрана: %s', error)
+            command = None
+        if command:
+            prefix, target, platform = command
+            with self._dictation_lock:
+                if not self.dictation_active or sid != self._dictation_session:
+                    return
+                if getattr(self, '_background_dictation', False):
+                    if prefix:
+                        self._background_dictation_result(prefix)
+                    draft = ' '.join(self._background_draft).strip()
+                else:
+                    self._social_voice_draft = getattr(self, '_social_voice_draft', [])
+                    if prefix:
+                        self._social_voice_draft.append(prefix)
+                        self._dictation_emit(state='partial', text=prefix, by=by, session=sid)
+                    draft = ' '.join(self._social_voice_draft).strip()
+                actions.append(lambda p=platform, t=target, d=draft: self.emit('social_voice_open', platform=p, target=t, text=d))
+            for action in actions:
+                action()
+            return
         with self._dictation_lock:
             if not self.dictation_active or sid != self._dictation_session:
                 return
@@ -1045,7 +1080,7 @@ class AudioMixin:
                 if kind == 'layout':
                     actions.append(lambda action=value: self._switch_input_layout(action))
                 elif kind == 'macbook':
-                    actions.append(lambda action=value: self._run_hidden_files_voice_command(action))
+                    actions.append(lambda action=value: self._run_macbook_voice_command(action))
                 elif kind == 'clipboard':
                     if getattr(self, "_background_dictation", False):
                         action = value
@@ -1096,6 +1131,9 @@ class AudioMixin:
             aliases = self.aliases.get(self.s.get("persona"), [])
             from background_dictation import parse
             words, command = parse(text, aliases)
+            if words:
+                self._social_voice_draft = getattr(self, '_social_voice_draft', [])
+                self._social_voice_draft.append(words)
             if command and command[0] in ("insert", "copy", "clear"):
                 if words:
                     self._dictation_emit(state="partial", text=words, by=by, session=sid)

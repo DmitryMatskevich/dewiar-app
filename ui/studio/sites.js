@@ -1,4 +1,4 @@
-/* Website monitoring is an independent process. Preserve existing song tab lifecycle. */
+/* Website monitoring runs in an independent process. */
 (() => {
   const button=document.getElementById('tasks-sites-tab'), tasks=document.getElementById('p-tasks');
   if(!button||!tasks)return;
@@ -15,7 +15,6 @@
   }
   const hide=()=>{panel.hidden=true;button.setAttribute('aria-pressed','false');};
   document.getElementById('tasks-work-tab')?.addEventListener('click',hide);
-  document.getElementById('tasks-songs-tab')?.addEventListener('click',hide);
   document.getElementById('tasks-articles-tab')?.addEventListener('click',hide);
   document.getElementById('tasks-video-tab')?.addEventListener('click',hide);
   button.onclick=async()=>{

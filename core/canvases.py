@@ -1,6 +1,6 @@
 """Local Excalidraw documents. Scenes are small JSON; raster assets are immutable files.
 
-Uploads follow the bounded offset protocol used by songs, with SHA256 and a purpose.
+Uploads follow a bounded offset/chunk protocol with SHA256 and a purpose.
 Neither opening a canvas nor importing a diagram starts an AI model.
 """
 import base64

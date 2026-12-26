@@ -249,4 +249,3 @@ def upload_backup_pair(provider: str, archive: Path, manifest: Path, target: str
                 # after the task; its login cookies remain on disk.
                 if owned:
                     context.close()
-

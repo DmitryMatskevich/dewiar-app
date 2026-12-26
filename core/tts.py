@@ -302,6 +302,8 @@ class VoskTTS:
 
     def __init__(self, models_dir):
         self.dir = models_dir
+        configured = os.environ.get("RU_VOSK_TTS_MODEL", "").strip()
+        self.external_path = Path(configured).expanduser() if configured else None
         self.synth_ = None
         self.speakers = []                  # [{"id", "gender", "f0"}]
         self.error = None
@@ -316,6 +318,10 @@ class VoskTTS:
 
     def installed(self):
         """-> папка самой свежей скачанной модели (по номерам в имени) или None."""
+        if self.external_path is not None:
+            if (self.external_path / "model.onnx").exists() and (self.external_path / "dictionary").exists():
+                return self.external_path
+            return None
         cands = [p for p in self.dir.glob("vosk-model-tts-ru*") if (p / "model.onnx").exists()] if self.dir.exists() else []
         return sorted(cands, key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)])[-1] if cands else None
 
@@ -341,6 +347,8 @@ class VoskTTS:
             if self.ready:
                 return True
             path = self.installed()
+            if path is None and self.external_path is not None:
+                raise RuntimeError(f"неполная модель RU_VOSK_TTS_MODEL: {self.external_path}")
             if path is None:
                 sources = []
                 if self.mirror:

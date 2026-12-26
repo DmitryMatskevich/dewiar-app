@@ -14,16 +14,17 @@
     const content = document.createElement('div');
     const note = document.createElement('p'); note.textContent = opts.source || 'Проверьте данные. Dewiar сохранит карточку только после вашего подтверждения.'; content.append(note);
     const grid = document.createElement('div'); grid.className = 'row';
-    for (const [label, key] of [['Фамилия','family_name'],['Имя','given_name'],['Отчество','middle_name'],['Организация','organization']]) grid.append(input(label, key, draft[key]));
-    grid.append(input('Телефоны, по одному в строке', 'phones', rows(draft.phones), true));
-    grid.append(input('Электронная почта, по одному адресу в строке', 'emails', rows(draft.emails), true));
+    for (const [label, key] of [['Фамилия','family_name'],['Имя','given_name'],['Отчество','middle_name'],['Компания','organization'],['Должность','title']]) grid.append(input(label, key, draft[key]));
+    grid.append(input('Телефоны: подпись | номер, по одному в строке', 'phones', rows(draft.phones).map((v,i)=>`${draft.phone_labels?.[i]?draft.phone_labels[i]+' | ':''}${v}`), true));
+    grid.append(input('Почта: подпись | адрес, по одному в строке', 'emails', rows(draft.emails).map((v,i)=>`${draft.email_labels?.[i]?draft.email_labels[i]+' | ':''}${v}`), true));
     grid.append(input('Сайты, по одному в строке', 'websites', draft.websites || (draft.website ? [draft.website] : []), true));
     const birthday = input('Дата рождения (необязательно)', 'birthday');
     const birthdayField = birthday.querySelector('input'); birthdayField.type = 'date';
     if (draft.birthday) birthdayField.value = `${draft.birthday.year || 2000}-${String(draft.birthday.month).padStart(2,'0')}-${String(draft.birthday.day).padStart(2,'0')}`;
     grid.append(birthday);
     grid.append(input('Telegram', 'telegram', draft.telegram));
-    grid.append(input('WhatsApp', 'whatsapp', draft.whatsapp)); content.append(grid);
+    grid.append(input('WhatsApp (телефон)', 'whatsapp', draft.whatsapp));
+    grid.append(input('Facebook', 'facebook', draft.facebook));grid.append(input('ВКонтакте', 'vk', draft.vk));grid.append(input('Комментарий', 'note', draft.note, true)); content.append(grid);
     const destinations = document.createElement('div'); destinations.className = 'row';
     const localLabel = document.createElement('p'); localLabel.className = 'hint';
     localLabel.textContent = 'Новая карточка будет сохранена в адресной книге Dewiar.';
@@ -38,17 +39,18 @@
     createButton.onclick = async () => {
       const get = key => view.panel.querySelector(`[data-contact-field="${key}"]`).value.trim();
       const contact = {};
-      for (const key of ['given_name','family_name','middle_name','organization','telegram','whatsapp']) contact[key] = get(key);
-      for (const key of ['phones','emails','websites']) contact[key] = get(key).split(/[\n;,]+/).map(esc).filter(Boolean);
+      for (const key of ['given_name','family_name','middle_name','organization','title','note','facebook','vk','telegram','whatsapp']) contact[key] = get(key);
+      for (const key of ['phones','emails']) { const parsed=get(key).split(/\r?\n/).map(line=>{const i=line.indexOf('|');return i<0?{label:'',value:line.trim()}:{label:line.slice(0,i).trim(),value:line.slice(i+1).trim()};}).filter(x=>x.value);contact[key]=parsed.map(x=>x.value);contact[key==='phones'?'phone_labels':'email_labels']=parsed.map(x=>x.label); }
+      contact.websites = get('websites').split(/[\n;,]+/).map(esc).filter(Boolean);
       if (get('birthday')) { const [year,month,day] = get('birthday').split('-').map(Number); contact.birthday = {year,month,day}; }
       if (!contact.given_name && !contact.family_name && !contact.organization) { view.status.textContent = 'Укажите имя, фамилию или организацию.'; return; }
       const toMac = mac.checked;
-      if (!await window.ask(`Создать контакт «${[contact.family_name,contact.given_name,contact.middle_name].filter(Boolean).join(' ') || contact.organization}» ${toMac ? 'в Dewiar и Контактах macOS' : 'в Контактах Dewiar'}?\n${[...contact.phones,...contact.emails,...contact.websites].filter(Boolean).join('\n')}`, {title:'Подтвердите создание контакта', ok:'Создать'})) return;
+      if (!await window.ask(`Создать контакт «${[contact.family_name,contact.given_name,contact.middle_name].filter(Boolean).join(' ') || contact.organization}» ${toMac ? 'в Dewiar и Контактах macOS' : 'в Контактах Dewiar'}?\n${[...contact.phones,...contact.emails,...contact.websites].filter(Boolean).join('\n')}${contact.note&&toMac?'\nКомментарий останется только в Dewiar.':''}`, {title:'Подтвердите создание контакта', ok:'Создать'})) return;
       createButton.disabled = true;
       try {
         const result = await core.call('contacts_create', {contact, to_mac:toMac, request_id:globalThis.crypto?.randomUUID?.() || `contact_${Date.now()}_${Math.random().toString(36).slice(2)}`, confirmed:true});
         view.close(true);
-        await window.messagePopup?.(result.already_exists ? 'Такая карточка уже есть в Dewiar; дубликат не создавался.' : result.saved_mac ? 'Контакт сохранён в Dewiar и Контактах macOS.' : 'Контакт сохранён в Dewiar.', {title:'Контакт создан'});
+        await window.messagePopup?.(result.already_exists ? 'Такая карточка уже есть в Dewiar; дубликат не создавался.' : result.saved_mac ? `Контакт сохранён в Dewiar и Контактах macOS.${contact.note?' Комментарий хранится только в Dewiar.':''}` : 'Контакт сохранён в Dewiar.', {title:'Контакт создан'});
       } catch (error) { view.status.textContent = error.message || String(error); createButton.disabled = false; }
     };
     view.show(); return view.promise;
@@ -60,13 +62,17 @@
       const result = {phones:[], emails:[]};
       for (const line of card.split(/\r?\n/)) {
         const colon = line.indexOf(':'); if (colon < 0) continue;
-        const key = line.slice(0, colon).split(';')[0].toUpperCase(), value = line.slice(colon + 1).replace(/\\([nN])/g, '\n').replace(/\\([,;\\])/g, '$1');
+        const key = line.slice(0, colon).split(';')[0].toUpperCase(), params=line.slice(0,colon).toUpperCase(), value = line.slice(colon + 1).replace(/\\([nN])/g, '\n').replace(/\\([,;\\])/g, '$1');
         if (key === 'FN') result.formatted = value;
         else if (key === 'N') { const [family='', given='', middle=''] = value.split(';'); Object.assign(result,{family_name:family,given_name:given,middle_name:middle}); }
         else if (key === 'ORG') result.organization = value.replace(/;/g, ' ');
-        else if (key === 'TEL') result.phones.push(value);
-        else if (key === 'EMAIL') result.emails.push(value);
+        else if (key === 'TEL') { result.phones.push(value);(result.phone_labels ||= []).push(/WORK/.test(params)?'Рабочий':/HOME/.test(params)?'Домашний':/CELL|MOBILE/.test(params)?'Мобильный':''); }
+        else if (key === 'EMAIL') { result.emails.push(value);(result.email_labels ||= []).push(/WORK/.test(params)?'Рабочая':/HOME/.test(params)?'Домашняя':''); }
         else if (key === 'URL') (result.websites ||= []).push(value);
+        else if (key === 'TITLE') result.title=value;
+        else if (key === 'NOTE') result.note=value;
+        else if (key === 'X-SOCIALPROFILE' && /FACEBOOK/.test(params)) result.facebook=value;
+        else if (key === 'X-SOCIALPROFILE' && /VK|VKontakte/i.test(params)) result.vk=value;
         else if (key === 'BDAY') { const m = value.match(/^(\d{4})-?(\d{2})-?(\d{2})$/); if (m) result.birthday = {year:+m[1],month:+m[2],day:+m[3]}; }
       }
       if (result.formatted && !result.given_name && !result.family_name) result.given_name = result.formatted;

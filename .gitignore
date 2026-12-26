@@ -1,9 +1,9 @@
 # сборки и кэш
 dist/
 .venv/
-.songs-venv/
-.songs-separation-venv/
 work/
+/output/pdf/dvr-pdf-processing-demo-*/
+.pytest_cache/
 build/
 native/macos/bin/
 __pycache__/

@@ -364,6 +364,8 @@ def make_api(app):
             """Open approved social URLs through each configured, installed browser."""
             from urllib.parse import urlsplit
             from content.social_store import HOSTS
+            from AppKit import NSApplicationActivateIgnoringOtherApps, NSRunningApplication, NSWorkspace
+            from Foundation import NSBundle, NSURL
 
             if not isinstance(entries, list) or not 1 <= len(entries) <= 50:
                 raise ValueError("Нужно выбрать от 1 до 50 страниц соцсетей")
@@ -385,8 +387,33 @@ def make_api(app):
                 if parsed.scheme != "https" or parsed.username or parsed.password or not any(host == item or host.endswith("." + item) for item in allowed_hosts):
                     raise ValueError("Ссылка не принадлежит выбранной соцсети")
                 app_path = browsers.get(browser, {}).get("path")
+                bundle_id = next((candidate for ident, candidate, _ in self._social_browser_apps
+                                  if ident == browser), None)
+                if not app_path:
+                    # Resolve the user's system default for this URL so the page
+                    # opens in that browser and we can bring its window forward.
+                    app_url = NSWorkspace.sharedWorkspace().URLForApplicationToOpenURL_(NSURL.URLWithString_(raw_url))
+                    if app_url:
+                        app_path = str(app_url.path())
+                        bundle = NSBundle.bundleWithURL_(app_url)
+                        bundle_id = str(bundle.bundleIdentifier() or "") if bundle else None
                 command = ["/usr/bin/open"] + (["-a", app_path] if app_path else []) + [raw_url]
-                subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                result = subprocess.run(command, capture_output=True, text=True, timeout=15, check=False)
+                if result.returncode:
+                    detail = (result.stderr or result.stdout or "macOS не приняла ссылку").strip()
+                    browser_name = browsers.get(browser, {}).get("name") or "браузере по умолчанию"
+                    raise RuntimeError(f"Не удалось открыть страницу в {browser_name}: {detail[-400:]}")
+                # `open -a … URL` sometimes leaves a pywebview HUD in front, even
+                # after the browser loaded the URL. Explicitly activate the chosen
+                # browser so voice navigation is visible to the person.
+                running = []
+                deadline = time.monotonic() + 3
+                while bundle_id and not running and time.monotonic() < deadline:
+                    running = NSRunningApplication.runningApplicationsWithBundleIdentifier_(bundle_id) or []
+                    if not running:
+                        time.sleep(0.1)
+                for application in running:
+                    application.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
                 opened += 1
             return {"opened": opened}
 
@@ -946,7 +973,8 @@ def make_api(app):
                     self._studio.evaluate_js("document.querySelector(" + json.dumps(f'nav button[data-p="{page}"]') + ")?.click()")
                 return
             w, h = self._studio_size()
-            self._studio = webview.create_window("Dewiar — Студия", self._url("settings.html", query),
+            test_mode = os.environ.get("DEWIAR_TEST_MODE") == "contacts"
+            self._studio = webview.create_window("ТЕСТ — Контакты Dewiar" if test_mode else "Dewiar — Студия", self._url("settings.html", query),
                                                  width=w, height=h, min_size=(640, 460), js_api=self,
                                                  background_color="#0b0b0e", menu=self._mac_menu_spec)
             self._studio.events.closed += self._mac_studio_closed

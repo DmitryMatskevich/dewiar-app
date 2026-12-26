@@ -16,22 +16,39 @@ from pathlib import Path
 def norm(value):return ' '.join(re.findall(r'[\w]+',unicodedata.normalize('NFC',str(value)).casefold().replace('ё','е')))
 def name(row):return ' '.join(row.get(k,'').strip() for k in ('family_name','given_name','middle_name') if row.get(k,'').strip()) or row.get('organization','').strip()
 def phone(value):return re.sub(r'\D','',value)
-def fingerprint(row):return (norm(name(row)),tuple(sorted(phone(x) or x.casefold().strip() for x in row['phones'])),tuple(sorted(x.casefold() for x in row['emails'])),tuple(sorted(x.casefold() for x in row.get('websites',[]))),norm(row.get('organization','')),json.dumps(row.get('birthday'),sort_keys=True))
+def _name_tokens(value):
+    tokens=norm(value).split()
+    result=set()
+    for token in tokens:
+        while len(token)>3:
+            shortened=re.sub(r'(?:иями|ами|ями|ого|ему|ому|ыми|ими|ьями|ьям|ов|ев|ей|ой|ый|ая|яя|ое|ее|а|я|ы|и|у|ю|е|о|й)$','',token)
+            if shortened==token:break
+            token=shortened
+        result.add(token)
+    return result
+def _same_name(query,record):
+    wanted=_name_tokens(query);available=_name_tokens(name(record))
+    return len(wanted)>=2 and wanted<=available
+def fingerprint(row):return (norm(name(row)),tuple(sorted(zip((row.get('phone_labels') or ['']*len(row['phones'])),(phone(x) or x.casefold().strip() for x in row['phones'])))),tuple(sorted(zip((row.get('email_labels') or ['']*len(row['emails'])),(x.casefold() for x in row['emails'])))),tuple(sorted(x.casefold() for x in row.get('websites',[]))),norm(row.get('organization','')),norm(row.get('title','')),norm(row.get('facebook','')),norm(row.get('vk','')),norm(row.get('telegram','')),norm(row.get('whatsapp','')),json.dumps(row.get('birthday'),sort_keys=True))
 
 def clean(row,imported=False):
     out={}
-    for key in ('given_name','family_name','middle_name','organization'):
+    for key in ('given_name','family_name','middle_name','organization','title','note','facebook','vk'):
         value=row.get(key,'')
-        if not isinstance(value,str) or len(value)>300:raise ValueError('Проверьте поля имени и организации')
+        if not isinstance(value,str) or len(value)>20000:raise ValueError('Проверьте поля контакта')
         out[key]=unicodedata.normalize('NFC',value.strip())
     if not imported and not name(out):raise ValueError('Укажите имя, фамилию или организацию')
     for key in ('phones','emails'):
         values=row.get(key,[])
-        if not isinstance(values,list) or len(values)>50 or any(not isinstance(v,str) or len(v)>300 for v in values):raise ValueError('Некорректные телефоны или адреса')
+        if not isinstance(values,list) or any(not isinstance(v,str) or len(v)>2000 for v in values):raise ValueError('Некорректные телефоны или адреса')
         out[key]=list(dict.fromkeys(v.strip() for v in values if v.strip()))
+    for key,values_key in (('phone_labels','phones'),('email_labels','emails')):
+        values=row.get(key,[])
+        if not isinstance(values,list) or any(not isinstance(v,str) or len(v)>100 for v in values):raise ValueError('Некорректные подписи телефона или почты')
+        out[key]=[(values[i].strip() if i<len(values) and isinstance(values[i],str) else '') for i in range(len(out[values_key]))]
     values=row.get('websites',[])
     if isinstance(row.get('website'),str) and row['website'].strip(): values=list(values)+[row['website']]
-    if not isinstance(values,list) or len(values)>50 or any(not isinstance(v,str) or len(v)>2000 for v in values):raise ValueError('Некорректные ссылки на сайты')
+    if not isinstance(values,list) or any(not isinstance(v,str) or len(v)>2000 for v in values):raise ValueError('Некорректные ссылки на сайты')
     out['websites']=list(dict.fromkeys(v.strip() for v in values if v.strip()))
     for key in ('telegram','whatsapp'):
         value=row.get(key,'')
@@ -95,7 +112,7 @@ class ContactBook:
         with self.lock:
             tokens=norm(query).split();digits=phone(query) if query and not re.search(r'[А-Яа-яA-Za-z]',query) else ''
             return [copy.deepcopy(dict(r,id=rid,display_name=name(r))) for rid,r in self.data['records'].items()
-                    if (digits and any(digits in phone(v) for v in r['phones'])) or all(t in norm(name(r)+' '+' '.join(r['phones'])+' '+' '.join(r['emails'])+' '+r['organization']) for t in tokens)]
+                    if (digits and any(digits in phone(v) for v in r['phones'])) or all(t in norm(name(r)+' '+' '.join(r['phones'])+' '+' '.join(r['emails'])+' '+' '.join(r.get('websites',[]))+' '+r['organization']+' '+r.get('title','')+' '+r.get('note','')+' '+r.get('facebook','')+' '+r.get('vk','')+' '+r.get('telegram','')+' '+r.get('whatsapp','')) for t in tokens)]
 
     def state(self):
         with self.lock:return {'count':len(self.data['records']),'suggest':self.data['suggest'],
@@ -198,26 +215,58 @@ class ContactBook:
                 raise ValueError('Карточка не сохранена в Dewiar. Если включена запись в macOS, проверьте Контакты перед повтором.') from None
             return result
 
-    def delete(self,rid):
+    def delete(self,rid,to_mac=False):
         with self.lock:
             if rid not in self.data['records']:raise ValueError('Контакт не найден')
-            prior=copy.deepcopy(self.data);self.data['records'].pop(rid)
+            prior=copy.deepcopy(self.data);record=self.data['records'].pop(rid)
             try:self.save()
             except OSError:self.data=prior;raise
-            return {'deleted':True,'mac_unchanged':True}
+            if to_mac:
+                if not self.native or not self.native.status().get('granted') or not record.get('source_ids'):
+                    self.data=prior
+                    try:self.save()
+                    except OSError:pass
+                    raise ValueError('Нет доступной связанной карточки macOS. Контакт Dewiar восстановлен.')
+                try:self.native.delete(record['source_ids'][0])
+                except Exception as exc:
+                    self.data=prior
+                    try:self.save()
+                    except OSError:raise ValueError('macOS не подтвердила удаление, и локальную карточку не удалось восстановить. Проверьте оба списка.') from None
+                    if isinstance(exc,(PermissionError,ValueError)):raise
+                    raise ValueError('macOS не подтвердила удаление. Карточка Dewiar восстановлена.') from None
+            return {'deleted':True,'mac_unchanged':not to_mac,'deleted_mac':bool(to_mac)}
 
-    def update(self,rid,payload):
+    def update(self,rid,payload,to_mac=False):
         row=clean(payload)
         with self.lock:
             old=self.data['records'].get(rid)
             if old is None:raise ValueError('Контакт не найден')
             prior=copy.deepcopy(self.data)
-            self.data['records'][rid]=dict(row,source_ids=list(old.get('source_ids',[])),created=old.get('created',time.time()),updated=time.time())
+            source_ids=list(old.get('source_ids',[]))
+            self.data['records'][rid]=dict(row,source_ids=source_ids,created=old.get('created',time.time()),updated=time.time())
             try:self.save()
             except OSError:
                 self.data=prior
                 raise ValueError('Не удалось сохранить контакт. Локальная адресная книга не изменена.') from None
-            return {'id':rid,'display_name':name(row),'mac_unchanged':True}
+            if to_mac:
+                if not self.native or not self.native.status().get('granted'):
+                    self.data=prior
+                    try:self.save()
+                    except OSError:pass
+                    raise PermissionError('Сначала разрешите доступ к Контактам macOS.')
+                if not source_ids:
+                    self.data=prior
+                    try:self.save()
+                    except OSError:pass
+                    raise ValueError('Эта карточка не связана с Контактами macOS. Локальная запись не изменена.')
+                try:self.native.update(source_ids[0],row)
+                except Exception as exc:
+                    self.data=prior
+                    try:self.save()
+                    except OSError:raise ValueError('Изменение macOS не подтверждено, и локальную копию не удалось восстановить. Проверьте обе карточки.') from None
+                    if isinstance(exc,(PermissionError,ValueError)):raise
+                    raise ValueError('Не удалось изменить карточку macOS. Локальная запись восстановлена.') from None
+            return {'id':rid,'display_name':name(row),'mac_updated':bool(to_mac)}
 
     def proposal(self,text,scope,force=False,defer_native=False):
         if not self.data['suggest'] and not force:return None
@@ -238,14 +287,14 @@ class ContactBook:
                 if force and defer_native and self.native and self.native.status().get('granted') and not old.get('searching'):
                     old.update(searching=True,lookup_error=False)
                 return self.public_proposal(old) if force else None
-            local=[r for r in known if set(key.split())<=set(norm(name(r)).split())]
+            local=[r for r in known if _same_name(who,r)]
             mac=[];lookup_error=False;searching=False
             if self.native and self.native.status().get('granted'):
                 if defer_native:searching=True
                 else:
                     try:
                         rows=self.native.fetch(query=who)
-                        mac=[r for r in rows if set(key.split())<=set(norm(name(r)).split())]
+                        mac=[r for r in rows if _same_name(who,r)]
                     except Exception:lookup_error=True
             p={'id':secrets.token_urlsafe(18),'name':who,'key':key,'scope':scope,'expires':time.time()+3600,
                'local':[{'id':r['id'],'name':name(r)} for r in local],
@@ -254,7 +303,7 @@ class ContactBook:
             return self.public_proposal(p)
 
     @staticmethod
-    def public_proposal(p):return {k:copy.deepcopy(p[k]) for k in ('id','name','scope','local','mac','lookup_error','draft','searching') if k in p}
+    def public_proposal(p):return {k:copy.deepcopy(p[k]) for k in ('id','name','scope','local','mac','lookup_error','draft','searching','action') if k in p}
 
     def complete_lookup(self,pid):
         with self.lock:
@@ -264,7 +313,7 @@ class ContactBook:
         error=False
         try:
             rows=self.native.fetch(query=who)
-            matches=[{'source_id':r['source_id'],'name':name(r)} for r in rows if set(key.split())<=set(norm(name(r)).split())]
+            matches=[{'source_id':r['source_id'],'name':name(r)} for r in rows if _same_name(who,r)]
         except Exception:matches=[];error=True
         with self.lock:
             current=self.proposals.get(p['scope'])
@@ -283,7 +332,7 @@ class ContactBook:
         with self.lock:
             p=self.proposals.get(str(scope))
             if not p or p['expires']<=time.time():return None
-            p['local']=[{'id':rid,'name':name(r)} for rid,r in self.data['records'].items() if set(p['key'].split())<=set(norm(name(r)).split())]
+            p['local']=[{'id':rid,'name':name(r)} for rid,r in self.data['records'].items() if _same_name(p['name'],r)]
             return self.public_proposal(p)
 
     def resolve_proposal(self,pid,action,source_id=None):
@@ -298,6 +347,13 @@ class ContactBook:
                 if len(parts)==3 and re.search(r'(?:вич|вна|ична|ич)$',parts[1]):draft=dict(family_name=parts[2],given_name=parts[0],middle_name=parts[1])
                 elif len(parts)==3 and re.search(r'(?:вич|вна|ична|ич)$',parts[-1]):draft=dict(family_name=parts[0],given_name=parts[1],middle_name=parts[2])
                 elif len(parts)==2 and re.search(r'(?:ов|ев|ин|ова|ева|ина|ский|ская|енко)$',parts[0]):draft=dict(family_name=parts[0],given_name=parts[1],middle_name='')
+                elif len(parts)==2:
+                    given,family=parts
+                    if re.search(r'ия$',given,re.I):given=given[:-1]+'й'
+                    elif re.search(r'ея$',given,re.I):given=given[:-1]+'й'
+                    elif re.search(r'(?:ова|ева|ина)$',family,re.I):given=re.sub(r'а$','',given,flags=re.I)
+                    family=re.sub(r'а$','',family,flags=re.I) if re.search(r'(?:ова|ева|ина)$',family,re.I) else family
+                    draft=dict(family_name=family,given_name=given,middle_name='')
                 else:draft=dict(family_name=parts[-1] if len(parts)>1 else '',given_name=parts[0],middle_name=' '.join(parts[1:-1]))
                 p['draft']=draft
                 return {'draft':draft}

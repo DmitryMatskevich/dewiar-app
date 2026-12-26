@@ -16,7 +16,7 @@
   let dirty = false;
   let busy = false;
 
-  const otherTabs = ['work', 'songs', 'sites', 'articles', 'video'];
+  const otherTabs = ['work', 'sites', 'articles', 'video'];
   function selectTab(open) {
     panel.hidden = !open;
     tab.setAttribute('aria-pressed', String(open));

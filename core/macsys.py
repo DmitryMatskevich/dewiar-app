@@ -22,6 +22,7 @@ def microphone_permission():
 def applications(directories=None):
     """Discover installed bundles without executing them or traversing their internals."""
     import plistlib
+    from xml.parsers.expat import ExpatError
     roots = directories if directories is not None else (
         Path("/Applications"), Path("/System/Applications"), Path.home() / "Applications")
     found = {}
@@ -39,7 +40,7 @@ def applications(directories=None):
             name = str(info.get("CFBundleDisplayName") or info.get("CFBundleName") or bundle.stem)
             found.setdefault(key, {"name": name, "ru": "", "keywords": bundle.stem,
                                    "id": key, "path": str(bundle)})
-        except (OSError, ValueError, plistlib.InvalidFileException):
+        except (OSError, ValueError, TypeError, plistlib.InvalidFileException, ExpatError):
             continue
     return list(found.values())
 

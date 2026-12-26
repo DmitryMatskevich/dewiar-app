@@ -18,7 +18,7 @@ write_manifest(root, manifest_path, build_id=build_id)
 datas = [(str(root / name), name) for name in ("core", "ui", "data", "icons")]
 datas += [(str(manifest_path), ".")]
 datas += [(str(root / name), "tools") for name in
-          ("tools/subscription_ui_smoke.js", "tools/song_separation_probe.py")]
+          ("tools/subscription_ui_smoke.js",)]
 # The official MCP SDK runs in an optional venv; bundle only helper source and pins.
 datas += [(str(root / "tools/content_mcp_runtime"), "tools/content_mcp_runtime"),
           (str(root / "requirements-content-mcp.txt"), ".")]

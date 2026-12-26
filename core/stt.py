@@ -150,7 +150,7 @@ class GigaAMSTT:
                         if any(path.glob(f"{prefix}*.onnx")) and any(path.glob("*vocab*.txt")):
                             candidates.append(path)
                 if not candidates:
-                    raise RuntimeError("Модель GigaAM не установлена; автоматическое скачивание для песни отключено")
+                    raise RuntimeError("Модель GigaAM не установлена; автоматическое скачивание отключено")
                 import onnx_asr
                 import onnxruntime as rt
                 so = rt.SessionOptions()

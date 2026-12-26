@@ -45,7 +45,8 @@
   const KNOWN = { linux: "линукс", ubuntu: "убунту", windows: "виндоус", telegram: "телеграм", max: "макс", dewiar: "дэвиаар",
     youtube: "ютуб", google: "гугл", yandex: "яндекс", wifi: "вай-фай", "wi-fi": "вай-фай", ok: "окей", email: "имейл", sudo: "судо",
     python: "пайтон", chrome: "хром", obsidian: "обсидиан", android: "андроид", iphone: "айфон", bluetooth: "блютус", hdmi: "эйч-ди-эм-ай",
-    jazz: "джаз", relax: "релакс", fm: "эф-эм" };
+    jazz: "джаз", relax: "релакс", fm: "эф-эм", ip: "айпи",
+    "doorhan": "дорхан", "volcano": "вулкано", "grundfos": "грундфос", "monopol": "монопол", "top": "топ", "sdmo": "эс дэ эм о", "seg": "эс и джи", "cookie": "куки", "cookies": "куки" };
   function latinWord(w) {
     const low = w.toLowerCase();
     if (KNOWN[low]) return KNOWN[low];
@@ -111,10 +112,12 @@
 
   function norm(text, latin = true) {
     let t = String(text == null ? "" : text);
+    t = t.replace(/(?<![А-Яа-яЁё])(агрегаты\s+[«"“]?)volcano\b/gi, "$1Вулканы");
     for (let i = 0; i < 3; i++) t = t.replace(/(?<![\d.,])(\d{1,3})[   ](?=\d{3}(?!\d))/g, "$1");
     t = t.replace(/(\d+)(?:[.,](\d{1,2}))?\s*(?:руб(?:л[а-яё]*)?\.?|₽|р\.|BYN|RUB)(?![а-яёА-ЯЁA-Za-z])/g, (m, n, k) => money(n, k, "rub"));
     t = t.replace(/\$\s*(\d+)(?:[.,](\d{1,2}))?|(\d+)(?:[.,](\d{1,2}))?\s*(?:\$|долл\.|USD)/g, (m, n, k, n2, k2) => money(n || n2, k || k2, "usd"));
     t = t.replace(/(\d+)(?:[.,](\d{1,2}))?\s*(?:€|EUR)/g, (m, n, k) => money(n, k, "eur"));
+    t = t.replace(/(?<![\d.,])(\d{1,9},\d{1,2})\s*[–—-]\s*(\d{1,9}(?:,\d{1,2})?)(?![\d.,])/g, "$1 до $2");
     t = t.replace(/(?<![\d.,:])(\d{1,9}),(\d{1,2})(?!\d|[.,]\d)/g, (m, a, b) => `${numberWords(+a, true)} и ${numberWords(+b, true)} ${plural(+b, FRAC[b.length])}`);
     t = t.replace(/(?<=\d)\s*=\s*(?=[-−]?\d)/g, " равно ").replace(/(?<=\d)\s+[-−–]\s+(?=\d)/g, " минус ").replace(/(?<=\d)\s*\+\s*(?=\d)/g, " плюс ")
       .replace(/(?<=\d)\s*[×*]\s*(?=\d)/g, " умножить на ").replace(/(?<=\d)\s*÷\s*(?=\d)/g, " разделить на ");   // «12 - 10 = 2» — словами
@@ -124,10 +127,14 @@
     t = t.replace(new RegExp(`(?<![${W}-])\\+(?=\\d)`, "g"), "плюс ");
     t = t.replace(new RegExp(`(?<![${W}-])[-−](?=\\d)`, "g"), "минус ");
     t = t.replace(/(\d+)\s*%/g, (m, n) => `${numberWords(+n)} ${plural(+n, ["процент", "процента", "процентов"])}`);
+    t = t.replace(/(?<![A-Za-zА-Яа-яЁё0-9_.,])(\d{1,3})\s*(?:°\s*)?[CС](?![A-Za-zА-Яа-яЁё0-9_])/g,
+      (m, n) => `${numberWords(+n)} ${plural(+n, ["градус", "градуса", "градусов"])} Цельсия`);
     t = t.replace(/(\d+)\s*°\s*[CС]?(?![A-Za-zА-Яа-яЁё])/g, (m, n) => `${numberWords(+n)} ${plural(+n, ["градус", "градуса", "градусов"])}`);
     t = t.replace(new RegExp("((?:(?<=\\s)|^)(?:до|с|со|от|после|около|к|ко|по)\\s+)?(?<![\\d.,:])(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})(?![\\d.,]\\d)", "gi"),
       (m, pre, d, mo, y) => { d = +d; mo = +mo; if (!(d >= 1 && d <= 31 && mo >= 1 && mo <= 12)) return m; const f = caseOf(pre);
         return `${pre || ""}${ordinalWords(d, f) || numberWords(d)} ${MONTH_LIST[mo - 1]} ${ordinalWords(+y, "gen") || numberWords(+y)} года`; });
+    t = t.replace(new RegExp("(?:^|[^А-Яа-яЁё])(?:" + MONTHS + ")\\s+(?:19|20)\\d{2}(?!\\d|\\s+год(?:а|у|ом|е)?(?:$|[^А-Яа-яЁё]))", "gi"),
+      (date) => date + " года");
     t = t.replace(/(?<![\d.,:])(\d{3,4})\s+(год|года|году|годом|годе)(?![а-яё])/g, (m, n, g) => {
       const form = { "год": "m_nom", "года": "gen", "году": "prep", "годом": "ins", "годе": "prep" }[g.toLowerCase()] || "m_nom";
       return `${ordinalWords(+n, form) || numberWords(+n)} ${g}`; });
@@ -137,6 +144,8 @@
     t = t.replace(new RegExp(`(?<![${W}])([01]?\\d|2[0-3]):[0-5]\\d(?![${W}])|\\d+(?:[.,]\\d+)*`, "g"), (m) => num(m));
     if (!latin) return end(t.replace(/№/g, "номер ").replace(/[ \t]+/g, " ").trim());
     t = t.replace(/[A-Za-z]+(?:-[A-Za-z]+)?/g, (m) => latinWord(m));
+    // «IP адрес» is one technical term; keep the compound boundary for Vosk TTS.
+    t = t.replace(/айпи\s+(адрес[А-Яа-яЁё]*)/giu, "айпи-$1");
     t = t.replace(/&/g, " и ").replace(/\+/g, " плюс ").replace(/=/g, " равно ").replace(/№/g, "номер ");
     t = t.replace(/[^А-Яа-яЁё ,.!?:;—\-«»"()']+/g, " ");
     return end(t.replace(/\s+/g, " ").trim());

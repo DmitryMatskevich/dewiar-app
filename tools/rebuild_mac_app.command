@@ -2,6 +2,10 @@
 # Сборка → проверка → установка в /Applications/Dewiar.app → запуск установленной версии.
 # Двойной щелчок в Finder. Журнал: work/rebuild-<время>.log; итог — строка REBUILD_STATUS=OK|FAIL.
 set -uo pipefail
+case "${1:-}" in
+  ""|--build-only|--no-launch) ;;
+  *) echo "Использование: $0 [--build-only|--no-launch]" >&2; exit 2 ;;
+esac
 cd "$(dirname "$0")/.."
 TS=$(date +%Y%m%d-%H%M%S)
 mkdir -p work
@@ -24,7 +28,7 @@ for t in meeting_player_test prompter_dual_track_test prompter_links_test prompt
          prompter_capture_test meeting_capture_regression_test meeting_video_test prompter_schedule_test \
          mac_access_test macos_screen_startup_test macos_install_test dictation_engine_test \
          hud_draft_actions_ui_test hud_voice_finish_ui_test screenshot_text_test screenshot_button_ui_test mac_access_ui_test \
-         voice_commands_test social_commands_test macbook_controls_test macbook_settings_ui_test mac_input_source_test background_dictation_test; do
+         voice_commands_test social_commands_test macbook_controls_test macbook_settings_ui_test studio_navigation_ui_test mac_input_source_test background_dictation_test; do
   if "$PY" -B "tests/$t.py" >"work/rebuild-$TS-$t.log" 2>&1; then
     echo "OK   $t"
   else
@@ -61,6 +65,11 @@ UI=$(find dist/Dewiar.app -path "*ui/studio/links.js" | head -1)
 grep -q prMeetingBar "$UI" && echo "OK   новый интерфейс встреч в сборке" || fail "в сборке старый links.js"
 [ -n "$(find dist/Dewiar.app -name meeting_media.py | head -1)" ] || fail "нет core/meeting_media.py в сборке"
 
+if [[ "${1:-}" == --build-only ]]; then
+  echo "REBUILD_STATUS=OK (без установки)"
+  exit 0
+fi
+
 step "Закрываю запущенный Dewiar"
 # The installed app stays available while the replacement is built and verified.
 osascript -e 'if application id "pro.dewiar.macos" is running then tell application id "pro.dewiar.macos" to quit' >/dev/null 2>&1 || true
@@ -88,6 +97,8 @@ if ! "$PY" -B tools/install_mac_app.py; then
   fail "установка /Applications/Dewiar.app"
 fi
 
-step "Запуск установленной версии"
-open /Applications/Dewiar.app || fail "запуск /Applications/Dewiar.app"
+if [[ "${1:-}" != --no-launch ]]; then
+  step "Запуск установленной версии"
+  open /Applications/Dewiar.app || fail "запуск /Applications/Dewiar.app"
+fi
 echo "REBUILD_STATUS=OK"

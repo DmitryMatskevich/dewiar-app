@@ -909,10 +909,6 @@ def yandex_music_installed():
 
 def t_yandex_music(a, ctx):
     """Открыть в Яндекс Музыке поиск (жанр, исполнитель, песня) — в приложении, если оно стоит, иначе на сайте."""
-    guard=ctx.get('local_music_guard')
-    if callable(guard):
-        result=guard('search',a)
-        if result is not None:return result
     q = (a.get("query") or "").strip()
     path = "search?text=" + urllib.parse.quote(q) if q else ""
     app = yandex_music_installed()
@@ -925,12 +921,6 @@ def t_yandex_music(a, ctx):
     return (f"Открыл {where}" + (f" поиск «{q}»" if q else "") + ". Чтобы заиграло, нажмите на трек или плейлист — "
             "или скажите «играй», и я нажму воспроизведение.")
 
-
-def t_song_library(a, ctx):
-    """Поиск и действия с локальной библиотекой песен Dewiar."""
-    handler=ctx.get('song_library')
-    if not callable(handler):raise ToolError('Библиотека песен сейчас недоступна')
-    return handler(a)
 
 
 def t_play_radio(a, ctx):
@@ -1100,10 +1090,6 @@ def media_track_info():
 
 
 def t_media(a, ctx):
-    guard=ctx.get('local_music_guard')
-    if callable(guard):
-        result=guard('media',a)
-        if result is not None:return result
     action = a.get("action", "play_pause")
     r = ctx.get("radio")
     prefer = (ctx.get("music_pref") or (lambda: ""))()          # недавно открыта Яндекс Музыка — управляем ею
@@ -1169,17 +1155,6 @@ def t_media(a, ctx):
         if r.returncode == 0:
             return done
     raise ToolError("не вижу запущенного плеера — откройте музыку в браузере или в приложении (например, Яндекс Музыке)")
-
-
-def t_play_music(a, ctx):
-    guard=ctx.get('local_music_guard')
-    if callable(guard):
-        result=guard('search',a)
-        if result is not None:return result
-    q = (a.get("query") or "").strip()
-    url = "https://music.youtube.com/search?q=" + urllib.parse.quote(q) if q else "https://music.youtube.com/"
-    launch(browser_cmd(url))
-    return f"Открыл YouTube Music{': ' + q if q else ''}. Пользователь нажмёт воспроизведение."
 
 
 def desktop_notify(text, critical=False, env=None):
@@ -2840,7 +2815,7 @@ def t_call_persona(a, ctx):
 # ---------- реестр ----------
 
 # На сервере (main.py --server) нет экрана, звука, камеры и окна — эти инструменты там выключены.
-SERVER_OFF = {"open_url", "open_app", "open_path", "play_music", "play_radio", "play_youtube", "yandex_music", "media_control",
+SERVER_OFF = {"open_url", "open_app", "open_path", "play_radio", "play_youtube", "yandex_music", "media_control",
               "set_volume", "look_at_screen", "save_screenshot", "look_through_camera", "widget", "power"}
 
 
@@ -2885,7 +2860,6 @@ TOOLS = {
     "control_mac_app": ("Управление приложениями macOS и выполнение задач через Универсальный доступ. Сценарий: open → inspect → click/type/key/scroll → inspect для проверки. dnd_on/dnd_off — явно включить/выключить фокусировку «Не беспокоить» через системные команды macOS; input_english/input_russian — выбрать установленную английскую/русскую раскладку клавиатуры. open — запуск, focus — переключение, minimize — свернуть окна приложения без завершения, quit — обычное завершение с сохранением диалогов, move — перенос окна на экран, cursor — курсор к окну без клика, list/screens/windows — списки, inspect — дерево доступных кнопок и полей, click — нажать элемент по его title/description, type — ввести текст в поле, key — отправить Enter/Tab/Escape/Cmd+A и другие клавиши, scroll — прокрутить доступный список. Для minimize/inspect/click/type/key/scroll нужен Универсальный доступ. Не угадывай координаты: сначала inspect и используй точное название элемента. При нескольких окнах указывай window; приложение — точное название или bundle ID. Экран — номер с 1, основной, другой, левый, правый.", S({"action": {"type": "string", "enum": ["open", "focus", "minimize", "quit", "dnd_on", "dnd_off", "input_english", "input_russian", "move", "cursor", "list", "screens", "windows", "inspect", "click", "type", "key", "scroll"]}, "application": {"type": "string", "description": "Название запущенного приложения или bundle ID"}, "screen": {"type": "string"}, "window": {"type": "integer", "minimum": 1}, "target": {"type": "string", "description": "Точное title/description элемента из inspect"}, "text": {"type": "string"}, "mode": {"type": "string", "enum": ["replace", "append"]}, "key": {"type": "string", "description": "Enter, Tab, Escape, Cmd+A, Ctrl+C и т. п."}, "direction": {"type": "string", "enum": ["up", "down", "left", "right"]}}, ["action"]), "safe", t_control_mac_app, "Приложения и задачи Mac"),
     "open_app": ("Запустить установленную программу по названию (Firefox, Терминал, Telegram, Калькулятор…).", S({"name": {"type": "string"}}, ["name"]), "safe", t_open_app, "Запуск программ"),
     "open_path": ("Открыть файл или папку (можно «загрузки», «документы», «рабочий стол» или путь).", S({"path": {"type": "string"}}, ["path"]), "safe", t_open_path, "Открытие файлов и папок"),
-    "play_music": ("Включить музыку: открывает поиск в YouTube Music.", S({"query": {"type": "string", "description": "исполнитель, песня или настроение"}}), "safe", t_play_music, "Музыка в YouTube Music"),
     "play_radio": ("Включить радио онлайн внутри ассистента: по названию станции («Европа Плюс», «Радио Маяк»), жанру "
                    "(«джаз», «рок», «классика», «релакс») или пусто — популярное русское. Останавливается голосом: «стоп», «пауза».",
                    S({"query": {"type": "string"}}), "safe", t_play_radio, "Радио"),
@@ -2893,23 +2867,10 @@ TOOLS = {
                      "обзор. query — что искать.", S({"query": {"type": "string"}}, ["query"]), "safe", t_play_youtube,
                      "Ролик YouTube"),
     "yandex_music": ("Яндекс Музыка: открыть поиск (жанр, настроение, исполнитель, песня) в приложении Яндекс Музыки, если оно "
-                     "установлено, иначе на сайте. Используй, когда пользователь явно назвал Яндекс Музыку или согласился на поиск там после отсутствия локального совпадения. "
-                     "Для конкретной песни сначала проверь локальную библиотеку; не выбирай Яндекс только по настройке или открытому приложению. "
+                     "установлено, иначе на сайте. Используй, когда пользователь явно выбрал Яндекс Музыку или просит найти конкретную песню. "
                      "Запустить/остановить воспроизведение потом — media_control.",
                      S({"query": {"type": "string"}}), "safe", t_yandex_music, "Яндекс Музыка"),
-    "song_library": ("Локальная библиотека Dewiar. Используй для запросов найти/открыть/включить/изменить сохранённую песню. "
-                     "При ошибке в названии сначала action=search; учитывай, что пользователь может назвать фрагмент названия и исполнителя вместе. "
-                     "Ищи также по имени исполнителя (search_in=artist) и строке из текста (search_in=lyrics); если описывают сюжет или смысл песни, "
-                     "используй search_in=meaning: он вернёт карточки с фрагментами текста, сравни их с описанием и предложи подходящие варианты. "
-                     "Если ответ содержит несколько кандидатов или слабое совпадение — задай короткий вопрос с названиями и исполнителями, затем передай выбранный song_id. "
-                     "action=open откроет карточку песни в приложении; для правок текста или аккордов открой карточку, а edit меняет название, исполнителя и теги. "
-                     "play включит сохранённую аудиозапись; playlist запускает все записи по тегу из личной библиотеки. Для конкретной песни локальная библиотека — первый источник; если человек указал локальный диск или раздел «Задачи → Песни», не переключайся на Яндекс без его согласия. При отсутствии совпадения спроси, искать ли в Яндекс Музыке. Не угадывай песню и не подменяй библиотечный запрос радио.",
-                     S({"action":{"type":"string","enum":["search","open","play","playlist","edit"]},
-                        "query":{"type":"string"},"search_in":{"type":"string","enum":["auto","title","artist","lyrics","meaning"]},
-                        "tag":{"type":"string"},"song_id":{"type":"string"},
-                        "title":{"type":"string"},"artist":{"type":"string"},"tags":{"type":"array","items":{"type":"string"}}},["action"]),
-                     "safe", t_song_library, "Локальная библиотека песен"),
-    "media_control": ("Управлять текущим проигрывателем. После поиска или выбора локальной песни команды относятся к локальному проигрывателю Dewiar; не открывай внешний сервис. play — играть, pause — "
+    "media_control": ("Управлять текущим внешним проигрывателем, включая Яндекс Музыку. play — играть, pause — "
                       "пауза, next/previous — трек вперёд/назад. Всегда этим, а не кликами по экрану и не командами терминала.", S({"action": {"type": "string", "enum": ["play", "pause", "play_pause", "next", "previous", "stop"]}}, ["action"]), "safe", t_media, "Управление плеером"),
     "set_volume": ("Громкость системы: percent (0–150), или change (+/-), или mute (true/false).", S({"percent": {"type": "integer"}, "change": {"type": "integer"}, "mute": {"type": "boolean"}}), "safe", t_volume, "Громкость"),
     "system_status": ("Состояние компьютера: батарея, память, диск, нагрузка и какие программы занимают больше всего памяти. "
@@ -3090,7 +3051,7 @@ TOOLS = {
     "close_read": ("Последние сообщения от близких (и мои им): «что мне писали», «что ответил Андрей». who — имя или пусто — все.",
                    S({"who": {"type": "string"}}), "safe", t_close_read, "Близкие: прочитать"),
     "voice_command_settings": ("Настройки голосовых команд Dewiar. show — прочитать действующие фразы, названия приложений и список установленных программ. propose — подготовить одно конкретное изменение, без сохранения. Сначала прочитай настройки; уточни недостающее действие, приложение или фразу. Предложи помощь, если пользователь не знает, как настроить команду. Никогда не говори, что предложение уже применено: для этого нужен voice_command_apply и согласие пользователя. Разрешения инструментов не меняются.",
-        S({"operation": {"type": "string", "enum": ["show", "propose"]}, "change": {"type": "string", "enum": ["add_phrase", "remove_phrase", "add_alias", "remove_alias", "set_enabled"]}, "action": {"type": "string", "enum": ["open", "quit", "minimize", "focus", "dnd_on", "dnd_off", "input_english", "input_russian", "yandex_search", "song_process"]}, "phrase": {"type": "string"}, "application": {"type": "string"}, "alias": {"type": "string"}, "enabled": {"type": "boolean"}}, ["operation"]), "safe", t_voice_command_settings, "Голосовые команды: подсказки и предложения"),
+        S({"operation": {"type": "string", "enum": ["show", "propose"]}, "change": {"type": "string", "enum": ["add_phrase", "remove_phrase", "add_alias", "remove_alias", "set_enabled"]}, "action": {"type": "string", "enum": ["open", "quit", "minimize", "focus", "dnd_on", "dnd_off", "input_english", "input_russian", "macbook_hidden_files", "macbook_keep_awake", "macbook_keep_display_awake", "macbook_allow_sleep", "macbook_allow_display_sleep", "yandex_search"]}, "phrase": {"type": "string"}, "application": {"type": "string"}, "alias": {"type": "string"}, "enabled": {"type": "boolean"}}, ["operation"]), "safe", t_voice_command_settings, "Голосовые команды: подсказки и предложения"),
     "voice_command_apply": ("Применить ранее подготовленное предложение голосовых команд по proposal_id. Пользователь обязательно подтверждает конкретное изменение; без подтверждения не сохранять. Не повторяй вызов после отказа. Если настройки изменились с момента предложения, подготовь новое.",
         S({"proposal_id": {"type": "string"}}, ["proposal_id"]), "confirm", t_voice_command_apply, "Голосовые команды: применить изменение"),
     "app_help": ("Руководство Dewiar — как пользоваться самим этим приложением: где кнопка или раздел, как настроить, как пригласить "

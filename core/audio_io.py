@@ -68,15 +68,18 @@ def _pulsectl_ok():
         return False
 
 
-# PortAudio (Windows) читает список устройств один раз — при первом import sounddevice. Микрофон, подключённый позже,
-# не виден, а номер отключённого даёт «device ID out of range» (MME 2) или «Undefined external error» (MME 1) —
-# отчёты 21.10 (№165, сбои аудиопотока). sd_refresh перечитывает список, когда ни один наш поток PortAudio не открыт.
+# PortAudio snapshots attached devices during initialization. A newly connected device may stay hidden, and a
+# removed device index can fail to open. sd_refresh rereads the snapshot only when all our PortAudio streams close.
 _SD_LOCK, _SD_OPEN, _SD_AT = threading.RLock(), [0], [0.0]
+_SD_REFRESH_REQUESTED = threading.Event()
+_SD_REFRESH_DONE = threading.Event()
 
 
 def _sd_open(n):
     with _SD_LOCK:
         _SD_OPEN[0] = max(0, _SD_OPEN[0] + n)
+    if n < 0 and MAC and _SD_REFRESH_REQUESTED.is_set():
+        _sd_refresh_after_stream_close()
 
 
 def sd_refresh(force=False):
@@ -96,18 +99,73 @@ def sd_refresh(force=False):
         return True
 
 
+def _sd_refresh_after_stream_close():
+    """Complete a macOS device rescan requested by the microphone picker after capture closes."""
+    if not MAC or not _SD_REFRESH_REQUESTED.is_set():
+        return False
+    refreshed = False
+    try:
+        refreshed = sd_refresh(force=True)
+    except Exception as e:  # noqa: BLE001 — device enumeration must not terminate the audio loop
+        log.warning("Не удалось перечитать CoreAudio: %s", e)
+    finally:
+        with _SD_LOCK:
+            still_active = _SD_OPEN[0] > 0
+        # A TTS output stream may outlive capture briefly. Keep the request pending;
+        # _sd_open(-1) retries when that final PortAudio stream closes.
+        if refreshed or not still_active:
+            _SD_REFRESH_REQUESTED.clear()
+            _SD_REFRESH_DONE.set()
+    return refreshed
+
+
+def refresh_devices(restart_event=None, timeout=4.0):
+    """Refresh CoreAudio's PortAudio snapshot without terminating an active capture stream.
+
+    macOS caches CoreAudio devices when PortAudio initializes. When Dewiar is already
+    listening, ask its audio loop to close the stream, refresh the snapshot, then reopen it.
+    """
+    if not MAC:
+        return list_devices()
+    with _SD_LOCK:
+        active = _SD_OPEN[0] > 0
+    if not active:
+        try:
+            if sd_refresh(force=True):
+                return list_devices()
+        except Exception as e:  # noqa: BLE001 — keep the selector usable if enumeration fails
+            log.warning("Список CoreAudio не обновлён: %s", e)
+            return list_devices()
+        # A capture/output stream may have opened between the check and the rescan.
+        with _SD_LOCK:
+            active = _SD_OPEN[0] > 0
+        if not active:
+            return list_devices()
+    if restart_event is None:
+        log.warning("Не удалось обновить CoreAudio: активный поток захвата нельзя безопасно перезапустить")
+        return list_devices()
+    _SD_REFRESH_DONE.clear()
+    _SD_REFRESH_REQUESTED.set()
+    restart_event.set()
+    if not _SD_REFRESH_DONE.wait(max(0.1, float(timeout))):
+        log.warning("Перечитывание CoreAudio не завершилось за %.1f с; показан текущий список устройств", timeout)
+    return list_devices()
+
+
 def _sd_devices():
-    """Windows: устройства одного звукового API (того, что у микрофона по умолчанию — обычно MME: он сам приводит
-    частоту к 16 кГц, а одно устройство в разных API иначе показалось бы несколько раз). Имя — его id в настройках."""
+    """Windows: устройства одного звукового API, чтобы не показывать дубли из разных API.
+    На macOS и Linux оставляем устройства всех API: CoreAudio меняет доступность входов при смене конфигурации."""
     import sounddevice as sd
     devs = sd.query_devices()
-    try:
-        api = devs[sd.default.device[0]]["hostapi"] if sd.default.device[0] >= 0 else 0
-    except Exception:  # noqa: BLE001
-        api = 0
+    api = None
+    if WIN:
+        try:
+            api = devs[sd.default.device[0]]["hostapi"] if sd.default.device[0] >= 0 else 0
+        except Exception:  # noqa: BLE001
+            api = 0
     out = []
     for i, d in enumerate(devs):
-        if d["hostapi"] != api:
+        if api is not None and d["hostapi"] != api:
             continue
         name = d["name"].strip()
         if d["max_input_channels"] > 0:

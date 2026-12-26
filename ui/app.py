@@ -650,7 +650,8 @@ class Api:
         # Windows: окно (WebView2 через .NET Uri) и браузер через «открыть файл» теряют «?token=…» у адресов file://
         # и показывают «Файл не найден» — поэтому там страницы отдаёт маленький локальный веб-сервер (только папка ui).
         base = ui_http_base() if WIN or MAC or os.environ.get("DEWIAR_UI_HTTP") else None
-        return (base + page if base else (HERE / page).as_uri()) + f"?token={self.token}&port={WS_PORT}{extra}"
+        test_mode = "&test_mode=contacts" if os.environ.get("DEWIAR_TEST_MODE") == "contacts" else ""
+        return (base + page if base else (HERE / page).as_uri()) + f"?token={self.token}&port={WS_PORT}{extra}{test_mode}"
 
     def open_html_editor(self, task_id, path):
         """Open one independent visual editor window for a registered task HTML result."""

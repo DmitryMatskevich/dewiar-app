@@ -34,7 +34,7 @@ def propose(engine, args, installed):
             summary = ('Включить' if enabled else 'Выключить') + ' голосовую команду «' + action['title'] + '»'
         else:
             phrase = str(args.get('phrase') or '').strip()
-            if not phrase:raise ValueError('Укажите точную фразу; для приложений нужна {приложение}, для песни — {запрос}, для фокусировки — цельная фраза без подстановок.')
+            if not phrase:raise ValueError('Укажите точную фразу; для приложений нужна {приложение}, для поиска — {запрос}, для фокусировки — цельная фраза без подстановок.')
             if kind == 'add_phrase':
                 if any(vc.norm(x) == vc.norm(phrase) for x in action['phrases']):raise ValueError('Эта фраза уже есть в настройках.')
                 action['phrases'].append(phrase)

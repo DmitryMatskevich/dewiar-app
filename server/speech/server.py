@@ -144,9 +144,10 @@ def _recognize(raw):
 
 # ---------- голос: Vosk TTS (Alpha Cephei, Apache 2.0) — та же модель, что у Dewiar на компьютере (core/tts.py) ----------
 
+TTS_EXTERNAL_MODEL = os.path.expanduser(os.environ.get("RU_VOSK_TTS_MODEL", "").strip())
 TTS_MODEL = os.environ.get("DEWIAR_SPEECH_TTS", "vosk-model-tts-ru-0.9-multi")
 TTS_ON = TTS_MODEL not in ("", "0", "off")
-TTS_DIR = os.environ.get("DEWIAR_SPEECH_TTS_DIR") or os.path.join(os.environ.get("HF_HOME") or os.path.expanduser("~"), "vosk-tts")
+TTS_DIR = os.path.dirname(TTS_EXTERNAL_MODEL) if TTS_EXTERNAL_MODEL else (os.environ.get("DEWIAR_SPEECH_TTS_DIR") or os.path.join(os.environ.get("HF_HOME") or os.path.expanduser("~"), "vosk-tts"))
 TTS_URLS = ["https://dewiar.pro/dwrapp/models/{name}.zip", "https://alphacephei.com/vosk/models/{name}.zip"]
 TTS_RATE = 22050
 # Голоса персонажей Dewiar названы по Qwen3-TTS (core/personas.py, voice.remote). Здесь — дикторы модели 0.9-multi:
@@ -201,8 +202,10 @@ def tts():
                 _tts = Fake()
                 return _tts
             from vosk_tts import Model, Synth
-            path = os.path.join(TTS_DIR, TTS_MODEL)
+            path = TTS_EXTERNAL_MODEL or os.path.join(TTS_DIR, TTS_MODEL)
             if not os.path.exists(os.path.join(path, "model.onnx")):
+                if TTS_EXTERNAL_MODEL:
+                    raise RuntimeError(f"неполная модель RU_VOSK_TTS_MODEL: {path}")
                 _tts_download(path)
             t0 = time.time()
             _tts = Synth(Model(model_path=path))

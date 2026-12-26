@@ -122,13 +122,13 @@ class TranscriptionTest(unittest.TestCase):
         (self.root / 'urls.txt').write_text('# test\nhttps://youtu.be/one\n\n')
         task = SimpleNamespace(dir=self.root, data={}, cancel=threading.Event(), save=lambda: None, journal=lambda message: None)
         manager = TaskManager.__new__(TaskManager)
-        manager.host = SimpleNamespace(workspace=SimpleNamespace(root=self.root))
+        manager.host = SimpleNamespace(workspace=SimpleNamespace(root=self.root), llm_profile=lambda: None)
         manager._emit = lambda task: None
         tr = dict(title='Тест', lang='ru', auto=False, segments=[(0, 1.5, 'Текст ролика.')])
         with patch.object(video, 'transcript', return_value=tr):
             reply = manager._work(task, 'transcribe', {'urls_file': 'urls.txt'})
         self.assertIn('Обработано: 1 из 1', reply)
-        self.assertEqual(len(task.data['outputs']), 4)
+        self.assertEqual(len(task.data['outputs']), 5)
         for output in task.data['outputs']:
             self.assertTrue((self.root / output['path']).is_file())
 
@@ -136,7 +136,7 @@ class TranscriptionTest(unittest.TestCase):
         from tasks import TaskManager
         task = SimpleNamespace(dir=self.root, data={}, cancel=threading.Event(), save=lambda:None, journal=lambda message:None)
         manager = TaskManager.__new__(TaskManager)
-        manager.host = SimpleNamespace(workspace=SimpleNamespace(root=self.root))
+        manager.host = SimpleNamespace(workspace=SimpleNamespace(root=self.root), llm_profile=lambda: None)
         manager._emit = lambda task:None
         original = Path.open
         def denied(path, *args, **kwargs):
@@ -235,7 +235,7 @@ class TranscriptionTest(unittest.TestCase):
     def test_editor_failure_still_publishes_completed_raw_stage(self):
         from tasks import TaskManager
         task=SimpleNamespace(dir=self.root,data={'workflow':'media-transcription'},cancel=threading.Event(),save=lambda:None,journal=lambda text:None)
-        manager=TaskManager.__new__(TaskManager);manager.host=SimpleNamespace(workspace=SimpleNamespace(root=self.root));manager._emit=lambda t:None
+        manager=TaskManager.__new__(TaskManager);manager.host=SimpleNamespace(workspace=SimpleNamespace(root=self.root),llm_profile=lambda:None);manager._emit=lambda t:None
         tr=dict(title='Речь',lang='ru',auto=False,segments=[(0,1,'Ну, система работает.')])
         with patch.object(video,'transcript',return_value=tr),patch.object(M,'ensure_clean',side_effect=RuntimeError('editor failed')):
             reply=manager._work(task,'transcribe',{'path':'https://youtu.be/raw-complete'})

@@ -193,6 +193,18 @@ class AnswerMixin:
         не голосом (Telegram/MAX, см. Turn.via); raw — без быстрых путей и передачи специалисту (дела по расписанию);
         shown — что показать вместо текста; report(ok, text) — чем кончился ход (дела по расписанию: повтор при сбое)."""
         text = text.strip()
+        if not raw and not quiet and not via and not images and text and '\n\nВложения:' not in text:
+            try:
+                from voice_commands import social_open_command
+                aliases = [n for group in (getattr(self, 'aliases', None) or {}).values() for n in group or ()]
+                social = social_open_command(text, aliases, self.s.get('voice_commands'))
+            except Exception as error:  # noqa: BLE001 — don't interrupt the usual answer path
+                log.warning('Команда соцсети не разобрана: %s', error)
+                social = None
+            if social and not social[0]:
+                _, target, platform = social
+                self.emit('social_voice_open', platform=platform, target=target, text='')
+                return
         if not raw and not quiet and not via and not images and text and self._dispatch_input_layout_command(text):
             return
         if not raw and not quiet and not via and not images and text and re.fullmatch(
@@ -211,8 +223,6 @@ class AnswerMixin:
                     log.exception("Не удалось открыть раздел соцсетей")
                     self._say_quick(f"Не удалось открыть раздел соцсетей: {error}", text)
                 return
-        if not raw and not quiet and self._explicit_external_music(text):
-            self._song_context=None
         if not via and not raw and not images:
             from canvas_scope import submit
             if submit(self, text):
@@ -268,19 +278,46 @@ class AnswerMixin:
                     if answer in ('нет','не надо','не нужно','отмена'):
                         book.resolve_proposal(pending['id'],'dismiss');self.emit('contacts_changed')
                         self._say_quick('Хорошо, контакт не создаю и не копирую.',text);return
+                    if pending.get('action') in ('edit','delete'):
+                        self.emit('contact_show',proposal_id=pending['id'],action=pending['action'])
+                        self._say_quick('Открываю результаты контакта. Выберите запись и подтвердите действие.',text);return
                     if re.search(r'создай|добавь|сохрани',answer) or (answer=='да' and not pending.get('searching') and not pending['mac'] and not pending['local']):book.resolve_proposal(pending['id'],'draft')
                     self.emit('contact_show',proposal_id=pending['id'])
                     self._say_quick('Открываю карточку контакта. Проверьте данные и подтвердите сохранение в интерфейсе.',text);return
                 self._contact_direct=None
-                explicit_contact = bool(re.match(r'^(?:найди|создай|создать|добавь|добавить|сохрани|сохранить)\s+контакт\b',text,re.I))
-                proposal=get_book(self).proposal(text,'chat:'+str(getattr(self.chatlog,'active','legacy')),force=explicit_contact,defer_native=True)
+                intent='create' if re.search(r'\b(?:создать|создай|добавить|добавь|сохранить|сохрани|сгенерировать|сгенерируй)\b',text,re.I) else 'delete' if re.search(r'\b(?:удалить|удали|удаление)\b',text,re.I) else 'edit' if re.search(r'\b(?:изменить|измени|редактировать|отредактировать|редактирование|расширить|дополнить)\b',text,re.I) else 'find'
+                refers_contact=bool(re.search(r'\bконтакт(?:а|у|ом|е|ы|ов|ам|ами)?\b',text,re.I))
+                explicit_contact=refers_contact and intent!='find'
+                proposal=get_book(self).proposal(text,'chat:'+str(getattr(self.chatlog,'active','legacy')),force=explicit_contact or bool(re.match(r'^найди\s+контакт\b',text,re.I)),defer_native=True)
+                def prepare_contact_draft(item):
+                    if not item or item.get('action')!='create' or item.get('searching') or item.get('local') or item.get('mac'):return
+                    current=book.proposals.get(scope)
+                    if not current or current.get('id')!=item.get('id') or current.get('draft'):return
+                    draft=book.resolve_proposal(item['id'],'draft')['draft'];
+                    emails=list(dict.fromkeys(re.findall(r'(?i)\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b',text)))
+                    if emails:draft['emails']=emails;draft['email_labels']=['']*len(emails)
+                    phone_match=re.search(r'(?<!\w)(\+?\d[\d ()-]{5,}\d)(?!\w)',text)
+                    if phone_match:
+                        values=[phone_match.group(1).strip()];draft['phones']=values;draft['phone_labels']=['WhatsApp' if re.search(r'whatsapp',text,re.I) else '']
+                        if draft['phone_labels'][0]=='WhatsApp':draft['whatsapp']=values[0]
+                    for field,pattern in [('telegram',r'(?i)(?:telegram|телеграм)\s*[:=]?\s*((?:https?://)?(?:t\.me/)?@?[A-Za-z0-9_]{5,32})'),('facebook',r'(?i)facebook\s*[:=]?\s*(https?://\S+|@[A-Za-z0-9_.-]+)'),('vk',r'(?i)(?:вконтакте|вк)\s*[:=]?\s*(https?://\S+|@[A-Za-z0-9_.-]+)'),('title',r'(?i)(?:должность|работает как)\s*[:=]?\s*([^,;\n]+)'),('organization',r'(?i)(?:компания|организация|фирма)\s*[:=]?\s*([^,;\n]+)'),('note',r'(?i)(?:комментарий|примечание)\s*[:=]\s*([^\n]+)')]:
+                        match=re.search(pattern,text)
+                        if match:draft[field]=match.group(1).strip().rstrip('.,;')
+                    current['draft']=draft;item['draft']=draft
                 if proposal:
+                    if explicit_contact:
+                        with book.lock:
+                            current=book.proposals.get(scope)
+                            if current and current.get('id')==proposal.get('id'):current['action']=intent
+                        proposal['action']=intent
+                    prepare_contact_draft(proposal)
                     self.emit('contact_suggestion',proposal=proposal)
                     if proposal.get('searching'):
                         def lookup(pid=proposal['id']):
                             try:
                                 result=book.complete_lookup(pid)
-                                if result:self.emit('contact_suggestion',proposal=result)
+                                if result:
+                                    prepare_contact_draft(result);self.emit('contact_suggestion',proposal=result)
                             finally:timer.cancel()
                         def expire_lookup(pid=proposal['id']):
                             result=book.fail_lookup(pid)
@@ -288,10 +325,17 @@ class AnswerMixin:
                         timer=threading.Timer(15,expire_lookup);timer.daemon=True;timer.start()
                         threading.Thread(target=lookup,name='contacts-lookup',daemon=True).start()
                     from contacts_book import norm as contact_norm
-                    if contact_norm(text)==contact_norm(proposal['name']) or explicit_contact:
+                    if contact_norm(text)==contact_norm(proposal['name']) or explicit_contact or re.match(r'^найди\s+контакт\b',text,re.I):
+                        if intent in ('edit','delete'):
+                            reply=('Нашёл контакт для изменения. Открываю результаты в «Контактах»; просмотрите запись и подтвердите действие.' if intent=='edit' else 'Нашёл контакт для удаления. Открываю результаты в «Контактах»; выберите запись и подтвердите удаление.')
+                            self.emit('contact_show',proposal_id=proposal['id'],action=intent)
+                            self._say_quick(reply,text);return
                         reply='Ищу совпадения в Контактах macOS. Найденные карточки появятся в предложении контакта; создание или копирование нужно подтвердить.' if proposal.get('searching') else 'Эта карточка уже есть в Dewiar. Открыть её?' if proposal['local'] else 'Нашёл карточку. Скопировать её в Dewiar? Проверьте предложение контакта.' if proposal['mac'] else 'Создать контакт? Откройте предложенную карточку, проверьте ФИО и укажите телефон или почту при необходимости.'
                         self._contact_direct={'scope':scope,'id':proposal['id'],'at':time.monotonic()}
                         self._say_quick(reply,text);return
+                elif explicit_contact:
+                    self.emit('contact_show',action=intent)
+                    self._say_quick('Открываю раздел «Контакты». Выберите карточку и продолжите действие с подтверждением.',text);return
             except Exception:
                 log.warning('Contact suggestion unavailable')
         if not raw and not quiet and not images and "\n\nВложения:" not in text:
@@ -637,31 +681,21 @@ class AnswerMixin:
                      "заметки; спрашивают пароль — подскажи сказать: «какой пароль от …», запомнить — «запомни пароль от …: …».")
             base += ("\n\nСОЦСЕТИ: если человек просит только открыть/показать раздел соцсетей, вызывай open_social_section. "
                      "Если просит создать, подготовить или отредактировать новость, пост, публикацию или материал для соцсетей "
-                     "(Facebook, LinkedIn, Threads, X, VK, Instagram, Pinterest, YouTube, Дзен, Telegram, MAX), используй social_post_draft: "
+                     "(Facebook, LinkedIn, Threads, X, VK, Instagram, Pinterest, YouTube, Яндекс Дзен, Telegram, MAX), используй social_post_draft: "
                      "создай именно черновик в разделе «Соцсети», выбери все настроенные веб-площадки по умолчанию или только явно названные. "
                      "Когда в просьбе уже есть тема или текст, не теряй их: составь подходящий заголовок и текст и сохрани черновик. "
                      "Если для текста не хватает ключевых фактов, задай уточняющий вопрос. Фото и видео из текущего сообщения автоматически добавятся к черновику; "
                      "в форме соцсети пользователь должен приложить их из папки загрузок; не утверждай, что они уже попали в форму. "
                      "Этот маршрут важнее музыкальных, заметочных и обычных статейных маршрутов. Не публикуй от имени пользователя и не говори, "
                      "что материал размещён.")
-            sv = self._music_service()
-            base += ("\n\nМУЗЫКА: эти правила применяются только когда человек явно просит найти, выбрать или включить музыку/песню. "
+            base += ("\n\nМУЗЫКА: эти правила применяются к просьбам найти, выбрать или включить музыку. "
                      "Не используй музыкальные инструменты для новостей, постов или материалов соцсетей, даже если их тема упоминает песни, видео или клипы. "
-                     "Для поиска или включения конкретной песни сначала ищи в локальной библиотеке song_library, даже если источник не назвали и в настройках выбрана Яндекс Музыка. "
-                     "Если пользователь прямо указал локальный диск, локальную библиотеку или раздел «Задачи → Песни» — ищи только там; не открывай Яндекс Музыку. Если локально не найдено, спроси, искать ли в Яндекс Музыке. "
-                     "Если прямо назвали Яндекс Музыку — используй yandex_music. В локальной библиотеке ищи по имени/исполнителю, неточному названию, строке текста или смыслу описания. "
-                     "Для поиска по смыслу передай action=search, search_in=meaning и сопоставь возвращённые фрагменты с описанием. Подборку из своей библиотеки запускай action=playlist с тегом. "
-                     "Если найдено несколько похожих названий — попроси уточнить, не выбирай наугад. "
-                     + {"yandex": "для общих запросов музыки, где не просят найти или включить конкретную песню, доступна Яндекс Музыка; для конкретной песни соблюдай выбор источника выше.",
-                                         "youtube": "музыку включай в YouTube Music (play_music).",
-                                         "radio": "жанры и настроение включай своим радио (play_radio) — оно играет сразу; "
-                                                  "при явно названной Яндекс Музыке используй yandex_music."}[sv]
-                     + " Кнопки уже открытого плеера (играть, пауза, следующий трек) — только media_control: не нажимай по экрану "
-                       "и не используй команды терминала. Просят ПОДОБРАТЬ или посоветовать песни, плейлист — назови "
-                       "конкретные песни (исполнитель — название), сколько просили: только известные песни, в которых ты уверен — "
-                       "и в названии, и в исполнителе (не придумывай и не приписывай песню чужому исполнителю); включай, "
-                       "только если просят включить. "
-                       "Никогда не говори, что что-то открыл или включил, если инструмент этого не сделал.")
+                     "Для поиска конкретной песни или исполнителя в Яндекс Музыке используй yandex_music; "
+                     "кнопки уже открытого внешнего плеера (играть, пауза, следующий трек) — только media_control. "
+                     "Не обращайся к локальным карточкам, текстам или аккордам песен из диалога. "
+                     "Если просят подобрать песни или посоветовать плейлист — назови только известные песни с проверенными исполнителем и названием; "
+                     "включай их только по просьбе. Не нажимай по экрану и не используй команды терминала. "
+                     "Никогда не говори, что что-то открыл или включил, если инструмент этого не сделал.")
             base += f"\n\nКомпьютер пользователя: {OS_NAME}."
             base += (" Просят разобраться с компьютером (тормозит, не работает, настроить) — сначала посмотри "
                      "командами, которые ничего не меняют (run_command), объясни, что нашёл, и предложи исправление; "

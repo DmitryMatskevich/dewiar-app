@@ -6,6 +6,8 @@
    только $/$$ (core.js); escH (folder.js) и SVG (welcome.js) — при открытии справки. */
 /* ---------- иконки ---------- */
 const ICONS = {
+  social: '<circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m7.3 10.8 8.4-4.6m-8.4 7 8.4 4.6"/>',
+  macbook: '<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   contacts: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M7.5 17c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"/>',
   home: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
@@ -41,6 +43,6 @@ const ICONS = {
   safety: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.3-4.6"/>',
   features: '<rect x="3.5" y="5" width="17" height="6" rx="3"/><circle cx="17.5" cy="8" r="1.6"/><rect x="3.5" y="13" width="17" height="6" rx="3"/><circle cx="6.5" cy="16" r="1.6"/>',
 };
-$$("nav button[data-p]").forEach(b => { const i = b.dataset.p === "diary" ? ICONS.soul : ICONS[b.dataset.p]; if (i) b.insertAdjacentHTML("afterbegin", `<svg class="ni" viewBox="0 0 24 24">${i}</svg>`); });
+$$("nav button[data-p]").forEach(b => { const i = b.dataset.p === "diary" ? ICONS.soul : ICONS[b.dataset.p]; if (i) b.insertAdjacentHTML("afterbegin", `<svg class="ni" aria-hidden="true" viewBox="0 0 24 24">${i}</svg>`); });
 // заголовок с id переписывается кодом целиком (textContent) — значок в нём не выжил бы, такие пропускаем
 $$("main section[id^='p-']").forEach(s => { const i = ICONS[s.id.slice(2)], h = s.querySelector("h1"); if (i && h && !h.id) h.insertAdjacentHTML("afterbegin", `<svg class="hi" viewBox="0 0 24 24">${i}</svg>`); });

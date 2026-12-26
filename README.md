@@ -137,6 +137,25 @@
 
 ### macOS из исходников
 
+Для этой версии нужен Mac с Apple Silicon, macOS 14.2 или новее, Command Line Tools
+с SDK 14.2 или новее, Python 3.12 для arm64 и Node.js 20 или новее. Для первой установки
+выполните в Терминале следующие команды. В macOS без инструментов разработчика сначала
+запустите `xcode-select --install` и дождитесь завершения установки.
+
+```bash
+git clone https://github.com/DmitryMatskevich/dewiar-app.git
+cd dewiar-app
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-macos-dev.lock
+.venv/bin/python -m pip check
+.venv/bin/python -m playwright install chromium
+./tools/rebuild_mac_app.command
+```
+
+Флаг `--build-only` позволяет проверить сборку без установки и запуска.
+При локальной подписи ad hoc после обновления macOS может повторно запросить разрешения.
+Настройки, ключи, история и загруженные голосовые модели остаются на старом компьютере.
+
 Для локальной сборки используйте только `tools/rebuild_mac_app.command`. Скрипт собирает
 `dist/Dewiar.app`, встраивает манифест свежести исходников, проверяет подпись и устанавливает
 единственную рабочую копию в `/Applications/Dewiar.app`, после чего запускает именно её.

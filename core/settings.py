@@ -71,6 +71,7 @@ WS_PORT = int(os.environ.get("DEWIAR_PORT", "8765"))
 # Готовые профили «мозга». Все, кроме Anthropic, говорят на OpenAI-совместимом API.
 LLM_PRESETS = {
     "vllm":      {"name": "vLLM (мой сервер)", "kind": "openai", "base_url": "http://127.0.0.1:8000/v1", "disable_thinking": True},
+    "unsloth":   {"name": "Unsloth Studio · MLX / DFlash", "kind": "openai", "base_url": "http://127.0.0.1:8888/v1"},
     "ollama":    {"name": "Ollama",            "kind": "openai", "base_url": "http://127.0.0.1:11434/v1"},
     "llamacpp":  {"name": "llama.cpp server",  "kind": "openai", "base_url": "http://127.0.0.1:8080/v1"},
     "lmstudio":  {"name": "LM Studio",         "kind": "openai", "base_url": "http://127.0.0.1:1234/v1"},
@@ -284,7 +285,7 @@ DEFAULTS = {
             "dewiar_secret": "", "dewiar_at": 0,                # прокси, выданный dewiar.pro, и когда получен (обновляется раз в 6 часов, engine_brain.py)
             "browser_pages": True,                              # сайт с защитой от ботов — через настоящий браузер (browserpage.py)
             "lan": {}},         # дома — напрямую: {"public", "base", "id"} — папка сайта по имени и в домашней сети (engine_brain._lan_fetch)
-    "music": {"service": "auto"},       # где включать музыку: auto (недавно открыта Яндекс Музыка — в ней, иначе радио) | radio | yandex | youtube
+    "music": {"service": "yandex"},    # поиск и запуск песен — в Яндекс Музыке; радио обрабатывается отдельно
     "smarthome": {"client_id": ""},     # ID приложения Яндекс OAuth (iot:view, iot:control) для кнопки «Получить ключ»
     "backup": {"dir": "", "auto": True},  # резервные копии: папка (пусто — «Документы/Dewiar — копии»), раз в неделю сама
     "updates": {"url": "", "auto_check": True},       # пусто = https://dewiar.pro/dwrapp/latest.json

@@ -31,8 +31,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if body.get("tools") and mode == "empty":
             text = ""                                               # шлюз «съедает» ответ с инструментами
         elif "<tools>" in system and body["messages"][-1]["role"] == "user" and "tool_response" not in user:
-            name = "get_time" if "час" in user else "play_music" if "музык" in user else None
-            text = f'<tool_call>\n{{"name": "{name}", "arguments": {{}}}}\n</tool_call>' if name else "Хорошо."
+            name = "get_time" if "час" in user else "yandex_music" if "яндекс музыке" in user.lower() else None
+            args = {"query": "Элла"} if name == "yandex_music" else {}
+            text = f'<tool_call>\n{{"name": "{name}", "arguments": {json.dumps(args, ensure_ascii=False)}}}\n</tool_call>' if name else "Хорошо."
         elif "tool_response" in user:
             text = "Готово, включила."
         else:
@@ -51,17 +52,17 @@ def serve(mode):
     return {"name": "gw", "kind": "openai", "base_url": f"http://127.0.0.1:{port}/v1", "model": "chat"}
 
 
-tools = [{"name": "play_music", "description": "включить музыку", "parameters": {"type": "object", "properties": {}}}]
+tools = [{"name": "yandex_music", "description": "поиск в Яндекс Музыке", "parameters": {"type": "object", "properties": {"query": {"type": "string"}}}}]
 
 p = serve("drop")
 ok(llm.probe_tools(p) == "prompt", "шлюз выбрасывает tools → проверка выбрала «описанием в тексте»")
-ev = list(llm.stream_events(dict(p, tools_mode="prompt"), "Ты помощник.", [{"role": "user", "content": "включи музыку"}], tools=tools))
-ok(any(k == "tools" and v[0]["name"] == "play_music" for k, v in ev), "«включи музыку» → вызов play_music")
+ev = list(llm.stream_events(dict(p, tools_mode="prompt"), "Ты помощник.", [{"role": "user", "content": "найди Эллу в Яндекс Музыке"}], tools=tools))
+ok(any(k == "tools" and v[0]["name"] == "yandex_music" for k, v in ev), "поиск в Яндекс Музыке → вызов yandex_music")
 r = llm.test_profile(p)
 ok(r["ok"] and r.get("tools_mode") == "prompt", f"кнопка «Проверить» сообщает режим: {r.get('tools_mode')}")
 
 p2 = serve("empty")
 SEEN.clear()
-ev = list(llm.stream_events(p2, "Ты помощник.", [{"role": "user", "content": "включи музыку"}], tools=tools))
-ok(any(k == "tools" and v[0]["name"] == "play_music" for k, v in ev) and len(SEEN) == 2,
+ev = list(llm.stream_events(p2, "Ты помощник.", [{"role": "user", "content": "найди Эллу в Яндекс Музыке"}], tools=tools))
+ok(any(k == "tools" and v[0]["name"] == "yandex_music" for k, v in ev) and len(SEEN) == 2,
    "пустой ответ на tools → сам повторил с описанием в тексте, действие выполнено")

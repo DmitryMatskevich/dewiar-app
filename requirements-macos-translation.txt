@@ -1,0 +1,2 @@
+# Optional Apple Silicon backend used by video transcription/translation when source subtitles are unavailable.
+mlx-whisper==0.4.3

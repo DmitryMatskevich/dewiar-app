@@ -48,8 +48,10 @@ pyobjc-framework-Cocoa==12.2.2
 pyobjc-framework-Contacts==12.2.2
 pyobjc-framework-CoreAudio==12.2.2
 pyobjc-framework-CoreMedia==12.2.2
+pyobjc-framework-CoreML==12.2.2
 pyobjc-framework-CoreText==12.2.2
 pyobjc-framework-Quartz==12.2.2
+pyobjc-framework-ScreenCaptureKit==12.2.2
 pyobjc-framework-Security==12.2.2
 pyobjc-framework-UniformTypeIdentifiers==12.2.2
 pyobjc-framework-Vision==12.2.2
@@ -68,6 +70,7 @@ socksio==1.0.0
 sounddevice==0.5.6
 srt==3.5.3
 starlette==1.10.0
+tokenizers==0.23.3
 tqdm==4.70.1
 truststore==0.10.5
 typing-inspection==0.4.4
@@ -75,5 +78,6 @@ typing_extensions==4.16.0
 urllib3==2.8.0
 uvicorn==0.54.0
 vosk==0.3.44
+vosk-tts==0.3.61
 websockets==17.3
 yt-dlp==2026.10.21

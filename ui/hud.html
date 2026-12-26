@@ -1035,7 +1035,10 @@ core.on("social_voice_open", async e => {
   const normalize = value => String(value || "").toLocaleLowerCase("ru-RU").replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
   const target = normalize(e.target), text = String(e.text || "").trim(), a = api();
   try {
-    if (!target) throw new Error("Не распознал название площадки.");
+    if (!target) {
+      toast('Не расслышала название соцсети. Повторите, например: «Лира, открой соцсеть Threads».', 7000);
+      return;
+    }
     if (!a?.open_social_sites) throw new Error("Открытие соцсетей доступно в приложении Dewiar.");
     // Голосовые названия принадлежат сохранённым адресам (закладкам), а не только
     // привязкам публикации. Поэтому ищем destinations напрямую: закладка должна
@@ -1082,7 +1085,13 @@ core.on("social_voice_open", async e => {
     if (!chosen.length && genericNetworkRequest && homepages[e.platform]) {
       chosen = [{destination:{id:`homepage:${e.platform}`,platform:e.platform,name:labels[e.platform],url:homepages[e.platform]},homepage:true}];
     }
-    if (!chosen.length) throw new Error(`Для «${e.target}» не нашёл сохранённой активной закладки. Добавьте её в «Соцсети» → «Управление соцсетями» и задайте голосовое название.`);
+    if (!chosen.length) {
+      if (!e.platform) {
+        toast(`Не распознала название «${e.target}» как соцсеть. Добавьте произносимый вариант в «Руки» → «Голосовые команды» → «Соцсети» или задайте название площадки в «Соцсети» → «Управление соцсетями».`, 7000);
+        return;
+      }
+      throw new Error(`Для «${e.target}» не нашла сохранённую активную площадку. Добавьте её в «Соцсети» → «Управление соцсетями».`);
+    }
     const entries = [], seen = new Set();
     for (const item of chosen) {
       const destination = item.destination, browser = item.homepage ? preferredBrowser : (browsersByDestination.get(destination.id) || "default");
@@ -1926,14 +1935,14 @@ async function showMicMenu() {
     let missingNotice = "";
     if (selectedMic && !available.has(selectedMic)) {
       const missing = selectedMic;
-      await core.call("settings_save", { patch: { audio: { input: "" } } });
-      selectedMic = "";
-      missingNotice = `Микрофон «${missing}» сейчас не передаётся macOS приложению. Dewiar переключилась на системный источник по умолчанию. Проверьте «Системные настройки → Звук → Вход» и снова откройте этот список. Если подключён Studio Display, его микрофон должен быть доступен отдельным устройством.`;
+      missingNotice = /macbook/i.test(missing)
+        ? `Встроенный микрофон «${missing}» сейчас недоступен. Если крышка MacBook закрыта, выберите внешний микрофон или откройте крышку. Сохранённый выбор не изменён.`
+        : `Устройство «${missing}» временно не отображается в Dewiar. Сохранённый выбор не изменён: выберите доступный микрофон ниже или снова откройте список после переподключения устройства.`;
     }
     const add = (name, value) => { const b = document.createElement("button"); b.type = "button"; b.className = value === selectedMic ? "cur" : ""; b.textContent = name; b.title = name === "Системный по умолчанию" ? "Использовать микрофон, выбранный в macOS" : "Выбрать «" + name + "»"; b.onclick = async () => { try { await core.call("settings_save", { patch: { audio: { input: value } } }); selectedMic = value; menu.classList.remove("on"); } catch (e) { showErr(e); } }; list.appendChild(b); };
+    if (missingNotice) { const note = document.createElement("div"); note.style.cssText = "padding:8px;color:var(--muted);font-size:11px"; note.textContent = missingNotice; list.appendChild(note); }
     add("Системный по умолчанию", "");
     src.forEach(d => add(d.description || d.name, d.name));
-    if (missingNotice) { const note = document.createElement("div"); note.style.cssText = "padding:8px;color:var(--muted);font-size:11px"; note.textContent = missingNotice; list.prepend(note); }
     if (!src.length) { const note = document.createElement("div"); note.style.cssText = "padding:8px;color:var(--muted);font-size:11px"; note.textContent = missingNotice || "Микрофоны не найдены. Подключите или включите микрофон либо выберите системный источник в настройках macOS."; list.appendChild(note); }
   } catch (e) { list.innerHTML = "<div style=\"padding:8px;color:var(--muted);font-size:11px\">Не удалось получить список микрофонов</div>"; }
 }

@@ -2520,7 +2520,10 @@ class CommandsMixin:
                 self.ensure_vosk_tts()
             return {"ready": self.vosk_tts.ready}
         if cmd == "devices":
-            return list_devices()
+            from audio_io import MAC, list_devices, refresh_devices
+            if MAC and (getattr(self, "dictation_active", False) or getattr(self, "hold", None) is not None):
+                return list_devices()
+            return refresh_devices(getattr(self, "restart_audio", None))
         if cmd == "macbook_state":
             return self.macbook_controls.state()
         if cmd == "macbook_applications":
@@ -2564,12 +2567,17 @@ class CommandsMixin:
             return {"config": config(self.s.get("voice_commands")), "defaults": config(), "installed": [
                 {"name": x["name"], "target": x["id"]} for x in apps]}
         if cmd == "voice_command_test":
-            from voice_commands import MACBOOK_ACTION_IDS, parse, validate, config
+            from voice_commands import MACBOOK_ACTION_IDS, parse, validate, config, social_open_command
             value = a.get("config") if a.get("config") is not None else self.s.get("voice_commands")
             value = validate(config(value))
             names = []
             try: names = [p.get('name') for p in self.personas.all() if isinstance(p, dict)]
             except Exception: pass
+            social = social_open_command(str(a.get("text") or ""), names, value)
+            if social:
+                _, target, platform = social
+                return {"action": "social_open", "enabled": True, "title": "Открыть соцсеть",
+                        "target": target, "platform": platform, "allowed": True, "confirm": False}
             result = parse(str(a.get("text") or ""), value, assistant_names=names)
             if result:
                 if result["action"] in MACBOOK_ACTION_IDS:

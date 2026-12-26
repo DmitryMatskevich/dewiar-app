@@ -71,7 +71,9 @@ _TR1 = {"a": "а", "b": "б", "c": "к", "d": "д", "e": "е", "f": "ф", "g": "
 _KNOWN = {"linux": "линукс", "ubuntu": "убунту", "windows": "виндоус", "telegram": "телеграм", "max": "макс", "dewiar": "дэвиаар",
           "youtube": "ютуб", "google": "гугл", "yandex": "яндекс", "wifi": "вай-фай", "wi-fi": "вай-фай", "ok": "окей",
           "email": "имейл", "sudo": "судо", "python": "пайтон", "chrome": "хром", "obsidian": "обсидиан", "android": "андроид",
-          "iphone": "айфон", "bluetooth": "блютус", "hdmi": "эйч-ди-эм-ай", "jazz": "джаз", "relax": "релакс", "fm": "эф-эм"}
+          "iphone": "айфон", "bluetooth": "блютус", "hdmi": "эйч-ди-эм-ай", "jazz": "джаз", "relax": "релакс", "fm": "эф-эм",
+          "ip": "айпи",
+          "doorhan": "дорхан", "volcano": "вулкано", "grundfos": "грундфос", "monopol": "монопол", "top": "топ", "sdmo": "эс дэ эм о", "seg": "эс и джи", "cookie": "куки", "cookies": "куки"}
 
 
 def latin_word(w):
@@ -219,6 +221,7 @@ def _ddate(m):
 def speech_norm(text, latin=True):
     """latin=False — только числа, суммы, проценты, время (Piper, eSpeak, голос Windows: латиницу они читают сами)."""
     t = str(text or "")
+    t = re.sub(r'(?<![А-Яа-яЁё])(агрегаты\s+[«"“]?)volcano\b', r'\1Вулканы', t, flags=re.I)
     for _ in range(3):                                             # «1 437 500» — одно число (разряды через пробел)
         t = re.sub(r"(?<![\d.,])(\d{1,3})[ \u00a0\u202f](?=\d{3}(?!\d))", r"\1", t)
     num = r"(?P<n>\d+)(?:[.,](?P<k>\d{1,2}))?"
@@ -226,6 +229,7 @@ def speech_norm(text, latin=True):
     t = re.sub(r"\$\s*" + num + r"|" + num.replace("?P<n>", "?P<n2>").replace("?P<k>", "?P<k2>") + r"\s*(?:\$|долл\.|USD)",
                lambda m: _money(re.match(num, (m.group("n") or m.group("n2")) + ("," + (m.group("k") or m.group("k2")) if (m.group("k") or m.group("k2")) else "")), "usd"), t)
     t = re.sub(num + r"\s*(?:€|EUR)", lambda m: _money(m, "eur"), t)
+    t = re.sub(r"(?<![\d.,])(\d{1,9},\d{1,2})\s*[–—-]\s*(\d{1,9}(?:,\d{1,2})?)(?![\d.,])", r"\1 до \2", t)
     t = re.sub(r"(?<![\d.,:])(\d{1,9}),(\d{1,2})(?!\d|[.,]\d)", _decimal, t)
     # пример со знаками: «12 - 10 = 2», «3 × 4», «8 ÷ 2» — словами (отзыв 16.10: «равно 2» — двойку не было слышно)
     t = re.sub(r"(?<=\d)\s*=\s*(?=[-−]?\d)", " равно ", t)
@@ -240,8 +244,11 @@ def speech_norm(text, latin=True):
     t = re.sub(r"(?<![\w-])\+(?=\d)", "плюс ", t)                 # «+12°» — плюс двенадцать градусов
     t = re.sub(r"(?<![\w-])[-−](?=\d)", "минус ", t)
     t = re.sub(r"(\d+)\s*%", lambda m: f"{number_words(int(m.group(1)))} {_plural(int(m.group(1)), ('процент', 'процента', 'процентов'))}", t)
+    t = re.sub(r"(?<![\w.,])(\d{1,3})\s*(?:°\s*)?[CС](?!\w)",
+               lambda m: f"{number_words(int(m[1]))} {_plural(int(m[1]), ('градус', 'градуса', 'градусов'))} Цельсия", t)
     t = re.sub(r"(\d+)\s*°\s*[CС]?(?![A-Za-zА-Яа-яЁё])", lambda m: f"{number_words(int(m.group(1)))} {_plural(int(m.group(1)), ('градус', 'градуса', 'градусов'))}", t)
     t = re.sub(r"((?:(?<=\s)|^)(?:до|с|со|от|после|около|к|ко|по)\s+)?(?<![\d.,:])(\d{1,2})\.(\d{1,2})\.(\d{4})(?![\d.,]\d)", _ddate, t, flags=re.I)
+    t = re.sub(r"(\b(?:" + _MONTHS + r")\s+)((?:19|20)\d{2})(?!\d|\s+год(?:а|у|ом|е)?\b)", r"\1\2 года", t, flags=re.I)
     t = re.sub(r"(?<![\d.,:])(\d{3,4})\s+(год|года|году|годом|годе)(?![а-яё])", _year, t)
     t = re.sub(r"((?:(?<=\s)|^)(?:до|с|со|от|после|около|к|ко|по|на|в)\s+)?(?<![\d.,:])(\d{1,2})\s+(" + _MONTHS + r")(?![а-яё])", _date, t, flags=re.I)
     # число перед словом — в его роде: «1 минута», «2 недели», «1 сообщение» (время 10:30 и дроби уже словами)
@@ -250,6 +257,8 @@ def speech_norm(text, latin=True):
     if not latin:
         return _end(re.sub(r"[ \t]+", " ", t.replace("№", "номер ")).strip())
     t = re.sub(r"[A-Za-z]+(?:-[A-Za-z]+)?", lambda m: latin_word(m.group(0)), t)
+    # «IP адрес» is one technical term; keep the compound boundary for Vosk TTS.
+    t = re.sub(r"\bайпи\s+(адрес\w*)\b", r"айпи-\1", t, flags=re.I)
     t = t.replace("&", " и ").replace("+", " плюс ").replace("=", " равно ").replace("№", "номер ")
     t = re.sub(r"[^А-Яа-яЁё ,.!?:;—\-«»\"()']+", " ", t)
     return _end(re.sub(r"\s+", " ", t).strip())

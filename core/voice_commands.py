@@ -13,7 +13,7 @@ def action(key, title, verbs, slot='приложение'):
 
 
 DEFAULT = {
-    'defaults_revision': 12,
+    'defaults_revision': 13,
     'actions': [
         action('open', 'Открыть приложение', ['открой', 'открыть', 'отрыть', 'запусти', 'запустить']),
         action('quit', 'Закрыть приложение', ['закрой', 'закрыть', 'закрой окно', 'закрыть окно', 'заверши', 'завершить', 'отключи', 'отключить', 'выключи', 'выключить']),
@@ -93,6 +93,12 @@ def config(value=None):
         for key in ('actions', 'applications'):
             if key in value:
                 result[key] = copy.deepcopy(value[key])
+        if 'social_network_aliases' in value:
+            saved_aliases = value['social_network_aliases']
+            if isinstance(saved_aliases, dict) and isinstance(result.get('social_network_aliases'), dict):
+                result['social_network_aliases'].update(copy.deepcopy(saved_aliases))
+            else:
+                result['social_network_aliases'] = copy.deepcopy(saved_aliases)
         # Add only newly introduced defaults to old saved editors. Never restore
         # removed aliases of older apps or replace a user's existing assignment.
         revision = value.get('defaults_revision', 1)
@@ -205,6 +211,25 @@ def validate(value):
             if key in names and names[key] != app['target']:
                 raise ValueError('Название «' + alias + '» назначено разным приложениям')
             names[key] = app['target']
+    social_aliases = c.get('social_network_aliases')
+    if not isinstance(social_aliases, dict):
+        raise ValueError('Названия соцсетей должны быть списком по каждой сети')
+    unknown_platforms = set(social_aliases) - set(SOCIAL_SPEECH_NAMES)
+    if unknown_platforms:
+        raise ValueError('Неизвестная соцсеть в настройках названий')
+    spoken_names = {}
+    for platform in SOCIAL_SPEECH_NAMES:
+        configured = social_aliases.get(platform, [])
+        if not isinstance(configured, list) or len(configured) > 40:
+            raise ValueError('Для каждой соцсети можно задать до 40 названий')
+        aliases = list(SOCIAL_SPEECH_NAMES[platform]) + configured
+        for alias in aliases:
+            if not isinstance(alias, str) or not norm(alias) or len(alias) > 100:
+                raise ValueError('Название соцсети не должно быть пустым или длиннее 100 символов')
+            key = _plain(alias)
+            if key in spoken_names and spoken_names[key] != platform:
+                raise ValueError('Название «' + alias + '» назначено разным соцсетям')
+            spoken_names[key] = platform
     return c
 
 
@@ -298,7 +323,8 @@ def _words_rx(plain):
 
 SOCIAL_SPEECH_NAMES = {
     'facebook': ('facebook', 'фейсбук', 'фейсбука', 'фейсбуке', 'фейсбуком', 'фейс бука'),
-    'threads': ('threads', 'thread', 'тредс', 'тредсс', 'трендс', 'трендсс', 'тредсах', 'тредсами'),
+    'threads': ('threads', 'thread', 'тредс', 'тредсс', 'трендс', 'трендсс', 'тредсах', 'тредсами',
+                'транс', 'трэнс', 'трэдс', 'нити'),
     'vk': ('вконтакте', 'в контакте', 'вк', 'в ка', 'vk'),
     'linkedin': ('linkedin', 'линкедин', 'линкед ин', 'линкедине', 'линкедином'),
     'instagram': ('instagram', 'инстаграм', 'инстаграме'),
@@ -309,31 +335,55 @@ SOCIAL_SPEECH_NAMES = {
     'dzen': ('дзен', 'dzen', 'яндекс дзен'),
     'max': ('max', 'макс'),
 }
+SOCIAL_PLATFORM_LABELS = {
+    'linkedin': 'LinkedIn', 'facebook': 'Facebook', 'threads': 'Threads', 'x': 'X', 'vk': 'ВКонтакте',
+    'telegram': 'Telegram', 'pinterest': 'Pinterest', 'dzen': 'Яндекс Дзен', 'max': 'MAX',
+    'youtube': 'YouTube', 'instagram': 'Instagram',
+}
+DEFAULT['social_network_aliases'] = {key: [] for key in SOCIAL_SPEECH_NAMES}
+DEFAULT['social_network_aliases']['threads'] = ['трендс', 'тредс', 'транс', 'трэнс', 'трэдс', 'нити']
 
 
-def social_open_command(text, assistant_names=()):
-    """Разбирает хвост диктовки «Лира, соцсеть Facebook ЦОД» / «открой Facebook».
-    Возвращает (оставшийся текст, произнесённое название площадки) либо None."""
+def social_open_command(text, assistant_names=(), value=None):
+    """Разбирает «Лира, открой соцсеть Threads» и «открыть сеть ВКонтакте».
+    Возвращает (текст до команды, название сети/закладки, id сети) либо None."""
     raw = ' '.join(str(text or '').split())
     if not raw:
         return None
     plain = _plain(raw)
     names = sorted({_plain(n) for n in assistant_names if isinstance(n, str) and _plain(n)}, key=len, reverse=True)
-    command = r'(?:соцсет\w*|социальн\w*\s+сет\w*|открой(?:те)?|открывай|зайди(?:те)?\s+в|перейди(?:те)?\s+в|покажи(?:те)?)'
-    prefixes = [r'(?:(?:' + '|'.join(_words_rx(n) for n in names) + r')\s+)?' + command] if names else [command]
-    for pattern in prefixes:
-        match = re.search(r'(?<!\w)(?:' + pattern + r')\s+(?P<target>[\w-]+(?:\s+[\w-]+){0,7})[.!?,;:…\s]*$', plain)
+    c = config(value)
+    aliases = c.get('social_network_aliases') or {}
+    alias_map = {key: sorted({_plain(x) for x in list(SOCIAL_SPEECH_NAMES.get(key, ())) + list(aliases.get(key, ()))
+                             if isinstance(x, str) and _plain(x)}, key=len, reverse=True)
+                 for key in SOCIAL_SPEECH_NAMES}
+    descriptor = r'(?:соц(?:сет|[еэ]т)\w*|социальн\w*\s+сет\w*|сет\w*)'
+    verb = r'(?:открой|открыть|откройте|открывай|зайди(?:те)?\s+в|перейди(?:те)?\s+в|покажи(?:те)?)'
+    command = r'(?:(?P<social_type>' + descriptor + r')|' + verb + r'(?:\s+(?P<social_type_after>' + descriptor + r'))?)'
+    patterns = [command]
+    if names:
+        patterns = [r'(?:' + _words_rx(name) + r')\s+' + command for name in names] + patterns
+    for pattern in patterns:
+        match = re.search(r'(?<!\w)(?:' + pattern + r')(?:\s+(?P<target>[\w-]+(?:\s+[\w-]+){0,7}))?[.!?,;:…\s]*$', plain)
         if match:
             prefix_words = len(plain[:match.start()].split())
             prefix = ' '.join(raw.split()[:prefix_words]).rstrip(' ,;:—–-')
-            target = match.group('target')
-            normalized_target = _plain(target)
-            platform = next((key for key, variants in SOCIAL_SPEECH_NAMES.items()
-                             if any(normalized_target == _plain(variant) or normalized_target.startswith(_plain(variant) + ' ')
-                                    for variant in variants)), None)
-            if platform is None:
+            spoken_target = _plain(match.group('target') or '')
+            if not spoken_target:
+                if match.group('social_type') or match.group('social_type_after'):
+                    return prefix, '', ''
                 continue
-            return prefix, target, platform
+            resolved = next(((key, alias) for key, variants in alias_map.items() for alias in variants
+                             if spoken_target == alias or spoken_target.startswith(alias + ' ')), None)
+            if resolved:
+                platform, alias = resolved
+                suffix = spoken_target[len(alias):].strip()
+                target = SOCIAL_PLATFORM_LABELS[platform] + ((' ' + suffix) if suffix else '')
+                return prefix, target, platform
+            # An explicit “сеть/соцсеть” may refer to a destination's own
+            # voice_names in the social catalog, even before a platform alias is configured.
+            if match.group('social_type') or match.group('social_type_after'):
+                return prefix, spoken_target, ''
     # Short natural form: «Лира, ВКонтакте» / «Лира, Facebook ЦОД».
     # Require a known network name at the start so ordinary addressed dictation stays text.
     for name in names:
@@ -341,21 +391,22 @@ def social_open_command(text, assistant_names=()):
         if not match:
             continue
         target = match.group('target')
-        if not any(_plain(target) == _plain(variant) or _plain(target).startswith(_plain(variant) + ' ')
-                   for variants in SOCIAL_SPEECH_NAMES.values() for variant in variants):
+        spoken_target = _plain(target)
+        resolved = next(((key, alias) for key, variants in alias_map.items() for alias in variants
+                         if spoken_target == alias or spoken_target.startswith(alias + ' ')), None)
+        if not resolved:
             continue
         prefix_words = len(plain[:match.start()].split())
         prefix = ' '.join(raw.split()[:prefix_words]).rstrip(' ,;:—–-')
-        platform = next((key for key, variants in SOCIAL_SPEECH_NAMES.items()
-                         if any(_plain(target) == _plain(variant) or _plain(target).startswith(_plain(variant) + ' ')
-                                for variant in variants)), None)
+        platform, alias = resolved
+        suffix = spoken_target[len(alias):].strip()
+        target = SOCIAL_PLATFORM_LABELS[platform] + ((' ' + suffix) if suffix else '')
         return prefix, target, platform
     # After the wake name has already been consumed by the normal voice listener,
     # a single unambiguous network name still means “open this network”.
-    for platform, variants in SOCIAL_SPEECH_NAMES.items():
-        for variant in variants:
-            if plain == _plain(variant):
-                return '', plain, platform
+    for platform, variants in alias_map.items():
+        if plain in variants:
+            return '', SOCIAL_PLATFORM_LABELS[platform], platform
     return None
 
 

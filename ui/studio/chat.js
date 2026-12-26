@@ -63,9 +63,10 @@ function chatRender(keep) {
       + `<div class="cl-m ch-live${CH.live.media ? " wide" : ""}">${CH.live.text ? `<div class="tx md">${md(CH.live.text)}</div>` : `<div class="ch-dots"><i></i><i></i><i></i></div>`}${CH.live.media && window.DewiarRich ? DewiarRich.gallery(CH.live.media) : ""}</div>`;
   }
   $("#ch-empty").style.display = CH.items.length || CH.live ? "none" : "";
-  $("#ch-empty b").textContent = CH.query ? "Ничего не найдено" : CH.archived ? "Архив пуст" : "Здесь будет ваша переписка";
-  $("#ch-empty span").textContent = CH.query ? "Попробуйте другое слово или сбросьте поиск." : CH.archived ? "Сохранённые вопросы и ответы появятся здесь." : "Скажите «Лира, …» или напишите ниже — разговор появится в ленте.";
+  $("#ch-empty b").textContent = CH.query ? "Ничего не найдено" : CH.archived ? "Архив пуст" : "Чем помочь?";
+  $("#ch-empty span").textContent = CH.query ? "Попробуйте другое слово или сбросьте поиск." : CH.archived ? "Сохранённые вопросы и ответы появятся здесь." : "Напишите сообщение или приложите файл.";
   $("#ch-box").classList.toggle("archived", CH.archived);
+  $("#ch-box").classList.toggle("chat-start", !CH.items.length && !CH.live && !CH.query && !CH.archived);
   $("#ch-clear").disabled = !CH.threads.some(t => t.id === CH.thread && t.count);
   $("#ch-archive").hidden = CH.archived;
   $("#ch-archive").disabled = $("#ch-clear").disabled;
@@ -103,7 +104,7 @@ function chatRender(keep) {
     finally { delete b.dataset.copying; }
   });
   const p = chatWho(active);
-  $("#ch-text").placeholder = `Сообщение — ответит ${p ? p.name : "ассистент"}. Enter — отправить, Shift+Enter — новая строка`;
+  $("#ch-text").placeholder = p ? `Написать сообщение · ${p.name}` : "Написать сообщение";
 }
 async function loadChat() {
   const request = ++CH.request;

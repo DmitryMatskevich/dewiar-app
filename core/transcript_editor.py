@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
 
-VERSION = 'ru-editor-6'
+VERSION = 'ru-editor-8'
 WORD = r'[A-Za-zА-Яа-яЁё0-9]+(?:[-‑][A-Za-zА-Яа-яЁё0-9]+)*'
 PHRASES = [
     'сразу хочу сказать','как я говорил','как я говорю','да то есть','вот то есть','что ж',
@@ -20,7 +20,9 @@ PHRASES = [
     'значит','кстати','скажем','у нас','вот','там','ну','да','так',
 ]
 PHRASE_RX = re.compile(r'(?<![\w-])(?:' + '|'.join(re.escape(p).replace(r'\ ',r'\s+') for p in sorted(PHRASES,key=len,reverse=True)) + r')(?![\w-])', re.I)
-VOCAL_RX = re.compile(r'(?<![\w-])(?:э(?:[-–—,\s]*э)+|э{2,}|а(?:[-–—,\s]*а)+|а{2,}|эм+|м(?:[-–—,\s]*м)+|и{3,}|хм+)(?![\w-])', re.I)
+VOCAL_RX = re.compile(r'(?<![\w-])(?:э(?:[-–—,\s]*э)+|э{2,}|а(?:[-–—,\s]*а)+|а{2,}|эм+|м(?:[-–—,\s]*м)+|и(?:[-–—,\s]*и)+|хм+)(?![\w-])', re.I)
+INTERJECTION_RX = re.compile(r'(?<![\w-])(?:ох|ах|эх|ой|ух|э)(?![\w-])', re.I)
+HESITATION_RX = re.compile(r'(?<![\w-])(?:что\s+там|я\s+(?:даже\s+)?не\s+знаю)(?![\w-])', re.I)
 REPEATED_FILLER_RX = re.compile(r'(?<![\w-])(?P<filler>то\s+есть|как\s+сказать|так)(?:\s*[,;:.!?…—–]+\s*|\s+)(?P=filler)+(?![\w-])', re.I)
 ABBREVIATIONS = {'г','гг','д','др','т','е','п','им','рис','стр','см','мм','м','кг','рт','ст','кв','ул','пр','проф','руб','коп','млн','млрд','тыс','квт','ква'}
 EMPHASIS = {'да','нет','очень','никогда','всегда','совсем','еле','чуть','долго','много','мало','снова'}
@@ -70,6 +72,9 @@ def _spacing(text):
     text = re.sub(r',\s*([.!?;:])',r'\1',text)
     text = re.sub(r'([.!?…—–])\s*[,;:]+\s*',r'\1 ',text)
     text = re.sub(r'(^|(?<=[.!?])\s+)[,;:]\s*',r'\1',text)
+    # Keep one vowel when ASR stretches a word ending: «долгооо» → «долго».
+    # Standalone «ааа»/«иии» are removed earlier by VOCAL_RX.
+    text = re.sub(r'(?P<vowel>[аеёиоуыэюя])(?P=vowel){2,}(?=$|[\s,.;:!?…—–])',r'\g<vowel>',text)
     text = re.sub(r'\s+',' ',text).strip(' ,;:')
     if text:
         text=text[0].upper()+text[1:]
@@ -147,6 +152,32 @@ def edit(segments, title='Расшифровка'):
         else:
             drop(a,b,'Неречевой звук/заполнитель паузы','vocal')
 
+    for match in HESITATION_RX.finditer(original):
+        a,b=match.span()
+        if covered(a,b) or quoted(a,b):
+            continue
+        left,right=original[:a].rstrip(),original[b:].lstrip()
+        value=' '.join(match[0].lower().split())
+        if value == 'что там' and re.match(r',\s*(?:я\b|не\s+знаю\b|добавить\b)', right, re.I):
+            drop(a,b,'Оговорка перед повторным поиском мысли','hesitation')
+        elif value in ('я не знаю','я даже не знаю') and re.match(
+                r'(?:добавить|сказать|вписать|указать|поставить|сделать)\b', right, re.I):
+            drop(a,b,'Оговорка перед незавершённой формулировкой','hesitation')
+
+    for match in re.finditer(r'(?<![\w-])ну(?![\w-])', original, re.I):
+        a,b=match.span()
+        if covered(a,b) or quoted(a,b):
+            continue
+        left,right=original[:a].rstrip(),original[b:].lstrip()
+        if (isolated(a,b) or (left.endswith(',') and right.startswith(','))) and not re.match(
+                r'(?:что|и|да|нет)\b', right, re.I):
+            drop(a,b,'Изолированное слово-паразит «ну»','filler')
+
+    for match in INTERJECTION_RX.finditer(original):
+        a,b=match.span()
+        if isolated(a,b) and not quoted(a,b) and not match[0].isupper():
+            drop(a,b,'Обособленное междометие','vocal')
+
     for match in REPEATED_FILLER_RX.finditer(original):
         left = original[:match.start()].rstrip()
         right = original[match.end():].lstrip()
@@ -168,7 +199,7 @@ def edit(segments, title='Расшифровка'):
         at_start=not left or left[-1] in '.!?…'
         if quoted(a,b):
             check(a,b,'Слово или выражение находится в цитате; не удаляется автоматически')
-        elif value=='да то есть' and left.endswith('?'):
+        elif value=='да то есть':
             tail=re.search(r'то\s+есть',match[0],re.I)
             drop(a+tail.start(),b,'Пояснительная вставка; осмысленный ответ «да» сохранён')
         elif value=='да':
@@ -177,7 +208,7 @@ def edit(segments, title='Расшифровка'):
             if standalone or answer:
                 continue
             if at_start and right.startswith(','):
-                drop(a,b,'Начальная вводная частица «да»')
+                check(a,b,'Начальное «да» может быть осмысленным утверждением; проверить по аудио')
             elif left.endswith(',') and right.startswith(','):
                 drop(a,b,'Вводная частица «да» между паузами')
             elif right and right[0] in '.!?…' :
@@ -200,6 +231,8 @@ def edit(segments, title='Расшифровка'):
             check(a,b,'«Вот» связывает смысловую конструкцию, а не только заполняет паузу')
         elif value=='как бы' and re.match(r'(?:не|ни|вы|ты|мы|нам|мне)\b',right,re.I):
             check(a,b,'Возможна условная конструкция или опасение, а не слово-паразит')
+        elif value=='ну' and re.match(r'(?:что|и|да|нет)\b',right,re.I):
+            check(a,b,'«Ну» может быть частью осмысленного обращения или ответа')
         elif value in ('там','у нас','у нас сейчас','значит','соответственно','допустим','скажем','таким образом','в целом','в общем','в принципе','по сути','в смысле','как сказать','это самое','то есть','что ж'):
             if isolated(a,b) and value not in ('там','в смысле','по сути') and not (value in ('допустим','скажем') and at_start):
                 drop(a,b,'Обособленное вводное выражение из списка очистки')

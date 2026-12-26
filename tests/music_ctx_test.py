@@ -1,6 +1,4 @@
-"""Музыка по-человечески: «открой Яндекс Музыку» → приложение; следом «включи электронную музыку» — там же, а не в
-YouTube; «нажми на кнопку воспроизведения», «следующий трек» — кнопки плеера Яндекс Музыки без разрешений и кликов;
-«дальше» в обычном разговоре — не кнопка плеера; выбор «где включать музыку»; ярлык «Yandex Music» помнит, что открыт."""
+"""Поиск музыки направляется в Яндекс Музыку; явные радио-команды и управление плеером остаются отдельными."""
 import asyncio, json, os, subprocess, sys, tempfile, time, wave
 from pathlib import Path
 ROOT = Path(os.environ.get("DEWIAR_ROOT") or Path(__file__).resolve().parent.parent)
@@ -70,7 +68,7 @@ async def run():
     R["further2"] = await say("дальше")
     R["explicit"] = await say("Поставь джаз в Яндекс Музыке")
     await call("settings_save", patch={"music": {"service": "youtube"}})
-    R["yt"] = await say("Включи спокойную музыку")
+    R["legacy_service"] = await say("Включи спокойную музыку")
     rd.cancel()
 
 try:
@@ -80,10 +78,12 @@ finally:
 
 urls = lambda d: " ".join(" ".join(map(str, x)) for x in d)
 ok(not any(x[0] == "media" for x in R["further"][1]), f"«дальше» в разговоре — не кнопка плеера ({R['further'][1]})")
-ok("yandexmusic://" in urls(R["open"][1]) and "Яндекс Музык" in R["open"][0], f"«открой Яндекс Музыку» — приложение: {R['open'][0]}")
+ok("ru.yandex.desktop.music" in json.dumps(R["open"][1], ensure_ascii=False),
+   f"«открой Яндекс Музыку» — открывается её приложение: {R['open'][1]}")
 ok("yandexmusic://search?text=" in urls(R["genre"][1]) and "youtube" not in urls(R["genre"][1]), f"следом «включи электронную музыку» — в Яндекс Музыке, не в YouTube: {R['genre'][0]}")
 ok(["media", "play", "yandex"] in R["play"][1], f"«нажми на кнопку воспроизведения» — кнопка плеера Яндекс Музыки, без разрешений ({R['play'][1]})")
 ok(["media", "next", "yandex"] in R["next"][1], "«следующий трек» — следующий трек в Яндекс Музыке")
 ok(["media", "next", "yandex"] in R["further2"][1], "пока открыта Яндекс Музыка, «дальше» — следующий трек")
 ok("yandexmusic://search?text=%D0%B4%D0%B6%D0%B0%D0%B7" in urls(R["explicit"][1]), "«поставь джаз в Яндекс Музыке» — сразу там")
-ok("music.youtube.com" in urls(R["yt"][1]), "выбор «YouTube Music» в «Руках» — жанры там")
+ok("yandexmusic://search?text=" in urls(R["legacy_service"][1]) and "music.youtube.com" not in urls(R["legacy_service"][1]),
+   "устаревший выбор YouTube игнорируется — поиск жанра открывается в Яндекс Музыке")
