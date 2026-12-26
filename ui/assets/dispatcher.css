@@ -7,8 +7,8 @@
   --d-mode:dark;
 }
 :root.st-light, :root[data-tone=light], body.light {
-  --d-base:#f1f4f7; --d-rail:#e8eef3; --d-panel:#ffffff; --d-field:#ffffff;
-  --d-text:#192435; --d-muted:#485b6e; --d-line:#c6d1dc; --d-edge:#76889a;
+  --d-base:#fff; --d-rail:#fff; --d-panel:#fff; --d-field:#fff;
+  --d-text:#192435; --d-muted:#485b6e; --d-line:#b5c3d1; --d-edge:#6c7f92;
   --d-hot:#006659; --d-on:#ffffff; --d-tint:#d2f3ed; --d-hover:#dae6ef;
   --d-warn:#6f4100; --d-amber:#ffebbe; --d-danger:#932340; --d-alert:#ffe4eb;
   --d-mode:light;
@@ -60,6 +60,9 @@ html[data-window] body :is(button,select,input,textarea):disabled {
 }
 #studio-workspace main .btn.danger{background:var(--d-alert);color:var(--d-danger)}
 #studio-workspace main .btn:disabled{background:var(--d-base);color:var(--d-muted);border:1px dashed var(--d-edge)}
+html.st-light #studio-workspace main .btn:not(.primary,.danger,.on,:disabled,[aria-pressed=true]){
+  border-color:var(--d-edge)
+}
 #studio-workspace main .btn.primary:not(:disabled){background:var(--d-hot);color:var(--d-on)}
 #studio-workspace main .btn.primary:not(:disabled):hover{filter:none;box-shadow:0 0 0 2px var(--d-base),0 0 0 3px var(--d-hot)}
 #studio-workspace main #t-list{background:var(--d-rail);padding:10px;border-radius:10px}

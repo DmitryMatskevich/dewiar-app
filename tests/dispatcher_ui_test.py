@@ -48,6 +48,15 @@ TASK = """async()=>{
 }"""
 
 
+def check_surfaces(page, selector, skin):
+    colors = page.locator(selector).evaluate_all("""nodes => nodes.map(n => getComputedStyle(n).backgroundColor)""")
+    assert len(colors) == len(selector.split(',')), (skin,selector,colors)
+    if skin == 'brand':
+        assert 'rgb(255, 255, 255)' not in colors, (skin,selector,colors)
+    else:
+        assert set(colors) == {'rgb(255, 255, 255)'}, (skin,selector,colors)
+
+
 def run():
     with sync_playwright() as pw:
         browser = getattr(pw, os.getenv('DEWIAR_TEST_BROWSER', 'chromium')).launch()
@@ -71,6 +80,9 @@ def run():
             for skin in page.evaluate('DEWIAR_SKINS.map(s=>s.id)'):
                 page.evaluate("id=>studioSkin(id)" if screen=='settings' else "id=>applyLook({skin:id})", skin)
                 page.evaluate("document.fonts.ready")
+                if skin in ('brand','neusky','snow'):
+                    surfaces = '#studio-workspace main,#studio-nav,#t-list,#t-view,#t-view .tq' if screen=='settings' else '#card,#bar,#askbox'
+                    check_surfaces(page, surfaces, skin)
                 results = page.evaluate(RATIO, selector)
                 if screen=='hud':
                     draft = page.locator('#askin')
@@ -175,6 +187,7 @@ def run():
                 assert page.locator('#canvas-assistant').is_visible()==(w>980)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 assert page.evaluate("document.documentElement.dataset.tone")==('dark' if skin=='brand' else 'light')
+                check_surfaces(page, 'body > header,body > footer', skin)
                 checks=page.evaluate(RATIO,'#drawing-tools button,#drawing-options button,#drawing-zoom button,header button,nav button,#canvas-assistant button,footer button,#status')
                 assert len(checks)>25
                 assert not [key for key,v in checks if v<4.5], (skin,w,[(key,round(v,1)) for key,v in checks if v<4.5])
