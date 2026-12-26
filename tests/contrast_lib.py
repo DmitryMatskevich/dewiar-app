@@ -22,6 +22,13 @@ COLLECT = r"""([scope]) => {
     if (t.length < 2 || !/[\p{L}\d]/u.test(t)) continue;
     const el = n.parentElement; if (!el || seen.has(el)) continue; seen.add(el);
     if (el.closest("svg, canvas, script, style, noscript, option, [aria-hidden=true]")) continue;
+    // Chromium can return layout boxes for unpainted content of closed details.
+    // The first summary and all its descendants are still visible.
+    let collapsed = false;
+    for (let d=el.closest('details:not([open])'); d; d=d.parentElement?.closest('details:not([open])')) {
+      if (!d.querySelector(':scope > summary')?.contains(el)) { collapsed=true; break; }
+    }
+    if (collapsed) continue;
     const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
     if (b.width < 4 || b.height < 6 || b.right < 0 || b.bottom < 0 || b.left > W || b.top > H) continue;
     const cs = getComputedStyle(el);

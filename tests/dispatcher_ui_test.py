@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from contrast_lib import COLLECT, audit
 
 UI = Path(os.getenv("AI_HELP_TEST_UI", Path(__file__).resolve().parents[1] / "ui"))
 SHOTS = os.getenv("AI_HELP_TEST_SHOTS")
@@ -112,6 +113,39 @@ def run():
                 assert page.locator('#t-content').count()==1
                 page.locator('[data-tab=plan]').click()
                 page.wait_for_selector('.task-steps')
+                # Compare the painted background with visible text. Closed mail
+                # sections should expose their summaries, then their controls on open.
+                page.set_viewport_size({'width':1280,'height':1000})
+                page.evaluate("""() => {
+                  for (const [id,label] of [['s-who','Лира'],['plg-cats','Все']]) {
+                    const el=document.createElement('button');
+                    el.className='chip on'; el.textContent=label;
+                    document.getElementById(id).replaceChildren(el);
+                  }
+                }""")
+                for skin in ('neusky','snow','brand'):
+                    page.evaluate('id=>studioSkin(id)',skin)
+                    for key in ('#ml-save','#ml-ir-add','#cl-me em','#s-who .on','#plg-cats .on'):
+                        item=page.locator(key)
+                        item.evaluate("""e=>document.querySelectorAll('main section').forEach(
+                            s=>s.classList.toggle('cur',s.contains(e)))""")
+                        if key.startswith('#ml-'):
+                            item.evaluate("e=>e.closest('details').open=false")
+                            assert not page.evaluate(COLLECT,[key])
+                            item.evaluate("e=>e.closest('details').open=true")
+                        item.evaluate("""async e=>{
+                            await document.fonts.ready;
+                            e.scrollIntoView({block:'center',behavior:'instant'});
+                            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                        }""")
+                        item.scroll_into_view_if_needed()
+                        # Allow the WebKit compositor to finish scrolling after opening details.
+                        if browser.browser_type.name == 'webkit':
+                            page.screenshot()  # Flush pending paints before hiding text for the sample.
+                        assert page.evaluate(COLLECT,[key]), (skin,key,'label invisible')
+                        failures=audit(page,key,4.5,50)
+                        assert not failures,(skin,key,failures)
+                print('PASS: 15 screenshot checks for mail, personal card and active filters')
         # Serve local modules from memory. No live bridge, credentials, or network.
         def asset(route):
             name=route.request.url.split('?')[0].removeprefix('http://127.0.0.1:48909/')

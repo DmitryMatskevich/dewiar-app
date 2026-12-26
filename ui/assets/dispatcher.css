@@ -52,6 +52,12 @@ html[data-window] body :is(button,select,input,textarea):disabled {
 #studio-workspace main :is(.btn.on,.btn[aria-pressed=true],.stabs button.on,.tabs button.on){
   background:var(--d-tint);border-color:var(--d-hot);color:var(--d-hot);box-shadow:inset 0 -2px var(--d-hot)
 }
+/* The referral sky stays dark even in light themes. */
+#studio-workspace main .rf-wait{color:#f2f6fc}
+#studio-workspace main .cl-me em{color:var(--d-hot);font-weight:700}
+#studio-workspace main button.chip.on:not(:disabled){
+  background:var(--d-hot);color:var(--d-on);box-shadow:none;font-weight:700
+}
 #studio-workspace main .btn.danger{background:var(--d-alert);color:var(--d-danger)}
 #studio-workspace main .btn:disabled{background:var(--d-base);color:var(--d-muted);border:1px dashed var(--d-edge)}
 #studio-workspace main .btn.primary:not(:disabled){background:var(--d-hot);color:var(--d-on)}
