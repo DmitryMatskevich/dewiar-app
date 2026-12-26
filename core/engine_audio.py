@@ -1607,17 +1607,18 @@ class AudioMixin:
                 mins = min(int(self.s.get("calendars", "remind_minutes") or 0), proactive_limit)
                 if mins > 0 and self.calendars.items():
                     now = datetime.now()
-                    for e in self.calendars.events(now, now + timedelta(minutes=mins + 1)):
+                    for e in self.calendars.events(now, now + timedelta(minutes=mins + 1), with_join=True):
                         key = (e["cid"], e["title"], e["start"].isoformat())
                         if e["allday"] or key in told or e["start"] < now:
                             continue
                         told.add(key)
                         left = max(1, round((e["start"] - now).total_seconds() / 60))
-                        text = f"{e['title']}" + (f", {e['place']}" if e.get("place") else "")
+                        place = (e.get("place") or "").replace(e["join"], "").strip() if e.get("join") else e.get("place")
+                        text = f"{e['title']}" + (f", {place}" if place else "")
                         self.push(f"📅 Через {left} мин — {e['start']:%H:%M}", text)
                         if self.s.get("ui", "meeting_fullscreen") and not self.meeting:
                             self.emit("calendar_alert", title=e["title"], place=e.get("place", ""),
-                                      start=e["start"].isoformat(), cid=e["cid"])
+                                      start=e["start"].isoformat(), cid=e["cid"], join=e.get("join",""))
                         if self.state == "idle" and not self.meeting:
                             self.announce(f"Через {left} минут: {e['title']}.")
             except Exception as e:  # noqa: BLE001

@@ -87,6 +87,9 @@
   #wrap #kind {color:var(--d-warn);font-weight:750}
   #wrap.meeting #kind {font-size:14px}
   #wrap.meeting #ok {max-width:380px}
+  #meeting-actions {display:flex;flex-flow:row wrap;justify-content:center;gap:10px;flex:none}
+  #wrap #meeting-actions button {max-width:100%;overflow-wrap:anywhere;padding:10px 16px;border:1px solid var(--d-edge);border-radius:8px;font:inherit;cursor:pointer}
+  #wrap.meeting #hint {flex:none}
 </style>
 <link rel="stylesheet" href="assets/dispatcher.css">
 <link rel="stylesheet" href="assets/controls.css"><script defer src="assets/controls.js"></script><script src="assets/skins.js"></script><script src="assets/window-theme.js"></script></head>
@@ -123,13 +126,37 @@ if (q.get("calendar") === "1") {
   $("hint").textContent = "Enter или Esc — закрыть";
   $("ok").textContent = "Понятно";
   $("ok").title = "Закрыть напоминание о встрече без изменения календаря";
-  function dismiss() {
-    const a=api();
-    if (a?.close_meeting_alert) a.close_meeting_alert(); else window.close();
+  const bar = document.createElement("div");
+  bar.id = "meeting-actions";
+  $("ok").before(bar);
+  let pending = false;
+  async function dismiss(action="close") {
+    if (pending) return;
+    pending = true;
+    try {
+      const a = api();
+      if (a?.close_meeting_alert) await a.close_meeting_alert(q.get("alert_id")||"",action);
+      else window.close();
+    } catch (e) {
+      pending=false;
+      $("hint").textContent="Не удалось выполнить действие. Повторите или закройте окно.";
+    }
   }
-  $("ok").onclick = $("x").onclick = dismiss;
+  function add(label,title,action) {
+    const button=document.createElement("button");
+    button.textContent=label; button.title=title;
+    button.onclick=()=>dismiss(action);
+    if (action==="join") button.className="primary";
+    bar.append(button);
+  }
+  if (q.get("service")) add("Войти · "+q.get("service"),"Открыть ссылку видеовстречи в браузере","join");
+  add("Через 1 мин","Отложить это напоминание на одну минуту","1");
+  add("Через 5 мин","Отложить это напоминание на пять минут","5");
+  $("ok").onclick = $("x").onclick = ()=>dismiss();
   document.addEventListener("keydown", e=>{
-    if (!e.repeat && ["Escape","Enter"," "].includes(e.key)) { e.preventDefault(); dismiss(); }
+    if (e.key==="Escape" || (["Enter"," "].includes(e.key) && e.target.tagName!=="BUTTON")) {
+      e.preventDefault(); if (!e.repeat) dismiss();
+    }
   });
   $("ok").focus();
 } else {

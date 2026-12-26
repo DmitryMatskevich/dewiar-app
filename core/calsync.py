@@ -74,6 +74,30 @@ def _prop(line):
     return parts[0].upper(), params, value
 
 
+def meeting_link(text):
+    """Select a join URL from an invitation, never a generic web page."""
+    from urllib.parse import urlsplit
+    for candidate in re.findall(r"https://[^\s<>\"'\\]+", str(text or ""), re.I):
+        url = candidate.rstrip(".,;:!?)]}")
+        if len(url) > 2048 or any(ord(c) < 32 for c in url):
+            continue
+        try:
+            u = urlsplit(url)
+            host = u.hostname or ""
+            if not host or u.netloc.lower() != host or not host.isascii():
+                continue
+        except ValueError:
+            continue
+        if ((host == "meet.google.com" and re.fullmatch(r"/[a-z]{3}-[a-z]{4}-[a-z]{3}/?", u.path, re.I))
+                or (re.fullmatch(r"(?:[a-z0-9-]+\.)?zoom\.(us|com)", host) and re.match(r"/(?:j|my|s)/[^/]+", u.path))
+                or (host in {"teams.microsoft.com", "teams.live.com"} and u.path.startswith(("/l/meetup-join/", "/meet/")))
+                or (host == "telemost.yandex.ru" and u.path.startswith("/j/"))
+                or (host == "meet.jit.si" and len(u.path)>1)
+                or (re.fullmatch(r"[\w-]+\.webex\.com", host) and u.path.startswith(("/meet/","/join/")))):
+            return url
+    return ""
+
+
 def parse_ics(text):
     """-> список событий-«шаблонов»: {uid, title, place, start, end, allday, rrule, exdates, rid, cancelled}.
     Непонятное значение пропускается, а не роняет весь календарь. Нет DTEND — конец по DURATION, иначе +1 день
@@ -91,6 +115,10 @@ def parse_ics(text):
         if cur is None or ":" not in line:
             continue
         name, params, value = _prop(line)
+        if name in {"URL","LOCATION","DESCRIPTION","CONFERENCE","X-GOOGLE-CONFERENCE","X-MICROSOFT-SKYPETEAMSMEETINGURL"}:
+            link = meeting_link(_unescape(value))
+            if link and (not cur.get("join") or name not in {"LOCATION","DESCRIPTION"}):
+                cur["join"] = link
         try:
             if name == "DTSTART":
                 cur["start"], cur["allday"] = _dt(value, params)
@@ -225,11 +253,11 @@ def occurrences(events, start, end):
             if x is not None:
                 continue                              # этот случай перенесли — его покажет отдельное событие
             if not e.get("cancelled"):
-                out.append({"title": e.get("title") or "(без названия)", "place": e.get("place", ""), "start": s,
+                out.append({"title": e.get("title") or "(без названия)", "place": e.get("place", ""), "join": e.get("join",""), "start": s,
                             "end": s + dur, "allday": bool(e.get("allday"))})
     for e in (x for d in moved.values() for x in d.values()):
         if not e.get("cancelled") and e["start"] < end and e["end"] > start:
-            out.append({"title": e.get("title") or "(без названия)", "place": e.get("place", ""), "start": e["start"],
+            out.append({"title": e.get("title") or "(без названия)", "place": e.get("place", ""), "join": e.get("join",""), "start": e["start"],
                         "end": e["end"], "allday": bool(e.get("allday"))})
     out.sort(key=lambda x: x["start"])
     return out
@@ -353,7 +381,7 @@ class Calendars:
                 st = self.status.setdefault(it["id"], {})
                 st.update(ok=False, error=str(e)[:200])
 
-    def events(self, start, end):
+    def events(self, start, end, *, with_join=False):
         """События всех включённых календарей в окне -> [{"title","place","start","end","allday","cal","color","cid"}]."""
         out = []
         with self._lock:
@@ -361,6 +389,8 @@ class Calendars:
                 if not it.get("enabled", True):
                     continue
                 for e in occurrences(self._events.get(it["id"], []), start, end):
+                    if not with_join:
+                        e.pop("join", None)
                     out.append(dict(e, cal=it["name"], color=it.get("color", COLORS[0]), cid=it["id"]))
         out.sort(key=lambda x: x["start"])
         return out

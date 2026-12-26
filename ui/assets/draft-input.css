@@ -1,0 +1,4 @@
+.draft-recovery[hidden] {display:none!important}
+.draft-recovery:not([hidden]) {display:flex;flex-flow:row wrap;gap:6px;align-items:center;margin:5px 0}
+#askbox .draft-recovery button {border:1px solid var(--d-edge);border-radius:8px;background:var(--d-field);color:var(--d-text);padding:4px 8px;min-height:28px;font-size:12px;line-height:1.35;cursor:pointer}
+#askbox .draft-recovery button:hover {background:var(--d-tint);color:var(--d-hot)}

@@ -123,6 +123,7 @@ function wireTaskCopy(t, tab) {
     try {
       // The shared Studio clipboard helper is also used by chat message buttons.
       await chatCopyText(text);
+      window.taskTools?.copied(text);
       toast(truncated ? 'Скопирован загруженный фрагмент. Полный файл откройте в его программе.' : selected ? 'Выделенный текст скопирован' : 'Текст скопирован', truncated ? 5000 : 1800);
     } catch (e) { toast(e.message || 'Не удалось скопировать текст', 5000, 'bad'); }
     finally { if (button.isConnected) button.disabled = !button._copyText?.trim(); }
@@ -204,7 +205,7 @@ function renderOutputs(t) {
       const convert = targets.length ? `<div class="task-convert"><select aria-label="Преобразовать ${escH(o.title || o.path)}" data-out-convert="${escH(o.path)}"><option value="">Преобразовать…</option>${targets.map(fmt=>`<option value="${fmt}">${fmt.toUpperCase()}</option>`).join("")}</select></div>` : "";
       return `<div class="oi-row"><button class="oi${o.path === tOutSel ? " on" : ""}" data-p="${escH(o.path)}"><b>${OUT_ICON[ext] || "📎"}</b><span>${escH(o.title || o.path)}<small>${escH(o.path)}</small></span></button>${textFile ? `<div class="oi-actions"><button class="btn small icon task-output-icon" data-out-copy="${escH(o.path)}" title="Скопировать текст результата" aria-label="Скопировать текст результата">${TASK_COPY_ICON}</button>${editable ? `<button class="btn small icon task-output-icon" data-out-edit="${escH(o.path)}" title="Редактировать файл результата" aria-label="Редактировать файл результата">${TASK_EDIT_ICON}</button>` : ""}${t.workflow==='contact-extraction'&&o.path.endsWith('contacts.md')?'<button class="btn small" data-out-contacts title="Создать карточки из найденных контактов">Создать контакты</button>':''}${convert}</div>` : convert}</div>`; }).join("")}</div>
     <div class="opane"><div class="obar"><span id="o-name"></span><span style="flex:1"></span>
-      <button class="btn small" id="o-full">На весь экран</button><button class="btn small" id="o-open">Открыть</button><button class="btn small" id="o-dir">Папка</button>
+      <button class="btn small" id="o-shelf" title="Сохранить на полке ссылку на результат задачи без копирования файла">На полку</button><button class="btn small" id="o-full">На весь экран</button><button class="btn small" id="o-open">Открыть</button><button class="btn small" id="o-dir">Папка</button>
       <button class="btn small primary" id="o-dl">Скачать</button><button class="btn small primary" id="o-pdf">PDF</button></div>
       <div id="o-view"></div></div>`;
 }
@@ -260,7 +261,7 @@ async function wireOutputs(t) {
     e.stopPropagation(); b.disabled = true;
     try { const f = await core.call("ws_read", {path:dirRel + "/" + b.dataset.outCopy});
       if (f.truncated || f.binary) throw Error("Файл слишком большой или не содержит текст для копирования");
-      await chatCopyText(f.text || ""); toast("Текст этапа скопирован");
+      await chatCopyText(f.text || ""); window.taskTools?.copied(f.text); toast("Текст этапа скопирован");
     } catch (error) { toast(error.message || "Не удалось скопировать текст", 5000, "bad"); }
     finally { b.disabled = false; }
   });
@@ -269,6 +270,8 @@ async function wireOutputs(t) {
     $$("#t-view .oi").forEach(item => item.classList.toggle("on", item.dataset.p === tOutSel));
     $("#o-name").textContent = tOutSel;
     const view = $("#o-view"); if (!view) return;
+    view.parentElement.querySelector(".task-view-tools")?.remove();
+    view.classList.remove("image-scroll");view.onkeydown=null;view.onscroll=null;
     try {
       const f = await core.call("ws_read", {path:dirRel + "/" + tOutSel});
       if (f.truncated || f.binary) throw Error("Этот файл слишком большой для встроенного редактора");
@@ -322,6 +325,7 @@ async function wireOutputs(t) {
   $("#o-dir").onclick = () => core.call("ws_open", { path: dirRel + "/" + rel.split("/").slice(0, -1).join("/") }).catch(e => toast(e.message));
   const ext = rel.split(".").pop().toLowerCase(), v = $("#o-view"), copy = $('#t-copy');
   const copyResult = f => taskCopySource(copy, f.binary ? '' : page ? taskHtmlText(f.text) : f.text, f.truncated, 'У этого файла нет доступного текста. Для аудио и видео выберите расшифровку.');
+  $("#o-shelf").onclick = () => window.taskTools?.saveFile(t.id,tOutSel);
   $("#o-full").style.display = ["html", "htm", "png", "jpg", "jpeg", "webp", "svg"].includes(ext) ? "" : "none";
   $("#o-full").onclick = () => { const el = v.querySelector("iframe,img") || v.firstElementChild; if (el) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); };
   const openHint = `<p class="hint" style="padding:30px">Этот файл открывается в своей программе — нажмите «Открыть».</p>`;

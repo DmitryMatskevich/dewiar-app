@@ -1531,6 +1531,9 @@ class CommandsMixin:
             return self.hold_start(int(a.get("back_ms") or 400), int(a.get("max_s") or 0))
         if cmd == "hold_end":
             return self.hold_end(bool(a.get("cancel")))
+        if cmd == "task_shelf":
+            from task_shelf import command
+            return command(self, a, STATE_DIR)
         if cmd in ("draft_start", "draft_finish", "draft_cancel"):
             from draft_dictation import command
             return command(self, cmd, a)

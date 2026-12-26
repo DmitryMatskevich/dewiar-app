@@ -840,6 +840,8 @@ body.mini #assistant-topbar{display:none}
 <script src="assets/entities.js"></script>
 <script src="assets/skins.js"></script>
 <script src="assets/ai_help.js"></script>
+<link rel="stylesheet" href="assets/draft-input.css">
+<script src="assets/input-layout.js"></script>
 <script src="assets/draft-input.js"></script>
 <script src="assets/calendar-badge.js"></script>
 <script src="assets/hud-access.js"></script>
@@ -919,6 +921,7 @@ $("b-theme").onclick = guard($("b-theme"), async () => {
 });
 function applyLook(ui) {
   ui = ui || {};
+  window.draftOptions = ui;
   window.draftSwipe = !!ui.draft_swipe;
   applyHudSkin(ui.skin);
   entity.fx = VOICE_FX.includes(ui.voice_fx) ? ui.voice_fx : "bars";
@@ -3472,6 +3475,7 @@ core.on("heard", e => { if (e.text) tlReset(e.text); })
     });
 $("lightbox").onclick = () => $("lightbox").classList.remove("on");
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("lightbox").classList.contains("on")) { e.preventDefault(); $("lightbox").classList.remove("on"); } }, true);
+draftLayout.bind($("askin"),()=>!!window.draftOptions?.draft_auto_layout);
 window.hudDraft = bindDraftInput({
   name:"hud", mic:$("a-mic"), input:$("askin"), status:$("draft-status"),
   enabled:()=>mode === "card" && !document.querySelector("dialog[open]"),

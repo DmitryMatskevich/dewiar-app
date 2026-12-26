@@ -6,7 +6,7 @@
 .task-tools summary {cursor:pointer;font-weight:650;padding:6px 0}
 #t-scratch {width:100%;min-height:64px;resize:vertical}
 #t-snippets span {flex:1 1 210px;overflow-wrap:anywhere;white-space:pre-wrap}
-#p-tasks #t-selection:not([hidden]) {display:flex;gap:6px;position:fixed;z-index:90;margin:0;background:var(--work-bg,#151c25);padding:6px;border-radius:10px;box-shadow:0 4px 16px #0003}
+#p-tasks #t-selection:not([hidden]) {display:flex;flex-wrap:wrap;max-width:calc(100vw - 20px);gap:6px;position:fixed;z-index:90;margin:0;background:var(--work-bg,#151c25);padding:6px;border-radius:10px;box-shadow:0 4px 16px #0003}
 html.st-light #p-tasks #t-selection:not([hidden]) {background:white}
 #t-list .titem[hidden],#t-selection[hidden],#t-voice-state[hidden] {display:none!important}
 #t-list .titem:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
@@ -24,3 +24,18 @@ html.st-light #p-tasks #t-selection:not([hidden]) {background:white}
 #studio-workspace #t-tools select {appearance:auto}
 #studio-workspace #t-date {color-scheme:var(--d-mode)}
 #studio-workspace #t-date::-webkit-calendar-picker-indicator {filter:none;opacity:1}
+
+#task-shelf-body {margin:10px 0}
+#task-shelf-body :is(#shelf-query,#t-scratch),#studio-workspace #t-view .task-view-tools :is(input,select) {
+  border:1px solid var(--d-edge);border-radius:8px;color:var(--d-text);background:var(--d-field);width:100%;min-width:0;
+}
+#task-shelf-body .shelf-choice {outline:2px solid var(--d-hot);outline-offset:2px}
+#task-shelf-body strong {display:block;margin:10px 0 4px;color:var(--d-hot)}
+#task-shelf-body #t-snippets .actions {border-bottom:1px solid var(--d-line);padding:4px 0 10px}
+#task-shelf-body #t-snippets .actions span {flex-basis:100%}
+#t-view .obar {flex-wrap:wrap}
+#t-view #o-view.image-scroll {overflow:auto;max-height:60vh}
+#t-view #o-view.image-scroll img {max-width:none;max-height:none;object-fit:contain}
+#t-view #o-view mark {background:var(--d-amber);color:var(--d-warn)}
+#t-view #o-view mark.current {background:var(--d-hot);color:var(--d-on);outline:2px solid var(--d-hot)}
+#p-tasks #t-selection:not([hidden]) {background:var(--d-panel);border:1px solid var(--d-edge)}

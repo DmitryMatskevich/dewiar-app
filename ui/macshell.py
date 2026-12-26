@@ -324,6 +324,7 @@ def make_macos_menu(api):
     # the explicit top-level menu remains easy to find even if macOS localizes
     # the app-name menu title.
     tools = [
+        MenuAction("Плавающая полка", lambda: api.open_task_shelf()),
         MenuAction("Диктовать в черновик", lambda: api.toggle_draft()),
         MenuAction("Задачи", lambda: api.open_settings("tasks")),
         MenuAction("Календарь", lambda: api.open_settings("calendar")),
@@ -1080,6 +1081,21 @@ def make_api(app):
         def restart_core(self):
             return {"ok": False, "error": "Перезапустите Mac-прототип целиком"}
 
+        def open_task_shelf(self):
+            self._mac_panel("_shelf_window", "ai_help — Полка", "shelf.html", 414, 590)
+            return True
+
+        def shelf_to_task(self, entry_id):
+            import re
+            if not re.fullmatch(r"[a-f0-9]{32}", str(entry_id)):
+                raise ValueError("Неизвестный фрагмент")
+            self.open_settings("tasks")
+            window = self._studio
+            if not window or not window.events.loaded.wait(6):
+                raise ValueError("Не удалось открыть задачи.")
+            window.evaluate_js("window.taskTools?.receive(" + json.dumps(str(entry_id)) + "); true")
+            return True
+
         def toggle_draft(self):
             # Also callable through BetterTouchTool's menu item action. Avoid
             # evaluating JS on the Cocoa main thread while activating the HUD.
@@ -1093,10 +1109,15 @@ def make_api(app):
         _calendar_lock = threading.RLock()
 
         def show_meeting_alert(self, payload=None):
+            import re
+            from calsync import meeting_link
             data = payload if isinstance(payload, dict) else {}
             with self._calendar_lock:
                 pending = getattr(self, "_calendar_alerts", [])
-                alert = {key: str(data.get(key) or "")[:512] for key in ("title", "place", "start")}
+                # Invitation links can contain passcodes. Keep them out of the webview URL.
+                alert = {key: re.sub(r"https?://\S+", "", str(data.get(key) or ""), flags=re.I).strip()[:512]
+                         for key in ("title", "place", "start")}
+                alert["join"] = meeting_link(data.get("join")) or meeting_link(data.get("place"))
                 if alert not in pending:
                     pending.append(alert)
                 self._calendar_alerts = pending
@@ -1106,7 +1127,12 @@ def make_api(app):
         def _next_meeting_alert(self):
             if not self._calendar_alerts:
                 return
-            query = urlencode(dict(self._calendar_alerts[0], calendar="1"))
+            import uuid
+            from urllib.parse import urlsplit
+            alert = self._calendar_alerts[0]
+            self._alert_id = uuid.uuid4().hex
+            query = urlencode(dict(title=alert["title"], place=alert["place"], start=alert["start"], calendar="1",
+                                   service=urlsplit(alert["join"]).hostname or "", alert_id=self._alert_id))
             window = webview.create_window("ai_help — Встреча", self._url("alarm.html", "&" + query),
                                            full_screen=True, on_top=True, js_api=self,
                                            background_color="#151c25", menu=self._mac_menu_spec)
@@ -1120,10 +1146,28 @@ def make_api(app):
                         self._next_meeting_alert()
             window.events.closed += closed
 
-        def close_meeting_alert(self):
-            window = getattr(self, "_calendar_window", None)
-            if window:
-                window.destroy()
+        def close_meeting_alert(self, alert_id="", action="close"):
+            with self._calendar_lock:
+                window = getattr(self, "_calendar_window", None)
+                if not window or (alert_id and alert_id != self._alert_id):
+                    return False
+                alert = self._calendar_alerts[0].copy()
+                if action == "join":
+                    if not alert_id or not alert["join"]:
+                        raise ValueError("Нет ссылки для входа")
+                    self.open_url(alert["join"])
+                elif action in ("1", "5"):
+                    def repeat():
+                        if app.ui_settings().get("meeting_fullscreen"):
+                            self.show_meeting_alert(alert)
+                    timer = threading.Timer(int(action)*60, repeat)
+                    timer.daemon = True
+                    timer.start()
+                elif action != "close":
+                    raise ValueError("Неизвестное действие")
+                self._alert_id = None
+            window.destroy()
+            return True
 
         def show_alarm(self, payload=None):
             payload = payload if isinstance(payload, dict) else {}

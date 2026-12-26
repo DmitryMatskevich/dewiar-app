@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru" data-window="shelf">
+<meta charset="utf-8"><title>ai_help — Полка</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/dispatcher.css">
+<link rel="stylesheet" href="assets/controls.css">
+<link rel="stylesheet" href="studio/task-tools.css">
+<style>
+body {margin:16px;background:var(--d-base);color:var(--d-text);font:14px/1.5 Manrope,sans-serif}
+h1 {font-size:21px;margin:0} header {position:sticky;top:0;background:var(--d-base);padding:8px 0}
+#feedback {margin:4px 0;color:var(--d-muted)}
+button {cursor:pointer;color:var(--d-text);background:var(--d-panel);border:1px solid var(--d-edge);border-radius:8px;padding:7px 10px;font:inherit}
+button:hover {background:var(--d-tint);color:var(--d-hot)}
+.actions {display:flex;flex-flow:row wrap;gap:6px;margin:10px 0}
+textarea,input {box-sizing:border-box;font:inherit;padding:9px}
+</style>
+<body>
+<header><h1>Полка задач</h1><p id="feedback" role="status">Недавние хранятся до выхода. Закреплённые сохраняются на диске без шифрования.</p></header>
+<div id="task-shelf-body"></div>
+<script src="assets/ai_help.js"></script>
+<script src="assets/skins.js"></script>
+<script src="assets/window-theme.js"></script>
+<script src="assets/task-shelf.js"></script>
+<script>
+createTaskShelf({
+  notify:text=>document.getElementById("feedback").textContent=text,
+  use:row=>api().shelf_to_task(row.id),
+  copy:async text=>{
+    try { await navigator.clipboard.writeText(text); }
+    catch { await core.call("dictation_copy_text",{text,copy_only:true}); }
+  }
+});
+</script></body></html>

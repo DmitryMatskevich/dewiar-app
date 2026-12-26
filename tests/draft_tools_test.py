@@ -87,6 +87,28 @@ with tempfile.TemporaryDirectory() as tmp:
     (Path(tmp)/"private.png").write_bytes(b"outside")
     e.tasks = Mock()
     e.tasks.get.return_value = SimpleNamespace(dir=directory, data={"outputs":[{"path":"outputs/"+p} for p in ("a.png","link.png")]})
+    with patch("engine_commands.STATE_DIR", Path(tmp)):
+        shelf = lambda action="list", **kw:e.command("task_shelf", dict(action=action, **kw))
+        rejected(lambda:shelf("add", task="a",path="outputs/b.png"))
+        rejected(lambda:shelf("add", text="x"*50001))
+        ref = shelf("add",task="a",path="outputs/a.png")["recent"][0]
+        assert ref["path"]=="outputs/a.png"
+        shelf("remove",id=ref["id"])
+        for i in range(14):
+            rows=shelf("add",text="Запись "+str(i))["recent"]
+        assert len(rows)==12 and rows[-1]["text"]=="Запись 2"
+        assert shelf("add",text="Запись 13")["recent"]==rows
+        assert not list(Path(tmp).glob("*.json"))
+        entry=rows[0]
+        shelf("pin",id=entry["id"])
+        assert shelf("clear")["pins"]==[entry]
+        other=Engine()
+        new=other.command("task_shelf",{})
+        assert not new["recent"] and new["pins"]==[entry]
+        assert other.command("task_shelf",dict(action="unpin",id=entry["id"]))["recent"]==[entry]
+        assert Engine().command("task_shelf",{})["pins"]==[]
+        assert not (Path(tmp)/"task-shelf-pins.json").stat().st_mode & 0o077
+        print("OK shared shelf, references, limits, duplicates, persistence and unpin")
     preview = lambda p:e.command("task_preview_result", {"id":"a","path":"outputs/"+p})
     assert preview("a.png")["mime"]=="image/png"
     rejected(lambda:preview("b.png"))
@@ -95,6 +117,17 @@ with tempfile.TemporaryDirectory() as tmp:
         stream.truncate(8*1024*1024+1)
     rejected(lambda:preview("a.png"))
 print("OK task preview, registration, symlink, size limit")
+
+from calsync import meeting_link, parse_ics, occurrences
+meet="https://meet.google.com/abc-defg-hij"
+for link in (meet, "https://us02web.zoom.us/j/555?pwd=example", "https://teams.microsoft.com/l/meetup-join/test",
+             "https://telemost.yandex.ru/j/555", "https://meet.jit.si/Example","https://sample.webex.com/meet/room"):
+    assert meeting_link("Join ("+link+").")==link
+for link in (meet.replace("https","http"),meet.replace(".com",".com.invalid"),meet.replace("meet.","user@meet."),"https://zoom.us/", "https://[a"):
+    assert not meeting_link(link)
+items=parse_ics("BEGIN:VEVENT\nUID:a\nDTSTART:20260630T090000\nDESCRIPTION:Join "+meet+"\nEND:VEVENT")
+assert occurrences(items, datetime(2026,6,30),datetime(2026,7,1))[0]["join"]==meet
+print("OK invitation links and host validation")
 
 for enabled,meeting,minutes,expected in [(False,False,10,0),(True,True,10,0),(True,False,0,0),(True,False,10,1)]:
     e = Engine()
@@ -139,4 +172,18 @@ if sys.platform == "darwin":
         assert windows.call_count==2
         api.close_meeting_alert()
         assert not api._calendar_window
-    print("OK Mac menu and fullscreen queue")
+        with patch.object(api,"open_url") as browse, patch("threading.Timer") as timer:
+            api.show_meeting_alert({"title":"Test","place":meet})
+            url=windows.call_args.args[1]
+            assert "meet.google.com" in url and "abc-defg" not in url
+            assert not api.close_meeting_alert("stale","join")
+            browse.assert_not_called()
+            assert api.close_meeting_alert(api._alert_id,"join")
+            browse.assert_called_once_with(meet)
+            for minutes in ("1","5"):
+                api.show_meeting_alert({"title":"Later"})
+                assert api.close_meeting_alert(api._alert_id,minutes)
+                assert timer.call_args.args[0]==60*int(minutes)
+            assert timer.return_value.start.call_count==2
+        rejected(lambda:api.shelf_to_task("bad_id"))
+    print("OK Mac menu, fullscreen queue, join and snooze")

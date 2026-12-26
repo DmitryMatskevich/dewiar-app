@@ -513,16 +513,28 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
         <button class="btn small" id="t-back" title="Переключиться между двумя последними задачами · Alt+Shift+←" disabled>← Предыдущая</button>
         <span class="hint" id="t-found" role="status"></span>
       </div>
-      <details id="t-shelf"><summary title="Открыть временную полку для текста и быстрые действия">Фрагменты и быстрые действия</summary>
-        <p class="hint">Полка хранит до 12 фрагментов в этом окне до перезагрузки. Добавляйте выделенное или вставляйте текст вручную.</p>
-        <textarea rows="2" id="t-scratch" placeholder="Заметка или фрагмент текста" aria-label="Заметка" title="Вставьте текст или наберите заметку. Полка хранится в памяти окна."></textarea>
-        <div class="actions"><button id="t-store" class="btn small" title="Добавить заметку на полку без чтения системного буфера обмена">Сохранить фрагмент</button>
-        <button id="t-clear-shelf" class="btn small danger" title="Удалить все сохранённые фрагменты этой сессии">Очистить полку</button></div>
-        <div id="t-snippets"></div>
+      <details id="t-shelf"><summary title="Открыть недавние и закреплённые фрагменты, ссылки на результаты и быстрые действия · ⌘ или Ctrl + Shift + K">Фрагменты и быстрые действия</summary>
+        <p class="hint">Последние 12 фрагментов остаются до выхода из ai_help. Закреплённые сохраняются на этом компьютере без шифрования.</p>
+        <div class="switch"><div>Запоминать копии из задач<span>Добавлять текст, который вы копируете из карточки или описания. Данные из других приложений не читаются.</span></div><label class="tg"><input type="checkbox" data-k="ui.task_copy_history" title="Запоминать копии из задач до выхода из приложения. Не включайте для конфиденциальных текстов." aria-label="Запоминать копии из задач"><i></i></label></div>
+        <button id="t-float" class="btn small" title="Открыть полку и заметки поверх остальных окон на Mac">Плавающая полка</button>
+        <div id="task-shelf-body"></div>
       </details>
       <details><summary title="Управление диктовкой в окне помощника и в задачах">Клавиши и жесты</summary>
         <p class="hint">Удерживайте Ctrl+Shift+Пробел или микрофон. Говорите после «Слушаю». Отпустите для вставки. Ctrl+Shift+D начинает и завершает диктовку, Esc отменяет. В задачах сначала откройте «Новая задача».</p>
-        <div class="switch"><div>Жест на микрофоне<span>Горизонтальный свайп двумя пальцами над кнопкой начинает или завершает диктовку в задачах и виджете. Для BetterTouchTool назначьте жесту Ctrl+Shift+D.</span></div><label class="tg"><input type="checkbox" data-k="ui.draft_swipe" aria-label="Жест на микрофоне" title="Переключать запись горизонтальной прокруткой над микрофоном"><i></i></label></div>
+        <div class="switch"><div>Жест на микрофоне<span>Выберите действие для горизонтального свайпа двумя пальцами над микрофоном в задачах и виджете. Для BetterTouchTool назначьте жесту Ctrl+Shift+D.</span></div><label class="tg"><input type="checkbox" data-k="ui.draft_swipe" aria-label="Жест на микрофоне" title="Переключать запись горизонтальной прокруткой над микрофоном"><i></i></label></div>
+        <div class="row">
+          <label class="f">Горизонтальный жест<select data-k="ui.draft_gesture" title="Действие над кнопкой микрофона при включённом жесте">
+            <option value="toggle">Начать / завершить</option><option value="direction">→ начать · ← завершить</option><option value="repeat">Повторить фразу</option>
+          </select></label>
+          <label class="f">Длина жеста<select data-k="ui.draft_threshold" title="Увеличьте длину, если случайно включаете диктовку">
+            <option value="soft">Короткий</option><option value="normal" selected>Обычный</option><option value="firm">Длинный</option>
+          </select></label>
+          <label class="f">Средняя кнопка<select data-k="ui.draft_middle" title="Запись при нажатии колёсика над кнопкой микрофона">
+            <option value="hold">Держать для записи</option><option value="toggle">Начать / завершить</option>
+          </select></label>
+        </div>
+        <div class="switch"><div>Исправлять раскладку при наборе<span>В виджете и описании задачи. После пробела исправляются только знакомые слова. Сразу нажмите Backspace для отмены.</span></div><label class="tg"><input type="checkbox" data-k="ui.draft_auto_layout" title="Менять ошибочную раскладку знакомых слов после пробела. Вставки и адреса пропускаются." aria-label="Исправлять раскладку при наборе"><i></i></label></div>
+        <p class="hint">Ctrl+Shift+Y вставляет последнюю фразу. «Забыть» удаляет её из памяти окна. Свайп зависит от направления прокрутки в macOS.</p>
       </details>
     </div>
     <div class="prof on" id="t-form" style="display:none;padding:16px 18px;margin-bottom:16px">
@@ -2147,8 +2159,11 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 <script src="assets/help-video-reference.js"></script>
 <script src="assets/help-video-notes.js"></script>
 <script src="studio/core.js"></script>
+<link rel="stylesheet" href="assets/draft-input.css">
+<script src="assets/input-layout.js"></script>
 <script src="assets/draft-input.js"></script>
 <script src="studio/tasks.js"></script>
+<script src="assets/task-shelf.js"></script>
 <script src="studio/task-tools.js"></script>
 <script src="studio/projects.js"></script>
 <link rel="stylesheet" href="studio/content.css">

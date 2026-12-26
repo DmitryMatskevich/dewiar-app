@@ -6,11 +6,19 @@ from playwright.sync_api import sync_playwright
 UI = Path(os.environ.get("AI_HELP_TEST_UI", Path(__file__).resolve().parents[1]/"ui"))
 MOCK = """
 window.calls=[];window.closedAlerts=0;
-window.api=()=>({close_meeting_alert(){closedAlerts++}});
+window.api=()=>({close_meeting_alert(id,action){closedAlerts++;window.action=[id,action]},shelf_to_task(id){window.used=id}});
 window.core={connected:true,handlers:{},on(k,f){(this.handlers[k]??=[]).push(f);return this},
 emit(k,data){for(const f of this.handlers[k]||[]) f(data)},
 async call(k,a={}){
  calls.push([k,a]);
+ if(k==='task_shelf'){
+   const data=window.shelfData??={version:0,recent:[],pins:[]};
+   if(a.action==='add')data.recent.unshift({id:String(data.version),...a});
+   if(a.action==='clear')data.recent=[];
+   if(a.action==='pin'){data.pins.push(data.recent.find(x=>x.id===a.id)); data.recent=data.recent.filter(x=>x.id!==a.id);}
+   if(a.action==='remove')for(const key of ['recent','pins'])data[key]=data[key].filter(x=>x.id!==a.id);
+   data.version++;return data;
+ }
  if(k==='draft_start'){
    window.sid=(window.sid||0)+1;
    window.owner=a.owner;
@@ -86,6 +94,41 @@ with sync_playwright() as pw:
     page.wait_for_timeout(460)
     page.evaluate("swipe(-90,0)")
     assert page.evaluate("drafts().at(-1)")=="draft_finish"
+    field.fill("Пример ()")
+    field.evaluate("e=>e.setSelectionRange(8,8)")
+    keys.press("Control+Shift+d")
+    keys.press("Control+Shift+d")
+    assert field.input_value()=="Пример (Текст, Лира)",field.input_value()
+    field.fill("Мой текст")
+    keys.press("Control+Shift+d")
+    page.evaluate("core.emit('draft_dictation',{owner,session:sid,state:'partial',text:'часть фразы'});core.emit('offline',{})")
+    assert field.input_value()=="Мой текст"
+    keys.press("Control+Shift+y")
+    assert field.input_value()=="Мой текст часть фразы"
+    page.locator(".draft-recovery button").last.click()
+    keys.press("Control+Shift+y")
+    assert field.input_value()=="Мой текст часть фразы"
+    page.evaluate("window.draftOptions={draft_auto_layout:true,draft_gesture:'direction',draft_threshold:'soft',draft_middle:'toggle'}")
+    field.fill("")
+    field.press_sequentially("ghbdtn ")
+    assert field.input_value()=="привет ",field.input_value()
+    keys.press("Backspace")
+    assert field.input_value()=="ghbdtn "
+    mic.click(button="middle")
+    assert page.evaluate("drafts().at(-1)")=="draft_start"
+    mic.click(button="middle")
+    assert page.evaluate("drafts().at(-1)")=="draft_finish"
+    page.wait_for_timeout(450)
+    page.evaluate("swipe(34,0)")
+    assert page.evaluate("drafts().at(-1)")=="draft_start"
+    page.wait_for_timeout(450)
+    page.evaluate("swipe(-34,0)")
+    assert page.evaluate("drafts().at(-1)")=="draft_finish"
+    page.wait_for_timeout(450)
+    field.fill("")
+    page.evaluate("draftOptions.draft_gesture='repeat'; swipe(35,0)")
+    assert field.input_value()=="Текст, Лира"
+    print("OK brackets, offline recovery, forget, spelling undo, middle toggle and gesture actions")
     page.evaluate("window.delay=true")
     keys.press("Control+Shift+Space")
     page.wait_for_function("typeof window.releaseStart==='function'")
@@ -114,6 +157,7 @@ with sync_playwright() as pw:
     page.wait_for_function("tCur==='aa000001' && !document.querySelector('#t-back').disabled")
     page.click("#t-back")
     page.wait_for_function("tCur==='aa000000'")
+    assert page.input_value("#t-search")=="БЕТ"
     page.select_option("#t-filter","done")
     assert page.locator("#t-list .titem:visible").count()==1
     page.fill("#t-date","2026-04-01")
@@ -132,7 +176,8 @@ with sync_playwright() as pw:
     assert not page.evaluate("calls.some(c=>c[0]==='task_create')")
     page.click("#t-dictate")
     assert goal.input_value()=="Текст, Лира"
-    page.click("#t-shelf summary")
+    keys.press("Control+Shift+k")
+    assert page.evaluate("document.activeElement.id")== "shelf-query"
     page.fill("#t-scratch","<b>Заметка</b>")
     page.click("#t-store")
     assert not page.locator("#t-snippets b").count()
@@ -145,15 +190,47 @@ with sync_playwright() as pw:
     }""")
     page.click("#t-selection button:first-child")
     assert page.locator("#t-snippets .actions").count()==2
+    keys.press("Control+Shift+k")
+    keys.press("ArrowDown")
+    assert "Заметка" in page.locator("#t-snippets .shelf-choice").evaluate("b=>b.parentNode.textContent")
+    page.fill("#shelf-query","Заметка")
+    assert page.locator("#t-snippets .actions").count()==1
+    page.get_by_role("button",name="Закрепить",exact=True).click()
     page.click("#t-clear-shelf")
-    assert not page.locator("#t-snippets .actions").count()
+    assert page.locator("#t-snippets .actions").count()==1
+    page.fill("#shelf-query","")
+    goal.fill("Пример")
+    goal.evaluate("e=>{e.select();document.dispatchEvent(new Event('copy'))}")
+    assert page.locator("#t-snippets .actions").count()==1
+    goal.evaluate("e=>{S.ui.task_copy_history=true;e.select();document.dispatchEvent(new Event('copy'))}")
+    assert page.locator("#t-snippets .actions").count()==2
+    page.click("#t-clear-shelf")
+    page.fill("#shelf-query","заметка")
+    keys.press("Enter")
+    assert "Заметка" in goal.input_value()
+    page.fill("#shelf-query","")
+    page.click("#t-shelf summary")
     page.click('#t-view [data-tab="results"]')
     page.click('.oi[data-p="outputs/a.png"]')
     page.wait_for_selector("#o-view img")
-    page.click(".task-view-tools button:last-child")
+    page.locator(".task-view-tools").get_by_text("+",exact=True).click()
+    assert page.locator("#o-view img").evaluate("img=>img.style.width")=="125%"
+    page.locator(".task-view-tools").get_by_text("→",exact=True).click()
     page.wait_for_function("tOutSel==='outputs/b.png'")
+    page.wait_for_selector("#o-view img")
+    assert page.locator("#o-view img").evaluate("img=>img.style.width")=="125%"
+    page.click("#o-shelf")
+    assert page.evaluate("shelfData.recent[0].path")=="outputs/b.png"
     page.click('.oi[data-p="outputs/a.md"]')
     assert page.locator(".task-view-tools select option").count()==3
+    find=page.locator(".task-view-tools input")
+    find.fill(".*")
+    assert not page.locator("#o-view mark").count()
+    find.fill("итог")
+    assert page.locator("#o-view mark.current").inner_text()=="Итог"
+    page.evaluate("taskTools.receive(shelfData.recent[0].id)")
+    page.wait_for_selector("#o-view img")
+    assert page.evaluate("tOutSel")=="outputs/b.png"
     page.click('.oi[data-p="outputs/preview.html"]')
     page.wait_for_selector("#o-view iframe")
     assert page.locator("#o-view iframe").get_attribute("sandbox")==""
@@ -187,4 +264,17 @@ with sync_playwright() as pw:
     assert not page.evaluate("calls.some(c=>c[0].startsWith('alarm_'))")
     assert not errors,errors
     print("OK meeting overlay and independent dismissal")
+    for label,action in (("Войти · meet.google.com","join"),("Через 1 мин","1"),("Через 5 мин","5")):
+        page.goto(origin+"alarm.html?calendar=1&service=meet.google.com&alert_id=abc")
+        page.get_by_text(label,exact=True).click()
+        assert page.evaluate("window.action")==["abc",action]
+    page.goto(origin+"shelf.html")
+    page.set_viewport_size({"width":360,"height":550})
+    page.fill("#t-scratch","Тест "*80)
+    keys.press("Control+Enter")
+    page.locator("#t-snippets button").first.click()
+    assert page.evaluate("window.used===shelfData.recent[0].id")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert not errors,errors
+    print("OK alert actions, standalone Mac shelf and task transfer")
     browser.close()
