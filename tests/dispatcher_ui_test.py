@@ -71,6 +71,13 @@ def run():
                 page.evaluate("id=>studioSkin(id)" if screen=='settings' else "id=>applyLook({skin:id})", skin)
                 page.evaluate("document.fonts.ready")
                 results = page.evaluate(RATIO, selector)
+                if screen=='hud':
+                    for menu,items in [('#att-menu','button,h4'),('#a-text-menu-popup','button,small')]:
+                        page.locator(menu).evaluate("e=>{e.hidden=false;e.classList.add('on')}")
+                        popup = page.evaluate(RATIO, f'{menu} :is({items})')
+                        assert len(popup)>=3, (menu,skin,popup)
+                        results.extend(popup)
+                        page.locator(menu).evaluate("e=>{if(e.id!=='att-menu')e.hidden=true;e.classList.remove('on')}")
                 assert results, screen
                 samples.extend(results)
                 bad = [(name,round(value,2)) for name,value in results if value<4.5]

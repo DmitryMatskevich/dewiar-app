@@ -45,7 +45,7 @@ class Base:
 
 class AssistantLauncher(unittest.TestCase):
     def setUp(self):
-        self.api = macshell.make_api(SimpleNamespace(Api=Base))("fixture-token")
+        self.api = macshell.make_api(SimpleNamespace(Api=Base, ui_settings=lambda: {}, zoom_of=lambda _: 1, CARD_DEFAULT=(420, 740)))("fixture-token")
 
     def test_installed_webview_supports_lifecycle_events(self):
         import webview

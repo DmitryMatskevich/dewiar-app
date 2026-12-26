@@ -11,8 +11,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto((ui/'hud.html').as_uri());page.wait_for_timeout(300)
  assert page.locator('#b-tasks').is_hidden()
- assert page.locator('#corner-l > button').evaluate_all('(buttons)=>buttons.map(b=>b.id)')==['b-lo','b-bug','b-upd']
- assert page.evaluate("document.getElementById('b-tasks').nextElementSibling.id")=='b-cal'
+ assert page.locator('#corner-l > button').evaluate_all('(buttons)=>buttons.map(b=>b.id)')==['b-lo','b-macbook']
+ assert page.evaluate("document.getElementById('b-tasks').nextElementSibling.id")=='b-notes'
  assert page.locator('[data-transcribe-open]').count()==0
  assert page.locator('#b-tasks-count').is_hidden()
  page.evaluate('''() => { tasks.abc12345={id:'abc12345',status:'running',title:'Извлечение текста',activity:'Распознано 1:00 из 10:00',steps:1};renderTask(); }''')

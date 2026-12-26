@@ -757,7 +757,7 @@ body.mini #assistant-topbar{display:none}
           <button class="ab send" id="a-send" title="Отправить сообщение и вложения. Во время диктовки — завершить распознавание и отправить весь текст." aria-label="Отправить сообщение"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
           </div>
         </div>
-        <div id="a-text-menu-popup" role="menu" aria-label="Обработка текста" hidden><button type="button" role="menuitem" id="a-clean-text">Обработка текста <small>Убрать паразиты, склеить фразы, исправить опечатки</small></button><button type="button" role="menuitem" id="a-translate-text">Перевести <small>Русский ↔ английский</small></button><button type="button" role="menuitem" id="a-layout" disabled>Кириллица ↔ латиница</button></div>
+        <div id="a-text-menu-popup" role="menu" aria-label="Обработка текста" hidden><button type="button" role="menuitem" id="a-clean-text" title="Исправить опечатки и убрать слова-паразиты в черновике">Обработка текста <small>Убрать паразиты, склеить фразы, исправить опечатки</small></button><button type="button" role="menuitem" id="a-translate-text" title="Перевести текст с русского на английский или обратно">Перевести <small>Русский ↔ английский</small></button><button type="button" role="menuitem" id="a-layout" title="Исправить текст, набранный в другой раскладке" disabled>Кириллица ↔ латиница</button></div>
         <span id="ask-feedback" role="status" aria-live="polite"></span>
       </div>
       <div id="att-menu" role="menu" aria-label="Добавить вложение"><h4>Добавить</h4><button id="att-files" type="button" title="Выбрать файлы для следующего сообщения. Проверьте вложения перед отправкой: их содержимое может получить выбранная модель.">Файлы</button><button id="att-folder" type="button" title="Выбрать папку для следующего сообщения. Проверьте её содержимое перед отправкой; рабочая папка ai_help этим действием не меняется.">Папку</button></div>
@@ -3093,7 +3093,7 @@ function fitAsk() {
 let askWidth = 0;
 new ResizeObserver(entries => {
   const w = entries[0]?.contentRect?.width || 0;
-  if (w && Math.abs(w - askWidth) > .5) { askWidth = w; fitAsk(); }
+  if (w && Math.abs(w - askWidth) > .5) { askWidth = w; requestAnimationFrame(fitAsk); }
 }).observe($("askbox"));
 $("a-send").addEventListener("pointerdown", e => {
   if (!dictating || e.button !== 0) return;

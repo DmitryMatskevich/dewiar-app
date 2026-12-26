@@ -101,7 +101,7 @@ def main():
         assert 'закрепляется' in page.locator('[data-team=judge]').get_attribute('title')
         page.locator('[data-a=test]').hover()
         assert 'токены' in page.locator('[data-a=test]').get_attribute('title')
-        audit=page.evaluate("""() => {refreshHelpTitles();return {missing:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(e=>!e.title.trim()).map(e=>e.id||e.outerHTML.slice(0,100)),buttons:document.querySelectorAll('button').length,duplicates:[...document.querySelectorAll('main section[id^="p-"]')].filter(s=>s.querySelectorAll('[data-section-help]').length!==1).map(s=>s.id),extra:document.querySelectorAll('main section .hbtn').length};}""")
+        audit=page.evaluate("""() => {refreshHelpTitles();return {missing:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(e=>!e.title.trim()).map(e=>e.id||e.outerHTML.slice(0,100)),buttons:document.querySelectorAll('button').length,duplicates:[...document.querySelectorAll('main section[id^="p-"]')].filter(s=>s.querySelectorAll('[data-section-help="'+s.id.slice(2)+'"]').length!==1).map(s=>s.id),extra:document.querySelectorAll('main section .hbtn').length};}""")
         assert not audit['missing'],audit['missing']
         assert not audit['duplicates'],audit['duplicates']
         assert audit['extra']==0
