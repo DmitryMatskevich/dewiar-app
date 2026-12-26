@@ -127,12 +127,22 @@ def unregister_legacy_launchers(source, target):
             candidates.update(path.resolve() for path in search_root.rglob("Dewiar.app"))
         except OSError:
             continue
+    # Pre-zip installers left runnable previous.app copies in hidden rollback
+    # directories. They have the same identifier and may capture Finder opens.
+    for previous in Path("/Applications").glob(".dewiar-install-*/previous.app"):
+        if previous.is_symlink() or previous.parent.is_symlink():
+            continue
+        try:
+            info = plistlib.loads((previous / "Contents/Info.plist").read_bytes())
+        except (OSError, plistlib.InvalidFileException, ValueError):
+            continue
+        if info.get("CFBundleIdentifier") == BUNDLE_ID:
+            candidates.add(previous)
     for candidate in sorted(candidates, key=str):
         if candidate == target or not candidate.is_dir():
             continue
         subprocess.run([str(LSREGISTER), "-u", str(candidate)], check=False,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
 
     # Unregistering the staging copy alone leaves Finder with stale document types.
     subprocess.run([str(LSREGISTER), "-f", str(target)], check=True)

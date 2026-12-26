@@ -53,7 +53,7 @@ html.st-light #studio-workspace main #f-view.md-active {
 .md-active .md-top { padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid var(--work-line); }
 .md-active .md-title { flex:1 1 124px;min-width:0;line-height:1.4; }
 .md-active .md-title :is(strong,small) { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.md-active .md-title small { direction:rtl;text-align:left;color:var(--work-muted);font-size:11px; }
+.md-active .md-title small { direction:ltr;text-align:left;color:var(--work-muted);font-size:11px; }
 .md-active :is(.md-switch button,.md-back,.md-bar button) {
   border:none;cursor:pointer;background:transparent;color:var(--work-muted);font:500 13px/1.35 "Manrope",system-ui,sans-serif;
   padding:6px 11px;border-radius:6px;

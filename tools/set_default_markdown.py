@@ -24,7 +24,7 @@ def main():
     url = NSURL.fileURLWithPath_isDirectory_(str(bundle), True)
     if workspace.URLForApplicationToOpenContentType_(markdown) != url:
         result = []
-        workspace.setDefaultApplicationAtURL_toOpenContentType_completionHandler_(url, markdown, result.append)
+        workspace.setDefaultApplicationAtURL_toOpenContentType_completionHandler_(url, markdown, lambda error: result.append(error))
         deadline = time.monotonic() + 120
         while not result and time.monotonic() < deadline:
             NSRunLoop.currentRunLoop().runUntilDate_(NSDate.dateWithTimeIntervalSinceNow_(0.1))
@@ -32,11 +32,15 @@ def main():
             sys.exit('macOS не подтвердила выбор приложения за две минуты.')
         if result[0] is not None:
             sys.exit(str(result[0]))
-    for suffix in ('md', 'markdown'):
-        handler = workspace.URLForApplicationToOpenContentType_(UTType.typeWithFilenameExtension_(suffix))
-        if handler != url:
-            sys.exit(f'Для .{suffix} выбран другой редактор. Проверьте свойства файла в Finder.')
-    print('Dewiar выбран для .md и .markdown.')
+    # LaunchServices can briefly return the previous bundle during registration.
+    deadline = time.monotonic() + 10
+    types = [UTType.typeWithFilenameExtension_(ext) for ext in ('md', 'markdown')]
+    while time.monotonic() < deadline:
+        if all(workspace.URLForApplicationToOpenContentType_(kind) == url for kind in types):
+            print('Dewiar выбран для .md и .markdown.')
+            return
+        NSRunLoop.currentRunLoop().runUntilDate_(NSDate.dateWithTimeIntervalSinceNow_(0.25))
+    sys.exit('macOS ещё не выбрала Dewiar. Проверьте свойства файла в Finder.')
 
 
 if __name__ == '__main__':
