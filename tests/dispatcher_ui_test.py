@@ -72,12 +72,15 @@ def run():
                 page.evaluate("document.fonts.ready")
                 results = page.evaluate(RATIO, selector)
                 if screen=='hud':
-                    for menu,items in [('#att-menu','button,h4'),('#a-text-menu-popup','button,small')]:
-                        page.locator(menu).evaluate("e=>{e.hidden=false;e.classList.add('on')}")
+                    draft = page.locator('#askin')
+                    draft.fill('Проверить текст')
+                    for trigger,menu,items in [('#a-att','#att-menu','button,h4'),('#a-text-menu','#a-text-menu-popup','button,small')]:
+                        page.locator(trigger).click()
                         popup = page.evaluate(RATIO, f'{menu} :is({items})')
                         assert len(popup)>=3, (menu,skin,popup)
                         results.extend(popup)
-                        page.locator(menu).evaluate("e=>{if(e.id!=='att-menu')e.hidden=true;e.classList.remove('on')}")
+                        page.locator(trigger).click()
+                    draft.fill('')
                 assert results, screen
                 samples.extend(results)
                 bad = [(name,round(value,2)) for name,value in results if value<4.5]
@@ -89,6 +92,15 @@ def run():
                     page.set_viewport_size({'width':w,'height':h})
                     page.wait_for_timeout(120)
                     if screen=='settings':
+                        assert page.locator('#t-list').evaluate("""list => {
+                          const box = list.getBoundingClientRect();
+                          const items = [...list.querySelectorAll('.titem')];
+                          return items.length===3 && items.every(el => {
+                            const card = el.getBoundingClientRect();
+                            return card.left>=box.left && card.right<=box.right+1 &&
+                              card.bottom<=box.bottom+1 && el.scrollWidth<=el.clientWidth+1;
+                          });
+                        }"""), (skin,w,'task cards clipped')
                         rect=page.locator('#t-ansgo').bounding_box()
                         assert rect and rect['x']+rect['width']<=w and rect['y']+rect['height']<=h,(skin,w,rect)
                         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

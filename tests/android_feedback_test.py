@@ -52,7 +52,9 @@ with sync_playwright() as p:
       await ask("Какая погода сегодня?");
       const last = seen[seen.length - 1];
       R.lastUser = last.filter(m => m.role === "user").slice(-1)[0].content;
-      R.sys = last[0].content;
+      R.context = R.lastUser.split("(Сообщение пользователя)")[0];
+      R.lastUser = R.lastUser.split("(Сообщение пользователя)").at(-1);
+      R.historyUser = history.filter(m => m.role === "user").at(-1).content;
       R.bot2 = document.querySelector("#bot").textContent;
       R.recall = recall(7, "калькулятор");
       R.openMade = await runTool("open_made", { title: "кальк" });
@@ -71,6 +73,12 @@ with sync_playwright() as p:
       R.errHome = netErr("failed to connect to /192.168.1.46 (port 9099)", "http://192.168.1.46:9099/dwrapp/cloud.php");
       R.errRefused = netErr("ECONNREFUSED", "https://dewiar.pro/x");
       D.setPref("net_inc", "[]");
+      const store = D.setPref.bind(D);
+      R.incidents = [];
+      D.setPref = (key, value) => {
+        if (key === "net_inc") R.incidents.push(JSON.parse(value));
+        return store(key, value);
+      };
       mode = "net1";
       const n0 = seen.length;
       await ask("Погода на завтра?");
@@ -91,9 +99,9 @@ with sync_playwright() as p:
 
 ok("Калькулятор" in R["bot1"] and "Сделанное" in R["bot1"] and "Готово." != R["bot1"].strip(), f"сделала и промолчала — говорит, что сделано и где найти: {R['bot1']}")
 ok(R["hist1"]["role"] == "assistant" and "Калькулятор" in R["hist1"]["content"], "в историю — не пустой ответ")
-ok(R["lastUser"].strip() == "Какая погода сегодня?", f"следующий вопрос не склеивается с прошлой просьбой: {R['lastUser'][:120]}")
+ok(R["lastUser"].strip() == R["historyUser"] == "Какая погода сегодня?", f"следующий вопрос не склеивается с прошлой просьбой: {R['lastUser'][:120]}")
 ok(R["bot2"].startswith("Солнечно"), "на новый вопрос — новый ответ, а не «Готово»")
-ok("ЧТО БЫЛО НЕДАВНО" in R["sys"] and "«Калькулятор»" in R["sys"] and "сделай калькулятор" in R["sys"].lower(), "в подсказке — что было за неделю и что сделано")
+ok("ЧТО БЫЛО НЕДАВНО" in R["context"] and "«Калькулятор»" in R["context"] and "сделай калькулятор" in R["context"].lower(), "в контексте — что было за неделю и что сделано")
 ok("калькулятор" in R["recall"].lower() and "Вы:" in R["recall"], f"recall вспоминает разговор: {R['recall'][:160]}")
 ok("на экране" in R["openMade"] and R["viewOpen"], "open_made открывает сделанное на экране")
 ok({"recall", "open_made", "show_photo"} <= set(R["toolNames"]), "новые инструменты у модели")
@@ -103,7 +111,10 @@ ok("домашней" not in R["errCity"] and "дома" not in R["errCity"] and
 ok("дома" in R["errHome"], f"домашний сервер — «вы не дома»: {R['errHome']}")
 ok("домашней" not in R["errRefused"], "отказ облака — не «домашняя сеть»")
 ok(R["retried"] >= 2 and R["bot3"].startswith("Солнечно"), f"сбой связи — повторная попытка, ответ пришёл ({R['retried']}): {R['bot3']}")
-ok(len(R["inc"]) == 1 and R["inc"][0]["host"] == "dewiar.pro" and "15000ms" in R["inc"][0]["err"], f"сбой записан для отчёта: {R['inc']}")
+events = R["incidents"]
+ok(bool(events) and len(events[0]) == 1 and events[0][0]["host"] == "dewiar.pro" and "15000ms" in events[0][0]["err"],
+   f"сбой записан в журнал: {events[:1]}")
+ok(any(items and items[0].get("ok") for items in events) and not R["inc"], "после успешного повтора сбой помечен и исключён из отчёта")
 ok("<pre" in R["viewPy"] and "&lt;b&gt;" in R["viewPy"] and "data:image/png;base64,iVBOR" in R["viewPng"] and R["viewable"], "файлы задач: код и текст — текстом, картинки — картинкой, pptx — в «Загрузки»")
 ok(R["call"].strip() == "Кому позвонить?", f"«Позвони» без имени — переспрашивает: {R['call']}")
 ok(not errors, f"без ошибок JavaScript: {errors}")

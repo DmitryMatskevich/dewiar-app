@@ -58,7 +58,7 @@ class H(BaseHTTPRequestHandler):
         msgs = body["messages"]
         REQS.append(body)
         first_user = next((utext(m) for m in reversed(msgs) if m["role"] == "user" and not utext(m).startswith(("СТОП", "Скажи пользователю", "Снимок с камеры"))
-                           and not utext(m).startswith("<tool_response>")), "").lower()
+                           and not utext(m).startswith("<tool_response>")), "").rsplit("(Сообщение пользователя)", 1)[-1].strip().lower()
         last = msgs[-1]
         lu = utext(last)
         if "image_url" in json.dumps(last):
