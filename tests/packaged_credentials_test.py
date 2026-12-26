@@ -1,0 +1,41 @@
+"""Offline checks for accidental credential inclusion. Never print matched values."""
+import ast
+import hashlib
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CANVAS = ROOT / "ui/assets/vendor/canvas"
+
+
+class PackagedCredentials(unittest.TestCase):
+    def test_canvas_integrity(self):
+        manifest = json.loads((CANVAS / "manifest.json").read_bytes())["hashes"]
+        self.assertEqual({p.relative_to(CANVAS).as_posix() for p in CANVAS.rglob("*")
+                          if p.is_file() and p != CANVAS / "manifest.json" and p.name != ".DS_Store"},
+                         set(manifest))
+        for name, digest in manifest.items():
+            self.assertEqual(hashlib.sha256((CANVAS / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_no_google_api_key_in_ui(self):
+        for root in ("ui", "android/assets", "data"):
+            for path in (ROOT / root).rglob("*"):
+                if path.suffix in {".js", ".css", ".json", ".html", ".map", ".py"} and path.is_file():
+                    if re.search(rb"AIza[0-9A-Za-z_-]{35}", path.read_bytes()):
+                        self.fail(f"Google credential in {path.relative_to(ROOT)}")
+
+    def test_no_embedded_music_credentials(self):
+        src = ROOT / "tools/yandex_music_auth_check.py"
+        values = {t.id: node.value for node in ast.parse(src.read_bytes()).body
+                  if isinstance(node, ast.Assign) for t in node.targets if isinstance(t, ast.Name)}
+        for name in ("CLIENT_ID", "CLIENT_SECRET", "SIGN_KEY"):
+            expression = values[name]
+            self.assertIn("os.environ.get", ast.unparse(expression), name)
+            self.assertFalse(any(isinstance(n, ast.Constant) and n.value and
+                                 n.value != "YANDEX_MUSIC_" + name for n in ast.walk(expression)), name)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -102,6 +102,20 @@ def handler(fake):
 
 
 class CheckTest(unittest.TestCase):
+    def setUp(self):
+        # Never pass developer credentials to the test server.
+        creds = patch.multiple(chk, CLIENT_ID="mock-id", CLIENT_SECRET="mock-secret", SIGN_KEY=b"mock-sign")
+        creds.start()
+        self.addCleanup(creds.stop)
+
+    def test_missing_credentials_do_not_send_requests(self):
+        with patch.object(chk, "CLIENT_SECRET", ""), patch.object(chk, "Http") as http:
+            self.assertEqual(chk.main([], out=io.StringIO()), 1)
+            http.assert_not_called()
+
+    def test_full_redaction(self):
+        self.assertEqual(chk.mask("fake-sensitive-value"), "[скрыто]")
+
     def serve(self, fake):
         srv = ThreadingHTTPServer(("127.0.0.1", 0), handler(fake))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
