@@ -168,6 +168,20 @@ with sync_playwright() as pw:
     page.goto(origin+"alarm.html?calendar=1&title=%3Cb%3ETEST%3C/b%3E&start=2026-01-02T09:30:00&place=room")
     assert page.inner_text("#text")=="<b>TEST</b>" and page.inner_text("#time")=="09:30"
     assert not page.locator("#snooze").is_visible()
+    for tone in ("light","dark"):
+        ratios=page.evaluate("""tone=>{
+          document.documentElement.dataset.tone=tone;
+          function luminance(rgb) {
+            const c=rgb.match(/[0-9.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+            return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+          }
+          const bg=luminance(getComputedStyle(document.querySelector('#wrap')).backgroundColor);
+          return ['#text','#kind','#sub','#time','#hint'].map(id=>{
+            const fg=luminance(getComputedStyle(document.querySelector(id)).color);
+            return (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+          });
+        }""",tone)
+        assert min(ratios)>=4.5,(tone,ratios)
     keys.press("Escape")
     assert page.evaluate("closedAlerts") == 1
     assert not page.evaluate("calls.some(c=>c[0].startsWith('alarm_'))")

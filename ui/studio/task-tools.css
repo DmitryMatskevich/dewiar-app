@@ -22,3 +22,5 @@ html.st-light #p-tasks #t-selection:not([hidden]) {background:white}
 #studio-workspace #t-tools details {border-top:1px solid var(--d-line);padding-block:3px}
 #studio-workspace #t-tools :is(#t-filter,.actions input) {min-height:38px}
 #studio-workspace #t-tools select {appearance:auto}
+#studio-workspace #t-date {color-scheme:var(--d-mode)}
+#studio-workspace #t-date::-webkit-calendar-picker-indicator {filter:none;opacity:1}
