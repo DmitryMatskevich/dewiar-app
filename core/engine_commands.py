@@ -276,7 +276,13 @@ class CommandsMixin:
         if not kind:
             return False
         ui = bool(self.bridge.clients)
-        if kind == "tray":
+        if kind in ("tasks", "calendar"):
+            if not ui:
+                self._say_quick("Для этого откройте окно ai_help.", text)
+            else:
+                self.emit("window", do="studio", page=kind)
+                self._say_quick("Открываю задачи." if kind == "tasks" else "Открываю календарь.", text)
+        elif kind == "tray":
             if not ui:
                 self._say_quick("Виджета на экране и так нет. Я слушаю — позовите по имени.", text)
                 return True
@@ -1525,6 +1531,9 @@ class CommandsMixin:
             return self.hold_start(int(a.get("back_ms") or 400), int(a.get("max_s") or 0))
         if cmd == "hold_end":
             return self.hold_end(bool(a.get("cancel")))
+        if cmd in ("draft_start", "draft_finish", "draft_cancel"):
+            from draft_dictation import command
+            return command(self, cmd, a)
         if cmd == "dictation_start":
             return self.dictation_start()
         if cmd == "background_dictation_state":
@@ -1546,10 +1555,13 @@ class CommandsMixin:
                 log.warning("Диктовка: текст скопирован, но не вставлен: %s", result.get("reason", ""))
             self.paste_tone(bool(result.get("inserted")))
             return result
-        if cmd == "dictation_cancel":
-            return self.dictation_cancel()
-        if cmd == "dictation_finish":
-            return self.dictation_finish(submit=bool(a.get("submit")), keep_draft=bool(a.get("keep_draft")))
+        if cmd in ("dictation_finish", "dictation_cancel"):
+            with self._dictation_lock:
+                if getattr(self, "_draft_owner", None):
+                    return {"ok": False, "state": "busy"}
+                if cmd == "dictation_cancel":
+                    return self.dictation_cancel()
+                return self.dictation_finish(submit=bool(a.get("submit")), keep_draft=bool(a.get("keep_draft")))
         if cmd == "stop":
             self.interrupt("кнопка", follow=False)
             return True
@@ -2206,7 +2218,8 @@ class CommandsMixin:
             allowed = {str(o.get('path') or '') for o in (t.data.get('outputs') or [])}
             src = (t.dir / rel).resolve()
             outdir = (t.dir / 'outputs').resolve()
-            if t.data.get('workflow') not in {'pdf-processing', 'text-extraction', 'file-conversion'} or rel not in allowed or outdir not in src.parents or not src.is_file():
+            if (rel not in allowed or t.dir.resolve() not in src.parents
+                    or outdir not in src.parents or not src.is_file()):
                 raise ValueError('Такого файла результата у задачи нет')
             if src.suffix.lower() not in {'.png', '.jpg', '.jpeg', '.gif', '.webp'} or src.stat().st_size > 8 * 1024 * 1024:
                 raise ValueError('Предпросмотр доступен для изображений до 8 МБ')

@@ -183,6 +183,28 @@ async def run():
 
 try:
     asyncio.run(run())
+    # Real connection, no microphone: the silence WAV should terminate the draft
+    # without a message or a permanent change to the user's mute preference.
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as runtime:
+        browser = runtime.chromium.launch()
+        page = browser.new_page(viewport={"width":420,"height":680})
+        page.set_default_timeout(10000)
+        token = (tmp / "cfg/token").read_text().strip()
+        page.goto((ROOT/"ui/hud.html").as_uri()+f"?token={token}&port={PORT}&mode=card")
+        page.wait_for_function("core.connected && window.hudDraft && muted && audioMode==='voice'")
+        page.evaluate("openAsk(); document.querySelector('#askin').focus()")
+        page.keyboard.down("Control")
+        page.keyboard.down("Shift")
+        page.keyboard.down("Space")
+        page.wait_for_function("document.querySelector('#draft-status').textContent.includes('Слушаю')")
+        page.keyboard.up("Space")
+        page.keyboard.up("Shift")
+        page.keyboard.up("Control")
+        page.wait_for_function("!hudDraft.active()")
+        ok(page.evaluate("muted && document.querySelector('#draft-status').textContent.includes('Речь не распознана')"),
+           "черновик через настоящий мост — тишина, без отправки, микрофон остался выключен")
+        browser.close()
 finally:
     for p in (core, mock):
         p.terminate()
@@ -217,7 +239,8 @@ with sync_playwright() as p:
       window.AIHelpCore = null;""")
     pg.goto((ROOT / "ui/hud.html").as_uri() + "?token=x&port=1"); pg.wait_for_timeout(800)
     # подменяем связь с ядром: запоминаем вызовы, состояние — «покой»
-    pg.evaluate("""() => { core.call = (cmd, args) => { window.__calls.push([cmd, args || {}]); return Promise.resolve(cmd === "hold_end" ? { ok: true } : true); };
+    pg.evaluate("""() => { core.call = (cmd, args) => { // Ignore the two independent scope polling loops, never a capture or submission.
+                           if (!["canvas_scope_state","mail_scope_state"].includes(cmd)) window.__calls.push([cmd, args || {}]); return Promise.resolve(cmd === "hold_end" ? { ok: true } : true); };
                            setState("idle"); }""")
     box = pg.locator("#orb").bounding_box(); cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     # короткое нажатие — список помощников

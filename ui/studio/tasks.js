@@ -58,9 +58,12 @@ function taskPin(id, on, pins) {
   S.ui = Object.assign({}, S.ui, { task_pins: next });                 // сразу — без ожидания ответа ядра
   save({ ui: { task_pins: next } }, true).then(loadTasks); loadTasks();
 }
+let taskListVersion = 0;
 async function loadTasks() {
+  const request = ++taskListVersion;
   try {
     let list = await core.call("tasks_list");
+    if (request !== taskListVersion) return;
     const box = $("#t-list"); box.innerHTML = list.length ? "" : '<div class="fempty" style="padding:30px 8px">Пока пусто</div>';
     $("#t-box").style.display = list.length ? "" : "none";
     $("#t-ideas").style.display = list.length ? "none" : "";
@@ -81,7 +84,8 @@ async function loadTasks() {
       pb.onclick = (e) => { e.stopPropagation(); taskPin(t.id, !pinned, pins); };
       el.appendChild(pb); box.appendChild(el);
     });
-    if (!tCur && list.length) openTask(list[0].id);
+    window.taskTools?.loaded(list);
+    if (!ids.has(tCur) && list.length) openTask(list[0].id);
     $("#t-llm").innerHTML = `<option value="">Та же, что для разговора</option>` + Object.entries(S.llm.profiles || {}).map(([k, p]) => `<option value="${k}">${escH(p.name || k)}</option>`).join("");
     $("#t-llm").value = S.tasks && S.tasks.llm || "";
   } catch (e) { toast(e.message); }
@@ -125,11 +129,13 @@ function wireTaskCopy(t, tab) {
   };
 }
 function taskHtmlText(html) {
-  const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  const template = document.createElement("template");
+  template.innerHTML = html || "";
+  const doc = template.content;
   doc.querySelectorAll('script,style,noscript,iframe,template').forEach(e => e.remove());
-  doc.querySelectorAll('br').forEach(e => e.replaceWith(doc.createTextNode('\n')));
-  doc.querySelectorAll('p,div,section,article,h1,h2,h3,h4,h5,h6,li,tr').forEach(e => e.append(doc.createTextNode('\n')));
-  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+  doc.querySelectorAll('br').forEach(e => e.replaceWith(document.createTextNode('\n')));
+  doc.querySelectorAll('p,div,section,article,h1,h2,h3,h4,h5,h6,li,tr').forEach(e => e.append(document.createTextNode('\n')));
+  return (doc.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
 }
 const TASK_STAGE = {
   running: ['running','В работе. Откройте журнал, чтобы увидеть последние действия агента.'],
@@ -317,28 +323,44 @@ async function wireOutputs(t) {
   const ext = rel.split(".").pop().toLowerCase(), v = $("#o-view"), copy = $('#t-copy');
   const copyResult = f => taskCopySource(copy, f.binary ? '' : page ? taskHtmlText(f.text) : f.text, f.truncated, 'У этого файла нет доступного текста. Для аудио и видео выберите расшифровку.');
   $("#o-full").style.display = ["html", "htm", "png", "jpg", "jpeg", "webp", "svg"].includes(ext) ? "" : "none";
-  $("#o-full").onclick = () => { const el = v.firstElementChild; if (el) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); };
+  $("#o-full").onclick = () => { const el = v.querySelector("iframe,img") || v.firstElementChild; if (el) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); };
   const openHint = `<p class="hint" style="padding:30px">Этот файл открывается в своей программе — нажмите «Открыть».</p>`;
   if (["html", "htm"].includes(ext)) {
-    if (OUT_FILE_OK) {
-      v.innerHTML = `<iframe src="${outUrl(t, rel)}" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>`;
-      try { copyResult(await core.call('ws_read', {path:dirRel + '/' + rel})); }
-      catch (e) { taskCopySource(copy, '', false, 'Не удалось прочитать текст результата: ' + e.message); }
-    }
-    else try {
+    // A result can contain third-party widgets. Preview only static, offline content.
+    try {
       const f = await core.call("ws_read", { path: dirRel + "/" + rel });
       copyResult(f);
-      v.innerHTML = `<iframe sandbox="allow-scripts allow-popups allow-forms"></iframe>${f.truncated ? '<p class="hint">Показано начало страницы — целиком она откроется по кнопке «Открыть».</p>' : ""}`;
-      $("iframe", v).srcdoc = f.text || "";
+      const frame = document.createElement("iframe");
+      frame.title = "Статический просмотр HTML без скриптов и внешних ресурсов";
+      frame.setAttribute("sandbox", "");
+      frame.referrerPolicy = "no-referrer";
+      const policy = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+      const template = document.createElement("template");
+      template.innerHTML = f.text || "";
+      template.content.querySelectorAll("meta,base,script,iframe,object,embed,link").forEach(el=>el.remove());
+      template.content.querySelectorAll("[href]").forEach(el=>el.removeAttribute("href"));
+      frame.srcdoc = `<meta http-equiv="Content-Security-Policy" content="${policy}">` + template.innerHTML;
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = (f.truncated ? "Показано начало файла. " : "") + "Внешние ресурсы и скрипты отключены. Для интерактивного просмотра доверенного файла нажмите «Открыть».";
+      v.replaceChildren(hint,frame);
     } catch (e) { v.innerHTML = `<p class="hint">${escH(e.message)}</p>`; taskCopySource(copy, '', false, 'Не удалось прочитать текст результата: ' + e.message); }
   } else if (["png", "jpg", "jpeg", "webp", "svg", "gif"].includes(ext)) {
     taskCopySource(copy, '', false, 'Это изображение. Для копирования текста выберите текстовый результат задачи.');
     if (OUT_FILE_OK) v.innerHTML = `<img src="${outUrl(t, rel)}" alt="">`;
     else if (ext === "svg") try {
       const f = await core.call("ws_read", { path: dirRel + "/" + rel });
-      v.innerHTML = `<img alt="">`; $("img", v).src = URL.createObjectURL(new Blob([f.text || ""], { type: "image/svg+xml" }));
+      v.innerHTML = `<img alt="">`; $("img", v).src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(f.text || "");
     } catch (e) { v.innerHTML = `<p class="hint">${escH(e.message)}</p>`; }
-    else v.innerHTML = openHint;
+    else try {
+      const preview = await core.call("task_preview_result",{id:t.id,path:rel});
+      if (!preview?.data || !["image/png","image/jpeg","image/gif","image/webp"].includes(preview.mime)) throw Error("Нет миниатюры.");
+      const image = new Image();
+      image.alt = rel;
+      image.onerror = () => { v.innerHTML = openHint; };
+      image.src = "data:" + preview.mime + ";base64," + preview.data;
+      v.replaceChildren(image);
+    } catch (e) { v.innerHTML = openHint; }
   } else if (["md", "txt", "srt", "csv", "json", "py", "js", "css"].includes(ext)) {
     try { const f = await core.call("ws_read", { path: dirRel + "/" + rel }); copyResult(f); v.innerHTML = ext === "md" ? `<div class="md otext">${md(/transcript\.summary\.md$/i.test(rel) ? transcriptTimestampLinks((t.media_sources || [])[0], f.text || "") : f.text || "")}</div>` : `<pre class="otext"></pre>`; if (ext !== "md") $("pre", v).textContent = f.text || "";
       v.querySelectorAll("[data-contact-frame]").forEach(link => link.addEventListener("click", event => {
@@ -364,6 +386,7 @@ async function wireOutputs(t) {
       catch (e) { taskCopySource(copy, '', false, 'Не удалось извлечь текст результата: ' + e.message); }
     } else taskCopySource(copy, '', false, 'У этого файла нет доступного текста. Для аудио и видео выберите расшифровку.');
   }
+  if (v.isConnected) window.taskTools?.viewer(t,rel,v,ext);
 }
 async function openTask(id) {
   const version = ++taskViewVersion;
@@ -371,6 +394,7 @@ async function openTask(id) {
   try {
     const t = await core.call("task_get", { id });
     if (version !== taskViewVersion || tCur !== id) return;
+    window.taskTools?.opened(id);
     // карточка перерисовывается целиком на каждое событие задачи — запоминаем набранный текст и фокус полей
     const focusTab = tOpenedFor === id && document.activeElement?.matches('#t-view [data-tab]');
     const keep = tOpenedFor === id ? ["t-msg", "t-ans"].map(k => [k, $("#" + k) ? $("#" + k).value : "", document.activeElement && document.activeElement.id === k]) : [];
@@ -503,10 +527,14 @@ $$("#t-ideas-grid .tidea").forEach(b => b.onclick = () => {
 $("#t-cancel").onclick = () => { $("#t-form").style.display = "none"; };
 $("#t-pick").onclick = async () => { const a = api(); if (!a) return toast("Выбор папки доступен в окне студии"); const p = await a.pick_folder(); if (p) $("#t-proj").value = p; };
 $("#t-go").onclick = async () => {
+  if (window.taskTools?.voice.active()) return toast("Завершите диктовку и проверьте текст.");
   const goal = $("#t-goal").value.trim(); if (!goal) return toast("Опишите, что сделать");
   const button = $("#t-go"); button.disabled=true;
   try { const t = await core.call("task_create", { goal, title: $("#t-title").value.trim(), project: $("#t-proj").value.trim(),team:readTaskTeam('new') });
-    $("#t-form").style.display = "none"; $("#t-goal").value = ""; tCur = t.id; tTab = "plan"; loadTasks(); } catch (e) { toast(e.message); }
+    $("#t-form").style.display = "none"; $("#t-goal").value = "";
+    $("#t-goal").dispatchEvent(new Event("input"));
+    window.taskTools?.reset();
+    tTab = "plan"; openTask(t.id); loadTasks(); } catch (e) { toast(e.message); }
   finally {button.disabled=false;}
 };
 $("#t-llm").onchange = () => save({ tasks: { llm: $("#t-llm").value } });

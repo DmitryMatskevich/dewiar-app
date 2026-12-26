@@ -76,6 +76,13 @@
   #all { display: block; margin: 8px auto 0; border: 0; background: none; cursor: pointer; color: var(--a1);
          font: 600 13px/1.3 "Manrope", sans-serif; padding: 2px 6px; border-radius: 6px; }
   #all:hover { text-decoration: underline; }
+  #wrap.meeting {justify-content:safe center;overflow:auto;gap:14px;border-radius:0;text-align:center}
+  #wrap.meeting .grow, #wrap.meeting #snooze {display:none!important}
+  #wrap.meeting :is(#time,#text,#sub) {max-height:none;white-space:normal;overflow-wrap:anywhere;display:block;flex:none;line-height:1.25}
+  #wrap.meeting #time {font-size:clamp(36px,8vw,100px)}
+  #wrap.meeting #text {font-size:clamp(22px,4vw,60px);max-width:28em}
+  #wrap.meeting #sub {font-size:clamp(16px,2vw,28px)}
+  #wrap.meeting .bell * {animation:none!important}
 </style>
 <link rel="stylesheet" href="assets/dispatcher.css">
 <link rel="stylesheet" href="assets/controls.css"><script defer src="assets/controls.js"></script><script src="assets/skins.js"></script><script src="assets/window-theme.js"></script></head>
@@ -101,6 +108,27 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
+if (q.get("calendar") === "1") {
+  // A calendar alert has no alarm ID. Never acknowledge or snooze a concurrent alarm.
+  $("wrap").classList.add("meeting");
+  $("kind").textContent = "Встреча в календаре";
+  const start = new Date(q.get("start"));
+  $("time").textContent = start.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  $("text").textContent = q.get("title") || "Встреча";
+  $("sub").textContent = q.get("place") || "";
+  $("hint").textContent = "Enter или Esc — закрыть";
+  $("ok").textContent = "Понятно";
+  $("ok").title = "Закрыть напоминание о встрече без изменения календаря";
+  function dismiss() {
+    const a=api();
+    if (a?.close_meeting_alert) a.close_meeting_alert(); else window.close();
+  }
+  $("ok").onclick = $("x").onclick = dismiss;
+  document.addEventListener("keydown", e=>{
+    if (!e.repeat && ["Escape","Enter"," "].includes(e.key)) { e.preventDefault(); dismiss(); }
+  });
+  $("ok").focus();
+} else {
 // A — текущее напоминание: сначала из адреса, затем уточняется у ядра (alarm_get) и событиями alarm
 let A = { id: q.get("id") || "", text: q.get("text") || "", title: q.get("title") || "Напоминание", repeat_text: q.get("rep") || "",
           late: q.get("late") === "1", at: q.get("at") || "", att: +(q.get("att") || 0) };
@@ -199,6 +227,7 @@ core.on("alarm_done", (e) => {
 });
 render(); tick(); setInterval(tick, 1000);
 setTimeout(() => $("ok").focus(), 200);
+}
 </script>
 </body>
 </html>

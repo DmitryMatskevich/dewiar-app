@@ -323,7 +323,12 @@ def make_macos_menu(api):
     # ``__app__`` inserts actions into the standard macOS application menu;
     # the explicit top-level menu remains easy to find even if macOS localizes
     # the app-name menu title.
-    return [Menu("__app__", actions), Menu("Агент ai_help", actions[1:])]
+    tools = [
+        MenuAction("Диктовать в черновик", lambda: api.toggle_draft()),
+        MenuAction("Задачи", lambda: api.open_settings("tasks")),
+        MenuAction("Календарь", lambda: api.open_settings("calendar")),
+    ]
+    return [Menu("__app__", actions), Menu("Агент ai_help", actions[1:] + tools)]
 
 
 def make_api(app):
@@ -976,7 +981,7 @@ def make_api(app):
             w, h = self._studio_size()
             test_mode = os.environ.get("DEWIAR_TEST_MODE") == "contacts"
             self._studio = webview.create_window("ТЕСТ — Контакты ai_help" if test_mode else "ai_help — Студия", self._url("settings.html", query),
-                                                 width=w, height=h, min_size=(640, 460), js_api=self,
+                                                 width=w, height=h, min_size=(640, 460), js_api=self, text_select=True,
                                                  background_color="#0b0b0e", menu=self._mac_menu_spec)
             self._studio.events.closed += self._mac_studio_closed
             if page:
@@ -1074,6 +1079,51 @@ def make_api(app):
 
         def restart_core(self):
             return {"ok": False, "error": "Перезапустите Mac-прототип целиком"}
+
+        def toggle_draft(self):
+            # Also callable through BetterTouchTool's menu item action. Avoid
+            # evaluating JS on the Cocoa main thread while activating the HUD.
+            def invoke():
+                self._activate()
+                window = self._hud
+                if window and window.events.loaded.wait(5) and window is self._hud:
+                    window.evaluate_js("window.hudDraft?.toggle(); true")
+            threading.Thread(target=invoke, name="ai-help-draft", daemon=True).start()
+
+        _calendar_lock = threading.RLock()
+
+        def show_meeting_alert(self, payload=None):
+            data = payload if isinstance(payload, dict) else {}
+            with self._calendar_lock:
+                pending = getattr(self, "_calendar_alerts", [])
+                alert = {key: str(data.get(key) or "")[:512] for key in ("title", "place", "start")}
+                if alert not in pending:
+                    pending.append(alert)
+                self._calendar_alerts = pending
+                if not getattr(self, "_calendar_window", None):
+                    self._next_meeting_alert()
+
+        def _next_meeting_alert(self):
+            if not self._calendar_alerts:
+                return
+            query = urlencode(dict(self._calendar_alerts[0], calendar="1"))
+            window = webview.create_window("ai_help — Встреча", self._url("alarm.html", "&" + query),
+                                           full_screen=True, on_top=True, js_api=self,
+                                           background_color="#151c25", menu=self._mac_menu_spec)
+            self._calendar_window = window
+
+            def closed():
+                with self._calendar_lock:
+                    if self._calendar_window is window:
+                        self._calendar_window = None
+                        self._calendar_alerts.pop(0)
+                        self._next_meeting_alert()
+            window.events.closed += closed
+
+        def close_meeting_alert(self):
+            window = getattr(self, "_calendar_window", None)
+            if window:
+                window.destroy()
 
         def show_alarm(self, payload=None):
             payload = payload if isinstance(payload, dict) else {}

@@ -83,6 +83,9 @@ try:
                 if want in c:
                     return c
             return pg.evaluate("window.calls")
+        for phrase in ("Покажи задачи", "Открой календарь в студии"):
+            c = say(phrase, "open_settings")
+            ok("open_settings" in c, f"«{phrase}» — голосовая навигация в студии")
         c = say("Спрячься", "to_tray")
         ok("to_tray" in c, f"«спрячься» — виджет уходит в трей: {c}")
         st = json.loads((cfg / "settings.json").read_text())

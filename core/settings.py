@@ -229,6 +229,7 @@ DEFAULTS = {
            "mail_badge_mode": "unread",  # legacy preference, retained for migration compatibility
            "mail_badge_filters": {"important": True, "unread": False, "unanswered": True},
            "hud_w": None, "hud_h": None,    # свой размер карточки виджета (растянули за угол), px при масштабе 100 %
+           "meeting_fullscreen": False, "draft_swipe": False,
            "hud_show_orb": True,              # показывать большой круглый образ агента в окне
            "hud_orb_height": None,            # высота окна с образом для возврата после скрытия
            "hud_smooth": True,              # Linux с композитором: прозрачное окно и гладкие скругления (ui/app.py)

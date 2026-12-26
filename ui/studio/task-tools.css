@@ -1,0 +1,24 @@
+.task-tools {margin:0 0 16px}
+#p-tasks :is(.task-tools,.task-view-tools,#t-form) .actions,
+#p-tasks .task-view-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#p-tasks .task-tools :is(input,select) {max-width:100%;width:auto;min-width:0}
+#p-tasks #t-search {flex:1 1 235px}
+.task-tools summary {cursor:pointer;font-weight:650;padding:6px 0}
+#t-scratch {width:100%;min-height:64px;resize:vertical}
+#t-snippets span {flex:1 1 210px;overflow-wrap:anywhere;white-space:pre-wrap}
+#p-tasks #t-selection:not([hidden]) {display:flex;gap:6px;position:fixed;z-index:90;margin:0;background:var(--work-bg,#151c25);padding:6px;border-radius:10px;box-shadow:0 4px 16px #0003}
+html.st-light #p-tasks #t-selection:not([hidden]) {background:white}
+#t-list .titem[hidden],#t-selection[hidden],#t-voice-state[hidden] {display:none!important}
+#t-list .titem:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+#p-tasks #t-dictate.recording {outline:2px solid currentColor}
+#t-voice-state {overflow-wrap:anywhere}
+#p-tasks .task-view-tools {padding:0 12px}
+.task-view-tools select {max-width:100%}
+#t-view #o-view:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+#studio-workspace #p-tasks :is(#t-search,#t-filter,#t-date,#t-scratch,#t-goal,#t-title,#t-proj,.task-view-tools select) {
+  border:1px solid var(--d-edge);border-radius:8px;color:var(--d-text);background:var(--d-field)
+}
+#studio-workspace #t-tools summary {color:var(--d-hot)}
+#studio-workspace #t-tools details {border-top:1px solid var(--d-line);padding-block:3px}
+#studio-workspace #t-tools :is(#t-filter,.actions input) {min-height:38px}
+#studio-workspace #t-tools select {appearance:auto}

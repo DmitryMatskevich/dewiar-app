@@ -499,8 +499,38 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
     <p class="lead">Большая работа в фоне: ассистент сам составляет план, выполняет шаги, пишет журнал и сообщает голосом, когда готово.
       Скажите «Агент, разберись…», «исправь в проекте…» — или поставьте задачу здесь. Для задач по коду он работает в копии проекта:
       изменения вы смотрите и принимаете сами.</p>
-    <div class="actions" style="margin:0 0 16px"><button class="btn primary" id="t-new">Новая задача</button><button class="btn" data-transcribe-open>Транскрибировать</button><button class="btn" data-translate-open title="Подготовить перевод видео, целевые субтитры и сценарий озвучки для OpenMontage. Дубляж и рендер не запускаются автоматически.">Перевести видео</button></div>
+    <div class="actions" style="margin:0 0 16px"><button class="btn primary" id="t-new">Новая задача</button><button class="btn" data-transcribe-open>Транскрибировать</button><button class="btn" data-translate-open title="Подготовить перевод видео, целевые субтитры и сценарий озвучки для OpenMontage. Дубляж и рендер не запускаются автоматически.">Перевести видео</button>
+      <button class="btn" type="button" id="t-tools-toggle" title="Поиск и фильтры задач, полка для фрагментов, клавиши и жесты · ⌘K или Ctrl+K" aria-expanded="false" aria-controls="t-tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg> Поиск и инструменты<span id="t-filter-count"></span></button>
+    </div>
+    <div class="task-tools" id="t-tools" hidden>
+      <div class="actions">
+        <input id="t-search" type="search" aria-label="Поиск задач" placeholder="Поиск по названию · ⌘/Ctrl K" title="Искать задачу по названию или идентификатору. Enter открывает первый результат.">
+        <select id="t-filter" title="Отобрать задачи по состоянию" aria-label="Состояние задачи">
+          <option value="">Все задачи</option><option value="active">В работе</option><option value="attention">Нужно решение</option><option value="done">Готово</option><option value="failed">Ошибки</option><option value="stopped">Остановлены</option><option value="pinned">Закреплённые</option>
+        </select>
+        <input id="t-date" type="date" aria-label="Дата создания" title="Показать задачи, созданные в этот день по местному времени">
+        <button class="btn small" id="t-reset" title="Снять фильтры по названию, дате и состоянию">Сбросить</button>
+        <button class="btn small" id="t-back" title="Переключиться между двумя последними задачами · Alt+Shift+←" disabled>← Предыдущая</button>
+        <span class="hint" id="t-found" role="status"></span>
+      </div>
+      <details id="t-shelf"><summary title="Открыть временную полку для текста и быстрые действия">Фрагменты и быстрые действия</summary>
+        <p class="hint">Полка хранит до 12 фрагментов в этом окне до перезагрузки. Добавляйте выделенное или вставляйте текст вручную.</p>
+        <textarea rows="2" id="t-scratch" placeholder="Заметка или фрагмент текста" aria-label="Заметка" title="Вставьте текст или наберите заметку. Полка хранится в памяти окна."></textarea>
+        <div class="actions"><button id="t-store" class="btn small" title="Добавить заметку на полку без чтения системного буфера обмена">Сохранить фрагмент</button>
+        <button id="t-clear-shelf" class="btn small danger" title="Удалить все сохранённые фрагменты этой сессии">Очистить полку</button></div>
+        <div id="t-snippets"></div>
+      </details>
+      <details><summary title="Управление диктовкой в окне помощника и в задачах">Клавиши и жесты</summary>
+        <p class="hint">Удерживайте Ctrl+Shift+Пробел или микрофон. Говорите после «Слушаю». Отпустите для вставки. Ctrl+Shift+D начинает и завершает диктовку, Esc отменяет. В задачах сначала откройте «Новая задача».</p>
+        <div class="switch"><div>Жест на микрофоне<span>Горизонтальный свайп двумя пальцами над кнопкой начинает или завершает диктовку в задачах и виджете. Для BetterTouchTool назначьте жесту Ctrl+Shift+D.</span></div><label class="tg"><input type="checkbox" data-k="ui.draft_swipe" aria-label="Жест на микрофоне" title="Переключать запись горизонтальной прокруткой над микрофоном"><i></i></label></div>
+      </details>
+    </div>
     <div class="prof on" id="t-form" style="display:none;padding:16px 18px;margin-bottom:16px">
+      <div class="actions"><button class="btn" id="t-dictate" title="Диктовать в описание задачи без запуска. Щелчок начинает и завершает запись." aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg> Диктовать</button>
+        <button class="btn" id="t-layout" title="Исправить русскую или английскую раскладку в выделении или во всём описании · Alt+Shift+L">А ⇄ A · Раскладка</button>
+        <button class="btn" id="t-undo" title="Вернуть текст до последнего исправления раскладки или вставки с полки" disabled>Отменить правку</button>
+        <span class="hint" id="t-voice-state" role="status" hidden></span>
+      </div>
       <label class="f">Что сделать<textarea id="t-goal" placeholder="Например: в проекте сайта при отправке формы ошибка 500 — найди причину, исправь и проверь тестами"></textarea></label>
       <div class="row" style="margin-top:12px">
         <label class="f">Папка проекта (для работы с кодом, необязательно)<input type="text" id="t-proj" placeholder="~/Проекты/сайт"></label>
@@ -1205,6 +1235,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
       </details>
       <div class="actions" style="margin:12px 0 0;align-items:center;gap:10px"><span style="font-size:13.5px">Напоминать о встрече за</span>
         <input type="number" min="0" max="120" data-k="calendars.remind_minutes" style="width:80px;text-align:center"><span class="hint">мин (0 — не напоминать)</span></div>
+      <div class="switch"><div>Встречи во весь экран · macOS<span>Показать название и место встречи поверх окон. Esc закрывает напоминание. При записи встречи и для событий на весь день отключено.</span></div><label class="tg"><input type="checkbox" data-k="ui.meeting_fullscreen" aria-label="Встречи во весь экран" title="Открывать полноэкранное напоминание для подключённых календарей. Укажите интервал больше нуля."><i></i></label></div>
       <p class="res" id="cs-res" style="margin-top:6px"></p>
     </div>
     <p class="lead">Самый быстрый способ настроить всё сразу: введите адрес сервера ai_help — модель, распознавание речи, голос и навыки подключатся сами. Перед применением вы увидите, что изменится.</p>
@@ -2116,7 +2147,9 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 <script src="assets/help-video-reference.js"></script>
 <script src="assets/help-video-notes.js"></script>
 <script src="studio/core.js"></script>
+<script src="assets/draft-input.js"></script>
 <script src="studio/tasks.js"></script>
+<script src="studio/task-tools.js"></script>
 <script src="studio/projects.js"></script>
 <link rel="stylesheet" href="studio/content.css">
 <script src="studio/content.js"></script>
@@ -2194,6 +2227,7 @@ if (new URLSearchParams(location.search).get("test_mode") === "contacts") {
 <script src="assets/canvas-attention.js"></script>
 <link rel="stylesheet" href="studio/workspace.css">
 <link rel="stylesheet" href="studio/tasks-visibility.css">
+<link rel="stylesheet" href="studio/task-tools.css">
 <script src="studio/workspace.js"></script>
 <link rel="stylesheet" href="assets/dispatcher.css">
 <link rel="stylesheet" href="assets/controls.css"><script defer src="assets/controls.js"></script>

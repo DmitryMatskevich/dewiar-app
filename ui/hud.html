@@ -382,6 +382,7 @@
   #a-copy .copied-icon, #a-copy.copied .copy-icon { display: none; }
   #a-copy.copied .copied-icon { display: block; }
   #a-copy.copied { color: #63d5a2; }
+  #draft-status:not([hidden]) { display:block; font-size:12px; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; max-height:4.2em; overflow:auto; }
   #ask-feedback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #voice-command-feedback { display: flex; align-items: center; gap: 7px; margin: 0 3px 7px; padding: 7px 9px;
     max-height: 100px; overflow-y: auto; border-radius: 10px; background: var(--glass); color: var(--ink); font-size: 12px; line-height: 1.4; }
@@ -766,6 +767,7 @@ body.mini #assistant-topbar{display:none}
           </div>
         </div>
         <div id="a-text-menu-popup" role="menu" aria-label="Обработка текста" hidden><button type="button" role="menuitem" id="a-clean-text" title="Исправить опечатки и убрать слова-паразиты в черновике">Обработка текста <small>Убрать паразиты, склеить фразы, исправить опечатки</small></button><button type="button" role="menuitem" id="a-translate-text" title="Перевести текст с русского на английский или обратно">Перевести <small>Русский ↔ английский</small></button><button type="button" role="menuitem" id="a-layout" title="Исправить текст, набранный в другой раскладке" disabled>Кириллица ↔ латиница</button></div>
+        <span id="draft-status" role="status" aria-live="polite" hidden></span>
         <span id="ask-feedback" role="status" aria-live="polite"></span>
       </div>
       <div id="att-menu" role="menu" aria-label="Добавить вложение"><h4>Добавить</h4><button id="att-files" type="button" title="Выбрать файлы для следующего сообщения. Проверьте вложения перед отправкой: их содержимое может получить выбранная модель.">Файлы</button><button id="att-folder" type="button" title="Выбрать папку для следующего сообщения. Проверьте её содержимое перед отправкой; рабочая папка ai_help этим действием не меняется.">Папку</button></div>
@@ -838,6 +840,7 @@ body.mini #assistant-topbar{display:none}
 <script src="assets/entities.js"></script>
 <script src="assets/skins.js"></script>
 <script src="assets/ai_help.js"></script>
+<script src="assets/draft-input.js"></script>
 <script src="assets/calendar-badge.js"></script>
 <script src="assets/hud-access.js"></script>
 <script src="assets/dialog.js"></script>
@@ -916,6 +919,7 @@ $("b-theme").onclick = guard($("b-theme"), async () => {
 });
 function applyLook(ui) {
   ui = ui || {};
+  window.draftSwipe = !!ui.draft_swipe;
   applyHudSkin(ui.skin);
   entity.fx = VOICE_FX.includes(ui.voice_fx) ? ui.voice_fx : "bars";
   applyZoom(ui);
@@ -1482,6 +1486,10 @@ core.on("hello", d => {
   clearTimeout($("rem")._t); $("rem")._t = setTimeout(() => $("rem").classList.remove("show"), 14000);
 })
 // окно напоминания открывает только окно карточки — иначе их было бы два
+.on("calendar_alert", e => {
+  const a = api();
+  if (mode === "card" && a?.show_meeting_alert) a.show_meeting_alert(e).catch(showErr);
+})
 .on("alarm", e => { const a = api(); if (e.window !== false && a && a.show_alarm && mode === "card") a.show_alarm(e); })
 .on("reminder", e => { $("act").className = "on"; $("act").textContent = "Напоминание"; showCap("", e.text); hideCapLater(15000); })
 .on("heard", () => { $("act").className = ""; });
@@ -1580,7 +1588,7 @@ function holdShow() {
 }
 function holdBegin(by) {
   if (audioMode === "text") { openAsk(); return; }
-  if (hold || state === "offline") return;
+  if (hold || window.hudDraft?.active() || state === "offline") return;
   hold = { on: false, t0: Date.now(), far: false, by, timer: null };
   hold.wait = setTimeout(() => {                       // держат дольше 0,3 с — это удержание, а не нажатие
     if (!hold) return;
@@ -1698,6 +1706,7 @@ function dictationUi(on) {
     dictationLevel = 0;
   } else setDictationLevel(dictationLevel);
   $("a-mic").title = (dictating ? "Остановить голосовой ввод — текст останется в поле. " : "Начать голосовой ввод. ") + "Завершить и отправить голосом: скажите имя текущего помощника в конце фразы или отдельно. После паузы дождитесь распознавания.";
+  if (!dictating && globalThis.hudDraft) $("a-mic").title += " " + hudDraft.hint;
   $("a-mic").setAttribute("aria-pressed", String(dictating));
   $("a-mic").disabled = dictationStopPending;
   $("a-mic").setAttribute("aria-label", $("a-mic").title);
@@ -2659,6 +2668,7 @@ window.addEventListener("focus", refreshSitesWarning);
 /* окно голосом (ядро: _window_cmd): «спрячься» — как кнопка «В трей», «покажись» — вернуть, «отключись» — выйти совсем */
 core.on("window", e => { const a = api(); if (!a || mode !== "card") return;
   if (e.do === "tray" && a.to_tray) { a.to_tray(); core.call("settings_save", { patch: { ui: { hud_tray: true } } }).catch(() => {}); }
+  else if (e.do === "studio" && ["tasks","calendar"].includes(e.page) && a.open_settings) a.open_settings(e.page);
   else if (e.do === "show" && a.from_tray) a.from_tray();
   else if (e.do === "quit" && a.quit_all) a.quit_all();
   else if (e.do === "play" && a.play_open) a.play_open(e.game || ""); });                // «Лира, давай поиграем» — «Досуг» в листе у виджета
@@ -3057,7 +3067,7 @@ document.addEventListener("keydown", (e) => {          // Ctrl+V мимо пол
 });
 let sendAskBusy = false;
 async function sendAsk() {
-  if (sendAskBusy) return;
+  if (sendAskBusy || globalThis.hudDraft?.active()) return;
   if (dictating) {
     core.call("dictation_finish", { submit: true }).catch(showErr);
     return;
@@ -3462,6 +3472,16 @@ core.on("heard", e => { if (e.text) tlReset(e.text); })
     });
 $("lightbox").onclick = () => $("lightbox").classList.remove("on");
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("lightbox").classList.contains("on")) { e.preventDefault(); $("lightbox").classList.remove("on"); } }, true);
+window.hudDraft = bindDraftInput({
+  name:"hud", mic:$("a-mic"), input:$("askin"), status:$("draft-status"),
+  enabled:()=>mode === "card" && !document.querySelector("dialog[open]"),
+  busy:()=>!!hold || dictating || dictationStopPending, swipe:()=>window.draftSwipe,
+  prepare:async () => {
+    openAsk();
+    if (audioMode === "text" || (await core.call("audio_state"))?.audio_mode === "text") await enableMacVoice();
+  },
+  refresh:()=>dictationUi(false)
+});
 $("askin").addEventListener("input", fitAsk);
 $("askin").addEventListener("keydown", (e) => {
   // Enter — обычный перенос строки; отправка явно по Ctrl/⌘+Enter, как в современных чатах агентов.

@@ -913,6 +913,8 @@ class AudioMixin:
         вызова взять из кольца: интерфейс зовёт после ~0,3 с удержания, а говорить человек мог начать сразу."""
         if getattr(self, "server", False):
             raise ValueError("Голосовой ввод недоступен в текстовом режиме. Напишите сообщение в чате.")
+        if getattr(self, "_draft_owner", None):
+            raise ValueError("Сначала завершите диктовку черновика.")
         # микрофон выключен — удержание разовое: эту фразу слушаем, а микрофон остаётся выключенным (отзыв 14.10:
         # «удерживаю аватарку, говорю, отпускаю — а микрофон включился, и приходится снова выключать»)
         if self.state in ("speaking", "thinking"):
@@ -945,6 +947,15 @@ class AudioMixin:
         return {"ok": True, "sec": sec}
 
     def _dictation_emit(self, **data):
+        owner = getattr(self, "_draft_owner", None)
+        if owner:
+            if data.get("state") in ("cancelled", "done"):
+                self._draft_owner = None
+                timer = getattr(self, "_draft_timer", None)
+                if timer:
+                    timer.cancel()
+            self.emit("draft_dictation", owner=owner, **data)
+            return
         target = getattr(self, '_visual_dictation_target', None)
         if target:
             self.emit('visual_dictation', asset_id=target, **data)
@@ -961,6 +972,8 @@ class AudioMixin:
             self.hold_end(cancel=True)
         with self._dictation_lock:
             if self.dictation_active:
+                if getattr(self, "_draft_owner", None):
+                    raise ValueError("Сначала завершите диктовку черновика.")
                 if getattr(self, '_visual_dictation_target', None):
                     raise ValueError('Диктовка уже идёт в редакторе снимка. Сначала завершите её там.')
                 if getattr(self, "_background_dictation", False) and not background:
@@ -968,8 +981,11 @@ class AudioMixin:
                 return {"ok": True, "state": "finishing" if self._dictation_closed else "recording",
                         "session": self._dictation_session}
             if getattr(self, "muted", False):
-                self.muted = False
-                self.emit("mute", on=False)
+                if getattr(self, "_draft_owner", None):
+                    self._mute_pass = True   # One capture, never enable background listening.
+                else:
+                    self.muted = False
+                    self.emit("muted", on=False)
             if self.state in ("speaking", "thinking"):
                 self.interrupt("диктовка", follow=False)
             self._dictation_session += 1
@@ -1014,7 +1030,7 @@ class AudioMixin:
         with self._dictation_lock:
             if not self.dictation_active:
                 return {"ok": False, "state": "idle"}
-            if keep_draft:
+            if keep_draft or getattr(self, "_draft_owner", None):
                 self._dictation_stop_requested = True
                 self._dictation_submit = False
                 self._dictation_wait_for_pause = False
@@ -1041,6 +1057,14 @@ class AudioMixin:
         """Фрагменты идут по порядку; имя текущего помощника в конце отправляет черновик.
         Команды раскладки и MacBook после имени ассистента выполняются сразу и в черновик не попадают;
         слова до и после команды остаются текстом."""
+        # Literal drafts never enter the desktop/social/clipboard command routers.
+        with self._dictation_lock:
+            if not self.dictation_active or sid != self._dictation_session:
+                return
+            if getattr(self, "_draft_owner", None):
+                if text:
+                    self._dictation_emit(state="partial", text=text, by=by, session=sid)
+                return
         segments = self._dictation_layout_segments(text)
         actions = []
         # Recognize a social network command at the end of a dictation fragment.
@@ -1591,6 +1615,9 @@ class AudioMixin:
                         left = max(1, round((e["start"] - now).total_seconds() / 60))
                         text = f"{e['title']}" + (f", {e['place']}" if e.get("place") else "")
                         self.push(f"📅 Через {left} мин — {e['start']:%H:%M}", text)
+                        if self.s.get("ui", "meeting_fullscreen") and not self.meeting:
+                            self.emit("calendar_alert", title=e["title"], place=e.get("place", ""),
+                                      start=e["start"].isoformat(), cid=e["cid"])
                         if self.state == "idle" and not self.meeting:
                             self.announce(f"Через {left} минут: {e['title']}.")
             except Exception as e:  # noqa: BLE001
